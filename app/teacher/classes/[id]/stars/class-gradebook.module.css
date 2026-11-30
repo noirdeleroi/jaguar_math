@@ -967,6 +967,27 @@
 .classworkGradeCell button { min-width: 36px; border: 1px solid #d2b466; border-radius: 7px; padding: 5px 9px; background: #fff6da; color: #6f5200; font-size: 16px; font-weight: 900; cursor: pointer; }
 .classworkGradeCell button:disabled { cursor: not-allowed; opacity: .4; }
 
+.classworkGradeCell .classworkHistoryTrigger,
+.classworkHistoryTrigger {
+  border: 0;
+  padding: 2px 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.classworkHistoryTrigger:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
+.classworkHistoryTrigger:focus-visible { outline: 2px solid #1f806a; outline-offset: 3px; border-radius: 4px; }
+.classworkHistoryDialog { position: fixed; margin: auto; width: min(460px, calc(100% - 40px)); }
+.classworkHistoryDialog::backdrop { background: rgb(16 36 31 / 58%); backdrop-filter: blur(6px); }
+.classworkHistoryTable { width: 100%; border-collapse: collapse; text-align: left; }
+.classworkHistoryTable th { color: #687b74; font-size: 12px; }
+.classworkHistoryTable th, .classworkHistoryTable td { padding: 10px 0; border-bottom: 1px solid #e5ebe7; }
+.classworkHistoryTable th:last-child, .classworkHistoryTable td:last-child { text-align: right; }
+.classworkHistoryTable td:last-child { font-weight: 800; font-variant-numeric: tabular-nums; }
+
 .classworkGradeCell .classworkNoteSaved {
   border-color: #8cae9d;
   background: #e5f1e9;

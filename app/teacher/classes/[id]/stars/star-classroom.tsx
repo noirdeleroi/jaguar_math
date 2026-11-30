@@ -2,6 +2,7 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import BusinessPosterProjectDialog from "./business-poster-project";
+import ClassworkHistoryDialog from "./classwork-history-dialog";
 import { BUSINESS_POSTER_TITLE, projectColumnGrades, type BusinessPosterProject } from "@/lib/business-poster-project";
 import { withMissingGrades } from "@/lib/classroom-missing-grade";
 import { useRouter } from "next/navigation";
@@ -392,6 +393,9 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const [cwBusy, setCwBusy] = useState(false);
   const [workColumnDialog, setWorkColumnDialog] = useState<ClassroomWorkItem | null>(null);
   const [classworkNoteEditor, setClassworkNoteEditor] = useState<{ topicId: string; studentId: string } | null>(null);
+  const [classworkHistory, setClassworkHistory] = useState<{ topicId: string; studentId: string } | null>(null);
+  const [classworkSavingKeys, setClassworkSavingKeys] = useState<Set<string>>(() => new Set());
+  const classworkGradeQueues = useRef(new Map<string, { grade: number; pending: number[] }>());
   const [workbook, setWorkbook] = useState<File | null>(null);
   const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
   const [importMessage, setImportMessage] = useState("");
@@ -404,7 +408,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const sheetScrollerRef = useRef<HTMLDivElement>(null);
   const sheetTableRef = useRef<HTMLTableElement>(null);
   const frozenSheetHeaderRef = useRef<HTMLDivElement>(null);
-  const blockingOverlayOpen = Boolean(projectDialogId || utilityOverlay || workCreatorOpen || assignmentPopupId || cwPopup || classworkNoteEditor || gradeColumnDialog || topicSettingsDialog || newTopicOpen || workColumnDialog || rewardEffect?.kind === "death");
+  const blockingOverlayOpen = Boolean(projectDialogId || utilityOverlay || workCreatorOpen || assignmentPopupId || cwPopup || classworkNoteEditor || classworkHistory || gradeColumnDialog || topicSettingsDialog || newTopicOpen || workColumnDialog || rewardEffect?.kind === "death");
 
   const flushQueue = useCallback(async (payload?: ClassroomSyncPayload) => {
     const pending = payload ?? readQueue(initialState.classroom.id);
@@ -768,19 +772,39 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   }
 
   async function changeClassworkGrade(topic: ClassroomWeek, studentId: string, delta: number) {
-    const currentGrade = topic.classworkGrades[studentId] ?? topic.classworkDefaultGrade;
-    const nextGrade = Math.max(0, Math.min(100, Math.round((currentGrade + delta) * 100) / 100));
-    setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: nextGrade } } : week) }));
-    try {
-      const response = await fetch(`/api/classes/${data.classroom.id}/topics/${topic.id}/classwork-grades/${studentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grade: nextGrade }) });
-      const result = await response.json() as { grade?: number; error?: string };
-      if (!response.ok || typeof result.grade !== "number") throw new Error(result.error || "The classwork grade could not be saved.");
+    const key = `${topic.id}:${studentId}`;
+    const existing = classworkGradeQueues.current.get(key);
+    const queue = existing ?? { grade: topic.classworkGrades[studentId] ?? topic.classworkDefaultGrade, pending: [] };
+    queue.pending.push(delta);
+    classworkGradeQueues.current.set(key, queue);
+    const showPendingGrade = () => {
+      const grade = queue.pending.reduce((value, change) => Math.max(0, Math.min(100, Math.round((value + change) * 100) / 100)), queue.grade);
+      setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: grade } } : week) }));
+    };
+    showPendingGrade();
+    if (existing) return;
+    setClassworkSavingKeys((current) => new Set(current).add(key));
+    setSaveState("syncing");
+    let failed = false;
+    while (queue.pending.length) {
+      try {
+        const response = await fetch(`/api/classes/${data.classroom.id}/topics/${topic.id}/classwork-grades/${studentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ delta: queue.pending[0] }) });
+        const result = await response.json() as { grade?: number; error?: string };
+        if (!response.ok || typeof result.grade !== "number") throw new Error(result.error || "The classwork grade could not be saved.");
+        queue.grade = result.grade;
+      } catch (cause) {
+        failed = true;
+        setSaveState("error");
+        setSaveMessage(cause instanceof Error ? cause.message : "The classwork grade could not be saved.");
+      }
+      queue.pending.shift();
+      showPendingGrade();
+    }
+    classworkGradeQueues.current.delete(key);
+    setClassworkSavingKeys((current) => { const next = new Set(current); next.delete(key); return next; });
+    if (!failed) {
       setSaveState("saved");
-      setSaveMessage(`Classwork grade saved at ${result.grade}%.`);
-    } catch (cause) {
-      setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: currentGrade } } : week) }));
-      setSaveState("error");
-      setSaveMessage(cause instanceof Error ? cause.message : "The classwork grade could not be saved.");
+      setSaveMessage(`Classwork grade saved at ${queue.grade}%.`);
     }
   }
 
@@ -919,6 +943,8 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const cwPopupRecords = cwPopup ? cwRecords.filter((record) => record.studentId === cwPopup.studentId && record.weekLabel === cwPopup.weekLabel) : [];
   const classworkNoteTopic = classworkNoteEditor ? data.weeks.find((topic) => topic.id === classworkNoteEditor.topicId) ?? null : null;
   const classworkNoteStudent = classworkNoteEditor ? data.students.find((student) => student.id === classworkNoteEditor.studentId) ?? null : null;
+  const classworkHistoryTopic = classworkHistory ? data.weeks.find((topic) => topic.id === classworkHistory.topicId) ?? null : null;
+  const classworkHistoryStudent = classworkHistory ? data.students.find((student) => student.id === classworkHistory.studentId) ?? null : null;
 
   function toggleWeek(label: string) {
     if (openWeek === label) {
@@ -1277,7 +1303,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
     if (week.gradingMode === "classwork") {
       const grade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade;
       const hasNote = Boolean(week.classworkNotes[student.id]);
-      return <td className={`${gradebookStyles.classworkGradeCell} ${topicPaletteClass} ${topicStartClass} ${selectedColumnClass(`${week.label}:classwork-grade`)}`}><strong>{grade}%</strong><div><button aria-label={`Decrease ${student.fullName}'s classwork grade by 1 percent`} disabled={grade <= 0} onClick={() => void changeClassworkGrade(week, student.id, -1)} type="button">−</button><button aria-label={`Open classwork note for ${student.fullName} in ${week.label}`} className={hasNote ? gradebookStyles.classworkNoteSaved : ""} onClick={() => setClassworkNoteEditor({ topicId: week.id, studentId: student.id })} title={hasNote ? "Edit saved note" : "Add note"} type="button">✎</button><button aria-label={`Increase ${student.fullName}'s classwork grade by 1 percent`} disabled={grade >= 100} onClick={() => void changeClassworkGrade(week, student.id, 1)} type="button">＋</button></div></td>;
+      return <td className={`${gradebookStyles.classworkGradeCell} ${topicPaletteClass} ${topicStartClass} ${selectedColumnClass(`${week.label}:classwork-grade`)}`}><button aria-label={`Open classwork grade history for ${student.fullName} in ${week.label}`} className={gradebookStyles.classworkHistoryTrigger} disabled={classworkSavingKeys.has(`${week.id}:${student.id}`)} onClick={() => setClassworkHistory({ topicId: week.id, studentId: student.id })} title="View grade history" type="button">{grade}%</button><div><button aria-label={`Decrease ${student.fullName}'s classwork grade by 1 percent`} disabled={grade <= 0} onClick={() => void changeClassworkGrade(week, student.id, -1)} type="button">−</button><button aria-label={`Open classwork note for ${student.fullName} in ${week.label}`} className={hasNote ? gradebookStyles.classworkNoteSaved : ""} onClick={() => setClassworkNoteEditor({ topicId: week.id, studentId: student.id })} title={hasNote ? "Edit saved note" : "Add note"} type="button">✎</button><button aria-label={`Increase ${student.fullName}'s classwork grade by 1 percent`} disabled={grade >= 100} onClick={() => void changeClassworkGrade(week, student.id, 1)} type="button">＋</button></div></td>;
     }
     const topicSkulls = student.skulls[week.label] ?? { today: 0, total: 0 };
     const missingCwCount = cwCounts.get(`${student.id}|${week.label}`) ?? 0;
@@ -1302,7 +1328,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
              const calculatedGrade = topicCalculatedGrade(week.label, student.id);
              const finalGrade = week.finalGradeFormula && finalGradeOverride ? Math.round(finalGradeOverride.score) : calculatedGrade;
              const passing = finalGrade !== null && isPassingTopicGrade(finalGrade, week.finalGradeMax);
-              if (!expandedWeeks.has(week.label)) { const classworkGrade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade; const collapsedGrade = week.gradingMode === "classwork" ? `${classworkGrade}%` : finalGrade === null ? "—" : `${finalGrade}/${week.finalGradeMax}`; return <td aria-label={`${week.title || week.label} grade for ${student.fullName}: ${collapsedGrade}`} className={`${styles.sheetCollapsedCell} ${styles.sheetCollapsedTopic} ${topicPaletteClass} ${topicStartClass} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentCell : ""} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:summary`)}`} key={week.id} title={`${week.title || week.label} · ${collapsedGrade}`}><strong>{collapsedGrade}{finalGradeOverride && week.gradingMode === "stars" ? <sup title={finalGradeOverride.comment || "Manually changed grade (no comment)"}>*</sup> : null}</strong></td>; }
+              if (!expandedWeeks.has(week.label)) { const classworkGrade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade; const collapsedGrade = week.gradingMode === "classwork" ? `${classworkGrade}%` : finalGrade === null ? "—" : `${finalGrade}/${week.finalGradeMax}`; return <td aria-label={`${week.title || week.label} grade for ${student.fullName}: ${collapsedGrade}`} className={`${styles.sheetCollapsedCell} ${styles.sheetCollapsedTopic} ${topicPaletteClass} ${topicStartClass} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentCell : ""} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:summary`)}`} key={week.id} title={`${week.title || week.label} · ${collapsedGrade}`}>{week.gradingMode === "classwork" ? <button aria-label={`Open classwork grade history for ${student.fullName} in ${week.label}`} className={gradebookStyles.classworkHistoryTrigger} disabled={classworkSavingKeys.has(`${week.id}:${student.id}`)} onClick={() => setClassworkHistory({ topicId: week.id, studentId: student.id })} title="View grade history" type="button">{collapsedGrade}</button> : <strong>{collapsedGrade}{finalGradeOverride && week.gradingMode === "stars" ? <sup title={finalGradeOverride.comment || "Manually changed grade (no comment)"}>*</sup> : null}</strong>}</td>; }
               return <Fragment key={week.id}>{topicModeCells(week, student, topicPaletteClass, topicStartClass)}{sheetColumnsForWeek(week.label).map((column) => sheetColumnCell(column, student, topicPaletteClass))}<FinalGradeCell calculatedGrade={calculatedGrade} classId={data.classroom.id} className={`${topicPaletteClass} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:final`)}`} onSaved={(savedOverride) => saveFinalGradeOverride(week.label, student.id, savedOverride)} override={finalGradeOverride} studentId={student.id} studentName={student.fullName} topic={week} />{classworkHomeworkCell(week, student, topicPaletteClass)}</Fragment>;
           })}<td aria-hidden="true" className={gradebookStyles.sheetTrailingSpace} /></tr>)}</tbody>
         </table>
@@ -1362,6 +1388,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
     {newTopicOpen ? <NewTopicDialog classId={data.classroom.id} classes={teacherClasses.length ? teacherClasses : [{ id: data.classroom.id, name: data.classroom.name, gradeLevel: data.classroom.gradeLevel }]} onClose={() => setNewTopicOpen(false)} onCreated={topicCreated} /> : null}
     {topicSettingsDialog && data.weeks.find((week) => week.id === topicSettingsDialog) ? <TopicSettingsDialog classId={data.classroom.id} gradeColumns={gradeColumns.filter((column) => column.weekLabel === data.weeks.find((week) => week.id === topicSettingsDialog)!.label)} onClose={() => setTopicSettingsDialog(null)} onSaved={saveTopicSettings} topic={data.weeks.find((week) => week.id === topicSettingsDialog)!} /> : null}
     {workColumnDialog ? <WorkColumnDialog classId={data.classroom.id} item={workColumnDialog} onClose={() => setWorkColumnDialog(null)} onDeleted={deleteWorkColumn} onSaved={saveWorkColumn} /> : null}
+    {classworkHistory && classworkHistoryTopic && classworkHistoryStudent ? <ClassworkHistoryDialog classId={data.classroom.id} onClose={() => setClassworkHistory(null)} studentId={classworkHistoryStudent.id} studentName={classworkHistoryStudent.fullName} topicId={classworkHistoryTopic.id} topicLabel={classworkHistoryTopic.title || classworkHistoryTopic.label} /> : null}
     {classworkNoteEditor && classworkNoteTopic && classworkNoteStudent ? <ClassworkNoteDialog classId={data.classroom.id} note={classworkNoteTopic.classworkNotes[classworkNoteStudent.id] ?? ""} onClose={() => setClassworkNoteEditor(null)} onSaved={(note) => setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === classworkNoteTopic.id ? { ...week, classworkNotes: note ? { ...week.classworkNotes, [classworkNoteStudent.id]: note } : Object.fromEntries(Object.entries(week.classworkNotes).filter(([studentId]) => studentId !== classworkNoteStudent.id)) } : week) }))} studentId={classworkNoteStudent.id} studentName={classworkNoteStudent.fullName} topic={classworkNoteTopic} /> : null}
     {assignmentPopupId && assignments.find((assignment) => assignment.id === assignmentPopupId) ? <AssignmentResultsPopup assignment={assignments.find((assignment) => assignment.id === assignmentPopupId)!} onClose={() => setAssignmentPopupId(null)} students={sortedStudents} updatedAt={assignmentsUpdatedAt} /> : null}
     {cwPopup && cwPopupStudent ? <div className={`${styles.popupBackdrop} ${styles.cwBackdrop}`} role="presentation"><section aria-label={`CW events for ${cwPopupStudent.fullName} in ${cwPopup.weekLabel}`} aria-modal="true" className={`${styles.classroomPopup} ${styles.cwPopup}`} role="dialog"><button aria-label="Close popup" className={styles.popupClose} onClick={() => setCwPopup(null)} type="button">×</button><header><p className={styles.popupEyebrow}>Topic {cwPopup.weekLabel} · CW</p><h2>{cwPopupStudent.fullName}</h2><p>Add each bad CW as a dated event with a short note. The table only shows how many CW events are missing for this topic.</p></header><form onSubmit={(event) => { event.preventDefault(); void addCwRecord(); }}><label><span>Date</span><input onChange={(event) => setCwRecordDate(event.target.value)} required type="date" value={cwRecordDate} /></label><label><span>Little note</span><textarea autoFocus maxLength={500} onChange={(event) => setCwReason(event.target.value)} placeholder="What was missing or incomplete?" required rows={3} value={cwReason} /></label><div><span className={styles.cwNotOkPill}>Bad CW</span><button disabled={cwBusy || !cwReason.trim()} type="submit">{cwBusy ? "Saving…" : "Add event"}</button></div></form>{cwMessage ? <p className={styles.cwMessage} role="status">{cwMessage}</p> : null}<section className={styles.cwRecordList}><div><strong>CW events</strong><span>{cwPopupRecords.length}</span></div>{cwPopupRecords.length ? cwPopupRecords.map((record) => <article key={record.id}><time dateTime={record.recordDate}>{record.recordDate}</time><p>{record.reason}</p><button aria-label={`Delete CW event from ${record.recordDate}`} disabled={cwBusy} onClick={() => void deleteCwRecord(record)} type="button">Delete</button></article>) : <p>No missing CW events for this student in this topic.</p>}</section></section></div> : null}
