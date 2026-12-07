@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import MathText from "@/app/components/math-text";
+import { textbookChapters, textbookPath } from "@/data/sat-textbook";
+import { requireStudent } from "@/lib/auth";
+import { practicePath } from "../../practice/practice-data";
+import styles from "../textbook.module.css";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const chapter = textbookChapters.find((entry) => entry.slug === slug);
+  return { title: chapter ? `${chapter.title} | SAT Math Textbook` : "SAT Math Textbook | Jaguar Math" };
+}
+
+export default async function SatChapterPage({ params }: Props) {
+  await requireStudent();
+  const { slug } = await params;
+  const index = textbookChapters.findIndex((entry) => entry.slug === slug);
+  const chapter = textbookChapters[index];
+  if (!chapter) notFound();
+  const previous = textbookChapters[index - 1];
+  const next = textbookChapters[index + 1];
+  const practiceHref = `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}`;
+
+  return <div className={styles.reader}>
+    <Link className={styles.back} href={textbookPath}>← Textbook contents</Link>
+    <article className={styles.chapter}>
+      <header className={styles.chapterHeader}>
+        <p className={styles.kicker}>{chapter.unit}</p>
+        <h1>{chapter.title}</h1>
+        <p className={styles.lead}>{chapter.intro}</p>
+        <Link className={styles.inlineAction} href={practiceHref}>Practice this skill <span aria-hidden="true">→</span></Link>
+      </header>
+      {chapter.sections.map(({ title, text }) => <section key={title} className={styles.explanation}>
+        <h2>{title}</h2>
+        <p><MathText>{text}</MathText></p>
+      </section>)}
+      <section className={styles.example}>
+        <h2>Worked example</h2>
+        <p><MathText>{chapter.example.question}</MathText></p>
+        <ol>{chapter.example.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}</ol>
+      </section>
+      <aside className={styles.pitfall}>
+        <h2>Common mistake</h2>
+        <p><MathText>{chapter.pitfall}</MathText></p>
+      </aside>
+      <section className={styles.checkpoint}>
+        <h2>Try it yourself</h2>
+        <p><MathText>{chapter.check.question}</MathText></p>
+        <details><summary>Show solution</summary><p><MathText>{chapter.check.solution}</MathText></p></details>
+      </section>
+      <aside className={styles.practice}>
+        <div><h2>Keep practicing</h2><p>Build a set from the question bank for this skill.</p></div>
+        <Link href={practiceHref} className={styles.coverAction}>Practice this skill <span aria-hidden="true">→</span></Link>
+      </aside>
+    </article>
+    <nav aria-label="Chapter navigation" className={styles.chapterNav}>
+      {previous ? <Link href={`${textbookPath}/${previous.slug}`}><small>← Previous chapter</small>{previous.title}</Link> : <span />}
+      {next && <Link href={`${textbookPath}/${next.slug}`}><small>Next chapter →</small>{next.title}</Link>}
+    </nav>
+  </div>;
+}

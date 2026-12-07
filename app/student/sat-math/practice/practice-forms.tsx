@@ -7,9 +7,9 @@ import { startPractice, submitPractice } from "./actions";
 import type { PracticeQuestion, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
 
-export function PracticeSelector({ topics }: { topics: PracticeTopic[] }) {
-  const [domain, setDomain] = useState("");
-  const [skill, setSkill] = useState("");
+export function PracticeSelector({ topics, initialTopic }: { topics: PracticeTopic[]; initialTopic?: PracticeTopic }) {
+  const [domain, setDomain] = useState(initialTopic?.domain ?? "");
+  const [skill, setSkill] = useState(initialTopic?.skill ?? "");
   const [state, action, pending] = useActionState(startPractice, null);
   const domainTopics = topics.filter((topic) => topic.domain === domain);
   const available = (domain ? domainTopics : topics)

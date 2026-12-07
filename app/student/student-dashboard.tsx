@@ -90,6 +90,11 @@ function SatPreparation() {
         </div>
       </header>
       <div className="dashboard-sat-options">
+        <Link href="/student/sat-math/textbook">
+          <span className="dashboard-option-icon" aria-hidden="true">▤</span>
+          <span><strong>Read the SAT Math textbook</strong><small>Learn each skill through worked examples and quick checks.</small></span>
+          <b aria-hidden="true">→</b>
+        </Link>
         <Link href="/student/sat-math/practice">
           <span className="dashboard-option-icon" aria-hidden="true">∑</span>
           <span><strong>Practice SAT Math</strong><small>Choose a topic and work through a set of questions.</small></span>

@@ -1,0 +1,268 @@
+.page {
+  background: #f5f0e7;
+  color: #223a31;
+}
+
+.container {
+  max-width: 1100px;
+}
+
+.cover {
+  margin: clamp(28px, 6vw, 64px) 0 42px;
+  padding: clamp(26px, 6vw, 68px);
+  border-radius: 14px;
+  background: #194b40;
+  color: #fffaf0;
+}
+
+.cover h1,
+.chapterHeader h1,
+.contents > h2 {
+  margin: 4px 0 14px;
+  font: 500 clamp(38px, 7vw, 76px)/.99 var(--font-display), Georgia, serif;
+  letter-spacing: -.055em;
+  text-wrap: balance;
+}
+
+.cover > p:not(.kicker) {
+  max-width: 510px;
+  margin: 12px 0 24px;
+  color: #edf3ed;
+  font-size: 1.08rem;
+  line-height: 1.65;
+}
+
+.kicker {
+  margin: 0 0 12px;
+  color: #2b6a55;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.cover .kicker {
+  color: #f2ca76;
+}
+
+.coverAction,
+.inlineAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: #f0c778;
+  color: #243528;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.coverAction:hover {
+  background: #ffdc94;
+}
+
+.inlineAction {
+  border-color: #b7c6b6;
+  background: white;
+  color: #265645;
+}
+
+.inlineAction:hover {
+  background: #e9f3eb;
+}
+
+.contents {
+  scroll-margin-top: 20px;
+  padding-bottom: 30px;
+}
+
+.contents > h2 {
+  font-size: clamp(32px, 5vw, 50px);
+}
+
+.units {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.unit {
+  padding: clamp(16px, 3vw, 25px);
+  border: 1px solid #dfd8ca;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+
+.unit h3 {
+  margin: 0;
+  font: 500 1.6rem/1.1 var(--font-display), Georgia, serif;
+}
+
+.unit ul {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.unit a,
+.chapterNav a {
+  color: #1e5847;
+  font-weight: 700;
+}
+
+.unit a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 0;
+  border-top: 1px solid #e9e3d8;
+}
+
+.unit a:hover,
+.chapterNav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader {
+  max-width: 760px;
+  margin: 35px auto 0;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 15px;
+  color: #225844;
+  font-weight: 750;
+}
+
+.chapter {
+  min-width: 0;
+  padding: clamp(20px, 5vw, 46px);
+  border: 1px solid #dfd8ca;
+  border-radius: 12px;
+  background: #fffdf8;
+  font-size: 1.04rem;
+  line-height: 1.75;
+}
+
+.chapterHeader h1 {
+  font-size: clamp(36px, 6vw, 57px);
+}
+
+.lead {
+  margin: 14px 0 18px;
+  color: #39594d;
+  font-size: 1.16rem;
+}
+
+.chapter h2 {
+  margin: 0 0 6px;
+  font: 500 1.65rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.explanation,
+.example,
+.pitfall,
+.checkpoint,
+.practice {
+  margin-top: 26px;
+}
+
+.explanation p,
+.example p,
+.pitfall p,
+.checkpoint p,
+.practice p {
+  margin: 0;
+}
+
+.example,
+.pitfall,
+.checkpoint,
+.practice {
+  padding: clamp(14px, 3vw, 22px);
+  border-radius: 8px;
+}
+
+.example {
+  border-left: 4px solid #4d8b70;
+  background: #edf5ee;
+}
+
+.example ol {
+  margin: 10px 0 0;
+  padding-inline-start: 1.45em;
+}
+
+.example li + li {
+  margin-top: 5px;
+}
+
+.pitfall {
+  background: #fbefdb;
+}
+
+.checkpoint {
+  border: 1px solid #dfd8ca;
+}
+
+.checkpoint details {
+  margin-top: 12px;
+}
+
+.checkpoint summary {
+  color: #235c48;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.checkpoint details p {
+  margin-top: 6px;
+}
+
+.practice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: #194b40;
+  color: #fffaf0;
+}
+
+.chapterNav {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px 0 36px;
+}
+
+.chapterNav a {
+  padding: 12px;
+  border: 1px solid #dfd8ca;
+  border-radius: 7px;
+  background: #fffdf8;
+}
+
+.chapterNav small {
+  display: block;
+  margin-bottom: 4px;
+  color: #4e5f54;
+}
+
+.page :where(a, summary):focus-visible {
+  outline: 3px solid #458371;
+  outline-offset: 3px;
+}
+
+@media (max-width: 620px) {
+  .units {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
