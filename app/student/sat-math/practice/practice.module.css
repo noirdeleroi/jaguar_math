@@ -1,0 +1,154 @@
+.container {
+  max-width: 940px;
+}
+
+.heading {
+  margin: clamp(32px, 6vw, 62px) 0 26px;
+}
+
+.heading h1 {
+  max-width: 760px;
+  margin: 4px 0 12px;
+  color: var(--green);
+  font: 500 clamp(38px, 6vw, 68px)/.98 var(--font-display), Georgia, serif;
+  letter-spacing: -.05em;
+}
+
+.heading > p:last-of-type,
+.controls p {
+  color: #48635b;
+}
+
+.heading a,
+.selector a {
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.selector,
+.question {
+  min-inline-size: 0;
+  border: 1px solid #dfd8cc;
+  border-radius: 12px;
+  background: #fffdf8;
+  padding: clamp(16px, 3vw, 26px);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 115px;
+  gap: 14px;
+}
+
+.field,
+.numeric {
+  display: grid;
+  gap: 8px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.fields select,
+.numeric input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid #b7c4b9;
+  border-radius: 6px;
+  background: white;
+  color: #203c32;
+  font: inherit;
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.controls p,
+.error {
+  margin: 0;
+}
+
+.error {
+  margin-top: 12px;
+  color: #962c28;
+}
+
+.quiz {
+  display: grid;
+  gap: 16px;
+}
+
+.question {
+  margin: 0;
+}
+
+.question legend {
+  padding: 0 7px;
+  color: var(--green);
+  font-size: .875rem;
+  font-weight: 800;
+}
+
+.prompt {
+  font-size: 1.07rem;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.options,
+.numeric {
+  margin-top: 14px;
+}
+
+.options {
+  display: grid;
+  gap: 6px;
+}
+
+.options label {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  border: 1px solid #e9e2d7;
+  border-radius: 6px;
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.options label:has(input:checked) {
+  border-color: #3e7565;
+  background: #edf5ef;
+}
+
+.options input {
+  accent-color: var(--green);
+}
+
+.numeric {
+  max-width: 300px;
+}
+
+.review {
+  padding-bottom: 30px;
+}
+
+.review > a {
+  justify-self: start;
+  margin-top: 16px;
+}
+
+@media (max-width: 670px) {
+  .fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
