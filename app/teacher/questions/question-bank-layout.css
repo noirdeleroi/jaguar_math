@@ -22,3 +22,6 @@
     padding-right: 4px;
   }
 }
+
+.question-bank-library-nav{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+.question-bank-library-nav a[aria-current="page"]{background:var(--green);color:white;border-color:var(--green)}

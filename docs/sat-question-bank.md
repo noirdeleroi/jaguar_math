@@ -1,0 +1,24 @@
+# SAT Math question bank
+
+Teachers can open **Question Bank → Shared SAT Math** and add selected questions to an assignment draft. Each addition creates an independent question and key. The pilot uses original SAT-style questions with estimated difficulty.
+
+The initial read-only audit on December 7, 2026 found 2,711 question rows, 703 distinct prompt/type/option signatures, 2,711 keys, and a primary Jaguar skill on each question. The signature count measures exact matches after whitespace and option-order normalization. It does not measure exercise families or verified provenance, so legacy rows stay in their existing libraries pending review.
+
+## Validate and load the pilot
+
+```powershell
+node scripts/import-sat-bank.mjs
+node --env-file=.env.local scripts/import-sat-bank.mjs --apply
+```
+
+The first command validates taxonomy, the Jaguar crosswalk, answer shape, mathematical rendering, distinct content, and 57 skill/difficulty combinations. The second uses the configured server credentials and requires the SAT bank migration. It sends one atomic batch of 60. Running it again returns zero inserts. An existing item code with changed content rejects the whole batch. Use a new immutable item code for a corrected version and retire the previous entry. Avoid deleting any published canonical item.
+
+The seed contains 15 multiple-choice and 45 exact-decimal numeric items. It uses the existing assignment renderer and grading contract. Items needing external diagrams, fractions as direct numeric inputs, or multiple keyed numeric responses need additional rendering or grading support before import.
+
+## Continue the collection
+
+The teacher library links to the official Educator Question Bank. Official imports require permission evidence and a source URL in the batch payload, plus a verified administration date for released exam items. Record overlap with active practice tests and set their state to `reserved` so teachers cannot add them from the drill library. College Board describes the applicable use restrictions in its [school agreement](https://satsuite.collegeboard.org/k12-educators/educator-experience/student-data-privacy-agreement) and [copyright guidance](https://privacy.collegeboard.org/copyright-trademark/request-instructions).
+
+Use a separate reviewed manifest for each subsequent import of up to 100 items. The service-only import RPC handles insertion and idempotency. It does not parse PDFs, collect assets, or review rights or mathematical correctness. Review those details before import. Keep raw files with their checksums and source references in private storage where permitted.
+
+Track distinct approved items by SAT domain, skill, difficulty, and origin. The pilot provides one item per coverage cell and three extras. The first-release plan targets 20 per cell plus 60 additional items, so continue from the audited gaps rather than producing number-only variants to meet a count.
