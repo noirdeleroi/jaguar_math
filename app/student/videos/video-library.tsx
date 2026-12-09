@@ -1,16 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { youtubeEmbedUrl } from "@/lib/youtube-embed";
 
 export type VideoSkill = { code: string; name: string; readiness: number | null; attempted: number; evidenceLabel: "Not assessed" | "Low evidence" | "Some evidence" | "Strong evidence"; videoTitle: string | null; videoUrl: string | null };
 export type VideoTopic = { name: string; skills: VideoSkill[] };
 export type VideoDomain = { code: string; name: string; subtitle: string; topics: VideoTopic[] };
-
-function embedUrl(videoUrl: string) {
-  const url = new URL(videoUrl);
-  const videoId = url.hostname.includes("youtu.be") ? url.pathname.slice(1) : url.searchParams.get("v");
-  return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0` : videoUrl;
-}
 
 function ProgressMeter({ value }: { value: number }) {
   return <i className="sat-meter" aria-label={`${Math.round(value)}% readiness`}><em style={{ width: `${Math.max(0, Math.min(100, value))}%` }} /></i>;
@@ -48,7 +43,7 @@ export default function VideoLibrary({ domains, initialSkillCode }: { domains: V
     {selectedVideo?.videoUrl && <div className="video-modal-backdrop" onMouseDown={() => setSelectedVideo(null)} role="presentation">
       <section aria-label={`Watch: ${selectedVideo.videoTitle}`} aria-modal="true" className="video-modal" onMouseDown={(event) => event.stopPropagation()} role="dialog">
         <header><div><p className="eyebrow">SAT Math video</p><h2>{selectedVideo.name}</h2><span>{selectedVideo.videoTitle}</span></div><button aria-label="Close video" className="video-modal-close" onClick={() => setSelectedVideo(null)} type="button">×</button></header>
-        <div className="video-frame"><iframe allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" src={embedUrl(selectedVideo.videoUrl)} title={selectedVideo.videoTitle ?? selectedVideo.name} /></div>
+        <div className="video-frame"><iframe allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" src={youtubeEmbedUrl(selectedVideo.videoUrl, true)} title={selectedVideo.videoTitle ?? selectedVideo.name} /></div>
         <footer><a href={selectedVideo.videoUrl} rel="noreferrer" target="_blank">Open on YouTube ↗</a></footer>
       </section>
     </div>}

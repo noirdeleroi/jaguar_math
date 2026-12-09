@@ -1,11 +1,14 @@
 import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
+import { foundationReadings, extraAlgebra, extraAdvanced, extraData, extraGeometry } from "./sat-textbook-skill-lessons.ts";
+import { precalcReadings, calculusReadings } from "./sat-textbook-extensions.ts";
 
 type WorkedExample = { title?: string; question: string; steps: string[] };
 type Check = { question: string; solution: string };
 export type Chapter = {
   slug: string;
-  skill: string;
+  skill?: string;
+  videoSkills: (keyof typeof import("./jaguar_math_skill_youtube_map.json"))[];
   related?: string[];
   title: string;
   intro: string;
@@ -29,6 +32,7 @@ export const textbook: Unit[] = [
     code: "ALGEBRA", title: "Algebra", chapters: [
       {
         slug: "linear-equations-one-variable", skill: "Linear equations in one variable", title: "Linear equations in one variable",
+        videoSkills: ["ALG.LINEAR_EQ_1VAR", "ALG.LINEAR_EQ_CONTEXT"],
         intro: "A linear equation is a balance. Every valid step keeps both sides equal while making the unknown easier to see.",
         sections: [
           { title: "Isolate the variable", text: String.raw`Distribute across parentheses, combine like terms, and put the variable terms on one side. Use the same operation on both sides. For equations with fractions, multiply every term by a common denominator before simplifying.` },
@@ -40,6 +44,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-equations-two-variables", skill: "Linear equations in two variables", title: "Linear equations in two variables",
+        videoSkills: ["ALG.LINEAR_EQ_2VAR", "FUNC.MULTIPLE_REPRESENTATIONS"],
         intro: "A solution is an ordered pair. All pairs that satisfy the same nondegenerate linear equation lie on one straight line.",
         sections: [
           { title: "Move between equation and graph", text: String.raw`In $y=mx+b$, $m$ is the change in $y$ per unit increase in $x$, and $b$ is the $y$-coordinate where the line crosses the vertical axis. The standard form $Ax+By=C$ also describes vertical lines when $B=0$ and $A\ne0$.` },
@@ -51,6 +56,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-functions", skill: "Linear functions", title: "Linear functions",
+        videoSkills: ["FUNC.LINEAR", "FUNC.RATE_CHANGE", "FUNC.LINEAR_MODELING"],
         intro: "A linear function adds a constant amount to its output for every one-unit increase in its input. That pattern looks the same in a table, graph, equation, or story.",
         sections: [
           { title: "Read the rate and starting value", text: String.raw`Given any two distinct inputs, find the rate of change by dividing the change in output by the change in input. Then write $f(x)=mx+b$ and substitute a known pair to find $b$. The value $b=f(0)$ may be outside the range where a real-world model makes sense.` },
@@ -62,6 +68,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-systems", skill: "Systems of two linear equations in two variables", title: "Systems of linear equations",
+        videoSkills: ["ALG.SYSTEMS_LINEAR"],
         intro: "A system asks for a pair that satisfies both equations at the same time. On a graph, that pair is where the two lines meet.",
         sections: [
           { title: "Choose an efficient method", text: "Use substitution if one variable is already isolated or has a coefficient of 1. Use elimination if multiplying one or both equations makes a variable cancel. To check a proposed solution, substitute it into both original equations." },
@@ -73,6 +80,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-inequalities", skill: "Linear inequalities in one or two variables", title: "Linear inequalities",
+        videoSkills: ["ALG.LINEAR_INEQUALITIES", "ALG.COMPOUND_INEQUALITIES"],
         intro: "An inequality describes a range or region. A solution can be any value or point that makes the comparison true.",
         sections: [
           { title: "Solve in one variable", text: String.raw`Use equation steps to isolate the variable. Multiplying or dividing both sides by a negative number reverses the inequality. Strict inequalities $<$ and $>$ exclude the endpoint. If the context counts whole items, check the largest or smallest allowed integer against the original condition.` },
@@ -83,6 +91,7 @@ export const textbook: Unit[] = [
         check: { question: String.raw`Is $(2,3)$ on the solution side of $y>2x-1$?`, solution: String.raw`No. It gives $3>3$, which is false. The strict inequality excludes the boundary.` },
       },
       ...algebraLessons,
+      ...extraAlgebra,
     ],
   },
   { code: "QUADRATICS", domain: "ADVANCED_MATH", title: "Quadratics", chapters: quadraticsChapters },
@@ -90,6 +99,7 @@ export const textbook: Unit[] = [
     code: "ADVANCED_MATH", title: "Advanced Math", chapters: [
       {
         slug: "equivalent-expressions", skill: "Equivalent expressions", title: "Equivalent expressions",
+        videoSkills: ["ALG.EXPRESSIONS", "ALG.EQUIVALENT_EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
         related: ["factoring-quadratics", "completing-the-square"],
         intro: "Equivalent expressions give the same value throughout the original domain. Rewrite an expression to reveal the feature the question asks for.",
         sections: [
@@ -102,6 +112,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-equations-and-systems", skill: "Nonlinear equations in one variable and systems of equations in two variables", title: "Nonlinear equations and systems",
+        videoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
         related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
         intro: "Nonlinear equations can have several solutions or none. In a system, each common solution represents an intersection of the two graphs.",
         sections: [
@@ -114,6 +125,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-functions", skill: "Nonlinear functions", title: "Nonlinear functions",
+        videoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
         related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
         intro: "Nonlinear functions change at different rates. Identify the family, then choose an equation form that makes the requested feature visible.",
         sections: [
@@ -125,12 +137,14 @@ export const textbook: Unit[] = [
         check: { question: String.raw`In $g(t)=120(1.05)^t$, what are the initial amount and percent change per step?`, solution: String.raw`The initial amount is $120$ at $t=0$. The factor $1.05$ represents $5\%$ growth per step.` },
       },
       ...advancedLessons,
+      ...extraAdvanced,
     ],
   },
   {
     code: "PROBLEM_SOLVING_DATA_ANALYSIS", title: "Problem-Solving and Data Analysis", chapters: [
       {
         slug: "ratios-rates-and-units", skill: "Ratios, rates, proportional relationships, and units", title: "Ratios, rates, and units",
+        videoSkills: ["NUM.RATIOS_RATES", "NUM.PROPORTIONS", "NUM.UNITS"],
         intro: "Ratios compare quantities. A rate compares quantities with different units. Write the units beside the numbers so you can see what should cancel.",
         sections: [
           { title: "Find the unit rate", text: String.raw`In a proportional relationship $y=kx$, the factor $k$ stays constant and the graph passes through the origin. Find $k=y/x$ using a nonzero $x$. A fixed starting fee creates a linear relationship that is usually not proportional.` },
@@ -142,6 +156,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "percentages", skill: "Percentages", title: "Percentages",
+        videoSkills: ["NUM.PERCENT", "NUM.FRACTIONS"],
         intro: "Every percent has a base. Identify what counts as 100 percent before you calculate.",
         sections: [
           { title: "Turn a percent into a multiplier", text: String.raw`Convert $p\%$ to $p/100$. A markup of $p\%$ multiplies the original by $1+p/100$. A discount multiplies by $1-p/100$. If you know the new value and need the original, divide by the multiplier.` },
@@ -153,6 +168,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "one-variable-data", skill: "One-variable data: Distributions and measures of center and spread", title: "One-variable data",
+        videoSkills: ["STAT.CENTER", "STAT.VARIABILITY", "STAT.DISTRIBUTIONS"],
         intro: "Center tells you where values cluster. Spread tells you how much they vary. A data display encodes both through value and frequency.",
         sections: [
           { title: "Measure the center", text: "The mean is the sum divided by the number of observations. The median is the middle of the sorted list, or the average of the two middle values if the count is even. The mode is a most frequent value. In a frequency table, count the frequency of each value when calculating the mean or locating the median." },
@@ -164,6 +180,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "two-variable-data", skill: "Two-variable data: Models and scatterplots", title: "Two-variable data and scatterplots",
+        videoSkills: ["STAT.SCATTERPLOTS", "STAT.REGRESSION"],
         intro: "A scatterplot shows pairs of measurements. A model summarizes the pattern and provides predictions, while individual observations can sit above or below the model.",
         sections: [
           { title: "Read the relationship", text: String.raw`Look for the direction, shape, and strength of the pattern. In a fitted line $\hat y=mx+b$, $m$ is the change in the predicted outcome for a one-unit increase in $x$. State the units of both variables. Check whether the intercept has a practical meaning in context.` },
@@ -175,6 +192,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "probability", skill: "Probability and conditional probability", title: "Probability and conditional probability",
+        videoSkills: ["PROB.BASIC", "PROB.COMPOUND", "PROB.INDEPENDENCE"],
         intro: "The denominator is the group of possible outcomes. A condition changes that group, so find it before counting favorable outcomes.",
         sections: [
           { title: "Read the condition", text: String.raw`With equally likely outcomes, divide favorable by possible outcomes. In $P(A\mid B)$, restrict to $B$ first, then count outcomes that also belong to $A$. In a table, the denominator is the total for the row or column that matches the condition.` },
@@ -186,6 +204,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "sample-inference", skill: "Inference from sample statistics and margin of error", title: "Samples, inference, and margin of error",
+        videoSkills: ["STAT.SAMPLING", "STAT.MARGIN_ERROR"],
         intro: "A sample statistic describes the people or items observed. It can estimate a population value when the sample design gives a sound basis for generalizing.",
         sections: [
           { title: "Identify what the sample can represent", text: "Start by naming the population and asking who could have been selected. Random sampling from a well-defined population supports generalization to that population. Convenience samples can miss entire groups, and a large biased sample can still be misleading." },
@@ -197,6 +216,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "study-design", skill: "Evaluating statistical claims: Observational studies and experiments", title: "Observational studies and experiments",
+        videoSkills: ["STAT.STUDY_DESIGN", "STAT.SAMPLING"],
         intro: "Separate two questions about a study. Can it support a causal conclusion? And which people can the result represent? The design determines each answer.",
         sections: [
           { title: "Identify how groups formed", text: "An observational study measures what already happens. Differences between groups can arise from other factors, called confounders. In a randomized experiment, the researcher assigns participants to treatments by chance. Comparing the groups can support a causal claim under the study conditions." },
@@ -207,12 +227,14 @@ export const textbook: Unit[] = [
         check: { question: "A survey finds that students who sleep more earn higher scores. Can it establish that extra sleep caused the gain?", solution: "No. It is an observational association. Study habits or other factors may differ between groups." },
       },
       ...dataLessons,
+      ...extraData,
     ],
   },
   {
     code: "GEOMETRY_TRIGONOMETRY", title: "Geometry and Trigonometry", chapters: [
       {
         slug: "area-and-volume", skill: "Area and volume", title: "Area and volume",
+        videoSkills: ["GEO.AREA", "GEO.SURFACE_AREA", "GEO.VOLUME", "GEO.MODELING"],
         intro: "Area measures two-dimensional space, and volume measures three-dimensional space. The units give you a quick way to check whether you used the right operation.",
         sections: [
           { title: "Find the perpendicular height", text: String.raw`A triangle has area $bh/2$, where $h$ is perpendicular to the selected base. A prism or cylinder has volume $Bh$, where $B$ is base area. A cone or pyramid has volume $Bh/3$. For composite figures, add pieces that do not overlap, or subtract cutouts from the whole.` },
@@ -224,6 +246,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "lines-angles-and-triangles", skill: "Lines, angles, and triangles", title: "Lines, angles, and triangles",
+        videoSkills: ["GEO.ANGLES_LINES", "GEO.TRIANGLES"],
         intro: "Mark equal angles and corresponding sides before writing equations. Many geometry problems turn on one angle relationship or one scale factor.",
         sections: [
           { title: "Use angle relationships", text: String.raw`Vertical angles are equal, and adjacent angles on a straight line add to $180^\circ$. When parallel lines are cut by a transversal, corresponding angles and alternate interior angles are equal. The interior angles of a triangle add to $180^\circ$. An exterior angle equals the sum of the two nonadjacent interior angles.` },
@@ -235,6 +258,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "right-triangles-and-trigonometry", skill: "Right triangles and trigonometry", title: "Right triangles and trigonometry",
+        videoSkills: ["TRIG.RIGHT_TRIANGLE", "GEO.PYTHAGOREAN", "TRIG.SPECIAL_TRIANGLES"],
         intro: "Label the sides relative to the angle in the question. The hypotenuse stays the same, while opposite and adjacent switch if you move to the other acute angle.",
         sections: [
           { title: "Choose the ratio that uses your sides", text: String.raw`Sine is opposite over hypotenuse, cosine is adjacent over hypotenuse, and tangent is opposite over adjacent. The hypotenuse is across from the right angle. If two sides are known, $a^2+b^2=c^2$ can find the third, with $c$ as the hypotenuse.` },
@@ -246,6 +270,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "circles", skill: "Circles", title: "Circles",
+        videoSkills: ["GEO.CIRCLE_EQUATIONS", "GEO.CIRCLES"],
         intro: "A circle consists of points at a fixed distance from its center. That distance is the radius and appears in both geometric formulas and the coordinate equation.",
         sections: [
           { title: "Connect arcs, sectors, and angles", text: String.raw`Circumference is $2\pi r$ and area is $\pi r^2$. For a central angle of $\theta$ degrees, multiply the full circumference or area by $\theta/360$ to get arc length or sector area, respectively. A tangent line is perpendicular to the radius at the point of tangency.` },
@@ -256,8 +281,12 @@ export const textbook: Unit[] = [
         check: { question: String.raw`Find the length of a $60^\circ$ arc in a circle of radius $9$.`, solution: String.raw`The arc is $1/6$ of the circumference, so the length is $(1/6)(18\pi)=3\pi$.` },
       },
       ...geometryLessons,
+      ...extraGeometry,
     ],
   },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: foundationReadings },
+  { code: "PRECALCULUS", title: "Precalculus extensions", chapters: precalcReadings },
+  { code: "CALCULUS", title: "Calculus extensions", chapters: calculusReadings },
 ];
 
 export const textbookChapters = textbook.flatMap(({ code, domain = code, title, chapters }) =>

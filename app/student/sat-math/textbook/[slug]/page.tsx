@@ -4,6 +4,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import MathText from "@/app/components/math-text";
 import { textbookChapters, textbookPath } from "@/data/sat-textbook";
+import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
+import LessonVideos from "../lesson-videos";
 import { requireStudent } from "@/lib/auth";
 import { practicePath } from "../../practice/practice-data";
 import styles from "../textbook.module.css";
@@ -24,7 +26,11 @@ export default async function SatChapterPage({ params }: Props) {
   if (!chapter) notFound();
   const previous = textbookChapters[index - 1];
   const next = textbookChapters[index + 1];
-  const practiceHref = `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}`;
+  const practiceHref = chapter.skill ? `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}` : null;
+  const videos = Array.from(new Map(chapter.videoSkills.map(skill => {
+    const { youtube_link: url, youtube_video_title: title } = videoMap[skill];
+    return [url, { title, url }] as const;
+  })).values());
 
   return <div className={styles.reader}>
     <Link className={styles.back} href={textbookPath}>← Textbook contents</Link>
@@ -32,8 +38,11 @@ export default async function SatChapterPage({ params }: Props) {
       <header className={styles.chapterHeader}>
         <p className={styles.kicker}>{chapter.unit}</p>
         <h1>{chapter.title}</h1>
-        <p className={styles.lead}>{chapter.intro}</p>
-        <Link className={styles.inlineAction} href={practiceHref}>Practice this skill <span aria-hidden="true">→</span></Link>
+        <p className={styles.lead}><MathText>{chapter.intro}</MathText></p>
+        <div className={styles.chapterActions}>
+          <a className={styles.inlineAction} href="#lesson-videos">Watch a lesson <span aria-hidden="true">↓</span></a>
+          {practiceHref && <Link className={styles.inlineAction} href={practiceHref}>Practice this skill <span aria-hidden="true">→</span></Link>}
+        </div>
       </header>
       {chapter.sections.map(({ title, text, figure, table }) => <section key={title} className={styles.explanation}>
         <h2>{title}</h2>
@@ -51,6 +60,7 @@ export default async function SatChapterPage({ params }: Props) {
           </tr>)}</tbody>
         </table>}
       </section>)}
+      <LessonVideos key={chapter.slug} videos={videos} />
       {chapter.related && <nav aria-label="Related chapters" className={styles.unitLinks}>
         {chapter.related.map(slug => {
           const entry = textbookChapters.find(item => item.slug === slug);
@@ -73,10 +83,10 @@ export default async function SatChapterPage({ params }: Props) {
           <details><summary>Show solution</summary><p><MathText>{check.solution}</MathText></p></details>
         </div>)}
       </section>
-      <aside className={styles.practice}>
+      {practiceHref && <aside className={styles.practice}>
         <div><h2>Keep practicing</h2><p>{chapter.skill === "Quadratics" ? "Try questions from the full quadratics collection." : "Build a set from the question bank for this skill."}</p></div>
         <Link href={practiceHref} className={styles.coverAction}>Practice this skill <span aria-hidden="true">→</span></Link>
-      </aside>
+      </aside>}
     </article>
     <nav aria-label="Chapter navigation" className={styles.chapterNav}>
       {previous ? <Link href={`${textbookPath}/${previous.slug}`}><small>← Previous chapter</small>{previous.title}</Link> : <span />}

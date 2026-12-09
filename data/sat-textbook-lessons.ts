@@ -3,6 +3,7 @@ import type { Chapter } from "./sat-textbook";
 export const algebraLessons: Chapter[] = [
   {
     slug: "comparing-linear-models",
+    videoSkills: ["ALG.SYSTEMS_CONTEXT", "FUNC.COMPARE"],
     title: "Comparing rates and break-even points",
     skill: "Systems of two linear equations in two variables",
     intro:
@@ -43,6 +44,7 @@ export const algebraLessons: Chapter[] = [
 export const advancedLessons: Chapter[] = [
   {
     slug: "exponential-growth-and-decay",
+    videoSkills: ["FUNC.EXPONENTIAL_MODELING", "FUNC.EXPONENTIAL"],
     title: "Exponential growth, decay, and time units",
     skill: "Nonlinear functions",
     intro:
@@ -81,6 +83,7 @@ export const advancedLessons: Chapter[] = [
   },
   {
     slug: "rational-and-radical-equations",
+    videoSkills: ["ALG.RATIONAL_EQUATIONS", "ALG.RADICAL_EQUATIONS"],
     title: "Rational equations and extraneous roots",
     skill:
       "Nonlinear equations in one variable and systems of equations in two variables",
@@ -121,6 +124,7 @@ export const advancedLessons: Chapter[] = [
 export const dataLessons: Chapter[] = [
   {
     slug: "two-way-tables",
+    videoSkills: ["STAT.TWO_WAY_TABLES", "PROB.CONDITIONAL"],
     title: "Conditional probability in two-way tables",
     skill: "Probability and conditional probability",
     intro:
@@ -168,6 +172,7 @@ export const dataLessons: Chapter[] = [
   },
   {
     slug: "reading-regression-residuals",
+    videoSkills: ["STAT.REGRESSION"],
     title: "Residuals and model predictions",
     skill: "Two-variable data: Models and scatterplots",
     intro:
@@ -209,6 +214,7 @@ export const dataLessons: Chapter[] = [
 export const geometryLessons: Chapter[] = [
   {
     slug: "similarity-and-scale",
+    videoSkills: ["GEO.SIMILARITY"],
     title: "Similarity, area, and volume scale factors",
     skill: "Lines, angles, and triangles",
     intro:
@@ -247,6 +253,7 @@ export const geometryLessons: Chapter[] = [
   },
   {
     slug: "radians-and-arcs",
+    videoSkills: ["GEO.CIRCLE_MEASURE", "TRIG.RADIANS"],
     title: "Radians, arc length, and sectors",
     skill: "Circles",
     intro:

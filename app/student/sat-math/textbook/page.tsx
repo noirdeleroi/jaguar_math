@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import ChapterContents from "./chapter-contents";
 import { textbook, textbookChapters, textbookPath } from "@/data/sat-textbook";
 import { requireStudent } from "@/lib/auth";
 import styles from "./textbook.module.css";
@@ -12,24 +12,16 @@ export default async function SatTextbookPage() {
     <section className={styles.cover}>
       <p className={styles.kicker}>Learn and practice</p>
       <h1>SAT Math Textbook</h1>
-      <p>Choose a skill, follow a worked example, and try the matching questions from the practice bank.</p>
+      <p>Choose a topic to read a lesson, watch a video, and try a problem. Explore precalculus and calculus in the extension units.</p>
       <a className={styles.coverAction} href="#contents">Browse {textbookChapters.length} chapters <span aria-hidden="true">↓</span></a>
     </section>
     <section className={styles.contents} id="contents" aria-labelledby="contents-title">
       <h2 id="contents-title">Contents</h2>
-      <nav className={styles.unitLinks} aria-label="Jump to a textbook unit">
-        {textbook.map(unit => <a key={unit.code} href={`#${unit.code.toLowerCase()}`}>{unit.title}</a>)}
-      </nav>
-      <div className={styles.units}>
-        {textbook.map(({ code, title, chapters }) => <section key={code} id={code.toLowerCase()} className={styles.unit}>
-          <h3>{title}</h3>
-          <ul>
-            {chapters.map(({ slug, title: chapterTitle }) => <li key={slug}>
-              <Link href={`${textbookPath}/${slug}`} prefetch={false}>{chapterTitle}<span aria-hidden="true">→</span></Link>
-            </li>)}
-          </ul>
-        </section>)}
-      </div>
+      <ChapterContents basePath={textbookPath} units={textbook.map(({ code, title, chapters }) => ({
+        code, title, chapters: chapters.map(({ slug, title, videoSkills }) => ({
+          slug, title, keywords: videoSkills.map(skill => skill.split(".")[1].replaceAll("_", " ")).join(" "),
+        })),
+      }))} />
     </section>
   </>;
 }
