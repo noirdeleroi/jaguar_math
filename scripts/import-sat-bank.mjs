@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { renderToString } from 'katex';
 import { pilot, extras } from '../data/sat-bank-pilot.mjs';
+import { expansionBatches } from '../data/sat-expansion/bank.mjs';
 
-const batchCode = 'sat-math-pilot-20261207';
 const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const taxonomy = readJson('../data/sat_taxonomy.json');
 const skills = new Map(readJson('../data/skills.json').skills.map((skill) => [skill.code, skill]));
@@ -31,7 +31,7 @@ function validateMath(text) {
   }
 }
 
-function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representation, prompt, answer, explanation, choices]], index) {
+function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representation, prompt, answer, explanation, choices]], index, itemCode, authoringDate) {
   const category = allowedCategories.get(domain);
   const skill = skills.get(jaguarSkill);
   if (!category?.labels.has(satSkill) || !skill?.active || skill.sat.domain !== category.name) {
@@ -50,11 +50,11 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
   const contentHash = hash([prompt.trim().replace(/\s+/g, ' '), choices?.slice().sort() ?? null]);
   const item = {
-    itemCode: `JMSAT-20261207-${String(index + 1).padStart(3, '0')}`,
+    itemCode,
     contentHash, origin: 'original_generated', domain, satSkill, difficulty, jaguarSkill, topic, representation,
     prompt, explanation, answer, options, type: options ? 'multiple_choice' : 'numeric',
     provenance: {
-      author: 'Codex', authoringDate: '2026-12-07', language: 'en', assessment: 'SAT Math',
+      author: 'Codex', authoringDate, language: 'en', assessment: 'SAT Math',
       taxonomyVersion: taxonomy.version, sourceKind: 'independently_authored',
       difficultyBasis: 'editorial_estimate', usage: 'practice', calculatorPolicy: 'digital_sat',
       administrationDate: null, verification: 'worked_solution_and_render_validation',
@@ -64,21 +64,45 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 }
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
-const items = rows.map(prepare);
-const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
-if (items.length !== 60 || coverage.size !== 57 || new Set(items.map(({ contentHash }) => contentHash)).size !== items.length) {
-  throw new Error('The pilot must have 60 distinct questions across all 57 skill and difficulty combinations');
-}
-
-console.log(JSON.stringify({ batchCode, questions: items.length, coverage: coverage.size, multipleChoice: items.filter((item) => item.options).length, numeric: items.filter((item) => !item.options).length }));
 const args = process.argv.slice(2);
-if (args.length === 0) process.exit(0);
-if (args.length !== 1 || args[0] !== '--apply') throw new Error('Use --apply to write the validated pilot to the configured Supabase project');
+if (args.some(arg => !['--apply', '--expansion'].includes(arg))) throw new Error('Supported options: --expansion, --apply');
+const pilotBatch = {
+  batchCode: 'sat-math-pilot-20261207',
+  items: rows.map((row, i) => prepare(row, i, `JMSAT-20261207-${String(i + 1).padStart(3, '0')}`, '2026-12-07')),
+  quadratics: [],
+};
+const batches = args.includes('--expansion') ? expansionBatches().map(({ batchCode, entries }) => ({
+  batchCode,
+  items: entries.map(({ row, itemCode }, i) => prepare(row, i, itemCode, '2026-12-09')),
+  quadratics: entries.filter(entry => entry.collection === 'Quadratics').map(entry => entry.itemCode),
+})) : [pilotBatch];
+
+const items = batches.flatMap(batch => batch.items);
+const all = args.includes('--expansion') ? [...pilotBatch.items, ...items] : items;
+const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
+if (coverage.size !== 57 || new Set(all.map(item => item.contentHash)).size !== all.length ||
+    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== 60)) {
+  throw new Error('Expected distinct items, 60 per batch, covering all 57 skill/difficulty combinations');
+}
+console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length, quadratics: batches.reduce((sum, batch) => sum + batch.quadratics.length, 0) }));
+if (!args.includes('--apply')) process.exit(0);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
 if (!url || !key) throw new Error('Run with --env-file=.env.local or provide the configured Supabase environment');
 const client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-const { data, error } = await client.rpc('import_sat_bank_batch', { p_batch_code: batchCode, p_items: items });
-if (error) throw new Error(error.message);
-console.log(JSON.stringify({ inserted: data, unchanged: items.length - data }));
+for (const { batchCode, items, quadratics } of batches) {
+  const { data, error } = await client.rpc('import_sat_bank_batch', { p_batch_code: batchCode, p_items: items });
+  if (error) throw new Error(`${batchCode}: ${error.message}`);
+  if (quadratics.length) {
+    // Re-running a partial import finishes tagging its items and preserves existing collection memberships.
+    const bank = () => client.from('sat_bank_items');
+    const { error: tagError } = await bank().update({ practice_collections: ['Quadratics'] })
+      .eq('batch_code', batchCode).in('item_code', quadratics).eq('practice_collections', '{}');
+    if (tagError) throw new Error(tagError.message);
+    const { count, error: countError } = await bank().select('item_code', { count: 'exact', head: true })
+      .eq('batch_code', batchCode).in('item_code', quadratics).contains('practice_collections', ['Quadratics']);
+    if (countError || count !== quadratics.length) throw new Error(countError?.message ?? `Incomplete collection: ${batchCode}`);
+  }
+  console.log(JSON.stringify({ batchCode, inserted: data, unchanged: items.length - data }));
+}

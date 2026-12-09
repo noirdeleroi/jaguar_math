@@ -15,6 +15,17 @@ The first command validates taxonomy, the Jaguar crosswalk, answer shape, mathem
 
 The seed contains 15 multiple-choice and 45 exact-decimal numeric items. It uses the existing assignment renderer and grading contract. Items needing external diagrams, fractions as direct numeric inputs, or multiple keyed numeric responses need additional rendering or grading support before import.
 
+## Expanded practice bank
+
+The December 9 expansion adds 1,140 original practice questions. Each of the 19 SAT topics gains six problem families, with ten versions per family and two families per difficulty level. The five existing quadratics questions and 120 tagged expansion questions form a 125-question collection within the 1,200-question bank.
+
+```powershell
+node scripts/import-sat-bank.mjs --expansion
+node --env-file=.env.local scripts/import-sat-bank.mjs --expansion --apply
+```
+
+The importer validates all topics before writing. Each topic imports as one atomic batch of 60, and rerunning the command resumes an interrupted import using the same item codes. New practice sessions draw from the expanded bank. A session already in progress keeps its saved question list.
+
 ## Continue the collection
 
 The teacher library links to the official Educator Question Bank. Official imports require permission evidence and a source URL in the batch payload, plus a verified administration date for released exam items. Record overlap with active practice tests and set their state to `reserved` so teachers cannot add them from the drill library. College Board describes the applicable use restrictions in its [school agreement](https://satsuite.collegeboard.org/k12-educators/educator-experience/student-data-privacy-agreement) and [copyright guidance](https://privacy.collegeboard.org/copyright-trademark/request-instructions).
