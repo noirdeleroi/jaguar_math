@@ -7,16 +7,19 @@ import { checkPracticeAnswer, startPractice, submitPractice } from "./actions";
 import type { PracticeQuestion, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
 
-export function PracticeSelector({ topics, initialTopic }: { topics: PracticeTopic[]; initialTopic?: PracticeTopic }) {
+export function PracticeSelector({ topics, initialTopic, focused = false }: { topics: PracticeTopic[]; initialTopic?: PracticeTopic; focused?: boolean }) {
   const [domain, setDomain] = useState(initialTopic?.domain ?? "");
   const [skill, setSkill] = useState(initialTopic?.skill ?? "");
   const [state, action, pending] = useActionState(startPractice, null);
-  const domainTopics = topics.filter((topic) => topic.domain === domain);
-  const available = (domain ? domainTopics : topics)
-    .filter((topic) => !skill || topic.skill === skill)
+  const domainTopics = domain ? topics.filter((topic) => topic.domain === domain) : topics;
+  const available = domainTopics
+    .filter((topic) => skill ? topic.skill === skill : !topic.is_collection)
     .reduce((sum, topic) => sum + topic.available, 0);
   return <form action={action} className={styles.selector}>
-    <div className={styles.fields}>
+    {focused ? <>
+      <input type="hidden" name="domain" value={domain} />
+      <input type="hidden" name="skill" value={skill} />
+    </> : <div className={styles.fields}>
       <div className={styles.field}>
         <label htmlFor="practice-domain">SAT Math area</label>
         <select id="practice-domain" name="domain" value={domain} onChange={(event) => { setDomain(event.target.value); setSkill(""); }}>
@@ -27,15 +30,19 @@ export function PracticeSelector({ topics, initialTopic }: { topics: PracticeTop
       </div>
       <div className={styles.field}>
         <label htmlFor="practice-skill">Topic</label>
-        <select id="practice-skill" name="skill" value={skill} onChange={(event) => setSkill(event.target.value)}>
+        <select id="practice-skill" name="skill" value={skill} onChange={(event) => {
+          const selected = domainTopics.find((topic) => topic.skill === event.target.value);
+          if (selected) setDomain(selected.domain);
+          setSkill(event.target.value);
+        }}>
           <option value="">{domain ? "All topics in this area" : "All topics"}</option>
-          {domainTopics.map((topic) => <option key={topic.skill} value={topic.skill}>{topic.skill}</option>)}
+          {domainTopics.map((topic) => <option key={topic.skill} value={topic.skill}>{topic.skill} ({topic.available})</option>)}
         </select>
       </div>
-    </div>
+    </div>}
     <div className={styles.controls}>
       <p aria-live="polite">{available ? `${available} ${available === 1 ? "question" : "questions"} available` : "No questions available for this selection."}</p>
-      <button type="submit" className="teacher-button" disabled={pending || !available}>{pending ? "Finding questions…" : "Start practice"}</button>
+      <button type="submit" className="teacher-button" disabled={pending || !available}>{pending ? "Finding questions…" : focused ? "Start quadratics practice" : "Start practice"}</button>
     </div>
     {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
   </form>;

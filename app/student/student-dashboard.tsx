@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import styles from "./student-dashboard.module.css";
+import { quadraticsPath } from "./sat-math/practice/practice-data";
 import LogoutButton from "./logout-button";
 import NotificationCenter from "./notification-center";
 import type { DashboardAssignment } from "@/lib/student-assignments";
@@ -38,6 +39,7 @@ export function AssignmentCard({ assignment }: { assignment: DashboardAssignment
 
 const studyTools = [
   { href: "/student/sat-math/practice", label: "SAT practice", detail: "Work through questions", icon: "∑" },
+  { href: quadraticsPath, label: "Quadratics practice", detail: "Factoring, roots and parabolas", icon: "x²" },
   { href: "/student/sat-math/textbook", label: "SAT textbook", detail: "Read worked examples", icon: "▤" },
   { href: "/student/videos", label: "Video lessons", detail: "Watch lessons by topic", icon: "▶" },
   { href: "/student/sat-math", label: "SAT guide", detail: "Get to know the test", icon: "?" },

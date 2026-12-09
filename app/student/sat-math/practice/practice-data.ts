@@ -1,4 +1,5 @@
 export const practicePath = "/student/sat-math/practice";
+export const quadraticsPath = `${practicePath}?topic=quadratics`;
 
 export type PracticeView = "question" | "feedback" | "results";
 
@@ -10,7 +11,7 @@ export function isPracticeId(value: string) {
   return /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value);
 }
 
-export type PracticeTopic = { domain: string; skill: string; available: number };
+export type PracticeTopic = { domain: string; skill: string; available: number; is_collection: boolean };
 
 export type PracticeQuestion = {
   id: string;

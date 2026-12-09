@@ -7,7 +7,7 @@ import { textbookChapters, textbookPath } from "@/data/sat-textbook";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "../../logout-button";
-import { isPracticeId, practicePath, practiceRunHref, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
+import { isPracticeId, practicePath, practiceRunHref, quadraticsPath, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
 import { PracticeQuiz, PracticeSelector } from "./practice-forms";
 import PracticeRunView from "./practice-run-view";
 import styles from "./practice.module.css";
@@ -24,9 +24,9 @@ function PracticePageFrame({ children }: { children: ReactNode }) {
   </div></main>;
 }
 
-export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ run?: string; view?: string; set?: string; chapter?: string }> }) {
+export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ run?: string; view?: string; set?: string; chapter?: string; topic?: string }> }) {
   await requireStudent();
-  const { run, view, set, chapter } = await searchParams;
+  const { run, view, set, chapter, topic } = await searchParams;
   const db = await createClient();
   if (typeof run === "string" && isPracticeId(run)) {
     const selectedView: PracticeView = view === "feedback" || view === "results" ? view : "question";
@@ -43,7 +43,7 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
   const active = typeof set === "string" && isPracticeId(set);
   const response = active
     ? await db.rpc("get_my_sat_practice", { p_set_id: set })
-    : await db.rpc("sat_practice_topics").order("skill");
+    : await db.rpc("sat_practice_topic_options").order("skill");
   const practice = active ? response.data as PracticeSet | null : null;
   const results = new Map(practice?.results?.map((result) => [result.id, result]));
   const score = practice?.results?.filter((result) => result.isCorrect).length ?? 0;
@@ -53,12 +53,15 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
     : textbookChapters.find(({ slug }) => slug === chapter);
   const initialTopic = topics.find(({ domain, skill }) => domain === selectedChapter?.domain && skill === selectedChapter?.skill);
   const title = practice?.skill ?? satTaxonomy.domains.find(({ code }) => code === practice?.domain)?.name ?? "Mixed practice";
+  const quadratics = topics.find((option) => option.is_collection && option.skill === "Quadratics");
+  const focused = !active && topic === "quadratics";
 
   return <PracticePageFrame>
     <section className={styles.heading}>
       <p className="eyebrow">SAT Math practice</p>
-      <h1>{practice ? title : "Practice SAT Math"}</h1>
-      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : "Choose a topic, answer one question at a time, and get feedback on each answer."}</p>
+      <h1>{practice ? title : focused ? "Quadratics practice" : "Practice SAT Math"}</h1>
+      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : focused ? "Practice factoring, solving for roots, and interpreting parabolas." : "Choose a topic, answer one question at a time, and get feedback on each answer."}</p>
+      {!active && (focused ? <Link href={practicePath}>Browse all practice topics</Link> : quadratics && <Link href={quadraticsPath}>Quadratics practice</Link>)}
       {practice && <Link href={practicePath}>{practice.results ? "Build another set" : "Back to the selector"}</Link>}
       {selectedChapter && <p><Link href={`${textbookPath}/${selectedChapter.slug}`}>Read the chapter on {selectedChapter.title.toLowerCase()}</Link></p>}
       {selectedChapter && !active && !initialTopic && !response.error && <p>No practice questions are currently available for this chapter. You can choose another topic below.</p>}
@@ -76,6 +79,8 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
           earnedPoints={result?.isCorrect ? 1 : 0} points={1} showPoints={false} />;
       })}
       <Link className="teacher-button" href={practicePath}>Build another set</Link>
-    </section> : practice ? <PracticeQuiz key={practice.id} setId={practice.id} questions={practice.questions} /> : <PracticeSelector key={initialTopic?.skill ?? "mixed"} topics={topics} initialTopic={initialTopic} />}
+    </section> : practice ? <PracticeQuiz key={practice.id} setId={practice.id} questions={practice.questions} />
+      : focused && !quadratics ? <section className={styles.selector}>No quadratics questions are available yet.</section>
+      : <PracticeSelector key={focused ? "quadratics" : initialTopic?.skill ?? "mixed"} topics={topics} initialTopic={focused ? quadratics : initialTopic} focused={focused} />}
   </PracticePageFrame>;
 }
