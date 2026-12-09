@@ -24,7 +24,7 @@ node scripts/import-sat-bank.mjs --expansion
 node --env-file=.env.local scripts/import-sat-bank.mjs --expansion --apply
 ```
 
-The importer validates all topics before writing. Each topic imports as one atomic batch of 60, and rerunning the command resumes an interrupted import using the same item codes. New practice sessions draw from the expanded bank. A session already in progress keeps its saved question list.
+The importer validates all topics before writing. Each topic imports as one atomic batch of 60, and rerunning the command resumes an interrupted import using the same item codes. New practice sessions draw from the expanded bank. Opening an unfinished session or checking an answer appends newly published matching questions after the saved list. The current question stays in place, and earlier answers keep their scores. Completed sessions retain their original results.
 
 ## Continue the collection
 
