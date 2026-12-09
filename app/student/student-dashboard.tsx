@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import styles from "./student-dashboard.module.css";
 import LogoutButton from "./logout-button";
 import NotificationCenter from "./notification-center";
 import type { DashboardAssignment } from "@/lib/student-assignments";
@@ -8,9 +9,8 @@ import type { StudentNotification } from "@/lib/student-notifications";
 import type { StudentCurrentTopic } from "@/lib/student-current-topic";
 
 type SatSummary = { readiness: number; assessedSkills: number; totalSkills: number };
-type Props = { studentId: string; nickname: string; email: string | null; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
+type Props = { studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
 
-const greeting = () => { const hour = new Date().getHours(); return hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"; };
 const scorePercent = (assignment: DashboardAssignment) => assignment.maxScore && assignment.maxScore > 0 && assignment.score !== null ? Math.round((assignment.score / assignment.maxScore) * 100) : null;
 
 function DueLabel({ assignment, compact = false }: { assignment: DashboardAssignment; compact?: boolean }) {
@@ -36,86 +36,112 @@ export function AssignmentCard({ assignment }: { assignment: DashboardAssignment
   return <article className={`dashboard-assignment-card assignment-kind-${assignment.kind}`}><div className="dashboard-card-main"><div className="dashboard-card-top"><span className={`assignment-kind-badge kind-${assignment.kind}`}>{assignment.kind === "homework" ? "Learning · Homework" : assignment.kind === "quiz" ? "Check · Quiz" : assignment.kind === "paper" ? "Answer sheet · Paper" : "Secure · Test"}</span><span className={`dashboard-status status-${assignment.status.toLowerCase().replaceAll(" ", "-")}`}>{assignment.status}</span><DueLabel assignment={assignment} compact /></div><h3>{assignment.title}</h3><p className="dashboard-class-label">{assignment.classNames.join(" · ") || "Your class"}</p>{assignment.description && <p className="dashboard-description">{assignment.description}</p>}{assignment.questionCount > 0 && <p className="dashboard-question-count">{assignment.questionCount} {assignment.questionCount === 1 ? "question" : "questions"}</p>}<Progress assignment={assignment} />{!assignment.completed && assignment.completedAttemptCount > 0 && <p className="dashboard-attempt-note">{assignment.completedAttemptCount} completed {assignment.completedAttemptCount === 1 ? "practice" : "practice attempts"} saved separately</p>}{assignment.completed && <p className="dashboard-result">{assignment.showScore && score !== null ? <><strong>{score}%</strong><span>{assignment.score} / {assignment.maxScore} points</span></> : <span>{assignment.kind === "homework" ? "Practice complete · review skills" : "Submitted"}</span>}</p>}</div><AssignmentAction assignment={assignment} /></article>;
 }
 
-function DashboardReadiness({ summary }: { summary: SatSummary }) {
-  const readiness = Math.round(summary.readiness);
+const studyTools = [
+  { href: "/student/sat-math/practice", label: "SAT practice", detail: "Work through questions", icon: "∑" },
+  { href: "/student/sat-math/textbook", label: "SAT textbook", detail: "Read worked examples", icon: "▤" },
+  { href: "/student/videos", label: "Video lessons", detail: "Watch lessons by topic", icon: "▶" },
+  { href: "/student/sat-math", label: "SAT guide", detail: "Get to know the test", icon: "?" },
+];
+
+function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
   return (
-    <Link className="dashboard-readiness" href="/student/progress" aria-label={`View SAT Math progress: ${readiness}% ready`}>
-      <span>Your readiness</span>
-      <strong>{readiness}%</strong>
-      <i aria-hidden="true"><em style={{ width: `${Math.max(0, Math.min(100, summary.readiness))}%` }} /></i>
-      <small>{summary.assessedSkills} of {summary.totalSkills} skills assessed</small>
-      <b>View progress <span aria-hidden="true">→</span></b>
+    <Link href={href} className={styles.tool}>
+      <span aria-hidden="true" className={styles.icon}>{icon}</span>
+      <span><strong>{label}</strong><small>{detail}</small></span>
+      <span aria-hidden="true" className={styles.arrow}>→</span>
     </Link>
   );
 }
 
-function ActiveAssignments({ assignments }: { assignments: DashboardAssignment[] }) {
+export default function StudentDashboard({
+  studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
+}: Props) {
+  // Assignments arrive in priority order, including overdue work that can still be continued.
+  const next = assignments.find((assignment) => assignment.actionable);
+  const filters = [
+    { key: "todo", label: "To do", count: assignments.filter((a) => a.actionable && a.action === "start").length },
+    { key: "in-progress", label: "In progress", count: assignments.filter((a) => a.actionable && a.action === "continue").length },
+    { key: "completed", label: "Completed", count: assignments.filter((a) => a.completed).length },
+  ];
+
   return (
-    <section className="dashboard-active-assignments" aria-labelledby="active-assignments-title">
-      <header>
-        <div>
-          <p className="eyebrow">Needs attention</p>
-          <h2 id="active-assignments-title">{assignments.length === 1 ? "Active assessment" : `${assignments.length} active assessments`}</h2>
+    <main className={styles.page}>
+      <div className={styles.container}>
+        <header className={styles.header}>
+          <div className="auth-brand"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</div>
+          <div className={styles.account}>
+            <NotificationCenter initialNotifications={notifications} initialUnreadCount={unreadNotificationCount} studentId={studentId} />
+            <LogoutButton />
+          </div>
+        </header>
+
+        <div className={styles.intro}>
+          <h1>Hi, {nickname}.</h1>
+          {classes.length > 0 && <p>{classes.join(" · ")}</p>}
         </div>
-        <Link className="dashboard-active-all" href="/student/assessments?filter=todo">View all <span aria-hidden="true">→</span></Link>
-      </header>
-      <div className="dashboard-active-assignment-list">
-        {assignments.map((assignment) => (
-          <article className="dashboard-active-assignment-card" key={assignment.id}>
-            <div className="dashboard-card-main">
-              <div className="dashboard-card-top">
-                <span className={`dashboard-status status-${assignment.status.toLowerCase().replaceAll(" ", "-")}`}>{assignment.status}</span>
-                <DueLabel assignment={assignment} compact />
-              </div>
-              <h3>{assignment.title}</h3>
-              <p className="dashboard-class-label">{assignment.classNames.join(" · ") || "Your class"}</p>
-              <Progress assignment={assignment} />
+
+        <div className={styles.work}>
+          <section className={styles.feature} aria-labelledby="next-heading">
+            <div className={styles.diagram} aria-hidden="true" />
+            <div className={styles.featureBody}>
+              <p className={styles.label}>Up next</p>
+              <h2 id="next-heading">{next?.title ?? "You’re all caught up."}</h2>
+              {next ? (
+                <div className={styles.meta}>
+                  {next.dueAt && <DueLabel assignment={next} compact />}
+                  {next.action === "continue" && next.questionCount > 0 && <span>{next.answeredCount} of {next.questionCount} answered</span>}
+                </div>
+              ) : <p>{classes.length || assignments.length ? "No assignments need your attention." : "Your assignments will appear here when you join a class."}</p>}
+              <Link className={styles.primary} href={next ? `/student/assignments/${next.id}` : "/student/sat-math/practice"}>
+                {next ? (next.action === "continue" ? "Continue assignment" : "Open assignment") : "Practice SAT Math"}
+                <span aria-hidden="true">→</span>
+              </Link>
             </div>
-            <AssignmentAction assignment={assignment} />
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
+          </section>
 
-function SatPreparation() {
-  return (
-    <section className="dashboard-sat-guide" aria-labelledby="sat-guide-title">
-      <header>
-        <div>
-          <p className="eyebrow">SAT preparation</p>
-          <h2 id="sat-guide-title">How to prepare for the SAT?</h2>
-          <p>Choose a resource and take the next small step.</p>
+          <section className={styles.assessments} aria-labelledby="assessments-heading">
+            <div className={styles.sectionTop}>
+              <h2 id="assessments-heading">Assessments</h2>
+              <Link href="/student/assessments?filter=all" aria-label="View all assessments">View all <span aria-hidden="true">→</span></Link>
+            </div>
+            <nav aria-label="Assessments by status">
+              {filters.map(({ key, label, count }) => (
+                <Link key={key} href={`/student/assessments?filter=${key}`}>
+                  <span>{label}</span><strong>{count}</strong><span aria-hidden="true" className={styles.arrow}>→</span>
+                </Link>
+              ))}
+            </nav>
+          </section>
         </div>
-      </header>
-      <div className="dashboard-sat-options">
-        <Link href="/student/sat-math/textbook">
-          <span className="dashboard-option-icon" aria-hidden="true">▤</span>
-          <span><strong>Read the SAT Math textbook</strong><small>Learn each skill through worked examples and quick checks.</small></span>
-          <b aria-hidden="true">→</b>
-        </Link>
-        <Link href="/student/sat-math/practice">
-          <span className="dashboard-option-icon" aria-hidden="true">∑</span>
-          <span><strong>Practice SAT Math</strong><small>Choose a topic and work through a set of questions.</small></span>
-          <b aria-hidden="true">→</b>
-        </Link>
-        <Link href="/student/sat-math">
-          <span className="dashboard-option-icon" aria-hidden="true">01</span>
-          <span><strong>Learn about the SAT</strong><small>Understand the test and the math skills it covers.</small></span>
-          <b aria-hidden="true">→</b>
-        </Link>
-        <Link href="/student/videos">
-          <span className="dashboard-option-icon dashboard-option-video" aria-hidden="true">▶</span>
-          <span><strong>Watch videos to become better at SAT</strong><small>Study 125 YouTube lessons organized by topic.</small></span>
-          <b aria-hidden="true">→</b>
-        </Link>
-      </div>
-    </section>
-  );
-}
 
-export default function StudentDashboard({ studentId, nickname, email, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic }: Props) {
-  const actionable = assignments.filter((assignment) => assignment.actionable); const toDo = actionable.filter((assignment) => assignment.action === "start"); const inProgress = actionable.filter((assignment) => assignment.action === "continue"); const completed = assignments.filter((assignment) => assignment.completed);
-  return <main className="student-page"><div className="student-container student-dashboard-container"><header className="student-header"><div className="auth-brand"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</div><nav className="student-header-actions" aria-label="Student menu"><Link href="/student/assessments">Assessments</Link><Link href="/student/records">Class record</Link><Link href="/student/progress">Progress</Link><Link href="/student/sat-math">SAT info</Link><Link className="student-nav-video" href="/student/videos"><span aria-hidden="true">▶</span> Study YouTube Videos</Link><NotificationCenter initialNotifications={notifications} initialUnreadCount={unreadNotificationCount} studentId={studentId} /><LogoutButton /></nav></header><section className="dashboard-welcome"><div className="dashboard-welcome-copy"><p className="eyebrow">Student space</p><h1 suppressHydrationWarning>{greeting()}, {nickname}.</h1>{classes.length ? <p>{classes.join(" · ")}</p> : <p>{email || "Your Jaguar Math workspace"}</p>}</div><DashboardReadiness summary={satSummary} /></section>{currentTopic ? <section className="dashboard-current-week" aria-label={`Current topic ${currentTopic.topic}`}><div><span>Current topic</span><strong>{currentTopic.label}</strong><small>{currentTopic.className}</small></div><div className="dashboard-current-topic-main"><span>Grade {currentTopic.gradeLevel}</span><h2>{currentTopic.topic}</h2>{currentTopic.focus ? <small>{currentTopic.focus}</small> : null}<Link className="dashboard-current-week-link" href="/student/records">View your class record <b aria-hidden="true">→</b></Link></div><div className={`dashboard-topic-result result-${currentTopic.gradingMode}`}>{currentTopic.gradingMode === "classwork" ? <><span>Classwork grade</span><strong>{currentTopic.classworkGrade}%</strong></> : <><span>Your topic result</span><strong>★ {currentTopic.stars}</strong><small>💀 {currentTopic.skulls} {currentTopic.skulls === 1 ? "skull" : "skulls"}</small></>}</div></section> : null}{actionable.length ? <ActiveAssignments assignments={actionable} /> : <section className="dashboard-caught-up"><p className="eyebrow">Your workspace</p><h2>You&apos;re all caught up.</h2><p>{assignments.length ? "Completed work is available on your Assessments page." : classes.length ? "Your teachers have not published any assignments yet." : "You are not enrolled in a class yet."}</p></section>}<nav className="dashboard-summary" aria-label="Assessment summary"><Link className="dashboard-summary-card" href="/student/assessments?filter=todo"><span>To do</span><strong>{toDo.length}</strong></Link><Link className="dashboard-summary-card" href="/student/assessments?filter=in-progress"><span>In progress</span><strong>{inProgress.length}</strong></Link><Link className="dashboard-summary-card" href="/student/assessments?filter=completed"><span>Completed</span><strong>{completed.length}</strong></Link></nav><SatPreparation /></div></main>;
+        <div className={styles.tools}>
+          <nav aria-labelledby="class-heading">
+            <h2 id="class-heading">My learning</h2>
+            <div className={styles.links}>
+              <div className={styles.record}>
+                <ToolLink href="/student/records" label="Class record" icon="★" detail={currentTopic ? `Current topic · ${currentTopic.topic}` : "Class topics and grades"} />
+                {currentTopic && (
+                  <details className={styles.topic}>
+                    <summary>Topic details</summary>
+                    <div>
+                      <strong>{currentTopic.className} · {currentTopic.label}</strong>
+                      {currentTopic.focus && <p>{currentTopic.focus}</p>}
+                      <p>{currentTopic.gradingMode === "classwork"
+                        ? `Classwork grade · ${currentTopic.classworkGrade}%`
+                        : `${currentTopic.stars} ${currentTopic.stars === 1 ? "star" : "stars"} · ${currentTopic.skulls} ${currentTopic.skulls === 1 ? "skull" : "skulls"}`}</p>
+                    </div>
+                  </details>
+                )}
+              </div>
+              <ToolLink href="/student/progress" label="SAT progress" icon="%" detail={satSummary.assessedSkills ? `${Math.round(satSummary.readiness)}% readiness · ${satSummary.assessedSkills} of ${satSummary.totalSkills} skills assessed` : "Track your readiness"} />
+            </div>
+          </nav>
+          <nav aria-labelledby="study-heading">
+            <h2 id="study-heading">Study tools</h2>
+            <div className={styles.studyLinks}>{studyTools.map((tool) => <ToolLink key={tool.href} {...tool} />)}</div>
+          </nav>
+        </div>
+      </div>
+    </main>
+  );
 }
