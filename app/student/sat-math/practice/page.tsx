@@ -1,18 +1,45 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import type { ReactNode } from "react";
 import QuestionReview from "@/app/components/question-review";
 import satTaxonomy from "@/data/sat_taxonomy.json";
 import { textbookChapters, textbookPath } from "@/data/sat-textbook";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "../../logout-button";
-import { isPracticeId, practicePath, type PracticeSet, type PracticeTopic } from "./practice-data";
+import { isPracticeId, practicePath, practiceRunHref, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
 import { PracticeQuiz, PracticeSelector } from "./practice-forms";
+import PracticeRunView from "./practice-run-view";
 import styles from "./practice.module.css";
 
-export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ set?: string; chapter?: string }> }) {
+function PracticePageFrame({ children }: { children: ReactNode }) {
+  return <main className="student-page"><div className={`student-container ${styles.container}`}>
+    <header className="student-header">
+      <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
+      <nav className="student-header-actions" aria-label="Student navigation">
+        <Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
+      </nav>
+    </header>
+    {children}
+  </div></main>;
+}
+
+export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ run?: string; view?: string; set?: string; chapter?: string }> }) {
   await requireStudent();
-  const { set, chapter } = await searchParams;
+  const { run, view, set, chapter } = await searchParams;
   const db = await createClient();
+  if (typeof run === "string" && isPracticeId(run)) {
+    const selectedView: PracticeView = view === "feedback" || view === "results" ? view : "question";
+    const { data, error } = await db.rpc("get_my_sat_practice_run", { p_run_id: run, p_view: selectedView });
+    if (error || !data) return <PracticePageFrame><section className={styles.heading}>
+      <h1>Practice session unavailable</h1><Link href={practicePath}>Return to practice</Link>
+    </section></PracticePageFrame>;
+    const progress = data as PracticeRun;
+    if (selectedView === "feedback" && progress.answered === 0) redirect(practiceRunHref(run));
+    if (selectedView === "question" && progress.answered === progress.total) redirect(practiceRunHref(run, "results"));
+    return <PracticePageFrame><PracticeRunView run={progress} view={selectedView} /></PracticePageFrame>;
+  }
+
   const active = typeof set === "string" && isPracticeId(set);
   const response = active
     ? await db.rpc("get_my_sat_practice", { p_set_id: set })
@@ -27,18 +54,11 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
   const initialTopic = topics.find(({ domain, skill }) => domain === selectedChapter?.domain && skill === selectedChapter?.skill);
   const title = practice?.skill ?? satTaxonomy.domains.find(({ code }) => code === practice?.domain)?.name ?? "Mixed practice";
 
-  return <main className="student-page"><div className={`student-container ${styles.container}`}>
-    <header className="student-header">
-      <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
-      <nav className="student-header-actions" aria-label="Student navigation">
-        <Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
-      </nav>
-    </header>
-
+  return <PracticePageFrame>
     <section className={styles.heading}>
       <p className="eyebrow">SAT Math practice</p>
-      <h1>{practice ? title : "Build a practice set"}</h1>
-      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : "Pick an area or a topic and practice at your own pace."}</p>
+      <h1>{practice ? title : "Practice SAT Math"}</h1>
+      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : "Choose a topic, answer one question at a time, and get feedback on each answer."}</p>
       {practice && <Link href={practicePath}>{practice.results ? "Build another set" : "Back to the selector"}</Link>}
       {selectedChapter && <p><Link href={`${textbookPath}/${selectedChapter.slug}`}>Read the chapter on {selectedChapter.title.toLowerCase()}</Link></p>}
       {selectedChapter && !active && !initialTopic && !response.error && <p>No practice questions are currently available for this chapter. You can choose another topic below.</p>}
@@ -57,5 +77,5 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
       })}
       <Link className="teacher-button" href={practicePath}>Build another set</Link>
     </section> : practice ? <PracticeQuiz key={practice.id} setId={practice.id} questions={practice.questions} /> : <PracticeSelector key={initialTopic?.skill ?? "mixed"} topics={topics} initialTopic={initialTopic} />}
-  </div></main>;
+  </PracticePageFrame>;
 }

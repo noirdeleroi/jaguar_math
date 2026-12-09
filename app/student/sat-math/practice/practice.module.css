@@ -38,7 +38,7 @@
 
 .fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 115px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
   gap: 14px;
 }
 
@@ -85,6 +85,56 @@
 .quiz {
   display: grid;
   gap: 16px;
+}
+
+.checkButton {
+  justify-self: start;
+}
+
+.runHeading {
+  margin-top: clamp(26px, 5vw, 46px);
+}
+
+.runHeading h1 {
+  font-size: clamp(30px, 5.5vw, 54px);
+}
+
+.runProgress,
+.runActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-top: 16px;
+}
+
+.runProgress {
+  color: #48635b;
+  font-weight: 700;
+}
+
+.runProgress progress {
+  width: min(11rem, 100%);
+  accent-color: var(--green);
+}
+
+.runActions a:not(.textLink) {
+  text-decoration: none;
+}
+
+.feedback {
+  display: grid;
+  gap: 14px;
+}
+
+.feedback > a {
+  margin-top: 0;
+}
+
+.complete {
+  margin: 0 0 12px;
+  color: var(--green);
+  font-weight: 700;
 }
 
 .question {

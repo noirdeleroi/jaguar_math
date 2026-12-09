@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isPracticeId, practicePath } from "./practice-data";
+import { isPracticeId, practicePath, practiceRunHref } from "./practice-data";
 
 type State = { error: string } | null;
 
@@ -12,16 +12,36 @@ export async function startPractice(_: State, form: FormData): Promise<State> {
   await requireStudent();
   const domain = form.get("domain");
   const skill = form.get("skill");
-  const count = Number(form.get("count"));
-  if (typeof domain !== "string" || typeof skill !== "string" || (skill && !domain) || !Number.isInteger(count) || count < 1 || count > 15) {
-    return { error: "Choose a topic and a valid set size." };
+  if (typeof domain !== "string" || typeof skill !== "string" || (skill && !domain)) {
+    return { error: "Choose a valid practice topic." };
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("start_sat_practice", { p_domain: domain || null, p_skill: skill || null, p_count: count });
+  const { data, error } = await supabase.rpc("start_sat_practice_run", { p_domain: domain || null, p_skill: skill || null });
   if (error) return { error: "Practice could not start. Please try again." };
   if (!data) return { error: "This topic has no available questions. Choose another topic." };
-  redirect(`${practicePath}?set=${data}`);
+  redirect(practiceRunHref(data));
+}
+
+export async function checkPracticeAnswer(_: State, form: FormData): Promise<State> {
+  await requireStudent();
+  const runId = form.get("run");
+  const questionId = form.get("question");
+  const answer = form.get("answer");
+  if (typeof runId !== "string" || !isPracticeId(runId) || typeof questionId !== "string" || !isPracticeId(questionId)) {
+    return { error: "This practice question is unavailable." };
+  }
+  if (typeof answer !== "string" || answer.length > 100 || !answer.trim()) {
+    return { error: "Enter an answer before checking it." };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("answer_sat_practice_question", {
+    p_run_id: runId, p_question_id: questionId, p_answer: answer.trim(),
+  });
+  if (error || !data) return { error: "Your answer could not be checked. Refresh if you already answered this question." };
+  revalidatePath(practicePath);
+  redirect(practiceRunHref(runId, "feedback"));
 }
 
 export async function submitPractice(_: State, form: FormData): Promise<State> {
