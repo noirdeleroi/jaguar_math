@@ -50,11 +50,12 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
   const topics = !active ? (response.data ?? []) as PracticeTopic[] : [];
   const selectedChapter = practice
     ? textbookChapters.find(({ domain, skill }) => domain === practice.domain && skill === practice.skill)
-    : textbookChapters.find(({ slug }) => slug === chapter);
+    : textbookChapters.find(({ slug }) => slug === chapter)
+      ?? (topic === "quadratics" ? textbookChapters.find(entry => entry.skill === "Quadratics") : undefined);
   const initialTopic = topics.find(({ domain, skill }) => domain === selectedChapter?.domain && skill === selectedChapter?.skill);
   const title = practice?.skill ?? satTaxonomy.domains.find(({ code }) => code === practice?.domain)?.name ?? "Mixed practice";
   const quadratics = topics.find((option) => option.is_collection && option.skill === "Quadratics");
-  const focused = !active && topic === "quadratics";
+  const focused = !active && (topic === "quadratics" || selectedChapter?.skill === "Quadratics");
 
   return <PracticePageFrame>
     <section className={styles.heading}>

@@ -1,15 +1,28 @@
-type Chapter = {
+import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
+import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
+
+type WorkedExample = { title?: string; question: string; steps: string[] };
+type Check = { question: string; solution: string };
+export type Chapter = {
   slug: string;
   skill: string;
+  related?: string[];
   title: string;
   intro: string;
-  sections: { title: string; text: string }[];
-  example: { question: string; steps: string[] };
+  sections: {
+    title: string;
+    text: string;
+    figure?: { src: string; alt: string; caption: string; width: number; height: number };
+    table?: { headers: string[]; rows: string[][]; caption: string };
+  }[];
+  example: WorkedExample;
+  moreExamples?: WorkedExample[];
   pitfall: string;
-  check: { question: string; solution: string };
+  check: Check;
+  moreChecks?: Check[];
 };
 
-type Unit = { code: string; title: string; chapters: Chapter[] };
+type Unit = { code: string; domain?: string; title: string; chapters: Chapter[] };
 
 export const textbook: Unit[] = [
   {
@@ -69,12 +82,15 @@ export const textbook: Unit[] = [
         pitfall: String.raw`Subtracting a number does not reverse the sign. Dividing by a negative number does.`,
         check: { question: String.raw`Is $(2,3)$ on the solution side of $y>2x-1$?`, solution: String.raw`No. It gives $3>3$, which is false. The strict inequality excludes the boundary.` },
       },
+      ...algebraLessons,
     ],
   },
+  { code: "QUADRATICS", domain: "ADVANCED_MATH", title: "Quadratics", chapters: quadraticsChapters },
   {
     code: "ADVANCED_MATH", title: "Advanced Math", chapters: [
       {
         slug: "equivalent-expressions", skill: "Equivalent expressions", title: "Equivalent expressions",
+        related: ["factoring-quadratics", "completing-the-square"],
         intro: "Equivalent expressions give the same value throughout the original domain. Rewrite an expression to reveal the feature the question asks for.",
         sections: [
           { title: "Expand or factor with a purpose", text: String.raw`Expanding makes coefficients visible. Factoring highlights common factors and zeros. Useful patterns include $a^2-b^2=(a-b)(a+b)$ and $(a+b)^2=a^2+2ab+b^2$. For powers of the same base, $x^m x^n=x^{m+n}$ wherever both sides are defined.` },
@@ -86,6 +102,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-equations-and-systems", skill: "Nonlinear equations in one variable and systems of equations in two variables", title: "Nonlinear equations and systems",
+        related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
         intro: "Nonlinear equations can have several solutions or none. In a system, each common solution represents an intersection of the two graphs.",
         sections: [
           { title: "Start with form and domain", text: String.raw`Factor a quadratic when the factors are clear. Completing the square reveals the vertex or the number of real roots. For $ax^2+bx+c=0$, $b^2-4ac$ is positive, zero, or negative for two, one, or no real roots, respectively. Check original restrictions after clearing denominators or squaring.` },
@@ -97,6 +114,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-functions", skill: "Nonlinear functions", title: "Nonlinear functions",
+        related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
         intro: "Nonlinear functions change at different rates. Identify the family, then choose an equation form that makes the requested feature visible.",
         sections: [
           { title: "Read quadratic forms", text: String.raw`In $a(x-h)^2+k$, the vertex is $(h,k)$ and the axis of symmetry is $x=h$. A positive $a$ opens upward. Factored form $a(x-r)(x-s)$ gives zeros $r$ and $s$. Standard form $ax^2+bx+c$ makes the vertical intercept $c$ visible.` },
@@ -106,6 +124,7 @@ export const textbook: Unit[] = [
         pitfall: String.raw`A factor of $0.92$ leaves $92\%$ of the previous amount. The decrease is $8\%$ per step.`,
         check: { question: String.raw`In $g(t)=120(1.05)^t$, what are the initial amount and percent change per step?`, solution: String.raw`The initial amount is $120$ at $t=0$. The factor $1.05$ represents $5\%$ growth per step.` },
       },
+      ...advancedLessons,
     ],
   },
   {
@@ -187,6 +206,7 @@ export const textbook: Unit[] = [
         pitfall: "The phrase ‘chosen at random’ is incomplete unless you know what was randomized. Look for selection into the study or assignment to a group.",
         check: { question: "A survey finds that students who sleep more earn higher scores. Can it establish that extra sleep caused the gain?", solution: "No. It is an observational association. Study habits or other factors may differ between groups." },
       },
+      ...dataLessons,
     ],
   },
   {
@@ -235,12 +255,13 @@ export const textbook: Unit[] = [
         pitfall: String.raw`The right side in standard form is $r^2$. Take its square root to get the radius.`,
         check: { question: String.raw`Find the length of a $60^\circ$ arc in a circle of radius $9$.`, solution: String.raw`The arc is $1/6$ of the circumference, so the length is $(1/6)(18\pi)=3\pi$.` },
       },
+      ...geometryLessons,
     ],
   },
 ];
 
-export const textbookChapters = textbook.flatMap(({ code, title, chapters }) =>
-  chapters.map((chapter) => ({ ...chapter, domain: code, unit: title })),
+export const textbookChapters = textbook.flatMap(({ code, domain = code, title, chapters }) =>
+  chapters.map((chapter) => ({ ...chapter, domain, unit: title })),
 );
 
 export const textbookPath = "/student/sat-math/textbook";

@@ -17,8 +17,11 @@ export default async function SatTextbookPage() {
     </section>
     <section className={styles.contents} id="contents" aria-labelledby="contents-title">
       <h2 id="contents-title">Contents</h2>
+      <nav className={styles.unitLinks} aria-label="Jump to a textbook unit">
+        {textbook.map(unit => <a key={unit.code} href={`#${unit.code.toLowerCase()}`}>{unit.title}</a>)}
+      </nav>
       <div className={styles.units}>
-        {textbook.map(({ code, title, chapters }) => <section key={code} className={styles.unit}>
+        {textbook.map(({ code, title, chapters }) => <section key={code} id={code.toLowerCase()} className={styles.unit}>
           <h3>{title}</h3>
           <ul>
             {chapters.map(({ slug, title: chapterTitle }) => <li key={slug}>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import MathText from "@/app/components/math-text";
 import { textbookChapters, textbookPath } from "@/data/sat-textbook";
@@ -34,26 +35,46 @@ export default async function SatChapterPage({ params }: Props) {
         <p className={styles.lead}>{chapter.intro}</p>
         <Link className={styles.inlineAction} href={practiceHref}>Practice this skill <span aria-hidden="true">→</span></Link>
       </header>
-      {chapter.sections.map(({ title, text }) => <section key={title} className={styles.explanation}>
+      {chapter.sections.map(({ title, text, figure, table }) => <section key={title} className={styles.explanation}>
         <h2>{title}</h2>
         <p><MathText>{text}</MathText></p>
+        {figure && <figure className={styles.figure}>
+          <Image src={figure.src} width={figure.width} height={figure.height} sizes="(max-width: 760px) 90vw, 660px" alt={figure.alt} />
+          <figcaption>{figure.caption}</figcaption>
+        </figure>}
+        {table && <table className={styles.table}>
+          <caption>{table.caption}</caption>
+          <thead><tr>{table.headers.map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
+          <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}>
+            <th scope="row">{label}</th>
+            {cells.map((cell, i) => <td key={i}><MathText>{cell}</MathText></td>)}
+          </tr>)}</tbody>
+        </table>}
       </section>)}
-      <section className={styles.example}>
-        <h2>Worked example</h2>
-        <p><MathText>{chapter.example.question}</MathText></p>
-        <ol>{chapter.example.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}</ol>
-      </section>
+      {chapter.related && <nav aria-label="Related chapters" className={styles.unitLinks}>
+        {chapter.related.map(slug => {
+          const entry = textbookChapters.find(item => item.slug === slug);
+          return entry && <Link key={slug} href={`${textbookPath}/${slug}`}>{entry.title}</Link>;
+        })}
+      </nav>}
+      {[chapter.example, ...(chapter.moreExamples ?? [])].map(example => <section key={example.question} className={styles.example}>
+        <h2>{example.title ?? "Worked example"}</h2>
+        <p><MathText>{example.question}</MathText></p>
+        <ol>{example.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}</ol>
+      </section>)}
       <aside className={styles.pitfall}>
         <h2>Common mistake</h2>
         <p><MathText>{chapter.pitfall}</MathText></p>
       </aside>
       <section className={styles.checkpoint}>
         <h2>Try it yourself</h2>
-        <p><MathText>{chapter.check.question}</MathText></p>
-        <details><summary>Show solution</summary><p><MathText>{chapter.check.solution}</MathText></p></details>
+        {[chapter.check, ...(chapter.moreChecks ?? [])].map(check => <div key={check.question} className={styles.exercise}>
+          <p><MathText>{check.question}</MathText></p>
+          <details><summary>Show solution</summary><p><MathText>{check.solution}</MathText></p></details>
+        </div>)}
       </section>
       <aside className={styles.practice}>
-        <div><h2>Keep practicing</h2><p>Build a set from the question bank for this skill.</p></div>
+        <div><h2>Keep practicing</h2><p>{chapter.skill === "Quadratics" ? "Try questions from the full quadratics collection." : "Build a set from the question bank for this skill."}</p></div>
         <Link href={practiceHref} className={styles.coverAction}>Practice this skill <span aria-hidden="true">→</span></Link>
       </aside>
     </article>

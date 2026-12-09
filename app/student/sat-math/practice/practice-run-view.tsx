@@ -17,7 +17,7 @@ function ReviewedQuestion({ entry }: { entry: PracticeRun["entries"][number] }) 
 export default function PracticeRunView({ run, view }: { run: PracticeRun; view: PracticeView }) {
   const chapter = textbookChapters.find(({ domain, skill }) => domain === run.domain && skill === run.skill);
   const topic = run.skill ?? satTaxonomy.domains.find(({ code }) => code === run.domain)?.name ?? "Mixed practice";
-  const selectorHref = chapter ? `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}` : practicePath;
+  const selectorHref = chapter && chapter.skill !== "Quadratics" ? `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}` : practicePath;
   const completed = run.answered === run.total;
   const current = run.entries[0];
   const questionHref = practiceRunHref(run.id);

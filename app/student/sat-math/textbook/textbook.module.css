@@ -102,6 +102,21 @@
   font: 500 1.6rem/1.1 var(--font-display), Georgia, serif;
 }
 
+.unitLinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 22px; }
+.unitLinks a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border: 1px solid #b7c6b6; border-radius: 8px; background: #fffdf8; color: #225844; font-weight: 700; }
+.unitLinks a:hover { background: #e9f3eb; }
+.unit { scroll-margin-top: 18px; }
+.figure { margin: 18px 0 0; }
+.figure img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.figure figcaption, .table caption { color: #39594d; font-size: 1rem; line-height: 1.5; text-align: left; }
+.figure figcaption { margin-top: 8px; }
+.table { border-collapse: collapse; width: 100%; margin: 18px 0 0; line-height: 1.45; font-size: 1rem; }
+.table caption { padding-bottom: 8px; font-weight: 700; }
+.table th, .table td { padding: 9px 6px; text-align: left; border-bottom: 1px solid #d3ded3; }
+.table thead { background: #edf5ee; }
+.exercise + .exercise { border-top: 1px solid #d3ded3; padding-top: 14px; margin-top: 16px; }
+.exercise summary { min-height: 44px; align-content: center; }
+
 .unit ul {
   margin: 16px 0 0;
   padding: 0;
