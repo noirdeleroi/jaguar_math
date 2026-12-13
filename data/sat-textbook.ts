@@ -2,13 +2,18 @@ import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
 import { foundationReadings, extraAlgebra, extraAdvanced, extraData, extraGeometry } from "./sat-textbook-skill-lessons.ts";
 import { precalcReadings, calculusReadings } from "./sat-textbook-extensions.ts";
+import { numberLessons, linearLessons, expressionLessons } from "./sat-textbook-number-and-algebra.ts";
+import { statisticsLessons, shapeLessons } from "./sat-textbook-geometry-and-data.ts";
+import { trigLessons, precalculusLessons, derivativeLessons } from "./sat-textbook-trig-and-calculus.ts";
 
+type SkillCode = keyof typeof import("./jaguar_math_skill_youtube_map.json");
 type WorkedExample = { title?: string; question: string; steps: string[] };
 type Check = { question: string; solution: string };
 export type Chapter = {
   slug: string;
   skill?: string;
-  videoSkills: (keyof typeof import("./jaguar_math_skill_youtube_map.json"))[];
+  skillCode: SkillCode | null;
+  relatedVideoSkills?: SkillCode[];
   related?: string[];
   title: string;
   intro: string;
@@ -32,7 +37,8 @@ export const textbook: Unit[] = [
     code: "ALGEBRA", title: "Algebra", chapters: [
       {
         slug: "linear-equations-one-variable", skill: "Linear equations in one variable", title: "Linear equations in one variable",
-        videoSkills: ["ALG.LINEAR_EQ_1VAR", "ALG.LINEAR_EQ_CONTEXT"],
+        skillCode: "ALG.LINEAR_EQ_1VAR",
+        relatedVideoSkills: ["ALG.LINEAR_EQ_CONTEXT"],
         intro: "A linear equation is a balance. Every valid step keeps both sides equal while making the unknown easier to see.",
         sections: [
           { title: "Isolate the variable", text: String.raw`Distribute across parentheses, combine like terms, and put the variable terms on one side. Use the same operation on both sides. For equations with fractions, multiply every term by a common denominator before simplifying.` },
@@ -44,7 +50,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-equations-two-variables", skill: "Linear equations in two variables", title: "Linear equations in two variables",
-        videoSkills: ["ALG.LINEAR_EQ_2VAR", "FUNC.MULTIPLE_REPRESENTATIONS"],
+        skillCode: "ALG.LINEAR_EQ_2VAR",
+        relatedVideoSkills: ["FUNC.MULTIPLE_REPRESENTATIONS"],
         intro: "A solution is an ordered pair. All pairs that satisfy the same nondegenerate linear equation lie on one straight line.",
         sections: [
           { title: "Move between equation and graph", text: String.raw`In $y=mx+b$, $m$ is the change in $y$ per unit increase in $x$, and $b$ is the $y$-coordinate where the line crosses the vertical axis. The standard form $Ax+By=C$ also describes vertical lines when $B=0$ and $A\ne0$.` },
@@ -56,7 +63,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-functions", skill: "Linear functions", title: "Linear functions",
-        videoSkills: ["FUNC.LINEAR", "FUNC.RATE_CHANGE", "FUNC.LINEAR_MODELING"],
+        skillCode: "FUNC.LINEAR",
+        relatedVideoSkills: ["FUNC.RATE_CHANGE", "FUNC.LINEAR_MODELING"],
         intro: "A linear function adds a constant amount to its output for every one-unit increase in its input. That pattern looks the same in a table, graph, equation, or story.",
         sections: [
           { title: "Read the rate and starting value", text: String.raw`Given any two distinct inputs, find the rate of change by dividing the change in output by the change in input. Then write $f(x)=mx+b$ and substitute a known pair to find $b$. The value $b=f(0)$ may be outside the range where a real-world model makes sense.` },
@@ -68,7 +76,7 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-systems", skill: "Systems of two linear equations in two variables", title: "Systems of linear equations",
-        videoSkills: ["ALG.SYSTEMS_LINEAR"],
+        skillCode: "ALG.SYSTEMS_LINEAR",
         intro: "A system asks for a pair that satisfies both equations at the same time. On a graph, that pair is where the two lines meet.",
         sections: [
           { title: "Choose an efficient method", text: "Use substitution if one variable is already isolated or has a coefficient of 1. Use elimination if multiplying one or both equations makes a variable cancel. To check a proposed solution, substitute it into both original equations." },
@@ -80,7 +88,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "linear-inequalities", skill: "Linear inequalities in one or two variables", title: "Linear inequalities",
-        videoSkills: ["ALG.LINEAR_INEQUALITIES", "ALG.COMPOUND_INEQUALITIES"],
+        skillCode: "ALG.LINEAR_INEQUALITIES",
+        relatedVideoSkills: ["ALG.COMPOUND_INEQUALITIES"],
         intro: "An inequality describes a range or region. A solution can be any value or point that makes the comparison true.",
         sections: [
           { title: "Solve in one variable", text: String.raw`Use equation steps to isolate the variable. Multiplying or dividing both sides by a negative number reverses the inequality. Strict inequalities $<$ and $>$ exclude the endpoint. If the context counts whole items, check the largest or smallest allowed integer against the original condition.` },
@@ -92,6 +101,7 @@ export const textbook: Unit[] = [
       },
       ...algebraLessons,
       ...extraAlgebra,
+      ...linearLessons,
     ],
   },
   { code: "QUADRATICS", domain: "ADVANCED_MATH", title: "Quadratics", chapters: quadraticsChapters },
@@ -99,7 +109,8 @@ export const textbook: Unit[] = [
     code: "ADVANCED_MATH", title: "Advanced Math", chapters: [
       {
         slug: "equivalent-expressions", skill: "Equivalent expressions", title: "Equivalent expressions",
-        videoSkills: ["ALG.EXPRESSIONS", "ALG.EQUIVALENT_EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
+        skillCode: "ALG.EQUIVALENT_EXPRESSIONS",
+        relatedVideoSkills: ["ALG.EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
         related: ["factoring-quadratics", "completing-the-square"],
         intro: "Equivalent expressions give the same value throughout the original domain. Rewrite an expression to reveal the feature the question asks for.",
         sections: [
@@ -112,7 +123,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-equations-and-systems", skill: "Nonlinear equations in one variable and systems of equations in two variables", title: "Nonlinear equations and systems",
-        videoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
+        skillCode: null,
+        relatedVideoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
         related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
         intro: "Nonlinear equations can have several solutions or none. In a system, each common solution represents an intersection of the two graphs.",
         sections: [
@@ -125,7 +137,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "nonlinear-functions", skill: "Nonlinear functions", title: "Nonlinear functions",
-        videoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
+        skillCode: null,
+        relatedVideoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
         related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
         intro: "Nonlinear functions change at different rates. Identify the family, then choose an equation form that makes the requested feature visible.",
         sections: [
@@ -138,13 +151,15 @@ export const textbook: Unit[] = [
       },
       ...advancedLessons,
       ...extraAdvanced,
+      ...expressionLessons,
     ],
   },
   {
     code: "PROBLEM_SOLVING_DATA_ANALYSIS", title: "Problem-Solving and Data Analysis", chapters: [
       {
         slug: "ratios-rates-and-units", skill: "Ratios, rates, proportional relationships, and units", title: "Ratios, rates, and units",
-        videoSkills: ["NUM.RATIOS_RATES", "NUM.PROPORTIONS", "NUM.UNITS"],
+        skillCode: "NUM.RATIOS_RATES",
+        relatedVideoSkills: ["NUM.PROPORTIONS", "NUM.UNITS"],
         intro: "Ratios compare quantities. A rate compares quantities with different units. Write the units beside the numbers so you can see what should cancel.",
         sections: [
           { title: "Find the unit rate", text: String.raw`In a proportional relationship $y=kx$, the factor $k$ stays constant and the graph passes through the origin. Find $k=y/x$ using a nonzero $x$. A fixed starting fee creates a linear relationship that is usually not proportional.` },
@@ -156,7 +171,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "percentages", skill: "Percentages", title: "Percentages",
-        videoSkills: ["NUM.PERCENT", "NUM.FRACTIONS"],
+        skillCode: "NUM.PERCENT",
+        relatedVideoSkills: ["NUM.FRACTIONS"],
         intro: "Every percent has a base. Identify what counts as 100 percent before you calculate.",
         sections: [
           { title: "Turn a percent into a multiplier", text: String.raw`Convert $p\%$ to $p/100$. A markup of $p\%$ multiplies the original by $1+p/100$. A discount multiplies by $1-p/100$. If you know the new value and need the original, divide by the multiplier.` },
@@ -167,8 +183,9 @@ export const textbook: Unit[] = [
         check: { question: String.raw`An item costs $63$ dollars after a $30\%$ discount. Find the original price.`, solution: String.raw`The sale price is $70\%$ of the original. Divide $63$ by $0.70$ to get $90$ dollars.` },
       },
       {
-        slug: "one-variable-data", skill: "One-variable data: Distributions and measures of center and spread", title: "One-variable data",
-        videoSkills: ["STAT.CENTER", "STAT.VARIABILITY", "STAT.DISTRIBUTIONS"],
+        slug: "one-variable-data", skill: "One-variable data: Distributions and measures of center and spread", title: "Mean, median, and mode in one-variable data",
+        skillCode: "STAT.CENTER",
+        relatedVideoSkills: ["STAT.VARIABILITY", "STAT.DISTRIBUTIONS"],
         intro: "Center tells you where values cluster. Spread tells you how much they vary. A data display encodes both through value and frequency.",
         sections: [
           { title: "Measure the center", text: "The mean is the sum divided by the number of observations. The median is the middle of the sorted list, or the average of the two middle values if the count is even. The mode is a most frequent value. In a frequency table, count the frequency of each value when calculating the mean or locating the median." },
@@ -180,7 +197,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "two-variable-data", skill: "Two-variable data: Models and scatterplots", title: "Two-variable data and scatterplots",
-        videoSkills: ["STAT.SCATTERPLOTS", "STAT.REGRESSION"],
+        skillCode: "STAT.SCATTERPLOTS",
+        relatedVideoSkills: ["STAT.REGRESSION"],
         intro: "A scatterplot shows pairs of measurements. A model summarizes the pattern and provides predictions, while individual observations can sit above or below the model.",
         sections: [
           { title: "Read the relationship", text: String.raw`Look for the direction, shape, and strength of the pattern. In a fitted line $\hat y=mx+b$, $m$ is the change in the predicted outcome for a one-unit increase in $x$. State the units of both variables. Check whether the intercept has a practical meaning in context.` },
@@ -192,19 +210,24 @@ export const textbook: Unit[] = [
       },
       {
         slug: "probability", skill: "Probability and conditional probability", title: "Probability and conditional probability",
-        videoSkills: ["PROB.BASIC", "PROB.COMPOUND", "PROB.INDEPENDENCE"],
+        skillCode: "PROB.BASIC",
+        relatedVideoSkills: ["PROB.COMPOUND", "PROB.INDEPENDENCE"],
         intro: "The denominator is the group of possible outcomes. A condition changes that group, so find it before counting favorable outcomes.",
         sections: [
+          { title: "List equally likely outcomes", text: "A fair coin flipped twice gives four equally likely sequences. Two of them have exactly one head. Listing only the counts 0, 1, and 2 hides the two ways to get one head. Always check that the outcomes you count have equal chances." },
           { title: "Read the condition", text: String.raw`With equally likely outcomes, divide favorable by possible outcomes. In $P(A\mid B)$, restrict to $B$ first, then count outcomes that also belong to $A$. In a table, the denominator is the total for the row or column that matches the condition.` },
           { title: "Combine events", text: String.raw`For sequential events, multiply $P(A)$ by $P(B\mid A)$. Without replacement, update the counts after the first draw. To find the probability of at least one success, calculate $1-P(\text{no successes})$ when the complement is simpler.` },
         ],
-        example: { question: "In a survey of 50 students, 20 are in the music club. Of those 20, 8 also play a sport. Given that a randomly chosen student is in the music club, what is the probability they play a sport?", steps: ["The condition limits the possible outcomes to the 20 music club members.", String.raw`Eight of those students play a sport, so the probability is $8/20=2/5$.`] },
+        example: { question: "Two fair coins are flipped independently. What is the probability of at least one head?", steps: ["The four equally likely sequences are HH, HT, TH, and TT. Only TT has no heads.", "Three of the four sequences qualify, so the probability is $3/4$. The complement gives the same answer, $1-1/4$."] },
+        moreExamples: [{ title: "Narrow the group", question: "In a survey of 50 students, 20 are in the music club. Of those 20, 8 also play a sport. Given that a randomly chosen student is in the music club, what is the probability they play a sport?", steps: ["The condition limits the possible outcomes to the 20 music club members.", "Eight of those students play a sport, so the probability is $8/20=2/5$."] }],
+        moreChecks: [{ question: "A fair spinner has eight equal sections numbered 1 to 8. What is the chance of a prime number?", solution: "The prime labels are 2, 3, 5, and 7. Four of eight sections qualify, giving $1/2$." }],
         pitfall: String.raw`$P(A\mid B)$ and $P(B\mid A)$ usually have different denominators, even though they share the same intersection.`,
         check: { question: "A jar contains 3 black and 7 white beads. Two are drawn without replacement. What is the probability that both are black?", solution: String.raw`The two factors are $3/10$ and $2/9$. Their product is $1/15$.` },
       },
       {
         slug: "sample-inference", skill: "Inference from sample statistics and margin of error", title: "Samples, inference, and margin of error",
-        videoSkills: ["STAT.SAMPLING", "STAT.MARGIN_ERROR"],
+        skillCode: "STAT.MARGIN_ERROR",
+        relatedVideoSkills: ["STAT.SAMPLING"],
         intro: "A sample statistic describes the people or items observed. It can estimate a population value when the sample design gives a sound basis for generalizing.",
         sections: [
           { title: "Identify what the sample can represent", text: "Start by naming the population and asking who could have been selected. Random sampling from a well-defined population supports generalization to that population. Convenience samples can miss entire groups, and a large biased sample can still be misleading." },
@@ -216,7 +239,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "study-design", skill: "Evaluating statistical claims: Observational studies and experiments", title: "Observational studies and experiments",
-        videoSkills: ["STAT.STUDY_DESIGN", "STAT.SAMPLING"],
+        skillCode: "STAT.STUDY_DESIGN",
+        relatedVideoSkills: ["STAT.SAMPLING"],
         intro: "Separate two questions about a study. Can it support a causal conclusion? And which people can the result represent? The design determines each answer.",
         sections: [
           { title: "Identify how groups formed", text: "An observational study measures what already happens. Differences between groups can arise from other factors, called confounders. In a randomized experiment, the researcher assigns participants to treatments by chance. Comparing the groups can support a causal claim under the study conditions." },
@@ -228,13 +252,15 @@ export const textbook: Unit[] = [
       },
       ...dataLessons,
       ...extraData,
+      ...statisticsLessons,
     ],
   },
   {
     code: "GEOMETRY_TRIGONOMETRY", title: "Geometry and Trigonometry", chapters: [
       {
         slug: "area-and-volume", skill: "Area and volume", title: "Area and volume",
-        videoSkills: ["GEO.AREA", "GEO.SURFACE_AREA", "GEO.VOLUME", "GEO.MODELING"],
+        skillCode: null,
+        relatedVideoSkills: ["GEO.AREA", "GEO.SURFACE_AREA", "GEO.VOLUME", "GEO.MODELING"],
         intro: "Area measures two-dimensional space, and volume measures three-dimensional space. The units give you a quick way to check whether you used the right operation.",
         sections: [
           { title: "Find the perpendicular height", text: String.raw`A triangle has area $bh/2$, where $h$ is perpendicular to the selected base. A prism or cylinder has volume $Bh$, where $B$ is base area. A cone or pyramid has volume $Bh/3$. For composite figures, add pieces that do not overlap, or subtract cutouts from the whole.` },
@@ -246,7 +272,10 @@ export const textbook: Unit[] = [
       },
       {
         slug: "lines-angles-and-triangles", skill: "Lines, angles, and triangles", title: "Lines, angles, and triangles",
-        videoSkills: ["GEO.ANGLES_LINES", "GEO.TRIANGLES"],
+        skillCode: "GEO.ANGLES_LINES",
+        relatedVideoSkills: ["GEO.TRIANGLES"],
+        moreExamples: [{ title: "Follow a transversal", question: "A line crosses two parallel lines. Two same-side interior angles measure $(3x+10)$ and $(2x+20)$ degrees. Find both.", steps: ["Same-side interior angles are supplementary. Set $5x+30=180$ to obtain $x=30$.", "Substitution gives 100 and 80 degrees. Their sum checks the straight-angle relationship."] }],
+        moreChecks: [{ question: "Two perpendicular lines form a right angle. A ray splits it into angles of 34 degrees and $x$ degrees. Find $x$.", solution: "The pieces total 90 degrees, so $x=90-34=56$." }],
         intro: "Mark equal angles and corresponding sides before writing equations. Many geometry problems turn on one angle relationship or one scale factor.",
         sections: [
           { title: "Use angle relationships", text: String.raw`Vertical angles are equal, and adjacent angles on a straight line add to $180^\circ$. When parallel lines are cut by a transversal, corresponding angles and alternate interior angles are equal. The interior angles of a triangle add to $180^\circ$. An exterior angle equals the sum of the two nonadjacent interior angles.` },
@@ -258,7 +287,8 @@ export const textbook: Unit[] = [
       },
       {
         slug: "right-triangles-and-trigonometry", skill: "Right triangles and trigonometry", title: "Right triangles and trigonometry",
-        videoSkills: ["TRIG.RIGHT_TRIANGLE", "GEO.PYTHAGOREAN", "TRIG.SPECIAL_TRIANGLES"],
+        skillCode: "TRIG.RIGHT_TRIANGLE",
+        relatedVideoSkills: ["GEO.PYTHAGOREAN", "TRIG.SPECIAL_TRIANGLES"],
         intro: "Label the sides relative to the angle in the question. The hypotenuse stays the same, while opposite and adjacent switch if you move to the other acute angle.",
         sections: [
           { title: "Choose the ratio that uses your sides", text: String.raw`Sine is opposite over hypotenuse, cosine is adjacent over hypotenuse, and tangent is opposite over adjacent. The hypotenuse is across from the right angle. If two sides are known, $a^2+b^2=c^2$ can find the third, with $c$ as the hypotenuse.` },
@@ -269,8 +299,10 @@ export const textbook: Unit[] = [
         check: { question: String.raw`A $30$-$60$-$90$ triangle has hypotenuse $18$. Find the leg opposite $60^\circ$.`, solution: String.raw`The short leg is $9$. The long leg is $9\sqrt{3}$.` },
       },
       {
-        slug: "circles", skill: "Circles", title: "Circles",
-        videoSkills: ["GEO.CIRCLE_EQUATIONS", "GEO.CIRCLES"],
+        slug: "circles", skill: "Circles", title: "Writing and reading circle equations",
+        skillCode: "GEO.CIRCLE_EQUATIONS",
+        moreChecks: [{ question: "Write the equation of the circle centered at $(-2,5)$ through $(1,9)$.", solution: "The squared radius is $3^2+4^2=25$. The equation is $(x+2)^2+(y-5)^2=25$." }],
+        relatedVideoSkills: ["GEO.CIRCLES"],
         intro: "A circle consists of points at a fixed distance from its center. That distance is the radius and appears in both geometric formulas and the coordinate equation.",
         sections: [
           { title: "Connect arcs, sectors, and angles", text: String.raw`Circumference is $2\pi r$ and area is $\pi r^2$. For a central angle of $\theta$ degrees, multiply the full circumference or area by $\theta/360$ to get arc length or sector area, respectively. A tangent line is perpendicular to the radius at the point of tangency.` },
@@ -282,15 +314,27 @@ export const textbook: Unit[] = [
       },
       ...geometryLessons,
       ...extraGeometry,
+      ...shapeLessons,
     ],
   },
-  { code: "FOUNDATIONS", title: "Math foundations", chapters: foundationReadings },
-  { code: "PRECALCULUS", title: "Precalculus extensions", chapters: precalcReadings },
-  { code: "CALCULUS", title: "Calculus extensions", chapters: calculusReadings },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...foundationReadings, ...numberLessons] },
+  { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
+  { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },
 ];
 
 export const textbookChapters = textbook.flatMap(({ code, domain = code, title, chapters }) =>
-  chapters.map((chapter) => ({ ...chapter, domain, unit: title })),
+  chapters.map((chapter) => ({
+    ...chapter, domain, unit: title,
+    videoSkills: [
+      ...(chapter.skillCode ? [chapter.skillCode] : []),
+      ...(chapter.relatedVideoSkills ?? []),
+    ],
+  })),
 );
 
 export const textbookPath = "/student/sat-math/textbook";
+
+export const articleBySkill = new Map<string, string>();
+for (const { skillCode, slug } of textbookChapters) {
+  if (skillCode) articleBySkill.set(skillCode, `${textbookPath}/${slug}`);
+}

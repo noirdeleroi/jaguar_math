@@ -3,7 +3,8 @@ import type { Chapter } from "./sat-textbook";
 export const quadraticsChapters: Chapter[] = [
   {
     slug: "quadratics",
-    videoSkills: ["FUNC.QUADRATIC", "FUNC.GRAPH_FEATURES"],
+    skillCode: "FUNC.QUADRATIC",
+    relatedVideoSkills: ["FUNC.GRAPH_FEATURES"],
     title: "Reading a parabola",
     intro:
       "Start with the shape. A parabola’s turning point, intercepts, and symmetry tell the story of a quadratic before you solve an equation.",
@@ -68,7 +69,8 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "quadratic-forms",
-    videoSkills: ["FUNC.QUADRATIC_FORMS", "FUNC.TRANSFORMATIONS"],
+    skillCode: "FUNC.QUADRATIC_FORMS",
+    relatedVideoSkills: ["FUNC.TRANSFORMATIONS"],
     title: "Choosing a quadratic form",
     intro:
       "The same parabola can have several equations. Choose a form by asking which feature you want to read directly.",
@@ -132,7 +134,7 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "factoring-quadratics",
-    videoSkills: ["ALG.FACTORING"],
+    skillCode: "ALG.FACTORING",
     title: "Factoring and finding roots",
     intro:
       "Factoring turns a quadratic equation into two simpler equations. The reason is the zero-product property. A product equals zero whenever at least one factor equals zero.",
@@ -188,7 +190,7 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "completing-the-square",
-    videoSkills: ["ALG.QUADRATIC_SOLVE"],
+    skillCode: "ALG.QUADRATIC_SOLVE",
     title: "Completing the square",
     intro:
       "Completing the square builds a perfect-square expression from the quadratic and linear terms. It turns standard form into vertex form and gives a way to solve equations with irrational roots.",
@@ -241,7 +243,7 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "quadratic-formula",
-    videoSkills: ["ALG.QUADRATIC_DISCRIMINANT"],
+    skillCode: "ALG.QUADRATIC_DISCRIMINANT",
     title: "The quadratic formula and discriminant",
     intro:
       "When factoring is difficult, the coefficients still determine every real solution. Often the question only asks how many solutions there are, and one part of the formula settles it.",
@@ -296,7 +298,8 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "building-a-quadratic",
-    videoSkills: ["FUNC.QUADRATIC_FORMS"],
+    skillCode: null,
+    relatedVideoSkills: ["FUNC.QUADRATIC_FORMS"],
     title: "Building a quadratic from clues",
     intro:
       "Choose a form that already contains the features you know. Then use one additional point to determine the remaining multiplier.",
@@ -352,7 +355,7 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "lines-and-parabolas",
-    videoSkills: ["ALG.NONLINEAR_SYSTEMS"],
+    skillCode: "ALG.NONLINEAR_SYSTEMS",
     title: "Where lines and parabolas meet",
     intro:
       "An intersection is an ordered pair that satisfies both equations. Substitution turns a graph question into a quadratic you can solve or analyze.",
@@ -414,7 +417,7 @@ export const quadraticsChapters: Chapter[] = [
   },
   {
     slug: "quadratic-models",
-    videoSkills: ["FUNC.QUADRATIC_MODELING"],
+    skillCode: "FUNC.QUADRATIC_MODELING",
     title: "Quadratic models and optimization",
     intro:
       "A quadratic model can describe height, area, or revenue. Decide what an input and an output mean before choosing between a root, a vertex, or an endpoint.",

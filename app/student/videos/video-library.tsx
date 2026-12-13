@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { youtubeEmbedUrl } from "@/lib/youtube-embed";
 
-export type VideoSkill = { code: string; name: string; readiness: number | null; attempted: number; evidenceLabel: "Not assessed" | "Low evidence" | "Some evidence" | "Strong evidence"; videoTitle: string | null; videoUrl: string | null };
+export type VideoSkill = { code: string; name: string; articleHref?: string; readiness: number | null; attempted: number; evidenceLabel: "Not assessed" | "Low evidence" | "Some evidence" | "Strong evidence"; videoTitle: string | null; videoUrl: string | null };
 export type VideoTopic = { name: string; skills: VideoSkill[] };
 export type VideoDomain = { code: string; name: string; subtitle: string; topics: VideoTopic[] };
 
@@ -32,7 +33,11 @@ export default function VideoLibrary({ domains, initialSkillCode }: { domains: V
           {domain.topics.map((topic, topicIndex) => <details className="sat-topic-card" key={topic.name} open={domainIndex === 0 && topicIndex === 0}>
             <summary><div><strong>{topic.name}</strong><span>{topic.skills.length} {topic.skills.length === 1 ? "skill" : "skills"}</span></div></summary>
             <div className="video-skill-list">{topic.skills.map((skill) => <article className="video-skill-row" key={`${topic.name}-${skill.code}`}>
-              <div><strong>{skill.name}</strong><small>{skill.attempted ? `${skill.attempted} scored question${skill.attempted === 1 ? "" : "s"} · ${skill.evidenceLabel}` : "Not assessed"}</small></div>
+              <div>
+                <strong>{skill.name}</strong>
+                <small>{skill.attempted ? `${skill.attempted} scored question${skill.attempted === 1 ? "" : "s"} · ${skill.evidenceLabel}` : "Not assessed"}</small>
+                {skill.articleHref && <Link href={skill.articleHref} prefetch={false} className="inline-flex min-h-11 items-center font-bold underline underline-offset-4" aria-label={`Read lesson on ${skill.name}`}>Read lesson →</Link>}
+              </div>
               <div className="video-skill-progress">{skill.readiness === null ? <b>Not assessed</b> : <><b>{Math.round(skill.readiness)}%</b><ProgressMeter value={skill.readiness} /></>}</div>
               {skill.videoUrl && skill.videoTitle ? <button className="video-watch-button" onClick={() => setSelectedVideo(skill)} type="button"><span>Watch</span><b>{skill.videoTitle}</b><i aria-hidden="true">▶</i></button> : <span className="video-unavailable">Video coming soon</span>}
             </article>)}</div>

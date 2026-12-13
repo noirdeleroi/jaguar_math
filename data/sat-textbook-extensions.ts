@@ -3,8 +3,10 @@ import type { Chapter } from "./sat-textbook";
 export const precalcReadings: Chapter[] = [
   {
     slug: "composition-and-inverses",
-    title: "Composing and undoing functions",
-    videoSkills: ["FUNC.COMPOSITION", "FUNC.INVERSE"],
+    title: "Finding and checking inverse functions",
+    skillCode: "FUNC.INVERSE",
+    moreChecks: [{ question: "Find the inverse of $f(x)=3x-4$ and check it at the output 11.", solution: "Add 4 and divide by 3. The inverse sends 11 to 5, and $f(5)=15-4=11$." }],
+    relatedVideoSkills: ["FUNC.COMPOSITION"],
     intro:
       "Think of a function as a sequence of operations. Composition runs two sequences in order. An inverse reverses a sequence one step at a time.",
     sections: [
@@ -36,7 +38,7 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "logarithmic-functions",
     title: "Reading and solving logarithms",
-    videoSkills: ["FUNC.LOGARITHMIC"],
+    skillCode: "FUNC.LOGARITHMIC",
     intro:
       "A logarithm answers an exponent question. For example, the exponent that turns 2 into 8 is 3, so $\\log_2 8=3$.",
     sections: [
@@ -65,8 +67,9 @@ export const precalcReadings: Chapter[] = [
   },
   {
     slug: "sequences-and-series",
-    title: "From a sequence to a sum",
-    videoSkills: ["PRE.SEQUENCES", "PRE.RECURSIVE", "PRE.SERIES"],
+    title: "Arithmetic and geometric sequences",
+    skillCode: "PRE.SEQUENCES",
+    relatedVideoSkills: ["PRE.RECURSIVE", "PRE.SERIES"],
     intro:
       "A sequence lists terms. A series adds them. Decide whether the problem asks for a term at a particular position or the total up to that position.",
     sections: [
@@ -99,7 +102,7 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "binomial-coefficients",
     title: "Finding one term in a binomial expansion",
-    videoSkills: ["ALG.BINOMIAL_THEOREM"],
+    skillCode: "ALG.BINOMIAL_THEOREM",
     intro:
       "You can find a coefficient without writing every term of a long expansion. It counts the choices that produce the same powers.",
     sections: [
@@ -130,7 +133,8 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "unit-circle-and-inverse-trig",
     title: "Unit-circle coordinates and inverse trig",
-    videoSkills: ["TRIG.UNIT_CIRCLE", "TRIG.INVERSE"],
+    skillCode: "TRIG.INVERSE",
+    relatedVideoSkills: ["TRIG.UNIT_CIRCLE"],
     intro:
       "An angle measured counterclockwise from the positive horizontal axis lands on a point of the unit circle. Its coordinates are cosine and sine, in that order.",
     sections: [
@@ -160,7 +164,8 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "trig-identities-and-solutions",
     title: "Using identities to solve trig equations",
-    videoSkills: ["TRIG.IDENTITIES", "TRIG.EQUATIONS"],
+    skillCode: "TRIG.EQUATIONS",
+    relatedVideoSkills: ["TRIG.IDENTITIES"],
     intro:
       "An identity is true throughout its domain. Use an identity to rewrite an equation in one trig function, then find the angles that make it true.",
     sections: [
@@ -191,7 +196,8 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "periodic-motion",
     title: "Modeling periodic motion with sine and cosine",
-    videoSkills: ["TRIG.GRAPHS", "TRIG.TRANSFORMATIONS", "TRIG.MODELING"],
+    skillCode: "TRIG.MODELING",
+    relatedVideoSkills: ["TRIG.GRAPHS", "TRIG.TRANSFORMATIONS"],
     intro:
       "A repeating height can be described by its midline, its distance from that midline, and the time for a full cycle.",
     sections: [
@@ -223,7 +229,7 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "non-right-triangles",
     title: "Solving triangles with the sine and cosine laws",
-    videoSkills: ["TRIG.LAW_SINES_COSINES"],
+    skillCode: "TRIG.LAW_SINES_COSINES",
     intro:
       "When a triangle has no right angle, label each side with the lowercase letter opposite its angle. This pairing determines which law you can use.",
     sections: [
@@ -256,11 +262,8 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "complex-numbers-in-polar-form",
     title: "Complex numbers in the plane",
-    videoSkills: [
-      "PRE.COMPLEX_ARITHMETIC",
-      "PRE.COMPLEX_PLANE_ROOTS",
-      "PRE.POLAR",
-    ],
+    skillCode: "PRE.COMPLEX_PLANE_ROOTS",
+    relatedVideoSkills: ["PRE.COMPLEX_ARITHMETIC", "PRE.POLAR"],
     intro:
       "Plot $a+bi$ as the point $(a,b)$. Its distance from the origin and its angle from the positive real axis give a second way to describe the same number.",
     sections: [
@@ -291,7 +294,8 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "vectors-and-parametric-paths",
     title: "Tracing paths with vectors and parameters",
-    videoSkills: ["PRE.VECTORS", "PRE.PARAMETRIC"],
+    skillCode: "PRE.PARAMETRIC",
+    relatedVideoSkills: ["PRE.VECTORS"],
     intro:
       "A location and a direction together describe straight-line motion. One parameter controls both coordinates so you can follow the moving point.",
     sections: [
@@ -322,7 +326,7 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "matrix-row-operations",
     title: "Solving systems with matrix row operations",
-    videoSkills: ["PRE.MATRICES"],
+    skillCode: "PRE.MATRICES",
     intro:
       "An augmented matrix keeps the coefficients and constants of a system aligned while you eliminate variables. Each row represents one complete equation.",
     sections: [
@@ -353,7 +357,7 @@ export const precalcReadings: Chapter[] = [
   {
     slug: "recognizing-conics",
     title: "Recognizing conics from their equations",
-    videoSkills: ["PRE.CONICS"],
+    skillCode: "PRE.CONICS",
     intro:
       "Shifting a conic moves its center or vertex. The squared terms, their signs, and their coefficients tell you which shape to expect for a nondegenerate conic.",
     sections: [
@@ -388,7 +392,8 @@ export const calculusReadings: Chapter[] = [
   {
     slug: "limits-and-continuity",
     title: "Limits, holes, and continuity",
-    videoSkills: ["PRE.LIMIT_INTUITION", "CALC.LIMITS", "CALC.CONTINUITY"],
+    skillCode: "CALC.CONTINUITY",
+    relatedVideoSkills: ["PRE.LIMIT_INTUITION", "CALC.LIMITS"],
     intro:
       "A limit asks where the outputs go as the inputs get close to a point. You can answer from nearby values even when the formula is undefined at the point.",
     sections: [
@@ -419,11 +424,8 @@ export const calculusReadings: Chapter[] = [
   {
     slug: "derivatives-and-rates",
     title: "From average rate to derivative",
-    videoSkills: [
-      "CALC.DERIVATIVE_CONCEPT",
-      "CALC.DERIVATIVE_RULES",
-      "CALC.DERIVATIVE_FUNCTIONS",
-    ],
+    skillCode: "CALC.DERIVATIVE_CONCEPT",
+    relatedVideoSkills: ["CALC.DERIVATIVE_RULES", "CALC.DERIVATIVE_FUNCTIONS"],
     intro:
       "The slope between two points is an average rate. A derivative uses the limiting slope as one point moves toward the other.",
     sections: [
@@ -455,7 +457,8 @@ export const calculusReadings: Chapter[] = [
   {
     slug: "derivatives-and-extrema",
     title: "Finding maxima and minima with derivatives",
-    videoSkills: ["CALC.DERIVATIVE_APPLICATIONS", "CALC.GRAPH_ANALYSIS"],
+    skillCode: "CALC.DERIVATIVE_APPLICATIONS",
+    relatedVideoSkills: ["CALC.GRAPH_ANALYSIS"],
     intro:
       "The derivative tells you which way a function is moving. Its sign on either side of a point helps you tell whether the graph turns there.",
     sections: [
@@ -487,7 +490,7 @@ export const calculusReadings: Chapter[] = [
   {
     slug: "integrals-and-accumulation",
     title: "Accumulating change with a definite integral",
-    videoSkills: ["CALC.INTEGRAL_CONCEPT"],
+    skillCode: "CALC.INTEGRAL_CONCEPT",
     intro:
       "If you know how quickly water flows, rectangles can estimate the total water delivered. Making the time intervals narrower leads to the definite integral.",
     sections: [
@@ -520,7 +523,8 @@ export const calculusReadings: Chapter[] = [
   {
     slug: "fundamental-theorem",
     title: "Antiderivatives and the fundamental theorem",
-    videoSkills: ["CALC.INTEGRATION", "CALC.FTC"],
+    skillCode: "CALC.FTC",
+    relatedVideoSkills: ["CALC.INTEGRATION"],
     intro:
       "Differentiation measures a local rate and integration adds up that rate. The fundamental theorem connects these two operations.",
     sections: [

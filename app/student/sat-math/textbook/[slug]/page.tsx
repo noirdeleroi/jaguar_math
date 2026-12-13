@@ -26,6 +26,10 @@ export default async function SatChapterPage({ params }: Props) {
   if (!chapter) notFound();
   const previous = textbookChapters[index - 1];
   const next = textbookChapters[index + 1];
+  const related = textbookChapters.filter(entry =>
+    chapter.related?.includes(entry.slug) ||
+    (entry.skillCode && chapter.relatedVideoSkills?.includes(entry.skillCode))
+  );
   const practiceHref = chapter.skill ? `${practicePath}?chapter=${encodeURIComponent(chapter.slug)}` : null;
   const videos = Array.from(new Map(chapter.videoSkills.map(skill => {
     const { youtube_link: url, youtube_video_title: title } = videoMap[skill];
@@ -61,11 +65,8 @@ export default async function SatChapterPage({ params }: Props) {
         </table>}
       </section>)}
       <LessonVideos key={chapter.slug} videos={videos} />
-      {chapter.related && <nav aria-label="Related chapters" className={styles.unitLinks}>
-        {chapter.related.map(slug => {
-          const entry = textbookChapters.find(item => item.slug === slug);
-          return entry && <Link key={slug} href={`${textbookPath}/${slug}`}>{entry.title}</Link>;
-        })}
+      {related.length > 0 && <nav aria-label="Related chapters" className={styles.unitLinks}>
+        {related.map(entry => <Link key={entry.slug} href={`${textbookPath}/${entry.slug}`}>{entry.title}</Link>)}
       </nav>}
       {[chapter.example, ...(chapter.moreExamples ?? [])].map(example => <section key={example.question} className={styles.example}>
         <h2>{example.title ?? "Worked example"}</h2>

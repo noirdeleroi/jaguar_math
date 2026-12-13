@@ -1,7 +1,20 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "json" };
-import { textbookChapters } from "../data/sat-textbook.ts";
+import skills from "../data/skills.json" with { type: "json" };
+import { articleBySkill, textbookChapters, textbookPath } from "../data/sat-textbook.ts";
+
+test("each active Jaguar Math skill has one dedicated article and its own lead video", () => {
+  const active = skills.skills.filter(skill => skill.active).map(skill => skill.code);
+  const articles = textbookChapters.filter(chapter => chapter.skillCode);
+  assert.deepEqual(articles.map(article => article.skillCode).sort(), active.sort());
+  for (const article of articles) {
+    assert.equal(articleBySkill.get(article.skillCode), `${textbookPath}/${article.slug}`);
+    assert.equal(article.videoSkills[0], article.skillCode);
+    assert.ok(article.sections.length >= 2 && article.example.steps.length >= 2, article.slug);
+    assert.ok(article.check.question && article.check.solution, article.slug);
+  }
+});
 
 test("each textbook chapter has an address and matched library videos", () => {
   const slugs = new Set();

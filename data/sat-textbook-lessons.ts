@@ -3,7 +3,8 @@ import type { Chapter } from "./sat-textbook";
 export const algebraLessons: Chapter[] = [
   {
     slug: "comparing-linear-models",
-    videoSkills: ["ALG.SYSTEMS_CONTEXT", "FUNC.COMPARE"],
+    skillCode: "ALG.SYSTEMS_CONTEXT",
+    relatedVideoSkills: ["FUNC.COMPARE"],
     title: "Comparing rates and break-even points",
     skill: "Systems of two linear equations in two variables",
     intro:
@@ -44,7 +45,8 @@ export const algebraLessons: Chapter[] = [
 export const advancedLessons: Chapter[] = [
   {
     slug: "exponential-growth-and-decay",
-    videoSkills: ["FUNC.EXPONENTIAL_MODELING", "FUNC.EXPONENTIAL"],
+    skillCode: "FUNC.EXPONENTIAL_MODELING",
+    relatedVideoSkills: ["FUNC.EXPONENTIAL"],
     title: "Exponential growth, decay, and time units",
     skill: "Nonlinear functions",
     intro:
@@ -83,8 +85,17 @@ export const advancedLessons: Chapter[] = [
   },
   {
     slug: "rational-and-radical-equations",
-    videoSkills: ["ALG.RATIONAL_EQUATIONS", "ALG.RADICAL_EQUATIONS"],
+    skillCode: "ALG.RATIONAL_EQUATIONS",
+    relatedVideoSkills: ["ALG.RADICAL_EQUATIONS"],
     title: "Rational equations and extraneous roots",
+    moreExamples: [{
+      title: "Reject a forbidden denominator",
+      question: "Solve $2/(x-1)=2x/(x-1)$.",
+      steps: [
+        "Exclude 1 before multiplying both sides by $x-1$. The new equation is $2=2x$.",
+        "The only candidate is $x=1$. Both original denominators vanish there, so this equation has no solution.",
+      ],
+    }],
     skill:
       "Nonlinear equations in one variable and systems of equations in two variables",
     intro:
@@ -124,7 +135,8 @@ export const advancedLessons: Chapter[] = [
 export const dataLessons: Chapter[] = [
   {
     slug: "two-way-tables",
-    videoSkills: ["STAT.TWO_WAY_TABLES", "PROB.CONDITIONAL"],
+    skillCode: "STAT.TWO_WAY_TABLES",
+    relatedVideoSkills: ["PROB.CONDITIONAL"],
     title: "Conditional probability in two-way tables",
     skill: "Probability and conditional probability",
     intro:
@@ -172,7 +184,7 @@ export const dataLessons: Chapter[] = [
   },
   {
     slug: "reading-regression-residuals",
-    videoSkills: ["STAT.REGRESSION"],
+    skillCode: "STAT.REGRESSION",
     title: "Residuals and model predictions",
     skill: "Two-variable data: Models and scatterplots",
     intro:
@@ -214,7 +226,7 @@ export const dataLessons: Chapter[] = [
 export const geometryLessons: Chapter[] = [
   {
     slug: "similarity-and-scale",
-    videoSkills: ["GEO.SIMILARITY"],
+    skillCode: "GEO.SIMILARITY",
     title: "Similarity, area, and volume scale factors",
     skill: "Lines, angles, and triangles",
     intro:
@@ -253,7 +265,8 @@ export const geometryLessons: Chapter[] = [
   },
   {
     slug: "radians-and-arcs",
-    videoSkills: ["GEO.CIRCLE_MEASURE", "TRIG.RADIANS"],
+    skillCode: "GEO.CIRCLE_MEASURE",
+    relatedVideoSkills: ["TRIG.RADIANS"],
     title: "Radians, arc length, and sectors",
     skill: "Circles",
     intro:

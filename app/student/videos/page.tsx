@@ -1,5 +1,6 @@
 import Link from "next/link";
 import skillsData from "@/data/skills.json";
+import { articleBySkill } from "@/data/sat-textbook";
 import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
 import { SAT_DOMAINS } from "@/lib/sat-progress";
 import { skillDisplayName } from "@/lib/skill-display-names";
@@ -17,7 +18,7 @@ const videos = videoMap as Record<string, VideoEntry>;
 function toVideoSkill(skill: TaxonomySkill, progressByCode: Map<string, { readiness: number | null; attempted: number; evidenceLabel: VideoSkill["evidenceLabel"] }>): VideoSkill {
   const video = videos[skill.code];
   const progress = progressByCode.get(skill.code);
-  return { code: skill.code, name: skillDisplayName(skill.code), readiness: progress?.readiness ?? null, attempted: progress?.attempted ?? 0, evidenceLabel: progress?.evidenceLabel ?? "Not assessed", videoTitle: video?.youtube_video_title ?? null, videoUrl: video?.youtube_link ?? null };
+  return { code: skill.code, name: skillDisplayName(skill.code), articleHref: articleBySkill.get(skill.code), readiness: progress?.readiness ?? null, attempted: progress?.attempted ?? 0, evidenceLabel: progress?.evidenceLabel ?? "Not assessed", videoTitle: video?.youtube_video_title ?? null, videoUrl: video?.youtube_link ?? null };
 }
 
 function buildDomains(progressByCode: Map<string, { readiness: number | null; attempted: number; evidenceLabel: VideoSkill["evidenceLabel"] }>): VideoDomain[] {

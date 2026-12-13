@@ -4,7 +4,8 @@ export const foundationReadings: Chapter[] = [
   {
     slug: "signed-arithmetic",
     title: "Signs, powers, and order of operations",
-    videoSkills: ["NUM.ORDER_OPS", "NUM.INTEGER_OPS"],
+    skillCode: "NUM.ORDER_OPS",
+    relatedVideoSkills: ["NUM.INTEGER_OPS"],
     intro:
       "A negative sign can belong to a number or tell you to subtract. Parentheses make that distinction visible before you calculate.",
     sections: [
@@ -34,7 +35,8 @@ export const foundationReadings: Chapter[] = [
   {
     slug: "number-forms",
     title: "Fractions, decimals, and kinds of numbers",
-    videoSkills: ["NUM.FRACTIONS", "NUM.DECIMALS", "NUM.REAL_NUMBERS"],
+    skillCode: null,
+    relatedVideoSkills: ["NUM.FRACTIONS", "NUM.DECIMALS", "NUM.REAL_NUMBERS"],
     intro:
       "Changing the form of a number can turn an awkward calculation into a short one. The value stays the same through each conversion.",
     sections: [
@@ -66,7 +68,8 @@ export const foundationReadings: Chapter[] = [
   {
     slug: "scientific-notation",
     title: "Scientific notation and estimation",
-    videoSkills: ["NUM.SCI_NOTATION", "NUM.ESTIMATION"],
+    skillCode: "NUM.SCI_NOTATION",
+    relatedVideoSkills: ["NUM.ESTIMATION"],
     intro:
       "Use a power of ten to track scale while the leading number carries the precision. An estimate helps catch a misplaced decimal point.",
     sections: [
@@ -97,7 +100,8 @@ export const foundationReadings: Chapter[] = [
   {
     slug: "function-inputs",
     title: "Function notation, domain, and range",
-    videoSkills: ["FUNC.CONCEPT", "FUNC.DOMAIN_RANGE"],
+    skillCode: "FUNC.DOMAIN_RANGE",
+    relatedVideoSkills: ["FUNC.CONCEPT"],
     intro:
       "A function assigns one output to each allowed input. Start by determining which inputs the rule accepts, then work out what values can emerge.",
     sections: [
@@ -127,7 +131,7 @@ export const foundationReadings: Chapter[] = [
   {
     slug: "piecewise-rules",
     title: "Piecewise functions and boundary points",
-    videoSkills: ["FUNC.PIECEWISE"],
+    skillCode: "FUNC.PIECEWISE",
     intro:
       "Some rules change when the input crosses a threshold. Choose the applicable interval before substituting a number.",
     sections: [
@@ -163,7 +167,7 @@ export const extraAlgebra: Chapter[] = [
   {
     slug: "rearranging-formulas",
     title: "Rearranging formulas with several variables",
-    videoSkills: ["ALG.REARRANGE_FORMULAS"],
+    skillCode: "ALG.REARRANGE_FORMULAS",
     skill: "Linear equations in one variable",
     intro:
       "When you solve for a letter, the other letters act as known quantities. Leave the units and any restrictions attached to the result.",
@@ -195,7 +199,7 @@ export const extraAlgebra: Chapter[] = [
   {
     slug: "absolute-value-distance",
     title: "Absolute value as distance",
-    videoSkills: ["ALG.ABSOLUTE_VALUE"],
+    skillCode: "ALG.ABSOLUTE_VALUE",
     skill: "Linear inequalities in one or two variables",
     intro:
       "The expression $|x-h|$ measures distance from $h$ on a number line. Thinking in distances explains why an equation can produce two answers.",
@@ -230,11 +234,8 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "powers-and-roots",
     title: "Exponent rules, radicals, and fractional powers",
-    videoSkills: [
-      "ALG.EXPONENT_RULES",
-      "ALG.RADICALS",
-      "ALG.RATIONAL_EXPONENTS",
-    ],
+    skillCode: "ALG.EXPONENT_RULES",
+    relatedVideoSkills: ["ALG.RADICALS", "ALG.RATIONAL_EXPONENTS"],
     skill: "Equivalent expressions",
     intro:
       "Exponents count repeated factors and extend naturally to roots. Identify the base before combining powers.",
@@ -265,11 +266,8 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "polynomial-division",
     title: "Polynomial division, remainders, and zeros",
-    videoSkills: [
-      "ALG.POLYNOMIAL_DIVISION",
-      "ALG.POLYNOMIAL_ZEROS",
-      "FUNC.POLYNOMIAL",
-    ],
+    skillCode: "ALG.POLYNOMIAL_DIVISION",
+    relatedVideoSkills: ["ALG.POLYNOMIAL_ZEROS", "FUNC.POLYNOMIAL"],
     skill: "Equivalent expressions",
     intro:
       "Division connects the arithmetic of polynomials to their graphs. A zero remainder identifies a factor and a horizontal intercept.",
@@ -301,7 +299,8 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "rational-functions",
     title: "Rational functions, holes, and asymptotes",
-    videoSkills: ["ALG.RATIONAL_EXPRESSIONS", "FUNC.RATIONAL"],
+    skillCode: "FUNC.RATIONAL",
+    relatedVideoSkills: ["ALG.RATIONAL_EXPRESSIONS"],
     skill: "Equivalent expressions",
     intro:
       "A quotient of polynomials can have missing points or branches near a forbidden input. Factor first so that you can distinguish the two behaviors.",
@@ -337,11 +336,8 @@ export const extraData: Chapter[] = [
   {
     slug: "percentiles-and-normal-scores",
     title: "Percentiles and normal distributions",
-    videoSkills: [
-      "STAT.DATA_DISPLAYS",
-      "STAT.PERCENTILES",
-      "STAT.NORMAL_DISTRIBUTION",
-    ],
+    skillCode: "STAT.NORMAL_DISTRIBUTION",
+    relatedVideoSkills: ["STAT.DATA_DISPLAYS", "STAT.PERCENTILES"],
     skill: "One-variable data: Distributions and measures of center and spread",
     intro:
       "A score of 80 could be ordinary in one class and unusually high in another. Rank and distance from the mean answer different comparison questions.",
@@ -375,7 +371,7 @@ export const extraData: Chapter[] = [
   {
     slug: "sets-and-venn-diagrams",
     title: "Counting with Venn diagrams",
-    videoSkills: ["STAT.SET_OPERATIONS"],
+    skillCode: "STAT.SET_OPERATIONS",
     skill: "Probability and conditional probability",
     intro:
       "A survey respondent can belong to two groups. A Venn diagram makes that overlap visible before you turn counts into probabilities.",
@@ -408,7 +404,8 @@ export const extraData: Chapter[] = [
   {
     slug: "permutations-and-combinations",
     title: "Choosing teams and assigning roles",
-    videoSkills: ["PROB.COUNTING_PRINCIPLES", "PROB.PERM_COMB"],
+    skillCode: "PROB.PERM_COMB",
+    relatedVideoSkills: ["PROB.COUNTING_PRINCIPLES"],
     intro:
       "Imagine swapping two chosen people. If the swap changes the outcome, keep the ordering in your count.",
     sections: [
@@ -440,7 +437,7 @@ export const extraData: Chapter[] = [
   {
     slug: "expected-value",
     title: "Expected value and the cost to play",
-    videoSkills: ["PROB.EXPECTED_VALUE"],
+    skillCode: "PROB.EXPECTED_VALUE",
     intro:
       "An expected value describes the average outcome over many repetitions. It can be a number that never occurs on one play.",
     sections: [
@@ -472,7 +469,7 @@ export const extraData: Chapter[] = [
   {
     slug: "testing-a-claim",
     title: "Testing a claim about a population",
-    videoSkills: ["STAT.INFERENCE"],
+    skillCode: "STAT.INFERENCE",
     intro:
       "A sample can differ from a population claim through chance alone. A hypothesis test asks how surprising the sample would be under a specified claim.",
     sections: [
@@ -508,8 +505,9 @@ export const extraData: Chapter[] = [
 export const extraGeometry: Chapter[] = [
   {
     slug: "motions-on-the-coordinate-plane",
-    title: "Rigid motions on the coordinate plane",
-    videoSkills: ["GEO.COORDINATE", "GEO.TRANSFORMATIONS"],
+    title: "Rigid motions and dilations on the coordinate plane",
+    skillCode: "GEO.TRANSFORMATIONS",
+    relatedVideoSkills: ["GEO.COORDINATE"],
     intro:
       "A transformation gives a rule for moving every point. Test it on two endpoints to see what happens to the segment between them.",
     sections: [
@@ -520,6 +518,10 @@ export const extraGeometry: Chapter[] = [
       {
         title: "Check a motion with distance",
         text: "Use the horizontal and vertical changes as the legs of a right triangle. A rigid motion preserves the hypotenuse even when the legs change direction.",
+      },
+      {
+        title: "Dilate from a center",
+        text: "A dilation with positive scale factor $k$ multiplies every distance from the center by $k$. With the origin as center, multiply both coordinates by $k$. From any other center, subtract its coordinates, scale the displacement, and add the center back.",
       },
     ],
     example: {
@@ -541,7 +543,8 @@ export const extraGeometry: Chapter[] = [
   {
     slug: "proving-triangle-congruence",
     title: "Triangle congruence and polygon proofs",
-    videoSkills: ["GEO.CONGRUENCE", "GEO.POLYGONS", "GEO.GEOMETRIC_REASONING"],
+    skillCode: "GEO.CONGRUENCE",
+    relatedVideoSkills: ["GEO.POLYGONS", "GEO.GEOMETRIC_REASONING"],
     skill: "Lines, angles, and triangles",
     intro:
       "Drawing a diagonal turns a polygon question into a triangle question. Congruence lets you carry information across that diagonal.",
