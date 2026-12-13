@@ -106,7 +106,7 @@ export function PracticeSelector({ topics, initialTopic, focused = false }: { to
   </form>;
 }
 
-function PracticeAnswerFields({ question, position, name, answer, onAnswer }: {
+export function PracticeAnswerFields({ question, position, name, answer, onAnswer }: {
   question: PracticeQuestion; position: number; name: string; answer: string; onAnswer: (answer: string) => void;
 }) {
   return <fieldset className={styles.question}>

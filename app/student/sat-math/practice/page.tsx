@@ -17,7 +17,7 @@ function PracticePageFrame({ children }: { children: ReactNode }) {
     <header className="student-header">
       <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
       <nav className="student-header-actions" aria-label="Student navigation">
-        <Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
+        <Link href="/student/study">Self-study</Link><Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
       </nav>
     </header>
     {children}

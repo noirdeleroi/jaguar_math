@@ -1,0 +1,454 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import QuestionReview from "@/app/components/question-review";
+import { PracticeAnswerFields } from "../sat-math/practice/practice-forms";
+import { saveSession } from "./actions";
+import { QuickLesson } from "./setup";
+import { Start } from "./study-home";
+import { modes, studyPath } from "./plan";
+import type { Draft, Lessons, Session, StudyQuestion } from "./types";
+import s from "./study.module.css";
+
+function Support({
+  question,
+  lessons,
+  onHelp,
+}: {
+  question: StudyQuestion;
+  lessons: Lessons;
+  onHelp?: () => void;
+}) {
+  const lesson =
+    lessons[question.collections?.includes("Quadratics") ? "Quadratics" : question.skill] ??
+    lessons[question.skill];
+  return lesson ? (
+    <details
+      className={s.help}
+      onToggle={(e) => {
+        if (e.currentTarget.open) onHelp?.();
+      }}
+    >
+      <summary>Quick lesson · {lesson.title}</summary>
+      <QuickLesson lesson={lesson} />
+    </details>
+  ) : null;
+}
+
+function Solution({ run, index, lessons }: { run: Session; index: number; lessons: Lessons }) {
+  const q = run.questions[index];
+  const r = run.results[index];
+  return (
+    <div className={s.stack}>
+      <QuestionReview
+        number={index + 1}
+        {...q}
+        studentAnswer={r.answer}
+        isCorrect={r.isCorrect}
+        correctAnswer={r.correctAnswer}
+        explanation={r.explanation}
+        points={1}
+        earnedPoints={+r.isCorrect}
+        showPoints={false}
+      />
+      {(!r.isCorrect || r.reason) && (
+        <p className={s.notice}>Saved for review{r.reason ? " · " + r.reason : ""}. Try a new version tomorrow.</p>
+      )}
+      <Support question={q} lessons={lessons} />
+    </div>
+  );
+}
+
+function Results({ run, lessons, parent }: { run: Session; lessons: Lessons; parent?: string }) {
+  const correct = run.results.filter((r) => r.isCorrect).length;
+  const stats = new Map<string, { total: number; correct: number }>();
+  run.questions.forEach((q, i) => {
+    const item = stats.get(q.skill) ?? { total: 0, correct: 0 };
+    item.total++;
+    if (run.results[i].isCorrect) item.correct++;
+    stats.set(q.skill, item);
+  });
+  const rows = [...stats].sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total);
+  const missed = run.results.filter((r) => !r.isCorrect || r.reason);
+  return (
+    <div className={s.stack}>
+      <div className={s.heading}>
+        <p className={s.label}>{modes[run.mode]} · Complete</p>
+        <h1>
+          {correct} of {run.results.length} correct
+        </h1>
+        {run.mode === "mock" && (
+          <p>
+            Practice accuracy · {Math.round((correct / run.results.length) * 100)}%. This is a Jaguar mock with no
+            official SAT score.
+          </p>
+        )}
+      </div>
+      <div className={s.panel}>
+        <h2>{missed.length ? "What to review next" : "Ready for another challenge?"}</h2>
+        {rows.map(([skill, row]) => (
+          <Link
+            className={s.record}
+            key={skill}
+            href={studyPath + "?view=learn&skill=" + encodeURIComponent(skill)}
+          >
+            <span>{skill}</span>
+            <span>
+              {row.correct} / {row.total} →
+            </span>
+          </Link>
+        ))}
+        <div className={s.line}>
+          {missed.length ? (
+            <Link className={s.primary} href={studyPath + "?view=review"}>
+              Review mistakes →
+            </Link>
+          ) : (
+            <Link className={s.primary} href={studyPath + "?view=build"}>
+              Build another set →
+            </Link>
+          )}
+          <Link href={studyPath + "?view=history"}>Practice history</Link>
+        </div>
+      </div>
+      <h2>Your answers</h2>
+      {run.questions.map((q, i) => (
+        <details key={q.id} className={s.panel}>
+          <summary>
+            {i + 1}. {q.skill} · {run.results[i].isCorrect ? "Correct" : "Missed"}
+            {run.results[i].saved ? " · Bookmarked" : ""}
+          </summary>
+          <Solution run={run} index={i} lessons={lessons} />
+          <Start settings={{ mode: "similar", source: q.id, count: 1, parent: parent ?? run.id }}>
+            Try a similar question
+          </Start>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function Reference() {
+  return (
+    <details className={s.help}>
+      <summary>Formula sheet</summary>
+      <div className={s.lesson}>
+        <p>
+          <b>Circle</b> · A = πr² &nbsp; C = 2πr &nbsp; 360° = 2π radians
+        </p>
+        <p>
+          <b>Rectangle</b> · A = ℓw &nbsp; <b>Triangle</b> · A = bh/2 &nbsp; Angle sum = 180°
+        </p>
+        <p>
+          <b>Right triangle</b> · a² + b² = c² &nbsp; 45°–45°–90° sides 1, 1, √2 &nbsp; 30°–60°–90° sides 1, √3, 2
+        </p>
+        <p>
+          <b>Volumes</b> · Box ℓwh · Cylinder πr²h · Cone πr²h/3 · Sphere 4πr³/3 · Pyramid ℓwh/3
+        </p>
+      </div>
+    </details>
+  );
+}
+
+export default function Runner({
+  initial,
+  lessons,
+  parent,
+}: {
+  initial: Session;
+  lessons: Lessons;
+  parent?: string;
+}) {
+  const [run, setRun] = useState(initial);
+  const batch = run.mode === "mock" || run.mode === "quiz";
+  const [index, setIndex] = useState(batch || run.done ? 0 : run.results.length);
+  const [drafts, setDrafts] = useState(run.drafts);
+  const [feedback, setFeedback] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState<number | null>(null);
+  const dirty = useRef(false);
+  const sending = useRef(false);
+  const total = run.questions.length;
+  const current = run.questions[index];
+  const draft = drafts[current.id] ?? {};
+  const position = batch ? run.offset : run.results.length;
+  const expired = seconds === 0;
+  const endFirst = run.full && !run.offset;
+  const answered = run.questions.filter((q) => drafts[q.id]?.answer?.trim()).length;
+
+  function change(patch: Draft) {
+    dirty.current = true;
+    setDrafts((previous) => ({ ...previous, [current.id]: { ...previous[current.id], ...patch } }));
+    setStatus("Saving…");
+  }
+  function move(i: number) {
+    setIndex(i);
+    setConfirm(false);
+    setFeedback(false);
+    window.scrollTo(0, 0);
+  }
+  async function submit() {
+    if (sending.current) return;
+    sending.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await saveSession(run.id, position, drafts, true);
+      if (!result || result === true) throw new Error();
+      dirty.current = false;
+      setRun(result);
+      setDrafts(result.drafts);
+      setStatus("");
+      setSeconds(null);
+      if (batch) move(0);
+      else setFeedback(true);
+      window.scrollTo(0, 0);
+    } catch {
+      setError("Couldn’t confirm submission. Retry or refresh to check your saved progress.");
+    } finally {
+      sending.current = false;
+      setBusy(false);
+    }
+  }
+  const timeout = useEffectEvent(() => {
+    void submit();
+  });
+  useEffect(() => {
+    if (!run.deadline || run.done) return;
+    const limit = performance.now() + Date.parse(run.deadline) - Date.parse(run.now);
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((limit - performance.now()) / 1000));
+      setSeconds(left);
+      if (!left) {
+        clearInterval(timer);
+        timeout();
+      }
+    };
+    const timer = setInterval(tick, 250);
+    tick();
+    return () => clearInterval(timer);
+  }, [run.deadline, run.now, run.done]);
+
+  useEffect(() => {
+    if (!dirty.current || busy || run.done || expired) return;
+    let live = true;
+    const timer = setTimeout(async () => {
+      try {
+        const saved = await saveSession(run.id, position, drafts, false);
+        if (live && saved) {
+          dirty.current = false;
+          setStatus("Saved");
+        } else if (live) setStatus("Couldn’t save. Keep this tab open.");
+      } catch {
+        if (live) setStatus("Couldn’t save. Keep this tab open.");
+      }
+    }, 300);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [drafts, run.id, position, busy, run.done, expired]);
+
+  if (run.done && !feedback) return <Results run={run} lessons={lessons} parent={parent} />;
+  const last = index === total - 1;
+  return (
+    <section className={s.stack}>
+      <div className={s.heading}>
+        <div className={s.row}>
+          <p className={s.label}>{run.full ? "Module " + (run.offset ? 2 : 1) + " of 2" : modes[run.mode]}</p>
+          {seconds !== null && (
+            <strong className={seconds < 120 ? s.error : s.timer} role="timer">
+              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} left
+            </strong>
+          )}
+        </div>
+        <h1>
+          {confirm ? "Review your answers" : batch ? "Question " + (index + 1) + " of " + total : current.skill}
+        </h1>
+        <div className={s.row}>
+          <span>
+            {batch
+              ? answered + " of " + total + " answered"
+              : "Question " +
+                (index + 1) +
+                " of " +
+                total +
+                " · " +
+                ["", "", "Foundation", "Standard", "Advanced"][current.difficulty]}
+          </span>
+          <small role="status">{status}</small>
+        </div>
+        <progress value={batch ? answered : run.results.length} max={total} aria-label="Questions answered" />
+      </div>
+      {error && (
+        <p role="alert" className={s.error}>
+          {error}{" "}
+          <button className={s.ghost} onClick={submit}>
+            Retry
+          </button>
+        </p>
+      )}
+      {feedback ? (
+        <>
+          <Solution key={current.id} run={run} index={index} lessons={lessons} />
+          <div className={s.line}>
+            <button className={s.primary} onClick={() => move(last ? 0 : index + 1)}>
+              {last ? "See results" : "Next question"} →
+            </button>
+            <Start settings={{ mode: "similar", source: current.id, count: 1, parent: parent ?? run.id }}>
+              Try a similar one
+            </Start>
+          </div>
+        </>
+      ) : (
+        <>
+          {batch && (
+            <details className={s.help} key={index + String(confirm)} open={confirm}>
+              <summary>All questions · {run.questions.filter((q) => drafts[q.id]?.flag).length} flagged</summary>
+              <nav className={s.numbers} aria-label="Question navigator">
+                {run.questions.map((q, i) => (
+                  <button
+                    key={q.id}
+                    disabled={busy || expired}
+                    aria-current={!confirm && index === i ? "step" : undefined}
+                    className={drafts[q.id]?.answer?.trim() ? s.filled : ""}
+                    aria-label={
+                      "Question " +
+                      (i + 1) +
+                      (drafts[q.id]?.answer?.trim() ? ", answered" : ", blank") +
+                      (drafts[q.id]?.flag ? ", flagged" : "")
+                    }
+                    onClick={() => move(i)}
+                  >
+                    {i + 1}
+                    {drafts[q.id]?.flag ? " ⚑" : ""}
+                  </button>
+                ))}
+              </nav>
+            </details>
+          )}
+          {confirm ? (
+            <div className={s.panel}>
+              <h2>
+                {total - answered} unanswered · {run.questions.filter((q) => drafts[q.id]?.flag).length} flagged
+              </h2>
+              <p>
+                {endFirst
+                  ? "Submitting locks this module and starts the next 35 minutes."
+                  : "Submit to see your results. Blank answers count as incorrect."}
+              </p>
+              <div className={s.line}>
+                <button className={s.ghost} onClick={() => move(index)}>
+                  Keep working
+                </button>
+                <button className={s.primary} disabled={busy || expired} onClick={submit}>
+                  {busy ? "Submitting…" : endFirst ? "Submit and start module 2" : "Submit answers"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              {batch && <Reference />}
+              <fieldset className={s.unset} disabled={busy || expired}>
+                <PracticeAnswerFields
+                  key={current.id}
+                  question={current}
+                  position={index + 1}
+                  name={current.id}
+                  answer={draft.answer ?? ""}
+                  onAnswer={(answer) => change({ answer })}
+                />
+                <div className={s.line}>
+                  {batch && (
+                    <button
+                      className={s.ghost}
+                      aria-pressed={!!draft.flag}
+                      onClick={() => change({ flag: !draft.flag })}
+                    >
+                      ⚑ {draft.flag ? "Flagged" : "Flag"}
+                    </button>
+                  )}
+                  <button
+                    className={s.ghost}
+                    aria-pressed={!!draft.saved}
+                    onClick={() => change({ saved: !draft.saved })}
+                  >
+                    {draft.saved ? "★ Bookmarked" : "☆ Bookmark"}
+                  </button>
+                  <select
+                    value={draft.reason ?? ""}
+                    aria-label="Mark for review"
+                    onChange={(e) => change({ reason: e.target.value })}
+                  >
+                    <option value="">Mark for review…</option>
+                    {[
+                      "I guessed",
+                      "Concept gap",
+                      "Calculation slip",
+                      "Misread question",
+                      "Time pressure",
+                      "Used help",
+                    ].map((t) => (
+                      <option key={t}>{t}</option>
+                    ))}
+                  </select>
+                </div>
+              </fieldset>
+              {!batch && (
+                <Support
+                  key={current.id}
+                  question={current}
+                  lessons={lessons}
+                  onHelp={() => {
+                    if (!draft.reason) change({ reason: "Used help" });
+                  }}
+                />
+              )}
+              <div className={s.row}>
+                {batch && (
+                  <button className={s.ghost} disabled={!index || busy} onClick={() => move(index - 1)}>
+                    ← Back
+                  </button>
+                )}
+                {batch && !last && (
+                  <button
+                    className={s.ghost}
+                    disabled={busy}
+                    onClick={() => {
+                      setConfirm(true);
+                      window.scrollTo(0, 0);
+                    }}
+                  >
+                    Review
+                  </button>
+                )}
+                {batch ? (
+                  <button
+                    className={s.primary}
+                    disabled={busy || expired}
+                    onClick={() => {
+                      if (last) {
+                        setConfirm(true);
+                        window.scrollTo(0, 0);
+                      } else move(index + 1);
+                    }}
+                  >
+                    {last ? "Review answers" : "Next"} →
+                  </button>
+                ) : (
+                  <button className={s.primary} disabled={!draft.answer?.trim() || busy} onClick={submit}>
+                    {busy ? "Checking…" : "Check answer"}
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

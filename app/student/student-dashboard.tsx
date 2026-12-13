@@ -1,5 +1,7 @@
 "use client";
 
+import { StudyHome } from "./study/study-home";
+import type { Overview } from "./study/data";
 import Link from "next/link";
 import styles from "./student-dashboard.module.css";
 import { graphingPath, quadraticsPath } from "./sat-math/practice/practice-data";
@@ -10,7 +12,7 @@ import type { StudentNotification } from "@/lib/student-notifications";
 import type { StudentCurrentTopic } from "@/lib/student-current-topic";
 
 type SatSummary = { readiness: number; assessedSkills: number; totalSkills: number };
-type Props = { studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
+type Props = { study: Overview; studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
 
 const scorePercent = (assignment: DashboardAssignment) => assignment.maxScore && assignment.maxScore > 0 && assignment.score !== null ? Math.round((assignment.score / assignment.maxScore) * 100) : null;
 
@@ -38,7 +40,7 @@ export function AssignmentCard({ assignment }: { assignment: DashboardAssignment
 }
 
 const studyTools = [
-  { href: "/student/sat-math/practice", label: "SAT practice", detail: "Work through questions", icon: "∑" },
+  { href: "/student/sat-math/practice", label: "SAT practice", detail: "Continuous question bank", icon: "∑" },
   { href: quadraticsPath, label: "Quadratics practice", detail: "Factoring, roots and parabolas", icon: "x²" },
   { href: graphingPath, label: "Graphing practice", detail: "Use the graphing calculator", icon: "↗" },
   { href: "/student/sat-math/textbook", label: "SAT textbook", detail: "Read worked examples", icon: "▤" },
@@ -57,7 +59,7 @@ function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
 }
 
 export default function StudentDashboard({
-  studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
+  study, studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
 }: Props) {
   // Assignments arrive in priority order, including overdue work that can still be continued.
   const next = assignments.find((assignment) => assignment.actionable);
@@ -95,7 +97,7 @@ export default function StudentDashboard({
                   {next.action === "continue" && next.questionCount > 0 && <span>{next.answeredCount} of {next.questionCount} answered</span>}
                 </div>
               ) : <p>{classes.length || assignments.length ? "No assignments need your attention." : "Your assignments will appear here when you join a class."}</p>}
-              <Link className={styles.primary} href={next ? `/student/assignments/${next.id}` : "/student/sat-math/practice"}>
+              <Link className={styles.primary} href={next ? `/student/assignments/${next.id}` : "/student/study"}>
                 {next ? (next.action === "continue" ? "Continue assignment" : "Open assignment") : "Practice SAT Math"}
                 <span aria-hidden="true">→</span>
               </Link>
@@ -116,6 +118,8 @@ export default function StudentDashboard({
             </nav>
           </section>
         </div>
+
+        <StudyHome info={study} />
 
         <div className={styles.tools}>
           <nav aria-labelledby="class-heading">
@@ -140,7 +144,7 @@ export default function StudentDashboard({
             </div>
           </nav>
           <nav aria-labelledby="study-heading">
-            <h2 id="study-heading">Study tools</h2>
+            <h2 id="study-heading">Learning library</h2>
             <div className={styles.studyLinks}>{studyTools.map((tool) => <ToolLink key={tool.href} {...tool} />)}</div>
           </nav>
         </div>
