@@ -3,8 +3,9 @@ import { advanced } from "./advanced.mjs";
 import { dataAnalysis } from "./dataAnalysis.mjs";
 import { inference } from "./inference.mjs";
 import { geometry } from "./geometry.mjs";
+import { practiceFamilies } from "./practice-families.mjs";
 
-// Every topic has two families at each level (easy, medium, hard), in that order.
+// The first expansion has two families per level. Later batches reuse its topic codes.
 // Codes identify immutable published items independently of the order of these topics.
 const topics = [
   ["A1", "ALGEBRA", "Linear equations in one variable", algebra.oneVariable],
@@ -88,13 +89,16 @@ const topics = [
   ["G4", "GEOMETRY_TRIGONOMETRY", "Circles", geometry.circles],
 ];
 
-export function expansionBatches() {
-  return topics.map(([code, domain, satSkill, makeQuestions]) => {
+export function expansionBatches(edition = "20261209") {
+  if (!["20261209", "20261213"].includes(edition)) throw new Error("Unknown SAT bank edition");
+  const perLevel = edition === "20261209" ? 2 : 1;
+  return topics.map(([code, domain, satSkill, originalFamilies]) => {
+    const makeQuestions = edition === "20261209" ? originalFamilies : practiceFamilies[code];
     const entries = [];
     for (let variant = 1; variant <= 10; variant++) {
       const questions = makeQuestions(variant + 1);
-      if (questions.length !== 6)
-        throw new Error(`Expected six families for ${code}`);
+      if (questions.length !== 3 * perLevel)
+        throw new Error(`Incorrect number of question families for ${code}`);
       for (const [index, question] of questions.entries()) {
         const { skill, topic, prompt, explanation, distractors, collection } =
           question;
@@ -106,8 +110,8 @@ export function expansionBatches() {
           choices.splice(position, 0, answer);
           answer = "ABCD"[position];
         }
-        const difficulty = 2 + Math.floor(index / 2);
-        const itemCode = `JMSAT-20261209-${code}-${index + 1}-${String(variant).padStart(2, "0")}`;
+        const difficulty = 2 + Math.floor(index / perLevel);
+        const itemCode = `JMSAT-${edition}-${code}-${index + 1}-${String(variant).padStart(2, "0")}`;
         const representation = prompt.includes("$")
           ? "equation_in_text"
           : "verbal";
@@ -131,6 +135,6 @@ export function expansionBatches() {
         });
       }
     }
-    return { batchCode: `sat-math-20261209-${code.toLowerCase()}`, entries };
+    return { batchCode: `sat-math-${edition}-${code.toLowerCase()}`, entries };
   });
 }

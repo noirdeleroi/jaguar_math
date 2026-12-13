@@ -50,8 +50,9 @@
   font-weight: 700;
 }
 
-.fields select,
+.field select,
 .numeric input {
+  min-width: 0;
   width: 100%;
   min-height: 44px;
   padding: 8px 11px;
@@ -62,6 +63,34 @@
   font: inherit;
   font-weight: 500;
 }
+
+.official {
+  margin: 26px 0 36px;
+  padding: clamp(16px, 3vw, 26px);
+  border-radius: 12px;
+  background: #eaf3eb;
+  color: var(--green);
+  line-height: 1.55;
+}
+
+.official h2 {
+  margin: 0;
+  font: 500 1.7rem/1.2 var(--font-display), Georgia, serif;
+}
+
+.official p { margin: 8px 0; }
+.official a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.official summary { padding: 10px 0; cursor: pointer; font-weight: 800; }
+.official .field { max-width: 340px; margin: 8px 0 18px; }
+.moduleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 20px;
+  padding: 8px 0;
+  border-top: 1px solid #bfd4c7;
+}
+.moduleRow a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .controls {
   display: flex;
@@ -198,6 +227,7 @@
 }
 
 @media (max-width: 670px) {
+  .moduleRow strong { width: 100%; }
   .fields {
     grid-template-columns: minmax(0, 1fr);
   }

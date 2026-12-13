@@ -8,7 +8,7 @@ import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "../../logout-button";
 import { isPracticeId, practicePath, practiceRunHref, quadraticsPath, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
-import { PracticeQuiz, PracticeSelector } from "./practice-forms";
+import { OfficialPractice, PracticeQuiz, PracticeSelector } from "./practice-forms";
 import PracticeRunView from "./practice-run-view";
 import styles from "./practice.module.css";
 
@@ -83,5 +83,6 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
     </section> : practice ? <PracticeQuiz key={practice.id} setId={practice.id} questions={practice.questions} />
       : focused && !quadratics ? <section className={styles.selector}>No quadratics questions are available yet.</section>
       : <PracticeSelector key={focused ? "quadratics" : initialTopic?.skill ?? "mixed"} topics={topics} initialTopic={focused ? quadratics : initialTopic} focused={focused} />}
+    {!active && <OfficialPractice />}
   </PracticePageFrame>;
 }

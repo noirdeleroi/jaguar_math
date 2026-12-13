@@ -7,6 +7,41 @@ import { checkPracticeAnswer, startPractice, submitPractice } from "./actions";
 import type { PracticeQuestion, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
 
+// One-based PDF page numbers for the two math modules and their explanations.
+const paperTests = [
+  { number: 11, questions: [32, 42], solutions: [34, 43] },
+  { number: 10, questions: [32, 44], solutions: [32, 40] },
+  { number: 9, questions: [32, 40], solutions: [31, 40] },
+  { number: 8, questions: [32, 42], solutions: [32, 41] },
+  { number: 7, questions: [32, 42], solutions: [31, 39] },
+  { number: 6, questions: [32, 44], solutions: [34, 44] },
+  { number: 5, questions: [32, 42], solutions: [34, 42] },
+  { number: 4, questions: [32, 40], solutions: [34, 44] },
+];
+
+export function OfficialPractice() {
+  const [test, setTest] = useState(paperTests[0]);
+  const path = `https://satsuite.collegeboard.org/media/pdf/sat-practice-test-${test.number}`;
+  return <section className={styles.official} aria-labelledby="official-heading">
+    <h2 id="official-heading">Official SAT Math questions</h2>
+    <p>Practice by skill in the <a href="https://satsuite.collegeboard.org/practice/student-question-bank" target="_blank" rel="noreferrer">College Board Student Question Bank ↗</a> or open a paper test below.</p>
+    <details>
+      <summary>8 official tests with solutions</summary>
+      <label className={styles.field}>College Board practice test
+        <select value={test.number} onChange={event => setTest(paperTests[event.target.selectedIndex])}>
+          {paperTests.map(({ number }) => <option key={number} value={number}>SAT Practice Test {number}</option>)}
+        </select>
+      </label>
+      {test.questions.map((page, index) => <div className={styles.moduleRow} key={page}>
+        <strong>Math module {index + 1}</strong>
+        <a href={`${path}-digital.pdf#page=${page}`} target="_blank" rel="noreferrer" aria-label={`Math module ${index + 1} questions, PDF page ${page}`}>27 questions ↗</a>
+        <a href={`${path}-answers-digital.pdf#page=${test.solutions[index]}`} target="_blank" rel="noreferrer" aria-label={`Math module ${index + 1} solutions, PDF page ${test.solutions[index]}`}>Solutions ↗</a>
+      </div>)}
+      <p>These PDFs open on College Board. Jaguar Math saves progress for the practice above.</p>
+    </details>
+  </section>;
+}
+
 export function PracticeSelector({ topics, initialTopic, focused = false }: { topics: PracticeTopic[]; initialTopic?: PracticeTopic; focused?: boolean }) {
   const [domain, setDomain] = useState(initialTopic?.domain ?? "");
   const [skill, setSkill] = useState(initialTopic?.skill ?? "");

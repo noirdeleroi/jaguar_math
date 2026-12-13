@@ -14,7 +14,7 @@ const campuses = [
 ];
 
 // Units, exposure, response, sampling frame, and pre-treatment confounder.
-const studies = [
+export const studies = [
   [
     "seedlings",
     "supplemental lighting",

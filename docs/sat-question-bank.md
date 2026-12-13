@@ -26,6 +26,17 @@ node --env-file=.env.local scripts/import-sat-bank.mjs --expansion --apply
 
 The importer validates all topics before writing. Each topic imports as one atomic batch of 60, and rerunning the command resumes an interrupted import using the same item codes. New practice sessions draw from the expanded bank. Opening an unfinished session or checking an answer appends newly published matching questions after the saved list. The current question stays in place, and earlier answers keep their scores. Completed sessions retain their original results.
 
+## December 13 practice questions
+
+The second expansion adds 570 original questions across 19 topics. Each topic gains one new problem family at each difficulty with ten versions per family. The 1,770 published questions include 175 in the quadratics collection. The student practice page also links to the math sections and solutions in College Board’s [official paper tests](https://satsuite.collegeboard.org/practice/practice-tests/paper). Those external questions have separate scoring and are excluded from Jaguar bank totals.
+
+```powershell
+node scripts/import-sat-bank.mjs --practice
+node --env-file=.env.local scripts/import-sat-bank.mjs --practice --apply
+```
+
+The dry run checks the new questions against both earlier editions. Each topic uses a separate 30-item batch. Rerunning the import reuses the same IDs and completes any missing quadratics tags.
+
 ## Continue the collection
 
 The teacher library links to the official Educator Question Bank. Official imports require permission evidence and a source URL in the batch payload, plus a verified administration date for released exam items. Record overlap with active practice tests and set their state to `reserved` so teachers cannot add them from the drill library. College Board describes the applicable use restrictions in its [school agreement](https://satsuite.collegeboard.org/k12-educators/educator-experience/student-data-privacy-agreement) and [copyright guidance](https://privacy.collegeboard.org/copyright-trademark/request-instructions).
