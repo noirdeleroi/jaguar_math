@@ -1,8 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import JaguarGrapher from "@/app/components/grapher/JaguarGrapher";
+import dynamic from "next/dynamic";
 import styles from "./grapher-page.module.css";
+
+const JaguarGrapher = dynamic(() => import("@/app/components/grapher/JaguarGrapher"), {
+  ssr: false,
+  loading: () => <p role="status">Opening Jaguar Grapher…</p>,
+});
 
 export default function StandaloneGrapher() {
   const router = useRouter();
