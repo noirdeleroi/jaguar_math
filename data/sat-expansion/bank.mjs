@@ -4,6 +4,7 @@ import { dataAnalysis } from "./dataAnalysis.mjs";
 import { inference } from "./inference.mjs";
 import { geometry } from "./geometry.mjs";
 import { practiceFamilies } from "./practice-families.mjs";
+import { graphingFamilies } from "./graphing.mjs";
 
 // The first expansion has two families per level. Later batches reuse its topic codes.
 // Codes identify immutable published items independently of the order of these topics.
@@ -90,10 +91,12 @@ const topics = [
 ];
 
 export function expansionBatches(edition = "20261209") {
-  if (!["20261209", "20261213"].includes(edition)) throw new Error("Unknown SAT bank edition");
+  if (!["20261209", "20261213", "20261213G"].includes(edition)) throw new Error("Unknown SAT bank edition");
+  const graphing = edition === "20261213G";
   const perLevel = edition === "20261209" ? 2 : 1;
-  return topics.map(([code, domain, satSkill, originalFamilies]) => {
-    const makeQuestions = edition === "20261209" ? originalFamilies : practiceFamilies[code];
+  const selected = graphing ? topics.filter(([code]) => Object.hasOwn(graphingFamilies, code)) : topics;
+  return selected.map(([code, domain, satSkill, originalFamilies]) => {
+    const makeQuestions = graphing ? graphingFamilies[code] : edition === "20261209" ? originalFamilies : practiceFamilies[code];
     const entries = [];
     for (let variant = 1; variant <= 10; variant++) {
       const questions = makeQuestions(variant + 1);
@@ -112,12 +115,13 @@ export function expansionBatches(edition = "20261209") {
         }
         const difficulty = 2 + Math.floor(index / perLevel);
         const itemCode = `JMSAT-${edition}-${code}-${index + 1}-${String(variant).padStart(2, "0")}`;
-        const representation = prompt.includes("$")
+        const representation = graphing ? "graphing_calculator" : prompt.includes("$")
           ? "equation_in_text"
           : "verbal";
         entries.push({
           itemCode,
           collection,
+          graphExpressions: question.graphExpressions,
           row: [
             domain,
             satSkill,

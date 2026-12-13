@@ -1,11 +1,34 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import dynamic from "next/dynamic";
 import MathText from "@/app/components/math-text";
 import satTaxonomy from "@/data/sat_taxonomy.json";
 import { checkPracticeAnswer, startPractice, submitPractice } from "./actions";
 import type { PracticeQuestion, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
+
+const JaguarGrapher = dynamic(() => import("@/app/components/grapher/JaguarGrapher"), {
+  ssr: false,
+  loading: () => <p role="status">Loading graphing calculator…</p>,
+});
+
+function PracticeCalculator({ expressions }: { expressions?: string[] | null }) {
+  const [mode, setMode] = useState(expressions?.length ? "open" : "unused");
+  const [revision, setRevision] = useState(0);
+  return <div className={styles.calculator}>
+    {mode !== "open" && <button type="button" className="secondary-inline-button" onClick={() => setMode("open")}>Open graphing calculator</button>}
+    {mode !== "unused" && <div hidden={mode !== "open"} onKeyDown={event => {
+      // Editing an expression must never submit the student's answer.
+      if (event.key === "Enter" && event.target instanceof HTMLInputElement) event.preventDefault();
+    }}>
+      <div className={styles.graphPanel}>
+        <JaguarGrapher key={revision} initialExpressions={expressions?.length ? expressions : [""]} onRequestClose={() => setMode("closed")} />
+      </div>
+      {expressions?.length ? <button type="button" className="secondary-inline-button" onClick={() => setRevision(value => value + 1)}>Restore original graph</button> : null}
+    </div>}
+  </div>;
+}
 
 // One-based PDF page numbers for the two math modules and their explanations.
 const paperTests = [
@@ -77,7 +100,7 @@ export function PracticeSelector({ topics, initialTopic, focused = false }: { to
     </div>}
     <div className={styles.controls}>
       <p aria-live="polite">{available ? `${available} ${available === 1 ? "question" : "questions"} available` : "No questions available for this selection."}</p>
-      <button type="submit" className="teacher-button" disabled={pending || !available}>{pending ? "Finding questions…" : focused ? "Start quadratics practice" : "Start practice"}</button>
+      <button type="submit" className="teacher-button" disabled={pending || !available}>{pending ? "Finding questions…" : focused ? domain === "GRAPHING" ? "Start graphing practice" : "Start quadratics practice" : "Start practice"}</button>
     </div>
     {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
   </form>;
@@ -89,6 +112,7 @@ function PracticeAnswerFields({ question, position, name, answer, onAnswer }: {
   return <fieldset className={styles.question}>
     <legend>Question {position}</legend>
     <div className={styles.prompt}><MathText>{question.prompt}</MathText></div>
+    <PracticeCalculator expressions={question.graphExpressions} />
     {question.type === "multiple_choice" ? <div className={styles.options}>
       {question.options?.map((option, index) => <label key={option.id}>
         <input type="radio" name={name} value={option.id} checked={answer === option.id} onChange={() => onAnswer(option.id)} />

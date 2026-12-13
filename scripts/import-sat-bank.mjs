@@ -31,7 +31,11 @@ function validateMath(text) {
   }
 }
 
-function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representation, prompt, answer, explanation, choices]], index, itemCode, authoringDate) {
+function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representation, prompt, answer, explanation, choices]], index, itemCode, authoringDate, graphExpressions) {
+  if (representation === 'graphing_calculator' && (!Array.isArray(graphExpressions) || !graphExpressions.length ||
+    graphExpressions.some(expression => typeof expression !== 'string' || !expression.trim()))) {
+    throw new Error(`Missing graph inputs for ${itemCode}`);
+  }
   const category = allowedCategories.get(domain);
   const skill = skills.get(jaguarSkill);
   if (!category?.labels.has(satSkill) || !skill?.active || skill.sat.domain !== category.name) {
@@ -58,6 +62,7 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
       taxonomyVersion: taxonomy.version, sourceKind: 'independently_authored',
       difficultyBasis: 'editorial_estimate', usage: 'practice', calculatorPolicy: 'digital_sat',
       administrationDate: null, verification: 'worked_solution_and_render_validation',
+      ...(graphExpressions ? { graphExpressions } : {}),
     },
   };
   return { ...item, recordHash: hash(item) };
@@ -65,32 +70,36 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-if (args.some(arg => !['--apply', '--expansion', '--practice'].includes(arg)) || (args.includes('--practice') && args.includes('--expansion'))) {
-  throw new Error('Select at most one of --expansion or --practice, with optional --apply');
+const editions = ['--expansion', '--practice', '--graphing'];
+if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
+  throw new Error('Select at most one of --expansion, --practice or --graphing, with optional --apply');
 }
 const pilotBatch = {
   batchCode: 'sat-math-pilot-20261207',
   items: rows.map((row, i) => prepare(row, i, `JMSAT-20261207-${String(i + 1).padStart(3, '0')}`, '2026-12-07')),
   quadratics: [],
 };
-function prepareEdition(date) {
-  return expansionBatches(date.replaceAll('-', '')).map(({ batchCode, entries }) => ({
+function prepareEdition(date, edition = date.replaceAll('-', '')) {
+  return expansionBatches(edition).map(({ batchCode, entries }) => ({
     batchCode,
-    items: entries.map(({ row, itemCode }, i) => prepare(row, i, itemCode, date)),
+    items: entries.map(({ row, itemCode, graphExpressions }, i) => prepare(row, i, itemCode, date, graphExpressions)),
     quadratics: entries.filter(entry => entry.collection === 'Quadratics').map(entry => entry.itemCode),
   }));
 }
 
-const practice = args.includes('--practice');
-const expansion = practice || args.includes('--expansion') ? prepareEdition('2026-12-09') : [];
-const batches = practice ? prepareEdition('2026-12-13') : expansion.length ? expansion : [pilotBatch];
+const graphing = args.includes('--graphing');
+const history = [[pilotBatch]];
+if (args.some(arg => editions.includes(arg))) history.push(prepareEdition('2026-12-09'));
+if (graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
+if (graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
+const batches = history.at(-1);
 
 const items = batches.flatMap(batch => batch.items);
-const all = [...pilotBatch.items, ...expansion.flatMap(batch => batch.items), ...(practice ? items : [])];
+const all = history.flat().flatMap(batch => batch.items);
 const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
-if (coverage.size !== 57 || new Set(all.map(item => item.contentHash)).size !== all.length ||
-    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== (practice ? 30 : 60))) {
-  throw new Error('Expected distinct items in complete batches covering all 57 skill/difficulty combinations');
+if (coverage.size !== (graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
+    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== (history.length >= 3 ? 30 : 60))) {
+  throw new Error('Expected distinct items in complete batches covering each planned skill and difficulty');
 }
 console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length, quadratics: batches.reduce((sum, batch) => sum + batch.quadratics.length, 0) }));
 if (!args.includes('--apply')) process.exit(0);

@@ -1,5 +1,6 @@
 export const practicePath = "/student/sat-math/practice";
 export const quadraticsPath = `${practicePath}?topic=quadratics`;
+export const graphingPath = `${practicePath}?topic=graphing`;
 
 export type PracticeView = "question" | "feedback" | "results";
 
@@ -16,6 +17,7 @@ export type PracticeTopic = { domain: string; skill: string; available: number; 
 export type PracticeQuestion = {
   id: string;
   prompt: string;
+  graphExpressions?: string[] | null;
   type: "multiple_choice" | "numeric";
   options: { id: string; text: string }[] | null;
 };

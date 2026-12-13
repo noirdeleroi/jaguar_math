@@ -37,6 +37,17 @@ node --env-file=.env.local scripts/import-sat-bank.mjs --practice --apply
 
 The dry run checks the new questions against both earlier editions. Each topic uses a separate 30-item batch. Rerunning the import reuses the same IDs and completes any missing quadratics tags.
 
+## Graphing calculator practice
+
+The graphing edition adds 300 original questions across 10 topics. Its 30 problem families each have 10 versions. The bank now has 2,070 questions, including 245 in Quadratics. The 70 graphing questions about quadratics appear in both collections and count once in mixed practice.
+
+Apply the graphing calculator migration before importing. The student view reads the graph inputs from each item's provenance. Keep only the expressions given in the prompt there. Solutions belong in the answer key.
+
+```powershell
+node scripts/import-sat-bank.mjs --graphing
+node --env-file=.env.local scripts/import-sat-bank.mjs --graphing --apply
+```
+
 ## Continue the collection
 
 The teacher library links to the official Educator Question Bank. Official imports require permission evidence and a source URL in the batch payload, plus a verified administration date for released exam items. Record overlap with active practice tests and set their state to `reserved` so teachers cannot add them from the drill library. College Board describes the applicable use restrictions in its [school agreement](https://satsuite.collegeboard.org/k12-educators/educator-experience/student-data-privacy-agreement) and [copyright guidance](https://privacy.collegeboard.org/copyright-trademark/request-instructions).

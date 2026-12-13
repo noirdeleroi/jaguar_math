@@ -113,7 +113,23 @@
 
 .quiz {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+}
+
+.calculator { margin-top: 14px; }
+.graphPanel { height: clamp(490px, 69vw, 652px); margin-bottom: 8px; }
+
+@media (max-width: 760px) {
+  .graphPanel {
+    height: clamp(710px, calc(100vw + 360px), 888px);
+    max-width: 460px;
+    margin-inline: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .graphPanel { margin-inline: -10px; }
 }
 
 .checkButton {

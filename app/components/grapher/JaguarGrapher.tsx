@@ -15,7 +15,7 @@ import styles from "./grapher.module.css";
 
 type ExpressionRow = { id: string; expression: string; color: string; visible: boolean };
 type SavedWorkspace = { version: 1; rows: ExpressionRow[]; sliders: Record<string, number>; viewport: GraphViewport };
-type Props = { storageKey: string; onRequestClose: () => void };
+type Props = { storageKey?: string; initialExpressions?: string[]; onRequestClose: () => void };
 
 const COLORS = ["#2368e8", "#db3f59", "#15966f", "#8b4bd8", "#e18418", "#0d91a5", "#d34d9b", "#475569"];
 const DEFAULT_VIEWPORT: GraphViewport = { xMin: -10, xMax: 10, yMin: -10, yMax: 10 };
@@ -44,8 +44,8 @@ function validWorkspace(value: unknown): value is SavedWorkspace {
     && Boolean(workspace.sliders && typeof workspace.sliders === "object");
 }
 
-function initialWorkspace(storageKey: string): SavedWorkspace {
-  if (typeof window !== "undefined") {
+function initialWorkspace(storageKey?: string, expressions = ["y=x^2-4", "y=2x+3"]): SavedWorkspace {
+  if (storageKey && typeof window !== "undefined") {
     try {
       const stored = localStorage.getItem(storageKey);
       if (stored) {
@@ -54,11 +54,11 @@ function initialWorkspace(storageKey: string): SavedWorkspace {
       }
     } catch { /* Browser storage is an enhancement, never a requirement. */ }
   }
-  return { version: 1, rows: [newRow(0, "y=x^2-4"), newRow(1, "y=2x+3")], sliders: {}, viewport: DEFAULT_VIEWPORT };
+  return { version: 1, rows: expressions.map((expression, index) => newRow(index, expression)), sliders: {}, viewport: DEFAULT_VIEWPORT };
 }
 
-export default function JaguarGrapher({ storageKey, onRequestClose }: Props) {
-  const [initial] = useState(() => initialWorkspace(storageKey));
+export default function JaguarGrapher({ storageKey, initialExpressions, onRequestClose }: Props) {
+  const [initial] = useState(() => initialWorkspace(storageKey, initialExpressions));
   const [rows, setRows] = useState<ExpressionRow[]>(initial.rows);
   const [sliders, setSliders] = useState<Record<string, number>>(initial.sliders);
   const [viewport, setViewport] = useState<GraphViewport>(initial.viewport);
@@ -68,6 +68,7 @@ export default function JaguarGrapher({ storageKey, onRequestClose }: Props) {
   const inputRefs = useRef(new Map<string, HTMLInputElement>());
 
   useEffect(() => {
+    if (!storageKey) return;
     const timer = window.setTimeout(() => {
       try { localStorage.setItem(storageKey, JSON.stringify({ version: 1, rows, sliders, viewport } satisfies SavedWorkspace)); }
       catch { /* Private browsing or storage pressure can disable persistence. */ }
@@ -137,7 +138,7 @@ export default function JaguarGrapher({ storageKey, onRequestClose }: Props) {
     window.setTimeout(() => inputRefs.current.get(row.id)?.focus(), 0);
   };
 
-  return <section aria-label="Jaguar graphing calculator" aria-modal="false" className={styles.grapher} role="dialog">
+  return <section aria-label="Jaguar graphing calculator" aria-modal="false" className={initialExpressions ? `${styles.grapher} ${styles.practice}` : styles.grapher} role="dialog">
     <header className={styles.header}>
       <div className={styles.brandMark} aria-hidden="true"><span>J</span></div>
       <div className={styles.titleBlock}><strong>Jaguar Grapher</strong><span>Graph freely. Nothing leaves this device.</span></div>

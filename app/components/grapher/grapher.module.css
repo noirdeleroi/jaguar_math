@@ -244,6 +244,9 @@
 .canvasHint { background: rgba(255,255,255,.84); border: 1px solid #dce2eb; border-radius: 7px; bottom: 12px; color: #69768a; font-size: .6rem; padding: 5px 7px; pointer-events: none; position: absolute; right: 12px; }
 
 @media (max-width: 760px) {
+  .practice .workspace { grid-template-rows: minmax(260px, 1fr) 370px; }
+  .practice .canvasShell { grid-row: 1; }
+  .practice .expressionPanel { grid-row: 2; }
   .floatingShell { border-radius: 0; bottom: 0; height: 100dvh; left: 0; max-height: none; max-width: none; min-height: 0; min-width: 0; resize: none; right: 0; top: 0; width: 100vw; }
   .grapher { border: 0; border-radius: 0; }
   .header { flex-basis: 58px; }
