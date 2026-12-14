@@ -8,11 +8,18 @@ import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 
 test("illustrated lessons include worked examples, clear choices and valid math", () => {
   const lessons = textbookChapters.filter(chapter => chapter.lesson);
-  for (const slug of ["linear-equations-one-variable", "percentages", "right-triangles-and-trigonometry"]) {
+  for (const slug of [
+    "linear-equations-one-variable", "percentages", "right-triangles-and-trigonometry",
+    "signed-arithmetic", "number-forms", "scientific-notation",
+    "signed-integers", "fractions-and-mixed-numbers", "decimal-operations",
+  ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }
   for (const chapter of lessons) {
     const { lesson, slug } = chapter;
+    for (const link of chapter.related ?? []) {
+      assert.ok(textbookChapters.some(other => other.slug === link), `${slug} links to missing chapter ${link}`);
+    }
     assert.ok(chapter.sections.some(section => section.diagram || section.figure), slug);
     assert.ok(chapter.moreExamples?.length && lesson.takeaways.length, slug);
     assert.ok(lesson.review.length >= 3, slug);

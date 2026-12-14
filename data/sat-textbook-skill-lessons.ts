@@ -6,30 +6,90 @@ export const foundationReadings: Chapter[] = [
     title: "Signs, powers, and order of operations",
     skillCode: "NUM.ORDER_OPS",
     relatedVideoSkills: ["NUM.INTEGER_OPS"],
-    intro:
-      "A negative sign can belong to a number or tell you to subtract. Parentheses make that distinction visible before you calculate.",
+    related: ["signed-integers", "decimal-operations"],
+    intro: "Spot exactly what a power acts on, then use the order of operations to keep track of signs in a longer expression.",
     sections: [
       {
-        title: "Decide what the exponent acts on",
-        text: "In $(-3)^2$, both factors are negative, so the product is 9. In $-3^2$, the exponent acts on 3 first, giving $-(3^2)=-9$. Rewriting a power as repeated multiplication is a reliable way to check its sign.",
+        title: "What gets squared?",
+        text: "The base is the number or group that the exponent tells you to repeat. In $-3^2$, only the $3$ is squared. The minus sign takes the opposite of the result. In $(-3)^2$, the parentheses put the minus sign inside the base. Switch between the two expressions and watch which factors appear.",
+        diagram: "powerBase",
       },
       {
-        title: "Track subtraction as a change",
-        text: "Subtracting $-5$ has the same effect as adding 5. Once powers and products are evaluated, combine additions and subtractions from left to right. Keeping one expression per line makes a lost sign easier to catch.",
+        title: "Which operation comes next?",
+        text: "Work inside grouping symbols first. Within each group, evaluate powers, then multiply and divide from left to right. Finish with addition and subtraction from left to right. A fraction bar groups everything above it and everything below it.",
+      },
+      {
+        title: "Why left to right matters",
+        text: "Multiplication and division share the same priority. Imagine sharing 12 apples among 3 people, then doubling each share. For $12\\div3\\times2$, each share starts at 4 and doubles to 8. Writing $12\\div(3\\times2)$ instead would split the apples among 6 people.",
       },
     ],
     example: {
-      question: "Evaluate $-2^2-3(1-5)$.",
+      title: "Compare two squares",
+      question: "Which is larger, $-4^2$ or $(-4)^2$?",
       steps: [
-        "The power gives $-4$, and the parentheses give $-4$.",
-        "The product is $3(-4)=-12$. The remaining subtraction gives $-4-(-12)=8$.",
+        "In $-4^2$, square the 4 first. Take the opposite to get $-(4\\times4)=-16$.",
+        "In $(-4)^2$, both factors are negative. Their product is $(-4)(-4)=16$.",
+        "On a number line, $16$ is to the right of $-16$, so $(-4)^2$ is larger.",
       ],
     },
-    pitfall:
-      "Putting parentheses around a base can change the value of a power. Copy them exactly.",
+    moreExamples: [{
+      title: "Keep the subtraction sign",
+      question: "Evaluate $-2^2-3(1-5)$.",
+      steps: [
+        "Start inside the parentheses. Since $1-5=-4$, the expression becomes $-2^2-3(-4)$.",
+        "The exponent acts on 2 alone, so $-2^2=-4$. The product $3(-4)$ is $-12$.",
+        "Now subtract the product. Subtracting a negative adds its opposite, so $-4-(-12)=-4+12=8$.",
+      ],
+    }],
+    pitfall: "A square means two equal factors. For $5^2$, write $5\\times5$. Multiplying $5$ by the exponent would give only $10$.",
+    lesson: {
+      quick: {
+        question: "Which product shows what $(-5)^2$ means?",
+        choices: [
+          { text: "$-(5\\cdot5)$", feedback: "This leaves the minus sign outside. The parentheses include it in the base." },
+          { text: "$2(-5)$", feedback: "That doubles the base. A square multiplies the base by itself." },
+          { text: "$(-5)(-5)$", correct: true, feedback: "The entire group $(-5)$ appears twice, so the result is positive 25." },
+          { text: "$(-5)(-2)$", feedback: "The exponent tells you how many copies of the base to use. Both factors should be the same." },
+        ],
+      },
+      review: [
+        {
+          question: "What is $-6^2$?",
+          choices: [
+            { text: "$36$", feedback: "That would be $(-6)^2$. Look for parentheses around the negative sign." },
+            { text: "$-36$", correct: true, feedback: "Square the 6 to get 36, then take its opposite." },
+            { text: "$-12$", feedback: "This doubles 6. A square uses 6 as both factors." },
+            { text: "$12$", feedback: "A power of 2 means two factors of 6, and the leading minus still applies." },
+          ],
+        },
+        {
+          question: "In $7+2(5-1)$, which calculation comes first?",
+          choices: [
+            { text: "$5-1$", correct: true, feedback: "The parentheses group the subtraction. The result is $7+2(4)$." },
+            { text: "$7+2$", feedback: "The 2 is multiplying a group. Work out that group before adding." },
+            { text: "$2\\times5$", feedback: "The 2 multiplies the entire difference. Evaluate the parentheses first." },
+            { text: "$2-1$", feedback: "The 2 is outside the parentheses. Look at the two numbers inside." },
+          ],
+        },
+        {
+          question: "What is $18\\div3\\times2$?",
+          choices: [
+            { text: "$3$", feedback: "That groups $3\\times2$ together. There are no parentheses asking you to do that." },
+            { text: "$6$", feedback: "That is the first step. One multiplication remains." },
+            { text: "$9$", feedback: "That divides 18 by 2. Begin with the division by 3." },
+            { text: "$12$", correct: true, feedback: "Division and multiplication have equal priority. Start on the left with $18\\div3=6$, then double it." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Identify the base before evaluating a power.",
+        "Within each group, work through powers, products and quotients, then sums and differences.",
+        "Work from left to right within each pair of operations.",
+      ],
+    },
     check: {
       question: "What is $(-2)^3-(-4)^2$?",
-      solution: "The powers are $-8$ and $16$, so the result is $-24$.",
+      solution: "Three negative factors give $(-2)^3=-8$. Two give $(-4)^2=16$. The difference is $-8-16=-24$.",
     },
   },
   {
@@ -37,32 +97,94 @@ export const foundationReadings: Chapter[] = [
     title: "Fractions, decimals, and kinds of numbers",
     skillCode: null,
     relatedVideoSkills: ["NUM.FRACTIONS", "NUM.DECIMALS", "NUM.REAL_NUMBERS"],
-    intro:
-      "Changing the form of a number can turn an awkward calculation into a short one. The value stays the same through each conversion.",
+    related: ["fractions-and-mixed-numbers", "decimal-operations", "classifying-real-numbers"],
+    intro: "Move between a fraction and a decimal without changing the amount, and tell an exact value from a rounded one.",
     sections: [
       {
-        title: "Recognize an exact representation",
-        text: "A rational number can be expressed as a ratio of integers with nonzero denominator. Its decimal terminates or repeats. A nonterminating decimal with no repeating pattern is irrational. A finite display on a calculator can be a rounded approximation of either kind.",
+        title: "One area, two ways to count",
+        text: "Imagine a square sheet of paper folded into four equal squares. Shade three of them. Now draw a grid of 100 small squares over the same sheet. Each quarter contains 25 small squares, so the shaded area covers 75 hundredths. Switch the grid to see why $3/4=0.75$.",
+        diagram: "hundredthsGrid",
       },
       {
-        title: "Choose a useful form",
-        text: "For $0.375$ of a quantity, write $375/1000=3/8$. Divide the quantity by 8, then triple it. For money, a decimal can be more convenient because hundredths correspond to cents.",
+        title: "When the digits keep going",
+        text: "A rational number can be written as a fraction of two integers with a nonzero denominator. Its decimal either ends, like $0.75$, or eventually repeats a block of digits. When you divide 1 by 3, the same remainder keeps coming back, so $1/3=0.333\\ldots$ with the 3 repeating forever.",
+      },
+      {
+        title: "Exact or approximate?",
+        text: "An irrational number such as $\\sqrt{2}$ has a decimal that continues forever without a repeating block. A calculator may show $1.4142$. That finite decimal is a rational approximation. Keep the square root symbol when you need the exact value.",
+      },
+      {
+        title: "Choose the form that helps",
+        text: "For $0.375$ of 24, try $375/1000=3/8$. Divide 24 into eight groups of 3 and take three groups to get 9. Decimals are handy for adding lengths measured to the nearest hundredth.",
       },
     ],
     example: {
-      question:
-        "A spool holds 24 meters. Three pieces of length 1.25 meters are cut off. What fraction of the spool remains?",
+      title: "Turn a decimal into a fraction",
+      question: "Write $0.6$ as a fraction in simplest form.",
       steps: [
-        "The cut pieces use $3(1.25)=3.75$ meters, leaving $20.25$ meters.",
-        "Divide the remainder by the original length. Multiplying numerator and denominator of $20.25/24$ by 4 gives $81/96=27/32$.",
+        "The 6 sits in the tenths place, so $0.6=6/10$.",
+        "Pair the ten pieces into five equal groups. Six pieces fill three groups. Dividing both numbers by 2 gives $3/5$.",
+        "Check by dividing the numerator by the denominator. $3\\div5=0.6$.",
       ],
     },
-    pitfall:
-      "A fraction of the original uses the original amount in the denominator.",
+    moreExamples: [{
+      title: "Find the fraction left on a spool",
+      question: "Three pieces of ribbon, each 1.25 meters long, are cut from a 24-meter spool. What fraction remains?",
+      steps: [
+        "The pieces use $3(1.25)=3.75$ meters. Subtract to find $24-3.75=20.25$ meters left.",
+        "Compare the remaining length to the original length. The fraction is $20.25/24$.",
+        "Multiply both numbers by 4 to count quarter meters. That gives $81/96$. Divide both by 3 to get $27/32$.",
+      ],
+    }],
+    pitfall: "The decimal $0.33$ stops after two places. Three copies add up to $0.99$, so $0.33$ falls a little short of $1/3$.",
+    lesson: {
+      quick: {
+        question: "Which fraction is exactly $0.25$?",
+        choices: [
+          { text: "$25/10$", feedback: "That reads as 25 tenths. The 5 is in the hundredths place." },
+          { text: "$1/2$", feedback: "Half a square covers 50 of the 100 small squares. Look for 25." },
+          { text: "$3/4$", feedback: "Three quarters cover 75 hundredths. How much does one quarter cover?" },
+          { text: "$1/4$", correct: true, feedback: "Twenty-five hundredths reduce to one quarter when you divide both numbers by 25." },
+        ],
+      },
+      review: [
+        {
+          question: "Which decimal equals $4/5$?",
+          choices: [
+            { text: "$0.8$", correct: true, feedback: "Double the numerator and denominator to get $8/10$, or eight tenths." },
+            { text: "$0.45$", feedback: "Writing the two digits side by side gives 45 hundredths. Divide 4 by 5 instead." },
+            { text: "$0.08$", feedback: "This is eight hundredths. Rewrite fifths as tenths." },
+            { text: "$1.25$", feedback: "That is $5\\div4$. The fraction $4/5$ is less than one." },
+          ],
+        },
+        {
+          question: "Which number equals $1/3$ exactly?",
+          choices: [
+            { text: "$0.3$", feedback: "Three copies give $0.9$, which falls short of one." },
+            { text: "$0.33$", feedback: "Multiplying by 3 gives $0.99$. You need the 3s to keep going." },
+            { text: "$0.333\\ldots$", correct: true, feedback: "The 3 repeats forever. Each step of the division leaves the same remainder, so you keep getting another 3." },
+            { text: "$0.34$", feedback: "Three copies give $1.02$, a little more than one." },
+          ],
+        },
+        {
+          question: "Which number is irrational?",
+          choices: [
+            { text: "$0.75$", feedback: "This decimal ends, so it can be written as $75/100$." },
+            { text: "$\\sqrt{2}$", correct: true, feedback: "Its decimal never ends or settles into a repeating block." },
+            { text: "$2/3$", feedback: "This is already a ratio of integers. Its repeating decimal is rational." },
+            { text: "$\\sqrt{9}$", feedback: "The square root is exactly 3, which can be written as $3/1$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Divide the numerator by the denominator to convert a fraction to a decimal.",
+        "Use the place of the last digit to turn a terminating decimal into a fraction.",
+        "Terminating and eventually repeating decimals are rational. Preserve exact values until you need to round.",
+      ],
+    },
     check: {
       question: "Which is larger, $5/12$ or $0.42$?",
-      solution:
-        "Cross-multiply $5/12$ and $42/100$. Since $500<504$, $0.42$ is larger.",
+      solution: "Use a common denominator of 300. The fraction $5/12$ is $125/300$, while $0.42=42/100=126/300$. The decimal is larger by $1/300$.",
     },
   },
   {
@@ -70,31 +192,94 @@ export const foundationReadings: Chapter[] = [
     title: "Scientific notation and estimation",
     skillCode: "NUM.SCI_NOTATION",
     relatedVideoSkills: ["NUM.ESTIMATION"],
-    intro:
-      "Use a power of ten to track scale while the leading number carries the precision. An estimate helps catch a misplaced decimal point.",
+    related: ["decimal-operations", "estimation-and-bounds"],
+    intro: "Use powers of ten to write very large and very small measurements, and estimate a product before calculating its exact value.",
     sections: [
       {
-        title: "Normalize the coefficient",
-        text: "For a positive number, write $a\\times10^n$ with $1\\le a<10$. Moving the decimal one place left divides the coefficient by ten, so raise the exponent by one to compensate.",
+        title: "Follow the place value",
+        text: "Each time you multiply by 10, every digit becomes worth ten times as much. A negative exponent reverses that scaling. Multiplying by $10^{-2}$ means dividing by 10 twice. Start with $3.2$ and compare the two paths.",
+        diagram: "powersOfTen",
       },
       {
-        title: "Estimate before multiplying",
-        text: "Multiply the coefficients and add the exponents. If the product coefficient reaches ten, normalize again. Rounding the original factors to one significant digit gives a quick check on the order of magnitude.",
+        title: "Choose one leading digit",
+        text: "For a positive number, scientific notation has the form $a\\times10^n$, where $1\\le a<10$ and $n$ is an integer. The coefficient $a$ has one nonzero digit before the decimal point. For $45{,}000$, start with $4.5$. Four multiplications by 10 restore the original size, so write $4.5\\times10^4$.",
+      },
+      {
+        title: "Multiply in two parts",
+        text: "Multiply the coefficients first. Then add the exponents because the powers share the same base. For example, $10^2\\times10^3$ contains two factors of 10 followed by three more, for a total of five.",
+      },
+      {
+        title: "Keep the value when you regroup",
+        text: "If the new coefficient is 12, write it as $1.2\\times10$. That extra factor of 10 raises the exponent by one. Rounding the original coefficients first helps you catch an answer that is ten times too large or too small.",
       },
     ],
     example: {
-      question:
-        "Each sensor reading occupies $2.4\\times10^3$ bytes. Estimate and then calculate the space for $5\\times10^4$ readings.",
+      title: "Write a tiny measurement",
+      question: "A grain of sand is $0.0006$ meters wide. Write its width in scientific notation.",
       steps: [
-        "Rounding $2.4$ to 2 suggests about $10^8$ bytes.",
-        "The exact product is $12\\times10^7=1.2\\times10^8$ bytes. Its scale agrees with the estimate.",
+        "Use 6 as the coefficient because it is the first nonzero digit.",
+        "Count how many times you divide 6 by 10 to reach the width. The values go from 6 to $0.6$, $0.06$, $0.006$ and $0.0006$.",
+        "Four divisions give $6\\times10^{-4}$ meters. The negative exponent makes the width small and the coefficient stays positive.",
       ],
     },
-    pitfall:
-      "A negative exponent makes a positive number small. It does not make the number negative.",
+    moreExamples: [{
+      title: "Estimate storage space",
+      question: "Each sensor reading uses $2.4\\times10^3$ bytes. How much space do $5\\times10^4$ readings need?",
+      steps: [
+        "Estimate with 2 instead of $2.4$. The coefficients give $2\\times5=10$ and the powers give $10^7$, so expect about $10^8$ bytes.",
+        "Now multiply exactly. The coefficients give $2.4\\times5=12$. Add the exponents to get $3+4=7$.",
+        "Write $12\\times10^7$ as $1.2\\times10^8$ bytes. This is close to the estimate.",
+      ],
+    }],
+    pitfall: "Count shifts between decimal positions. In $0.005$, the 5 is three places to the right of the point, so the exponent is $-3$ even though only two zeros sit between the point and the 5.",
+    lesson: {
+      quick: {
+        question: "What is $4\\times10^{-2}$ in decimal form?",
+        choices: [
+          { text: "$400$", feedback: "Multiplying by 100 uses a positive exponent. Here you divide by 100." },
+          { text: "$0.04$", correct: true, feedback: "Dividing 4 by 10 twice gives $0.4$ and then $0.04$." },
+          { text: "$-0.04$", feedback: "The negative exponent tells you to divide. The coefficient 4 stays positive." },
+          { text: "$0.4$", feedback: "That is one division by 10. Take one more step." },
+        ],
+      },
+      review: [
+        {
+          question: "Which coefficient fits standard scientific notation for a positive number?",
+          choices: [
+            { text: "$0.7$", feedback: "The coefficient must be at least 1." },
+            { text: "$70$", feedback: "The coefficient needs just one digit before the decimal point." },
+            { text: "$10$", feedback: "Ten is the upper boundary. Write it as $1\\times10^1$." },
+            { text: "$7$", correct: true, feedback: "Seven is at least 1 and less than 10." },
+          ],
+        },
+        {
+          question: "Which power equals $10^2\\times10^3$?",
+          choices: [
+            { text: "$10^5$", correct: true, feedback: "Two factors of 10 followed by three more make five factors." },
+            { text: "$10^6$", feedback: "Multiplying the exponents would apply to a power raised to another power. Here, count all the factors." },
+            { text: "$10^1$", feedback: "Subtracting exponents is used for division. The two powers here are multiplied." },
+            { text: "$10^3$", feedback: "That accounts only for the second power. Include the two factors from the first." },
+          ],
+        },
+        {
+          question: "How can you rewrite $12\\times10^4$ in standard scientific notation?",
+          choices: [
+            { text: "$1.2\\times10^3$", feedback: "Both parts became smaller. One must grow to compensate for the other." },
+            { text: "$1.2\\times10^4$", feedback: "You divided the coefficient by 10. Multiply the power of ten by 10 to compensate." },
+            { text: "$1.2\\times10^5$", correct: true, feedback: "Moving a factor of 10 from 12 to the power increases its exponent from 4 to 5." },
+            { text: "$12\\times10^5$", feedback: "The coefficient is still too large, and the value increased tenfold." },
+          ],
+        },
+      ],
+      takeaways: [
+        "For a positive number, keep the coefficient between 1 inclusive and 10 exclusive.",
+        "A negative exponent means repeated division by 10.",
+        "Multiply coefficients, add exponents, then check the leading digit and the scale.",
+      ],
+    },
     check: {
       question: "Write $0.000072$ in scientific notation.",
-      solution: "$7.2\\times10^{-5}$.",
+      solution: "Start with $7.2$. Divide by 10 five times to recover the original number. The result is $7.2\\times10^{-5}$.",
     },
   },
   {

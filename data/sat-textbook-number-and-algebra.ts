@@ -5,94 +5,282 @@ export const numberLessons: Chapter[] = [
     slug: "signed-integers",
     skillCode: "NUM.INTEGER_OPS",
     title: "Adding, subtracting, and multiplying signed numbers",
-    intro:
-      "Picture a number line with zero as street level. A negative position tells you where you are, while a signed change tells you how far to move.",
+    related: ["signed-arithmetic", "absolute-value-distance"],
+    intro: "Use a number line to decide which way to move when adding or subtracting, then predict the sign of a product or quotient.",
     sections: [
       {
-        title: "Follow the change",
-        text: "Adding a negative moves left. Subtracting reverses the direction of a change, so removing a fall of 4 moves you up 4. Write $a-b=a+(-b)$ to make the motion explicit.",
+        title: "Where do you start, and which way do you move?",
+        text: "The first number gives your starting point. Adding a positive number moves you right. Adding a negative number moves you left. Subtraction undoes a move, so subtracting a negative moves you right. Start at $-1$ and compare adding $-3$ with subtracting $-3$.",
+        diagram: "integerLine",
       },
       {
-        title: "Track signs in products",
-        text: "Each negative factor reverses the sign of a nonzero product. Pair negative factors before multiplying the magnitudes. Division follows the same sign rule.",
+        title: "Why two negative factors give a positive product",
+        text: "Three losses of 2 points change a score by $3(-2)=-6$. Undo all three losses and the change becomes $+6$. In symbols, $(-3)(-2)$ is the opposite of $3(-2)$. Each negative factor reverses the direction of a nonzero product.",
+      },
+      {
+        title: "Predict the sign first",
+        text: "Two factors with matching signs give a positive product. Opposite signs give a negative product. For more factors, pair up the negatives. An unpaired negative makes the product negative, unless a factor is zero.",
+      },
+      {
+        title: "Check division with multiplication",
+        text: "To evaluate $-12\\div3$, ask which number times 3 gives $-12$. Since $(-4)(3)=-12$, the quotient is $-4$. Division follows the same sign rule as multiplication. The divisor must be nonzero.",
       },
     ],
     example: {
-      question:
-        "A lift starts on level $-3$, descends two levels three times, then rises 5 levels. Where does it stop?",
+      title: "Cross zero",
+      question: "A temperature starts at $-2^\\circ$ and rises by $5^\\circ$. Where does it end?",
       steps: [
-        "Three descents give $3(-2)=-6$, taking the lift to $-9$.",
-        "The rise gives $-9+5=-4$. The net change was one level down.",
+        "Start two marks to the left of zero. A rise means move right.",
+        "Use two of the five steps to reach zero. That leaves three more steps.",
+        "You end at $3^\\circ$, so $-2+5=3$.",
       ],
     },
-    pitfall:
-      "Subtracting a negative reverses a direction. Adding two negative numbers keeps both moves to the left.",
+    moreExamples: [{
+      title: "Track several changes",
+      question: "An elevator starts on level $-3$, descends two levels three times, then rises five levels. Where does it stop?",
+      steps: [
+        "Each descent changes the level by $-2$. Three descents together give $3(-2)=-6$.",
+        "Start at $-3$ and move six levels down. That puts the elevator at $-9$.",
+        "Rise five levels to reach $-9+5=-4$. As a check, six down and five up is one level below the start.",
+      ],
+    }],
+    pitfall: "The two minus signs in $-2+(-3)$ belong to the two numbers. Both moves go left, giving $-5$. In $-2-(-3)$ you undo a leftward move, so the result is $1$.",
+    lesson: {
+      quick: {
+        question: "Start at $-2$ and add $-3$. Where do you land?",
+        choices: [
+          { text: "$-5$", correct: true, feedback: "Move three steps left from $-2$, through $-3$ and $-4$ to $-5$." },
+          { text: "$1$", feedback: "That moves three steps right. Adding a negative moves left." },
+          { text: "$5$", feedback: "The distance from zero is five, but the endpoint is left of zero." },
+          { text: "$-1$", feedback: "That is only one step right. Start at $-2$ and count three steps left." },
+        ],
+      },
+      review: [
+        {
+          question: "Which expression has the same value as $4-(-2)$?",
+          choices: [
+            { text: "$4-2$", feedback: "This removes a positive 2. The original removes a negative 2." },
+            { text: "$-4+2$", feedback: "The starting point stays at positive 4. Only the move changes direction." },
+            { text: "$4+2$", correct: true, feedback: "Subtracting a negative reverses a leftward move, so you go right two steps." },
+            { text: "$-4-2$", feedback: "Keep the starting 4 positive and reverse the move of $-2$." },
+          ],
+        },
+        {
+          question: "What is $(-2)(-4)$?",
+          choices: [
+            { text: "$-8$", feedback: "The magnitudes are right. A second negative reverses the sign again." },
+            { text: "$6$", feedback: "That adds the magnitudes. Multiply 2 and 4." },
+            { text: "$-6$", feedback: "That is the sum of the two negatives. The adjacent parentheses mean multiplication." },
+            { text: "$8$", correct: true, feedback: "The factors have matching signs and $2\\times4=8$." },
+          ],
+        },
+        {
+          question: "What is $-15\\div3$?",
+          choices: [
+            { text: "$5$", feedback: "Multiplying positive 5 by 3 would give positive 15. You need negative 15." },
+            { text: "$-5$", correct: true, feedback: "The signs differ, and $(-5)(3)=-15$." },
+            { text: "$-12$", feedback: "That adds 3 to $-15$. Division splits the amount into equal groups." },
+            { text: "$-45$", feedback: "That multiplies by 3. Find the number that gives $-15$ when multiplied by 3." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Adding moves in the direction of the number you add.",
+        "Subtract by adding the opposite. In symbols, $a-b=a+(-b)$.",
+        "For two nonzero numbers, matching signs give a positive product or quotient. Different signs give a negative one.",
+      ],
+    },
     check: {
       question: "Evaluate $-12/3-(-7)$.",
-      solution: "The quotient is $-4$. Adding 7 brings the result to 3.",
+      solution: "Divide first to get $-4$. Subtracting $-7$ moves you seven steps right from $-4$, so the answer is $3$.",
     },
   },
   {
     slug: "fractions-and-mixed-numbers",
     skillCode: "NUM.FRACTIONS",
     title: "Calculating with fractions and mixed numbers",
-    intro:
-      "A denominator names the size of a piece. You can count pieces together once they have the same size.",
+    related: ["number-forms", "decimal-operations"],
+    intro: "Add and subtract fractions by matching the sizes of the pieces, turn mixed numbers into fractions, and divide by counting portions.",
     sections: [
       {
-        title: "Rename before adding",
-        text: "Convert $2\\tfrac13$ into seven thirds by counting six thirds in the two wholes. To add fourths, rename both fractions in twelfths. Multiply numerator and denominator by the same factor to preserve each value.",
+        title: "Give every piece the same size",
+        text: "Imagine two identical chocolate bars. You have half of one and a third of the other. A half is larger than a third, so counting them as two equal pieces would lose information. Cut each whole bar into sixths. The amounts stay the same, and now every piece has the same size.",
+        diagram: "fractionStrips",
       },
       {
-        title: "Divide by counting portions",
-        text: "The quotient $a/b$ asks how many portions of size $b$ fit into $a$. Multiplying by the reciprocal of a nonzero divisor counts those portions, including partial ones.",
+        title: "Turn whole numbers into pieces",
+        text: "In $2\\tfrac14$, the 2 counts whole cups and the fraction counts one extra quarter cup. Each whole cup contains four quarters. Count $2\\times4+1=9$ quarters in total. The mixed number becomes $9/4$.",
+      },
+      {
+        title: "Multiply to find part of a part",
+        text: "To find half of $3/4$, cut each quarter into two eighths and take one half of each of the three pieces. You have $3/8$. This is why $\\tfrac12\\times\\tfrac34=\\tfrac38$. Multiply the numerators together and the denominators together.",
+      },
+      {
+        title: "Divide to count portions",
+        text: "How many half cups fit into 3 cups? Each cup makes two portions, so there are $3\\times2=6$. More generally, dividing by a nonzero fraction is multiplying by its reciprocal. The reciprocal turns the portion size into 1, so the result counts portions.",
       },
     ],
     example: {
-      question:
-        "You have $2\\tfrac14$ cups of flour and use $\\tfrac34$ cup per batch. How many batches can you make?",
+      title: "Add halves and thirds",
+      question: "How much chocolate is $1/2+1/3$ of a bar?",
       steps: [
-        "Rename the total as $9/4$ cups. Each batch takes three of those fourths.",
-        "Compute $(9/4)(4/3)=3$. Three batches use all nine fourths.",
+        "A common denominator is 6 because 2 and 3 both divide 6.",
+        "Split each half into three pieces, giving $1/2=3/6$. Split each third into two pieces, giving $1/3=2/6$.",
+        "Count the sixths. Three plus two makes five, so the total is $5/6$ of a bar. One more sixth would fill the bar.",
       ],
     },
-    pitfall:
-      "Only the divisor is inverted when dividing fractions. Check your result by multiplying it by the portion size.",
+    moreExamples: [{
+      title: "Divide a mixed number",
+      question: "You have $2\\tfrac14$ cups of flour. Each batch of muffins needs $3/4$ cup. How many batches can you make?",
+      steps: [
+        "Convert the flour to quarters. Two whole cups and one extra quarter make $9/4$ cups.",
+        "Each batch uses three quarters. Nine quarters fill three groups of three, so you can make three batches.",
+        "The reciprocal gives the same count. $\\tfrac94\\div\\tfrac34=\\tfrac94\\times\\tfrac43=3$. Check by multiplying $3\\times\\tfrac34=\\tfrac94$.",
+      ],
+    }],
+    pitfall: "For $1/4+1/4$, adding the denominators would give $2/8$, just one quarter again. You have two quarter-sized pieces, so the sum is $2/4=1/2$.",
+    lesson: {
+      quick: {
+        question: "How many sixths equal one half?",
+        choices: [
+          { text: "$2$", feedback: "Two sixths make one third. Split six equal pieces into two groups." },
+          { text: "$3$", correct: true, feedback: "Half of six pieces is three pieces, so $1/2=3/6$." },
+          { text: "$4$", feedback: "Four sixths is more than half. Look for two equal groups." },
+          { text: "$6$", feedback: "Six sixths make a whole. You only need half the pieces." },
+        ],
+      },
+      review: [
+        {
+          question: "What is $5/8-2/8$?",
+          choices: [
+            { text: "$3/16$", feedback: "Both fractions already count eighths. The pieces stay the same size." },
+            { text: "$7/8$", feedback: "That adds two eighths. Take two away from five." },
+            { text: "$3/6$", feedback: "Subtract the number of pieces only. Cutting away pieces does not change their size." },
+            { text: "$3/8$", correct: true, feedback: "Five eighths with two eighths removed leaves three eighths." },
+          ],
+        },
+        {
+          question: "Which fraction equals $1\\tfrac23$?",
+          choices: [
+            { text: "$3/3$", feedback: "That represents just the whole. Include the two extra thirds." },
+            { text: "$2/3$", feedback: "This counts only the fractional part. One whole contributes three more thirds." },
+            { text: "$5/3$", correct: true, feedback: "The whole gives three thirds and the extra two bring the total to five." },
+            { text: "$4/3$", feedback: "Four thirds give one whole plus one third. There are two extra thirds here." },
+          ],
+        },
+        {
+          question: "How many quarter cups fit into two full cups?",
+          choices: [
+            { text: "$8$", correct: true, feedback: "Each cup holds four quarter cups. Two cups hold $2\\times4=8$." },
+            { text: "$4$", feedback: "Four quarters fill one cup. There are two cups to fill." },
+            { text: "$2$", feedback: "That counts the whole cups. Each one makes several smaller portions." },
+            { text: "$1/2$", feedback: "This finds a quarter of two cups. The question asks how many quarter cups fit." },
+          ],
+        },
+      ],
+      takeaways: [
+        "For addition and subtraction, rename both fractions with a common denominator and combine the numerators.",
+        "Convert a mixed number by counting all the pieces in the wholes, then adding the extra pieces.",
+        "Multiply across for products. For division, multiply by the reciprocal of the nonzero divisor.",
+      ],
+    },
     check: {
       question: "What is $1\\tfrac12-\\tfrac23$?",
-      solution: "Use sixths. The difference is $9/6-4/6=5/6$.",
+      solution: "Write the mixed number as $3/2$. In sixths the difference is $9/6-4/6=5/6$.",
     },
   },
   {
     slug: "decimal-operations",
     skillCode: "NUM.DECIMALS",
     title: "Decimal operations and place value",
-    intro:
-      "A decimal point marks the boundary between units and tenths. Use that boundary to keep track of what each digit counts.",
+    related: ["number-forms", "scientific-notation", "estimation-and-bounds"],
+    intro: "Use place value to line up decimals, regroup for subtraction, and decide where the decimal point belongs in a product or quotient.",
     sections: [
       {
-        title: "Align matching places",
-        text: "Write $3.4$ as $3.40$ when subtracting hundredths. The trailing zero lets you regroup a tenth as ten hundredths without changing the value.",
+        title: "Trade one tenth for ten hundredths",
+        text: "Think of $3.4$ dollars as 3 dollars and 4 dimes. A dime is worth 10 cents, so trading one dime for 10 pennies leaves the total unchanged. In decimal language, $3.40$ is 3 ones and 4 tenths, or 3 ones, 3 tenths and 10 hundredths.",
+        diagram: "decimalTrade",
       },
       {
-        title: "Scale a product or quotient",
-        text: "In $0.3(0.04)$ the factors count tenths and hundredths, so the product counts thousandths. In division, scale both numbers by the same power of ten to make the divisor a whole number.",
+        title: "Line up the units",
+        text: "When adding or subtracting, put the decimal points in one column. That lines up ones with ones, tenths with tenths and hundredths with hundredths. For example, $1.2+0.03$ is $1.20+0.03=1.23$. The three hundredths go in the last column.",
+      },
+      {
+        title: "Multiply the place values",
+        text: "Three tenths times four hundredths is twelve thousandths because $10\\times100=1{,}000$. In symbols, $0.3\\times0.04=12/1000=0.012$. Counting the decimal places in both factors tells you the number of places to use in the product before dropping trailing zeros.",
+      },
+      {
+        title: "Divide in matching units",
+        text: "Two lengths have the same ratio whether you measure them in meters or centimeters. Multiply both numbers by the same power of 10 until the divisor is a whole number. This changes the units while preserving the number of pieces that fit.",
       },
     ],
     example: {
-      question:
-        "A roll of ribbon is 4.8 meters long. How many 0.16-meter strips fit?",
+      title: "Make change",
+      question: "You have 3.40 dollars and spend 1.27 dollars. How much remains?",
       steps: [
-        "Scale both lengths by 100 to work in centimeters. The quotient becomes $480/16$.",
-        "There are 30 strips. Multiplying $30(0.16)$ returns 4.8 meters.",
+        "Line up $3.40$ and $1.27$. The top number has zero hundredths, so trade one of its four tenths for ten hundredths.",
+        "Subtract by place. Ten hundredths minus seven leaves three hundredths. Three tenths minus two leaves one tenth.",
+        "Three ones minus one leaves two ones. The result is $2.13$ dollars. Check by adding $2.13+1.27=3.40$.",
       ],
     },
-    pitfall:
-      "Moving only the divisor’s decimal point changes the quotient. Record both scaled values.",
+    moreExamples: [{
+      title: "Cut equal strips",
+      question: "A ribbon is 4.8 meters long. How many 0.16-meter strips fit?",
+      steps: [
+        "Estimate first. Strips of 0.2 meters would give 24 pieces. Shorter strips should give more.",
+        "Convert both lengths to centimeters by multiplying by 100. The ribbon is 480 centimeters long and each strip measures 16 centimeters.",
+        "Divide $480\\div16=30$. Check in meters. The 30 strips use $30(0.16)=4.8$ meters.",
+      ],
+    }],
+    pitfall: "In $4.8\\div0.16$, changing only $0.16$ to $16$ makes every strip 100 times longer. Scale the total length by the same factor.",
+    lesson: {
+      quick: {
+        question: "Which amount is exactly the same as $2.7$?",
+        choices: [
+          { text: "$2.07$", feedback: "That places 7 in the hundredths column. The original 7 represents tenths." },
+          { text: "$2.17$", feedback: "That gives one tenth and seven hundredths. Keep the 7 in the tenths place." },
+          { text: "$2.70$", correct: true, feedback: "The final zero adds zero hundredths, so the value stays the same." },
+          { text: "$27$", feedback: "Moving the decimal point one place right multiplies the value by 10." },
+        ],
+      },
+      review: [
+        {
+          question: "What is $0.5+0.02$?",
+          choices: [
+            { text: "$0.7$", feedback: "This adds two tenths. The second number is two hundredths." },
+            { text: "$0.52$", correct: true, feedback: "Five tenths equal 50 hundredths. Adding two gives 52 hundredths." },
+            { text: "$0.07$", feedback: "This treats the 5 as hundredths. Write $0.5$ as $0.50$." },
+            { text: "$0.502$", feedback: "This adds two thousandths. Put the 2 in the second place after the point." },
+          ],
+        },
+        {
+          question: "What is $0.2\\times0.3$?",
+          choices: [
+            { text: "$0.06$", correct: true, feedback: "Two tenths times three tenths gives six hundredths." },
+            { text: "$0.6$", feedback: "This is six tenths. Both factors are tenths, so multiply the denominators as well." },
+            { text: "$6$", feedback: "The digits multiply to 6. Both numbers are less than 1, so check the size of the result." },
+            { text: "$0.006$", feedback: "That is six thousandths. The two factors have two decimal places in total." },
+          ],
+        },
+        {
+          question: "Which division gives the same answer as $1.2\\div0.3$?",
+          choices: [
+            { text: "$12\\div0.3$", feedback: "You multiplied only the first number by 10. Scale the second one too." },
+            { text: "$1.2\\div3$", feedback: "The divisor grew tenfold. The first number needs the same change." },
+            { text: "$3\\div12$", feedback: "This reverses the order. Keep the total amount first." },
+            { text: "$12\\div3$", correct: true, feedback: "Multiplying both numbers by 10 converts them to tenths. Three tenths fit into twelve tenths four times." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A trailing zero after the last decimal digit leaves the value unchanged.",
+        "Align decimal points to add or subtract. For a product, count the decimal places across both factors.",
+        "Scale both parts of a division by the same power of 10 to keep the quotient unchanged.",
+      ],
+    },
     check: {
       question: "Calculate $2.5(0.06)+0.4$.",
-      solution:
-        "The product is 150 thousandths, or 0.15. Add 0.40 to obtain 0.55.",
+      solution: "Multiply first. The digits give $25\\times6=150$, with three decimal places in total. Add $0.150+0.400=0.550$, or $0.55$.",
     },
   },
   {

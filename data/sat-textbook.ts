@@ -10,7 +10,9 @@ import { trigLessons, precalculusLessons, derivativeLessons } from "./sat-textbo
 
 type SkillCode = keyof typeof import("./jaguar_math_skill_youtube_map.json");
 export type WorkedExample = { title?: string; question: string; steps: string[] };
-export type Diagram = "balance" | "percentBar" | "rightTriangle";
+export type Diagram =
+  | "balance" | "percentBar" | "rightTriangle"
+  | "powerBase" | "hundredthsGrid" | "powersOfTen" | "integerLine" | "fractionStrips" | "decimalTrade";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];

@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
+import { foundationDiagrams } from "./foundation-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  ...foundationDiagrams,
   balance: {
     labels: ["Start", "Remove 3 per side"],
     captions: [
