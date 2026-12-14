@@ -3,6 +3,8 @@
 import { StudyHome } from "./study/study-home";
 import type { Overview } from "./study/data";
 import Link from "next/link";
+import { Character } from "./avatar/character";
+import { catalog, type Avatar } from "./avatar/catalog";
 import styles from "./student-dashboard.module.css";
 import { graphingPath, quadraticsPath } from "./sat-math/practice/practice-data";
 import LogoutButton from "./logout-button";
@@ -12,7 +14,7 @@ import type { StudentNotification } from "@/lib/student-notifications";
 import type { StudentCurrentTopic } from "@/lib/student-current-topic";
 
 type SatSummary = { readiness: number; assessedSkills: number; totalSkills: number };
-type Props = { study: Overview; studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
+type Props = { avatar: Avatar; study: Overview; studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
 
 const scorePercent = (assignment: DashboardAssignment) => assignment.maxScore && assignment.maxScore > 0 && assignment.score !== null ? Math.round((assignment.score / assignment.maxScore) * 100) : null;
 
@@ -59,7 +61,7 @@ function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
 }
 
 export default function StudentDashboard({
-  study, studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
+  avatar, study, studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
 }: Props) {
   // Assignments arrive in priority order, including overdue work that can still be continued.
   const next = assignments.find((assignment) => assignment.actionable);
@@ -81,8 +83,16 @@ export default function StudentDashboard({
         </header>
 
         <div className={styles.intro}>
-          <h1>Hi, {nickname}.</h1>
-          {classes.length > 0 && <p>{classes.join(" · ")}</p>}
+          <div>
+            <h1>Hi, {nickname}.</h1>
+            {classes.length > 0 && <p>{classes.join(" · ")}</p>}
+          </div>
+          <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}`} title="Edit avatar">
+            <Character avatar={avatar} />
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M3 17.25V21h3.75L18 9.75 14.25 6 3 17.25ZM21 6.75a1 1 0 0 0 0-1.5L18.75 3a1 1 0 0 0-1.5 0l-2 2L19 8.75Z" />
+            </svg>
+          </Link>
         </div>
 
         <div className={styles.work}>
