@@ -90,7 +90,7 @@
 .hero {
   position: absolute;
   bottom: 16%;
-  width: 76cqh;
+  width: min(76cqh, 97cqw);
   left: 50%;
   translate: -50% 0;
   animation: jump .23s ease-out;
@@ -220,4 +220,96 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .hero { animation: none; }
+}
+
+.shopBar, .shopBar button, .shopBar > span, .cost {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+.shopBar {
+  margin-bottom: 18px;
+  font-size: clamp(13px, 1.2vw, 16px);
+  justify-content: space-between;
+  color: #ffde8c;
+}
+.shopBar button {
+  background: linear-gradient(#8645c6, #6031a3);
+  color: white;
+  border: 2px solid #c294ff;
+  border-radius: 9px;
+  padding: 2px 14px;
+  box-shadow: 0 4px #171336;
+}
+.shopBar button > span { width: 34px; }
+.shopBar button > span + span { margin-left: -10px; }
+.shopBar > span:last-child, .cost { color: #71f4e3; }
+.shopBar svg, .cost svg { width: 1.2em; }
+.offers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 12px 0;
+}
+.offers .item { width: min(66px, 78%); }
+.offers button { background: linear-gradient(#493681, #292451); }
+.cost { margin-top: 3px; font-size: .92em; line-height: 1.25; }
+.hint { font-size: 14px; color: #ddd7ff; text-align: center; text-wrap: balance; }
+.checkout {
+  display: grid;
+  justify-items: center;
+  padding: 18px 12px;
+  gap: 6px;
+  font-weight: 700;
+  text-align: center;
+  border-top: 4px solid var(--ink);
+}
+.checkout strong { color: var(--gold); font: clamp(15px, 1.5vw, 19px)/1.4 var(--pixel); }
+.checkout button {
+  width: min(94%, 300px);
+  margin-top: 6px;
+  background: #52efb6;
+  color: #102e39;
+  border-radius: 8px;
+  box-shadow: 0 4px #109779, inset 0 3px #a4ffe1;
+}
+.checkout button:disabled {
+  opacity: 1;
+  background: #433874;
+  color: #e2d7ff;
+  box-shadow: none;
+}
+.name { text-align: center; line-height: 1.45; }
+.name button { flex-shrink: 0; }
+@media (min-width: 851px) {
+  .scene { min-height: 270px; }
+  .page h1 { margin: 24px auto 36px; }
+  .tabs button { font-size: clamp(14px, 1.18vw, 16px); }
+  .grid:has(button:nth-child(11)) .item { max-width: 62px; }
+}
+@media (min-width: 851px) and (max-height: 900px) {
+  .header { padding-top: 8px; }
+  .page h1 { margin: 8px auto 24px; font-size: 32px; }
+  .wardrobe { padding-block: 16px; }
+  .grid { margin-block: 16px; }
+  .actions { padding-top: 14px; }
+}
+@media (max-width: 850px) {
+  .shopBar { font-size: clamp(11px, 3.4vw, 15px); margin-bottom: 12px; }
+  .shopBar button { padding: 2px 7px; gap: 3px; }
+  .shopBar button > span { width: 25px; }
+  .shopBar button > span + span { margin-left: -6px; }
+  .studio:has(.checkout) .scene { height: clamp(145px, 21svh, 240px); }
+  .checkout { padding: 8px 4px 12px; gap: 2px; font-size: 13px; }
+  .checkout button { margin-top: 4px; }
+  .offers .item { width: min(58px, 69%); }
+  .cost { font-size: 12px; gap: 4px; }
+  .hint { font-size: 13px; }
+  .offers { margin-top: 8px; }
+}
+@media (max-width: 390px) {
+  .shopBar button > span + span { display: none; }
+  .shopBar { gap: 2px; }
+  .shopBar button { padding-inline: 4px; }
+  .tabs button { font-size: 11px; }
+  .cost { gap: 2px; font-size: 11px; }
 }

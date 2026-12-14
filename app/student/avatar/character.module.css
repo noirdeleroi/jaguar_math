@@ -17,3 +17,7 @@
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.aura {
+  background-image: url("/avatar/aura.png");
+  background-size: 600% 300%;
+}

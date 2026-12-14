@@ -1,9 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import { saveAvatar } from "./actions";
-import { catalog, categories, randomAvatar, type Avatar, type Category } from "./catalog";
+import { available, catalog, categories, isShopId, randomAvatar, type Avatar, type Category, type Shop } from "./catalog";
+import { ShopPanel } from "./shop";
+import { Crystal } from "../practice-progress";
 import { Character, ItemPreview } from "./character";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
 import { useStreak } from "../streak/provider";
@@ -11,7 +14,7 @@ import { collection } from "../streak/rewards";
 import { PrizeIcon } from "../streak/art";
 import styles from "./studio.module.css";
 
-const labels = { animal: "Animals", outfit: "Outfits", hat: "Hats", extra: "Extras" };
+const labels = { animal: "Characters", outfit: "Outfits", hat: "Hats", extra: "Extras" };
 const icons = { animal: "jaguar", outfit: "colombia", hat: "santa", extra: "hearts" };
 
 export function Editor({ initial }: { initial: Avatar }) {
@@ -28,15 +31,40 @@ export function Editor({ initial }: { initial: Avatar }) {
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
   const changed = selection !== null || categories.some((key) => draft[key] !== initial[key]);
-  const items = Object.entries(catalog[category]);
+  const [shop, setShop] = useState<Shop | null>(null);
+  const [shopping, setShopping] = useState(false);
+  const [shopError, setShopError] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [notice, setNotice] = useState("");
+  const owned = shop?.owned ?? Object.values(initial).filter(isShopId);
+  const items = Object.entries(catalog[category]).filter(([id]) => !isShopId(id) || owned.includes(id));
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const { data, error } = await createClient().rpc("my_avatar_shop").abortSignal(AbortSignal.timeout(12000));
+        if (error || !data) throw error;
+        if (active) {
+          setShop(data);
+          setShopError(false);
+        }
+      } catch {
+        if (active) setShopError(true);
+      }
+    }
+    void load();
+    return () => { active = false; };
+  }, [reload]);
 
   function change(next: Avatar) {
     setFailed(false);
+    setNotice("");
     setDraft(next);
   }
 
   function cycle(direction: number) {
-    const animals = Object.keys(catalog.animal) as Avatar["animal"][];
+    const animals = available("animal", owned);
     const index = (animals.indexOf(draft.animal) + direction + animals.length) % animals.length;
     change({ ...draft, animal: animals[index] });
   }
@@ -57,6 +85,19 @@ export function Editor({ initial }: { initial: Avatar }) {
     });
   }
 
+  if (shopping && shop) return (
+    <ShopPanel shop={shop} draft={draft} worn={worn} crowned={crowned}
+      refresh={() => setReload(n => n + 1)} close={() => setShopping(false)}
+      apply={(item, next, nextWorn) => {
+        setShop(next);
+        setShopping(false);
+        setCategory(item.category);
+        if (nextWorn.length !== worn.length) setSelection(nextWorn);
+        change({ ...draft, [item.category]: item.id });
+        if (!owned.includes(item.id)) setNotice(`${item.name} unlocked! Save your avatar to wear it.`);
+      }} />
+  );
+
   return (
     <fieldset className={styles.studio} disabled={pending} aria-label="Customize your avatar">
       <div className={styles.preview}>
@@ -66,12 +107,12 @@ export function Editor({ initial }: { initial: Avatar }) {
           </div>
         </div>
         <div className={styles.name}>
-          <button aria-label="Previous animal" onClick={() => cycle(-1)}>◀</button>
+          <button aria-label="Previous character" onClick={() => cycle(-1)}>◀</button>
           <span aria-live="polite">
             {catalog.animal[draft.animal]}
             <span className="sr-only">, outfit {catalog.outfit[draft.outfit]}, hat {crowned && category !== "hat" ? "Daily crown" : catalog.hat[draft.hat]}, extra {catalog.extra[draft.extra]}</span>
           </span>
-          <button aria-label="Next animal" onClick={() => cycle(1)}>▶</button>
+          <button aria-label="Next character" onClick={() => cycle(1)}>▶</button>
         </div>
         {crowned && (
           <div className={styles.crownNote} role="status">
@@ -81,6 +122,16 @@ export function Editor({ initial }: { initial: Avatar }) {
       </div>
 
       <div className={styles.wardrobe}>
+        <div className={styles.shopBar}>
+          <button onClick={() => shop ? setShopping(true) : setReload(n => n + 1)} disabled={!shop && !shopError}>
+            <span><ItemPreview category="animal" id="princess" /></span>
+            <span><ItemPreview category="animal" id="dragon" /></span>
+            {shop || !shopError ? "Aura shop" : "Retry shop"} →
+          </button>
+          <span>{streak ? `${streak.current_days}-day streak` : "Streak …"}</span>
+          <span><Crystal /> {shop?.balance ?? "–"} Aura</span>
+        </div>
+        {notice && <div className={styles.crownNote} role="status">{notice}</div>}
         <div className={styles.tabs} role="group" aria-label="Category">
           {categories.map((key) => (
             <button key={key} aria-pressed={category === key} onClick={() => setCategory(key)}>
@@ -112,7 +163,7 @@ export function Editor({ initial }: { initial: Avatar }) {
           ))}
         </div>
         <div className={styles.actions}>
-          <button onClick={() => change(randomAvatar())}>
+          <button onClick={() => change(randomAvatar(owned))}>
             <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
               <path fillRule="evenodd" d="M2 1h12v1h1v12h-1v1H2v-1H1V2h1zM3 3v2h2V3zm8 0v2h2V3zM7 7v2h2V7zm-4 4v2h2v-2zm8 0v2h2v-2z" />
             </svg>
