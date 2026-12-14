@@ -6,18 +6,19 @@ import { Gift } from "../streak/art";
 const rows = { body: 0, animal: 1, outfit: 2, hat: 3, extra: 4 };
 
 function Tile({ layer, id }: { layer: Category | "body"; id: string }) {
-  const column = tileColumn(layer === "body" ? "animal" : layer, id);
+  // Column 8 is a temporary award, never a saved wardrobe item.
+  const column = layer === "hat" && id === "crown" ? 8 : tileColumn(layer === "body" ? "animal" : layer, id);
   return <span className={styles.tile} style={{ backgroundPosition: `${column * 100 / 9}% ${rows[layer] * 25}%` }} />;
 }
 
-export function Character({ avatar }: { avatar: Avatar }) {
+export function Character({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
   const { streak } = useStreak();
   return (
     <span className={styles.character} aria-hidden="true">
       <Tile layer="body" id={avatar.animal} />
       <Tile layer="outfit" id={avatar.outfit} />
       <Tile layer="animal" id={avatar.animal} />
-      <Tile layer="hat" id={avatar.hat} />
+      <Tile layer="hat" id={crowned ? "crown" : avatar.hat} />
       <Tile layer="extra" id={avatar.extra} />
       {streak?.equipped && (
         <span className={styles.gift}>
@@ -32,6 +33,7 @@ export function Character({ avatar }: { avatar: Avatar }) {
 const crops: Record<string, number[]> = {
   animal: [24, 17, 34], outfit: [24, 34, 30], hat: [24, 8, 40], extra: [24, 19, 34],
   flower: [34, 10, 21], bow: [29, 10, 19], bag: [21, 34, 25], scarf: [24, 32, 25], bowtie: [24, 30, 19],
+  crown: [24, 8, 25],
 };
 
 export function ItemPreview({ category, id }: { category: Category; id: string }) {

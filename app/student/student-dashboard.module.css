@@ -20,6 +20,10 @@
 .account :global(.logout-button) { padding: 0 15px; font-size: 1rem; }
 .account :global(.notification-bell) { width: 44px; }
 .intro { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: clamp(22px, 3.2vw, 40px) 0 22px; }
+.intro > div { flex: 1; min-width: 0; }
+@media (max-width: 740px) {
+  .intro { flex-wrap: wrap; }
+}
 .avatar { position: relative; flex: 0 0 clamp(70px, 9vw, 96px); border-radius: 16px; background: #e6eee2; border: 1px solid #c9d9cb; }
 .avatar:hover { border-color: #1d463a; }
 .avatar svg { position: absolute; bottom: -4px; left: -4px; width: 25px; padding: 4px; color: white; background: #1d463a; border-radius: 50%; border: 2px solid #f8f5ee; }

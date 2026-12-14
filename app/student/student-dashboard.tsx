@@ -4,6 +4,8 @@ import { StudyHome } from "./study/study-home";
 import type { Overview } from "./study/data";
 import Link from "next/link";
 import { Character } from "./avatar/character";
+import { DailyCrown } from "./crown/daily-crown";
+import { useDailyCrowns } from "./crown/use-daily-crowns";
 import { StreakBar } from "./streak/streak-bar";
 import { catalog, type Avatar } from "./avatar/catalog";
 import styles from "./student-dashboard.module.css";
@@ -64,6 +66,7 @@ function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
 export default function StudentDashboard({
   avatar, study, studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
 }: Props) {
+  const { standings, crowned } = useDailyCrowns();
   // Assignments arrive in priority order, including overdue work that can still be continued.
   const next = assignments.find((assignment) => assignment.actionable);
   const filters = [
@@ -88,8 +91,9 @@ export default function StudentDashboard({
             <h1>Hi, {nickname}.</h1>
             {classes.length > 0 && <p>{classes.join(" · ")}</p>}
           </div>
-          <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}`} title="Edit avatar">
-            <Character avatar={avatar} />
+          <DailyCrown standings={standings} />
+          <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
+            <Character avatar={avatar} crowned={crowned} />
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
               <path d="M3 17.25V21h3.75L18 9.75 14.25 6 3 17.25ZM21 6.75a1 1 0 0 0 0-1.5L18.75 3a1 1 0 0 0-1.5 0l-2 2L19 8.75Z" />
             </svg>

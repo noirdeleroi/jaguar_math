@@ -5,12 +5,14 @@ import { useRouter } from "next/navigation";
 import { saveAvatar } from "./actions";
 import { catalog, categories, randomAvatar, type Avatar, type Category } from "./catalog";
 import { Character, ItemPreview } from "./character";
+import { useDailyCrowns } from "../crown/use-daily-crowns";
 import styles from "./studio.module.css";
 
 const labels = { animal: "Animals", outfit: "Outfits", hat: "Hats", extra: "Extras" };
 const icons = { animal: "jaguar", outfit: "colombia", hat: "santa", extra: "hearts" };
 
 export function Editor({ initial }: { initial: Avatar }) {
+  const { crowned } = useDailyCrowns();
   const router = useRouter();
   const [draft, setDraft] = useState(initial);
   const [category, setCategory] = useState<Category>("animal");
@@ -49,16 +51,23 @@ export function Editor({ initial }: { initial: Avatar }) {
     <fieldset className={styles.studio} disabled={pending} aria-label="Customize your avatar">
       <div className={styles.preview}>
         <div className={styles.scene}>
-          <div className={styles.hero} key={draft.animal}><Character avatar={draft} /></div>
+          <div className={styles.hero} key={draft.animal}>
+            <Character avatar={draft} crowned={crowned && category !== "hat"} />
+          </div>
         </div>
         <div className={styles.name}>
           <button aria-label="Previous animal" onClick={() => cycle(-1)}>◀</button>
           <span aria-live="polite">
             {catalog.animal[draft.animal]}
-            <span className="sr-only">, outfit {catalog.outfit[draft.outfit]}, hat {catalog.hat[draft.hat]}, extra {catalog.extra[draft.extra]}</span>
+            <span className="sr-only">, outfit {catalog.outfit[draft.outfit]}, hat {crowned && category !== "hat" ? "Daily crown" : catalog.hat[draft.hat]}, extra {catalog.extra[draft.extra]}</span>
           </span>
           <button aria-label="Next animal" onClick={() => cycle(1)}>▶</button>
         </div>
+        {crowned && (
+          <div className={styles.crownNote} role="status">
+            {category === "hat" ? "Hat preview · Your crown stays while you lead." : "Daily crown · Your hat returns when the crown moves."}
+          </div>
+        )}
       </div>
 
       <div className={styles.wardrobe}>

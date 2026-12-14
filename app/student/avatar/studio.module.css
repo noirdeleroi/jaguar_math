@@ -105,6 +105,7 @@
 }
 .name button { color: var(--gold); font: 22px Arial, sans-serif; width: 44px; }
 .name button:hover { color: white; }
+.crownNote { padding: 0 12px 10px; color: var(--gold); text-align: center; font-size: 13px; font-weight: 700; }
 .wardrobe { padding: clamp(16px, 2vw, 26px); }
 .tabs, .grid { display: grid; gap: clamp(6px, .8vw, 12px); }
 .tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
