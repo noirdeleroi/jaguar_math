@@ -845,22 +845,18 @@ export const advancedLessons: Chapter[] = [
   },
   {
     slug: "rational-and-radical-equations",
+    title: "Rational equations and extraneous roots",
+    skill: "Nonlinear equations in one variable and systems of equations in two variables",
     skillCode: "ALG.RATIONAL_EQUATIONS",
     relatedVideoSkills: ["ALG.RADICAL_EQUATIONS"],
-    title: "Rational equations and extraneous roots",
-    moreExamples: [{
-      title: "Reject a forbidden denominator",
-      question: "Solve $2/(x-1)=2x/(x-1)$.",
-      steps: [
-        "Exclude 1 before multiplying both sides by $x-1$. The new equation is $2=2x$.",
-        "The only candidate is $x=1$. Both original denominators vanish there, so this equation has no solution.",
-      ],
-    }],
-    skill:
-      "Nonlinear equations in one variable and systems of equations in two variables",
-    intro:
-      "Clearing a denominator or squaring an equation can make it easier to solve. Keep the original restrictions visible so you can decide which candidates survive.",
+    related: ["rational-functions", "solving-radical-equations", "rational-expression-operations"],
+    intro: "Learn to tell which answers survive a check in the original equation.",
     sections: [
+      {
+        title: "What could make an answer impossible?",
+        text: "Imagine trying $x=1$ in $6/(x-1)=3$. The fraction would ask you to divide by zero. Mark that input off limits before doing any algebra. Now try $x=3$. The denominator becomes 2, and the two sides agree. A solution has to pass both tests.",
+        diagram: "allowedInputs",
+      },
       {
         title: "List excluded inputs",
         text: "A denominator must be nonzero wherever it appears in the original equation. Factor denominators to locate exclusions before canceling any factors. These restrictions survive even when the simplified expression looks defined everywhere.",
@@ -875,19 +871,79 @@ export const advancedLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Keep track of a missing input",
+      question: "Solve $6/(x-1)=3$.",
+      steps: [
+        "The denominator is zero at $x=1$, so exclude 1.",
+        "Multiply both sides by $x-1$ to get $6=3(x-1)$. Divide by 3 to get $2=x-1$, so $x=3$.",
+        "Check the original fraction. It gives $6/(3-1)=3$, as required.",
+      ],
+    },
+    moreExamples: [{
+      title: "Check the sign after squaring",
       question: "Solve $\\sqrt{2x+3}=x$ over the real numbers.",
       steps: [
         "The right side must be nonnegative, giving $x\\ge0$.",
         "Square both sides and rearrange to get $x^2-2x-3=(x-3)(x+1)=0$. The candidates are $3$ and $-1$.",
         "The negative candidate fails the sign condition. At $3$ the original gives $\\sqrt{9}=3$, so 3 is the only solution.",
       ],
+    }, {
+      title: "Reject a forbidden denominator",
+      question: "Solve $2/(x-1)=2x/(x-1)$.",
+      steps: [
+        "Exclude 1 before multiplying both sides by $x-1$. The new equation is $2=2x$.",
+        "The only candidate is $x=1$. Both original denominators vanish there, so this equation has no solution.",
+      ],
+    }],
+    pitfall: "Checking a candidate only in the squared or simplified equation repeats the step that introduced it. Substitute into the original.",
+    lesson: {
+      quick: {
+        question: "Which input is excluded from $4/(x-5)$?",
+        choices: [
+          { text: "$0$", feedback: "At zero the denominator is $-5$." },
+          { text: "$4$", feedback: "The numerator does not set the restriction." },
+          { text: "$5$", correct: true, feedback: "At 5 the denominator is $5-5=0$." },
+          { text: "$-5$", feedback: "At $-5$ the denominator is $-10$." },
+        ],
+      },
+      review: [
+        {
+          question: "Which value solves $8/x=4$?",
+          choices: [
+            { text: "$0$", feedback: "Division by zero is undefined." },
+            { text: "$2$", correct: true, feedback: "Substituting gives $8/2=4$." },
+            { text: "$4$", feedback: "Dividing 8 by 4 gives 2." },
+            { text: "$32$", feedback: "Multiply by $x$ to get $8=4x$, then divide by 4." },
+          ],
+        },
+        {
+          question: "Which real inputs satisfy $(x+2)/(x+2)=1$?",
+          choices: [
+            { text: "All real numbers", feedback: "At $-2$ the original denominator vanishes." },
+            { text: "Only $-2$", feedback: "That input makes the fraction undefined." },
+            { text: "All except $2$", feedback: "Solve $x+2=0$ to find the missing input." },
+            { text: "All except $-2$", correct: true, feedback: "Any nonzero number divided by itself equals 1." },
+          ],
+        },
+        {
+          question: "After squaring $\\sqrt{x}= -3$, you get $x=9$. Does it work?",
+          choices: [
+            { text: "No, $\\sqrt9=3$", correct: true, feedback: "The original equation needs a negative square root output." },
+            { text: "Yes, $9=9$", feedback: "This checks only the squared equation." },
+            { text: "Yes, $\\sqrt9=-3$", feedback: "The principal square root of 9 is positive." },
+            { text: "No, 9 is undefined", feedback: "The root is defined, but its value is positive." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Find excluded inputs in the original equation.",
+        "Multiplying by a denominator is safe where it is nonzero.",
+        "Check each candidate in the original equation, especially after squaring.",
+      ],
     },
-    pitfall:
-      "Checking a candidate only in the squared or simplified equation repeats the step that introduced it. Substitute into the original.",
     check: {
       question: "Which real inputs satisfy $(x^2-4)/(x-2)=x+2$?",
-      solution:
-        "Factoring the numerator gives equality throughout the original domain. Every real input except $x=2$ works.",
+      solution: "Factoring the numerator gives equality throughout the original domain. Every real input except $x=2$ works.",
     },
   },
 ];

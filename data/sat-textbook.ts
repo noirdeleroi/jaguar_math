@@ -18,7 +18,11 @@ export type Diagram =
   | "domainRange" | "piecewiseBoundary" | "roundingBounds" | "rootBounds" | "functionMachine"
   | "secantRate" | "compareRates" | "linearPrediction" | "mirrorPoints" | "formFeatures"
   | "factorTiles" | "squareTiles" | "discriminant" | "rootScale" | "lineContacts"
-  | "fenceArea" | "distributeArea" | "rootCheck" | "growthPatterns" | "growthPeriods";
+  | "fenceArea" | "distributeArea" | "rootCheck" | "growthPatterns" | "growthPeriods"
+  | "allowedInputs" | "factorGroups" | "divisionPieces" | "missingPoint"
+  | "likeTerms" | "rootTiles" | "exponentSteps" | "isolateRoot"
+  | "polynomialBox" | "remainderTest" | "sharedUnits" | "peakAndZeros"
+  | "moveVertex" | "machineOrder" | "crossOrTurn" | "growthBars";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];

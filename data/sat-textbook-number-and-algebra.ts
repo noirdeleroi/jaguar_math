@@ -1098,11 +1098,17 @@ export const linearLessons: Chapter[] = [
 export const expressionLessons: Chapter[] = [
   {
     slug: "evaluating-expressions",
-    skillCode: "ALG.EXPRESSIONS",
     title: "Simplifying expressions and substituting values",
-    intro:
-      "An expression describes a calculation. Simplifying first can reduce the number of times a negative input has to be copied.",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.EXPRESSIONS",
+    related: ["equivalent-expressions", "polynomial-operations", "signed-arithmetic"],
+    intro: "Collect like terms and evaluate an expression at a given input, including negative inputs.",
     sections: [
+      {
+        title: "What is inside each bag?",
+        text: "Suppose each bag holds $x$ marbles. Two bags and three loose marbles plus another bag and one loose marble make three bags and four loose marbles. That is why $2x+3+x+1=3x+4$. You can count the bags even before you know what each contains.",
+        diagram: "likeTerms",
+      },
       {
         title: "Collect matching variable parts",
         text: "Terms like $3x^2$ and $-5x^2$ count the same quantity and combine to $-2x^2$. A term in $x$ counts a different quantity. Distribute a leading minus across every term inside parentheses.",
@@ -1113,27 +1119,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Count first, then substitute",
+      question: "Evaluate $2x+3+x+1$ at $x=5$.",
+      steps: [
+        "Collect the bags. The terms $2x+x$ give $3x$.",
+        "Collect the loose marbles. The constants give $3+1=4$.",
+        "Replace $x$ by 5 to get $3(5)+4=19$ marbles.",
+      ],
+    },
+    moreExamples: [{
+      title: "Substitute a negative number",
       question: "Evaluate $2(x^2-3x)-(x^2+x)$ at $x=-2$.",
       steps: [
         "Distribute and collect terms to get $2x^2-6x-x^2-x=x^2-7x$.",
         "Substitute to obtain $(-2)^2-7(-2)=4+14=18$.",
       ],
+    }],
+    pitfall: "A negative outside parentheses changes every sign inside, including the sign of the last term.",
+    lesson: {
+      quick: {
+        question: "Simplify $3x+2+x$.",
+        choices: [
+          { text: "$4x+2$", correct: true, feedback: "Four copies of $x$ and two units remain." },
+          { text: "$6x$", feedback: "The 2 counts loose units." },
+          { text: "$3x^2+2$", feedback: "Adding terms keeps their powers unchanged." },
+          { text: "$4x$", feedback: "Keep the extra 2." },
+        ],
+      },
+      review: [
+        {
+          question: "Which term combines with $5a^2$?",
+          choices: [
+            { text: "$5a$", feedback: "The powers must match." },
+            { text: "$2$", feedback: "A constant has no variable." },
+            { text: "$-a^2$", correct: true, feedback: "Both terms count copies of $a^2$." },
+            { text: "$5b^2$", feedback: "The variables must match too." },
+          ],
+        },
+        {
+          question: "What is $x^2+1$ when $x=-3$?",
+          choices: [
+            { text: "$-8$", feedback: "Square the entire input $(-3)$." },
+            { text: "$-5$", feedback: "Squaring multiplies the number by itself." },
+            { text: "$9$", feedback: "Add the final 1." },
+            { text: "$10$", correct: true, feedback: "The two negatives multiply to give 9, then add 1." },
+          ],
+        },
+        {
+          question: "Which expression equals $7-(x+2)$?",
+          choices: [
+            { text: "$9-x$", feedback: "Subtract the 2 as well." },
+            { text: "$5-x$", correct: true, feedback: "Distributing gives $7-x-2=5-x$." },
+            { text: "$5+x$", feedback: "The minus also changes the sign of $x$." },
+            { text: "$7-2x$", feedback: "The group contains a sum. Subtract both terms." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Combine terms with matching variables and powers.",
+        "Distribute a minus to every term in the group.",
+        "Put parentheses around each substituted negative number.",
+      ],
     },
-    pitfall:
-      "A negative outside parentheses changes every sign inside, including the sign of the last term.",
     check: {
       question: "Simplify $4a-2(a-3)$ and evaluate at $a=-5$.",
       solution: "The expression becomes $2a+6$. Substituting gives $-10+6=-4$.",
     },
-    skill: "Equivalent expressions",
   },
   {
     slug: "simplifying-radicals",
-    skillCode: "ALG.RADICALS",
     title: "Simplifying and combining square roots",
-    intro:
-      "A square root can hide a whole-number factor. Exposing that factor makes it easier to spot terms that belong together.",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.RADICALS",
+    related: ["powers-and-roots", "rational-exponents", "classifying-real-numbers"],
+    intro: "Use square factors to simplify roots and decide which terms can combine.",
     sections: [
+      {
+        title: "Measure a side by counting tiles",
+        text: "A square of area 18 has side length $\\sqrt{18}$. Divide it into nine identical squares. Each tile has area 2 and side length $\\sqrt2$. Only three tiles run along one edge. That gives $\\sqrt{18}=3\\sqrt2$, even though there are nine tiles altogether.",
+        diagram: "rootTiles",
+      },
       {
         title: "Extract a perfect square",
         text: "For nonnegative factors, $\\sqrt{ab}=\\sqrt a\\sqrt b$. Look for the largest square factor you recognize. For example, $72=36(2)$ gives $\\sqrt{72}=6\\sqrt2$.",
@@ -1144,28 +1209,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Match the roots before adding",
+      question: "Simplify $\\sqrt{18}+\\sqrt8$.",
+      steps: [
+        "Split off a square factor in each term. Use $18=9\\cdot2$ and $8=4\\cdot2$.",
+        "Taking the square roots of 9 and 4 gives $3\\sqrt2+2\\sqrt2$.",
+        "Count copies of the same length. The total is $5\\sqrt2$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Keep track of an outside coefficient",
       question: "Simplify $\\sqrt{48}+2\\sqrt{12}-\\sqrt{27}$.",
       steps: [
         "Extract squares to get $4\\sqrt3+4\\sqrt3-3\\sqrt3$. The middle coefficient includes the original factor 2.",
         "Combine the coefficients to obtain $(4+4-3)\\sqrt3=5\\sqrt3$.",
       ],
+    }],
+    pitfall: "The product rule for roots does not split addition. For instance $\\sqrt{9+16}=5$, while $3+4=7$.",
+    lesson: {
+      quick: {
+        question: "Which expression equals $\\sqrt{18}$?",
+        choices: [
+          { text: "$9\\sqrt2$", feedback: "Take the square root of 9 first." },
+          { text: "$3\\sqrt6$", feedback: "After dividing 18 by 9, only 2 remains." },
+          { text: "$3\\sqrt2$", correct: true, feedback: "Nine tiles make three tiles along each side." },
+          { text: "$6\\sqrt3$", feedback: "Squaring that expression gives 108." },
+        ],
+      },
+      review: [
+        {
+          question: "Which perfect square greater than 1 divides 20 evenly?",
+          choices: [
+            { text: "$9$", feedback: "Two nines leave a remainder of 2." },
+            { text: "$4$", correct: true, feedback: "Since $20=4\\cdot5$, the square root simplifies to $2\\sqrt5$." },
+            { text: "$16$", feedback: "16 leaves a remainder of 4." },
+            { text: "$25$", feedback: "25 is larger than 20." },
+          ],
+        },
+        {
+          question: "Simplify $2\\sqrt3+\\sqrt3$.",
+          choices: [
+            { text: "$2\\sqrt6$", feedback: "The root stays the same when adding copies." },
+            { text: "$3\\sqrt6$", feedback: "The number inside each root stays 3." },
+            { text: "$\\sqrt9$", feedback: "Adding roots does not add their radicands." },
+            { text: "$3\\sqrt3$", correct: true, feedback: "Two copies plus one copy give three copies of $\\sqrt3$." },
+          ],
+        },
+        {
+          question: "Which term combines with $\\sqrt5$ after simplifying?",
+          choices: [
+            { text: "$\\sqrt{20}$", correct: true, feedback: "The square factor 4 leaves $2\\sqrt5$." },
+            { text: "$\\sqrt{12}$", feedback: "This becomes $2\\sqrt3$." },
+            { text: "$\\sqrt{10}$", feedback: "10 has no square factor greater than 1." },
+            { text: "$\\sqrt{25}$", feedback: "That root becomes the whole number 5." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Find a perfect square factor inside each root.",
+        "Take its square root out as a coefficient.",
+        "Add coefficients only when the remaining roots match.",
+      ],
     },
-    pitfall:
-      "The product rule for roots does not split addition. For instance $\\sqrt{9+16}=5$, while $3+4=7$.",
     check: {
       question: "Simplify $\\sqrt{18}\\sqrt{8}$.",
-      solution:
-        "Multiply inside the root to get $\\sqrt{144}=12$. Equivalently, multiply $3\\sqrt2$ by $2\\sqrt2$.",
+      solution: "Multiply inside the root to get $\\sqrt{144}=12$. Equivalently, multiply $3\\sqrt2$ by $2\\sqrt2$.",
     },
-    skill: "Equivalent expressions",
   },
   {
     slug: "rational-exponents",
-    skillCode: "ALG.RATIONAL_EXPONENTS",
     title: "Reading fractional and negative exponents",
-    intro:
-      "A fractional exponent gives two instructions. The denominator tells you which root to take, and the numerator tells you which power to apply.",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.RATIONAL_EXPONENTS",
+    related: ["powers-and-roots", "simplifying-radicals", "solving-radical-equations"],
+    intro: "Read a fractional exponent one operation at a time, including when it starts with a minus sign.",
     sections: [
+      {
+        title: "What job does each number do?",
+        text: "In $8^{2/3}$, the 3 asks which number cubed gives 8. That number is 2. The top number asks you to square it, giving 4. Switch to $8^{-2/3}$ and watch the final step. Taking the reciprocal turns 4 into a quarter.",
+        diagram: "exponentSteps",
+      },
       {
         title: "Read the root first",
         text: "For a positive base, $a^{m/n}=(\\sqrt[n]{a})^m$. Taking the root first often keeps the numbers small. In the real numbers, an even root requires a nonnegative radicand.",
@@ -1176,27 +1299,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Work from the denominator up",
+      question: "Evaluate $27^{-2/3}$.",
+      steps: [
+        "The denominator 3 asks for a cube root. Since $3^3=27$, start with 3.",
+        "The numerator 2 asks for a square. That gives $3^2=9$.",
+        "The negative sign asks for the reciprocal. The answer is $1/9$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Use a fourth root",
       question: "Evaluate $81^{-3/4}$ without a calculator.",
       steps: [
         "Write the expression as $1/81^{3/4}$. The fourth root of 81 is 3 because $3^4=81$.",
         "Cube 3 to get 27. The reciprocal gives $1/27$, consistent with a negative exponent on a base above 1.",
       ],
+    }],
+    pitfall: "Swapping numerator and denominator changes the root. Read the fraction aloud as a power over a root index.",
+    lesson: {
+      quick: {
+        question: "What is $8^{1/3}$?",
+        choices: [
+          { text: "$2$", correct: true, feedback: "Cubing 2 gives 8." },
+          { text: "$3$", feedback: "The 3 tells you which root to take." },
+          { text: "$8/3$", feedback: "Find a cube root instead of dividing by 3." },
+          { text: "$24$", feedback: "The exponent asks which number cubes to 8." },
+        ],
+      },
+      review: [
+        {
+          question: "In $16^{3/4}$, which root can you take first?",
+          choices: [
+            { text: "Square root", feedback: "A square root would use denominator 2." },
+            { text: "Cube root", feedback: "The 3 is the power after taking the root." },
+            { text: "Sixteenth root", feedback: "16 is the base." },
+            { text: "Fourth root", correct: true, feedback: "The denominator is 4, so take the fourth root." },
+          ],
+        },
+        {
+          question: "What is $9^{-1/2}$?",
+          choices: [
+            { text: "$-3$", feedback: "The minus sign in the exponent asks for a reciprocal." },
+            { text: "$1/3$", correct: true, feedback: "The square root is 3 and its reciprocal is $1/3$." },
+            { text: "$3$", feedback: "Take the reciprocal after finding the root." },
+            { text: "$-1/3$", feedback: "Powers of a positive base stay positive." },
+          ],
+        },
+        {
+          question: "Evaluate $25^{3/2}$.",
+          choices: [
+            { text: "$5$", feedback: "Now raise the root to power 3." },
+            { text: "$15$", feedback: "Cube 5 by multiplying three copies of 5." },
+            { text: "$125$", correct: true, feedback: "The square root is 5, and $5^3=125$." },
+            { text: "$625$", feedback: "Take the square root first, then cube it." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Read the denominator as the root index.",
+        "Use the numerator’s magnitude as the power.",
+        "A negative exponent takes the reciprocal of the corresponding positive power.",
+      ],
     },
-    pitfall:
-      "Swapping numerator and denominator changes the root. Read the fraction aloud as a power over a root index.",
     check: {
       question: "Evaluate $32^{2/5}$.",
       solution: "The fifth root of 32 is 2. Squaring gives 4.",
     },
-    skill: "Equivalent expressions",
   },
   {
     slug: "solving-radical-equations",
-    skillCode: "ALG.RADICAL_EQUATIONS",
     title: "Solving radical equations and checking roots",
-    intro:
-      "Squaring can turn an equation with a root into a polynomial. It also makes opposite numbers equal after squaring, so every candidate needs a check.",
+    skill: "Nonlinear equations in one variable and systems of equations in two variables",
+    skillCode: "ALG.RADICAL_EQUATIONS",
+    related: ["rational-and-radical-equations", "simplifying-radicals", "nonlinear-equations-and-systems"],
+    intro: "Isolate a square root, undo it by squaring and check the answer in the starting equation.",
     sections: [
+      {
+        title: "How long is the unknown side?",
+        text: "A square has area $x+1$, so its side measures $\\sqrt{x+1}$. Add a strip 2 units long and the total length is 5. Remove the strip first. Now you know the side is 3, which makes the area 9. This is what isolating and squaring does.",
+        diagram: "isolateRoot",
+      },
       {
         title: "Isolate the radical",
         text: "Move other terms across first. For $\\sqrt{A}=B$, both $A$ and $B$ must be nonnegative. These restrictions can eliminate candidates before you substitute.",
@@ -1207,29 +1389,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Find the area before finding the input",
+      question: "Solve $\\sqrt{x+1}+2=5$.",
+      steps: [
+        "Subtract 2 from both sides to isolate $\\sqrt{x+1}=3$.",
+        "Square both sides to get $x+1=9$, so $x=8$.",
+        "Check by substituting 8. The left side gives $\\sqrt9+2=5$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Discard a solution introduced by squaring",
       question: "Solve $\\sqrt{x+6}=x$.",
       steps: [
         "Squaring gives $x+6=x^2$. Factor $x^2-x-6=(x-3)(x+2)$ to get 3 and $-2$.",
         "At 3, both sides equal 3. At $-2$, the left side is 2 and the right side is negative. Only 3 works.",
       ],
+    }],
+    pitfall: "Checking a candidate in the squared equation cannot detect an error introduced by squaring.",
+    lesson: {
+      quick: {
+        question: "For $\\sqrt{x}+3=7$, what should you square on the right after isolating the root?",
+        choices: [
+          { text: "$7$", feedback: "Subtract the extra 3 first." },
+          { text: "$10$", feedback: "Undo addition by subtracting 3." },
+          { text: "$3$", feedback: "3 is the extra length." },
+          { text: "$4$", correct: true, feedback: "Removing 3 from 7 leaves 4." },
+        ],
+      },
+      review: [
+        {
+          question: "What is $x$ if $\\sqrt{x}=6$?",
+          choices: [
+            { text: "$3$", feedback: "Undo the root by squaring." },
+            { text: "$36$", correct: true, feedback: "Squaring both sides gives $x=6^2=36$." },
+            { text: "$12$", feedback: "Squaring multiplies 6 by itself." },
+            { text: "$6$", feedback: "6 is the side length. Find the area." },
+          ],
+        },
+        {
+          question: "How many real solutions does $\\sqrt{x+2}=-1$ have?",
+          choices: [
+            { text: "None", correct: true, feedback: "The principal square root is always nonnegative." },
+            { text: "One", feedback: "Any candidate from squaring fails the sign check." },
+            { text: "Two", feedback: "The left side cannot produce a negative value." },
+            { text: "Infinitely many", feedback: "No allowed input makes the root negative." },
+          ],
+        },
+        {
+          question: "Which value satisfies $\\sqrt{x+5}=3$?",
+          choices: [
+            { text: "$9$", feedback: "9 is the value of $x+5$." },
+            { text: "$14$", feedback: "Subtract 5 from 9." },
+            { text: "$4$", correct: true, feedback: "Substituting gives $\\sqrt{4+5}=3$." },
+            { text: "$-2$", feedback: "That makes the expression under the root equal 3." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Get the radical alone before squaring.",
+        "A real square root cannot equal a negative number.",
+        "Squaring can introduce extra candidates. Test them in the original equation.",
+      ],
     },
-    pitfall:
-      "Checking a candidate in the squared equation cannot detect an error introduced by squaring.",
     check: {
       question: "Solve $\\sqrt{2x+3}=x$.",
-      solution:
-        "The squared equation gives $(x-3)(x+1)=0$. The root must equal a nonnegative number, so only $x=3$ works.",
+      solution: "The squared equation gives $(x-3)(x+1)=0$. The root must equal a nonnegative number, so only $x=3$ works.",
     },
-    skill:
-      "Nonlinear equations in one variable and systems of equations in two variables",
   },
   {
     slug: "polynomial-operations",
-    skillCode: "ALG.POLYNOMIAL_OPS",
     title: "Adding, subtracting, and multiplying polynomials",
-    intro:
-      "A polynomial organizes terms by their powers. Addition combines matching powers while multiplication creates new ones.",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.POLYNOMIAL_OPS",
+    related: ["evaluating-expressions", "polynomial-division", "factoring-quadratics"],
+    intro: "Track every term when you add, subtract or multiply polynomials.",
     sections: [
+      {
+        title: "What goes in the middle?",
+        text: "Split a rectangle of width $x+3$ and height $x+1$ into four parts. One corner has area $x^2$, and the opposite corner has area 3. The two strips have areas $3x$ and $x$. Together they explain the middle term $4x$. The picture uses positive lengths, and the expanded identity works for every real $x$.",
+        diagram: "polynomialBox",
+      },
       {
         title: "Align by degree",
         text: "Write polynomials in descending order and leave room for missing powers. When subtracting a polynomial, distribute the minus through the entire second expression before combining terms.",
@@ -1240,27 +1479,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Read a product from four areas",
+      question: "Expand $(x+1)(x+3)$.",
+      steps: [
+        "Multiply the first $x$ by both terms in $x+3$ to get $x^2+3x$.",
+        "Multiply the 1 by the same two terms to get $x+3$.",
+        "Add the rows. The two linear terms combine to give $x^2+4x+3$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Multiply a binomial by a trinomial",
       question: "Expand $(2x-3)(x^2+x-4)$.",
       steps: [
         "The $2x$ row gives $2x^3+2x^2-8x$. The $-3$ row gives $-3x^2-3x+12$.",
         "Combine columns to get $2x^3-x^2-11x+12$. At zero both the product and the expansion give 12.",
       ],
+    }],
+    pitfall: "Each term must meet every term of the other factor. Two terms times three terms produce six products before collecting.",
+    lesson: {
+      quick: {
+        question: "Which two terms combine to form the middle term of $(x+1)(x+3)$?",
+        choices: [
+          { text: "$x^2$ and $3$", feedback: "Those are the two corner terms." },
+          { text: "$3x$ and $x$", correct: true, feedback: "The strips contribute $3x+x=4x$." },
+          { text: "$3$ and $x$", feedback: "Only terms with matching powers combine." },
+          { text: "$x^2$ and $x$", feedback: "The square and a strip have different powers." },
+        ],
+      },
+      review: [
+        {
+          question: "Add $(x^2+2x)+(3x+4)$.",
+          choices: [
+            { text: "$6x+4$", feedback: "Keep the square separate." },
+            { text: "$x^2+6x+4$", feedback: "Add the coefficients 2 and 3." },
+            { text: "$x^2+5x$", feedback: "Keep the constant 4." },
+            { text: "$x^2+5x+4$", correct: true, feedback: "The linear terms combine while the square and constant stay." },
+          ],
+        },
+        {
+          question: "Simplify $5x-(2x-1)$.",
+          choices: [
+            { text: "$3x-1$", feedback: "Subtracting negative 1 adds 1." },
+            { text: "$7x-1$", feedback: "Distribute the minus to both terms." },
+            { text: "$3x+1$", correct: true, feedback: "You get $5x-2x+1$." },
+            { text: "$2x$", feedback: "The constant cannot combine with $x$." },
+          ],
+        },
+        {
+          question: "What is the highest power of $x$ in $(x^2+1)(x+2)$?",
+          choices: [
+            { text: "$x^3$", correct: true, feedback: "Multiplying $x^2$ by $x$ gives $x^3$." },
+            { text: "$x^2$", feedback: "Include the leading term from the second factor." },
+            { text: "$x^4$", feedback: "The degrees add to $2+1$." },
+            { text: "$x$", feedback: "The $x$ also multiplies $x^2$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Line up powers before adding or subtracting.",
+        "Subtract every term of the second polynomial.",
+        "A product includes every pairing of one term from each factor.",
+      ],
     },
-    pitfall:
-      "Each term must meet every term of the other factor. Two terms times three terms produce six products before collecting.",
     check: {
       question: "Subtract $x^2-2x+5$ from $3x^2+1$.",
       solution: "Distribute the minus to get $3x^2+1-x^2+2x-5=2x^2+2x-4$.",
     },
-    skill: "Equivalent expressions",
   },
   {
     slug: "factor-and-remainder-theorems",
-    skillCode: "ALG.POLYNOMIAL_ZEROS",
     title: "Testing polynomial factors with remainders",
-    intro:
-      "You can test a proposed linear factor by evaluating the polynomial at one number. The result gives the exact remainder.",
+    skill: "Nonlinear equations in one variable and systems of equations in two variables",
+    skillCode: "ALG.POLYNOMIAL_ZEROS",
+    related: ["polynomial-division", "polynomial-graphs", "polynomial-operations"],
+    intro: "Test a possible factor by evaluating the polynomial at one carefully chosen input.",
     sections: [
+      {
+        title: "Make the divisor disappear",
+        text: "To test $x-2$, choose 2 because it makes the divisor zero. If $P(x)$ is a multiple of $x-2$ plus a leftover, the multiple vanishes at 2. Only the leftover survives. On the graph of $P(x)=x^2-4$, compare the heights at 2 and 3. Each height is a remainder.",
+        diagram: "remainderTest",
+      },
       {
         title: "Read the division identity",
         text: "Dividing by $x-r$ gives $P(x)=(x-r)Q(x)+R$, where the remainder is constant. Substituting $x=r$ makes the product vanish, leaving $P(r)=R$.",
@@ -1271,29 +1569,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Test two possible factors",
+      question: "Which of $x-2$ and $x-3$ divides $P(x)=x^2-4$ exactly?",
+      steps: [
+        "For $x-2$, evaluate $P(2)=4-4=0$. There is no remainder, so $x-2$ is a factor.",
+        "For $x-3$, evaluate $P(3)=9-4=5$. A remainder of 5 rules out this factor.",
+        "Check by factoring $x^2-4=(x-2)(x+2)$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a missing coefficient",
       question: "For what $k$ is $x+2$ a factor of $P(x)=x^3+kx+12$?",
       steps: [
         "The divisor vanishes at $-2$. Evaluate $P(-2)=-8-2k+12=4-2k$.",
         "Set the remainder equal to zero. Solving gives $k=2$, and $-8-4+12=0$ confirms it.",
       ],
+    }],
+    pitfall: "For a divisor written with a plus sign, use the input that makes the entire divisor zero.",
+    lesson: {
+      quick: {
+        question: "Which input tests whether $x+5$ is a factor?",
+        choices: [
+          { text: "$5$", feedback: "Adding 5 to 5 gives 10." },
+          { text: "$0$", feedback: "The divisor is still 5 at zero." },
+          { text: "$-5$", correct: true, feedback: "The divisor becomes $-5+5=0$." },
+          { text: "$1$", feedback: "The divisor becomes 6 here." },
+        ],
+      },
+      review: [
+        {
+          question: "If $P(4)=7$, what remainder does division by $x-4$ leave?",
+          choices: [
+            { text: "$7$", correct: true, feedback: "The remainder equals the output $P(4)$." },
+            { text: "$4$", feedback: "4 is the input." },
+            { text: "$-4$", feedback: "The divisor vanishes at positive 4." },
+            { text: "$0$", feedback: "That would require $P(4)=0$." },
+          ],
+        },
+        {
+          question: "If $P(-2)=0$, which factor is guaranteed?",
+          choices: [
+            { text: "$x-2$", feedback: "That factor would require $P(2)=0$." },
+            { text: "$x$", feedback: "That requires a zero at the origin." },
+            { text: "$x+1$", feedback: "This vanishes at $-1$." },
+            { text: "$x+2$", correct: true, feedback: "The factor is $x-(-2)=x+2$." },
+          ],
+        },
+        {
+          question: "For $P(x)=x^2-9$, what is the remainder on division by $x-2$?",
+          choices: [
+            { text: "$5$", feedback: "Keep the order $4-9$." },
+            { text: "$-5$", correct: true, feedback: "At 2 the output is $2^2-9=-5$." },
+            { text: "$0$", feedback: "The zeros are 3 and $-3$." },
+            { text: "$-7$", feedback: "Square the input before subtracting 9." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Find the input that makes the divisor zero.",
+        "Evaluate the polynomial there to read the remainder.",
+        "A zero remainder confirms the factor.",
+      ],
     },
-    pitfall:
-      "For a divisor written with a plus sign, use the input that makes the entire divisor zero.",
     check: {
       question: "Find the remainder when $x^3-4x+1$ is divided by $x-3$.",
-      solution:
-        "Evaluate at 3 to get $27-12+1=16$. The nonzero remainder rules out the factor.",
+      solution: "Evaluate at 3 to get $27-12+1=16$. The nonzero remainder rules out the factor.",
     },
-    skill:
-      "Nonlinear equations in one variable and systems of equations in two variables",
   },
   {
     slug: "rational-expression-operations",
-    skillCode: "ALG.RATIONAL_EXPRESSIONS",
     title: "Simplifying and adding rational expressions",
-    intro:
-      "A rational expression behaves like a fraction whose denominator can depend on a variable. Record the forbidden inputs before changing its form.",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.RATIONAL_EXPRESSIONS",
+    related: ["rational-and-radical-equations", "rational-functions", "fractions-and-mixed-numbers"],
+    intro: "Use common factors to simplify fractions and a common denominator to add them.",
     sections: [
+      {
+        title: "How big is one piece?",
+        text: "A quarter and an eighth have different sizes. Split the quarter into two eighths and you can count three eighths in total. The same move works for $1/x+1/(2x)$. Multiplying the first fraction by $2/2$ changes the size of the pieces you count while preserving the value.",
+        diagram: "sharedUnits",
+      },
       {
         title: "Cancel complete factors",
         text: "Factor the numerator and denominator. A shared nonzero factor divides out, but an original denominator of zero still excludes that input. For example, $(x^2-1)/(x-1)$ simplifies to $x+1$ for $x\\ne1$.",
@@ -1304,28 +1659,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Give both fractions the same denominator",
+      question: "Simplify $1/x+1/(2x)$.",
+      steps: [
+        "Exclude $x=0$. Both fractions can use the denominator $2x$.",
+        "Rewrite $1/x$ as $2/(2x)$. The second fraction already has the right denominator.",
+        "Add the numerators to get $3/(2x)$. At $x=4$, this gives $3/8$, just like the strips.",
+      ],
+    },
+    moreExamples: [{
+      title: "Add fractions with different variable factors",
       question: "Simplify $1/x+2/(x+1)$.",
       steps: [
         "Exclude 0 and $-1$. The common denominator is $x(x+1)$. The new numerators are $x+1$ and $2x$.",
         "The result is $(3x+1)/(x(x+1))$. At $x=1$ both forms give 2.",
       ],
+    }],
+    pitfall: "Cancellation requires a factor of the entire numerator. A term joined by addition cannot be canceled on its own.",
+    lesson: {
+      quick: {
+        question: "Which fraction equals $1/x$ when $x\\ne0$?",
+        choices: [
+          { text: "$1/(2x)$", feedback: "Doubling only the denominator halves the value." },
+          { text: "$2/x$", feedback: "Doubling just the numerator doubles the value." },
+          { text: "$x/2$", feedback: "Keep $x$ in the denominator." },
+          { text: "$2/(2x)$", correct: true, feedback: "Multiplying top and bottom by 2 preserves the value." },
+        ],
+      },
+      review: [
+        {
+          question: "For $x\\ne0$, what is $2/x+3/x$?",
+          choices: [
+            { text: "$5/(2x)$", feedback: "Keep the common denominator." },
+            { text: "$5/x$", correct: true, feedback: "There are five copies of $1/x$." },
+            { text: "$6/x$", feedback: "Add the numerators." },
+            { text: "$5$", feedback: "The common denominator remains." },
+          ],
+        },
+        {
+          question: "Which input must be excluded from $(x+3)/(x+3)$?",
+          choices: [
+            { text: "$3$", feedback: "At 3 the denominator is 6." },
+            { text: "$0$", feedback: "At zero the denominator is 3." },
+            { text: "$-3$", correct: true, feedback: "The original denominator becomes zero at $-3$." },
+            { text: "$1$", feedback: "At 1 the denominator is 4." },
+          ],
+        },
+        {
+          question: "Which expression simplifies to 3 for every $x\\ne0$?",
+          choices: [
+            { text: "$3x/x$", correct: true, feedback: "The entire numerator contains the factor $x$." },
+            { text: "$(3+x)/x$", feedback: "The numerator is a sum. The 3 has no factor of $x$." },
+            { text: "$3/x$", feedback: "The numerator has no common factor of $x$ to cancel." },
+            { text: "$x/(3x)$", feedback: "This simplifies to $1/3$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Keep every original denominator restriction.",
+        "Cancel only factors shared by the entire numerator and denominator.",
+        "Match denominators, then add numerators and keep the denominator.",
+      ],
     },
-    pitfall:
-      "Cancellation requires a factor of the entire numerator. A term joined by addition cannot be canceled on its own.",
     check: {
       question: "Simplify $(x^2-4)/(x^2+2x)$ and list exclusions.",
-      solution:
-        "Factoring gives $[(x-2)(x+2)]/[x(x+2)]$. The result is $(x-2)/x$ with $x\\ne0,-2$.",
+      solution: "Factoring gives $[(x-2)(x+2)]/[x(x+2)]$. The result is $(x-2)/x$ with $x\\ne0,-2$.",
     },
-    skill: "Equivalent expressions",
   },
   {
     slug: "reading-graph-features",
-    skillCode: "FUNC.GRAPH_FEATURES",
     title: "Reading intercepts, turning points, and end behavior",
-    intro:
-      "Trace a graph from left to right. Describe what happens to the output as the input increases, keeping the two coordinates distinct.",
+    skill: "Nonlinear functions",
+    skillCode: "FUNC.GRAPH_FEATURES",
+    related: ["function-transformations", "polynomial-graphs", "quadratics"],
+    intro: "Use a graph to answer two different questions about height and direction.",
     sections: [
+      {
+        title: "Can a graph be positive and falling?",
+        text: "Trace $y=4-x^2$ from the peak toward the right. At $x=1$ the height is 3, so the output is positive. Move a little farther right and the height drops. Positive tells you where the curve sits relative to the horizontal axis. Falling tells you how the height changes as you move right.",
+        diagram: "peakAndZeros",
+      },
       {
         title: "Locate landmarks",
         text: "An input where the graph meets the horizontal axis is a zero. The vertical intercept is the output at zero. At a local peak the output is at least as large as nearby values. Report the point or its height according to the question.",
@@ -1336,30 +1749,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "The graph of $y=4-x^2$ has a peak at $(0,4)$. Where is it positive and where is it falling?",
+      title: "Read three landmarks",
+      question: "Find the intercepts and highest point of $y=4-x^2$.",
+      steps: [
+        "For the vertical intercept set $x=0$. The height is 4, giving $(0,4)$.",
+        "For the horizontal intercepts set $y=0$. Then $x^2=4$, giving $(-2,0)$ and $(2,0)$.",
+        "Since $x^2$ cannot be negative, subtracting it can only lower the height or keep it at 4. The peak is $(0,4)$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Separate height from direction",
+      question: "The graph of $y=4-x^2$ has a peak at $(0,4)$. Where is it positive and where is it falling?",
       steps: [
         "Solve $4-x^2=0$ to get $x=\\pm2$. Between these zeros the graph lies above the axis, so it is positive on $(-2,2)$.",
         "The graph falls to the right of the peak, on $(0,\\infty)$. It keeps falling after it crosses the axis.",
       ],
+    }],
+    pitfall: "A descending graph can still have positive values. Direction and height answer different questions.",
+    lesson: {
+      quick: {
+        question: "Which point is the peak of $y=4-x^2$?",
+        choices: [
+          { text: "$(0,4)$", correct: true, feedback: "The largest height is 4, reached at zero." },
+          { text: "$(4,0)$", feedback: "The height belongs in the second coordinate." },
+          { text: "$(2,0)$", feedback: "That is a horizontal intercept." },
+          { text: "$(0,-4)$", feedback: "At zero the height is positive 4." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the output at any horizontal intercept?",
+          choices: [
+            { text: "$1$", feedback: "A height of 1 is above the axis." },
+            { text: "The input", feedback: "Inputs can vary along the axis." },
+            { text: "$0$", correct: true, feedback: "Every point on the horizontal axis has height zero." },
+            { text: "The maximum", feedback: "An intercept can lie below the peak." },
+          ],
+        },
+        {
+          question: "At $x=1$, how is $y=4-x^2$ behaving?",
+          choices: [
+            { text: "Positive and rising", feedback: "This point is to the right of the peak." },
+            { text: "Positive and falling", correct: true, feedback: "The height is 3 and decreases as you move right." },
+            { text: "Negative and rising", feedback: "The point is above the axis and past the peak." },
+            { text: "Negative and falling", feedback: "The graph has yet to cross at 2." },
+          ],
+        },
+        {
+          question: "Over which interval is $y=4-x^2$ above the horizontal axis?",
+          choices: [
+            { text: "$x>2$", feedback: "Past 2 the squared term exceeds 4." },
+            { text: "$x< -2$", feedback: "To the left of $-2$ the output is negative." },
+            { text: "$x>0$", feedback: "Positive inputs can have negative outputs." },
+            { text: "$-2<x<2$", correct: true, feedback: "Between the two zeros, $x^2<4$, so the height is positive." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Set the output to zero for horizontal intercepts and the input to zero for the vertical intercept.",
+        "Read increasing and decreasing from left to right.",
+        "Describe each tail separately as the input moves far left or far right.",
+      ],
     },
-    pitfall:
-      "A descending graph can still have positive values. Direction and height answer different questions.",
     check: {
-      question:
-        "What are the axis of symmetry and the two tail directions for this graph?",
-      solution:
-        "The graph mirrors across $x=0$. Both tails go down without bound as the magnitude of the input grows.",
+      question: "For $y=4-x^2$, what is the axis of symmetry and which way does each tail point?",
+      solution: "The graph mirrors across $x=0$. Both tails go down without bound as the magnitude of the input grows.",
     },
-    skill: "Nonlinear functions",
   },
   {
     slug: "function-transformations",
-    skillCode: "FUNC.TRANSFORMATIONS",
     title: "Shifting, stretching, and reflecting a graph",
-    intro:
-      "Track a familiar point to see how a transformed function changes. Horizontal operations change the input needed to reach that point. Vertical operations act on its height.",
+    skill: "Nonlinear functions",
+    skillCode: "FUNC.TRANSFORMATIONS",
+    related: ["reading-graph-features", "quadratic-forms", "function-inputs"],
+    intro: "Track a point through changes to a function’s input and output.",
     sections: [
+      {
+        title: "Where did the lowest point go?",
+        text: "The curve $f(x)=x^2$ reaches its minimum when its input is zero. In $g(x)=(x-2)^2+1$, the squared part reaches zero at $x=2$. The extra 1 lifts the height. Watch the lowest point move two units right and one unit up.",
+        diagram: "moveVertex",
+      },
       {
         title: "Undo the inside change",
         text: "For $g(x)=f(2(x-3))$, an original input $u$ appears where $2(x-3)=u$. Solving gives $x=3+u/2$. The graph compresses horizontally and shifts right.",
@@ -1370,29 +1839,85 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "The point $(4,3)$ lies on $f$. Find its image on $g(x)=-2f(x-1)+5$.",
+      title: "Follow a second point",
+      question: "The point $(1,1)$ lies on $f(x)=x^2$. Where does it move on $g(x)=f(x-2)+1$?",
+      steps: [
+        "To feed the old input 1 into $f$, solve $x-2=1$. The new input is 3.",
+        "Add 1 to the old height 1. The new height is 2.",
+        "The point moves to $(3,2)$. Check that $(3-2)^2+1=2$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Reflect and stretch before shifting up",
+      question: "The point $(4,3)$ lies on $f$. Find its image on $g(x)=-2f(x-1)+5$.",
       steps: [
         "The inside must equal 4. Solve $x-1=4$ to get 5.",
         "The output becomes $-2(3)+5=-1$. The image is $(5,-1)$.",
       ],
+    }],
+    pitfall: "An inside subtraction moves points right because the new input must compensate for that subtraction.",
+    lesson: {
+      quick: {
+        question: "How does $f(x-3)$ shift the graph of $f$?",
+        choices: [
+          { text: "Left 3", feedback: "The new input must be 3 larger to undo the subtraction." },
+          { text: "Down 3", feedback: "The subtraction is inside the function." },
+          { text: "Right 3", correct: true, feedback: "At $x=3$, the function receives the old input 0." },
+          { text: "Up 3", feedback: "Outside addition would move the graph up." },
+        ],
+      },
+      review: [
+        {
+          question: "A point on $f$ is $(2,5)$. Where is it on $f(x)+4$?",
+          choices: [
+            { text: "$(2,9)$", correct: true, feedback: "Add 4 to the height and keep the input." },
+            { text: "$(6,5)$", feedback: "The 4 changes the height." },
+            { text: "$(2,1)$", feedback: "The height increases by 4." },
+            { text: "$(8,5)$", feedback: "The input stays at 2." },
+          ],
+        },
+        {
+          question: "If $f(1)=3$, what is $-2f(1)$?",
+          choices: [
+            { text: "$6$", feedback: "Remember the reflection from the minus sign." },
+            { text: "$-3$", feedback: "Also double the height." },
+            { text: "$1$", feedback: "The outside operation is multiplication." },
+            { text: "$-6$", correct: true, feedback: "Multiply 3 by $-2$ to get $-6$." },
+          ],
+        },
+        {
+          question: "For $g(x)=f(2x)$, where does the old input 8 occur?",
+          choices: [
+            { text: "$16$", feedback: "Solve $2x=8$ by dividing." },
+            { text: "$4$", correct: true, feedback: "At 4 the inside gives $2(4)=8$." },
+            { text: "$6$", feedback: "The 2 multiplies the input." },
+            { text: "$10$", feedback: "Undo multiplication by 2." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Set the new inside expression equal to the old input.",
+        "Apply operations outside the function directly to the old height.",
+        "Negating the output reflects a graph across the horizontal axis.",
+      ],
     },
-    pitfall:
-      "An inside subtraction moves points right because the new input must compensate for that subtraction.",
     check: {
       question: "Where does $(6,2)$ move on $y=f(3x)+4$?",
-      solution:
-        "Solve $3x=6$ and add 4 to the height. The new point is $(2,6)$.",
+      solution: "Solve $3x=6$ and add 4 to the height. The new point is $(2,6)$.",
     },
-    skill: "Nonlinear functions",
   },
   {
     slug: "composing-functions",
-    skillCode: "FUNC.COMPOSITION",
     title: "Composing functions in the right order",
-    intro:
-      "A composition connects two rules by feeding the output of one directly into the other. The units of that intermediate result tell you whether the order makes sense.",
+    skillCode: "FUNC.COMPOSITION",
+    related: ["function-notation", "function-inputs", "function-transformations"],
+    intro: "Follow an input through two functions and explain why changing the order can change the result.",
     sections: [
+      {
+        title: "Which rule receives the starting number?",
+        text: "Let $f(x)=x+3$ and $g(x)=2x$. In $g(f(4))$, the 4 sits inside $f$, so add 3 first. Doubling afterward doubles the extra 3 as well. Reverse the order and the extra 3 gets added only once. Follow the middle number in each picture.",
+        diagram: "machineOrder",
+      },
       {
         title: "Start inside",
         text: "In $(f\\circ g)(x)=f(g(x))$, run $g$ first. Substitute its whole result for the input of $f$. If $f$ squares its input, the entire inner expression belongs inside the square.",
@@ -1403,29 +1928,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A store takes 20% off and then subtracts a 5-dollar coupon. How much is an item originally priced at 60 dollars?",
+      title: "Run the same two rules in both orders",
+      question: "For $f(x)=x+3$ and $g(x)=2x$, compare $g(f(4))$ and $f(g(4))$.",
+      steps: [
+        "Start with the inner rule. For $g(f(4))$, the intermediate result is $f(4)=7$. Then $g(7)=14$.",
+        "For $f(g(4))$, first get $g(4)=8$. Then $f(8)=11$.",
+        "The difference is 3 because the first order doubles the added 3.",
+      ],
+    },
+    moreExamples: [{
+      title: "Apply a discount and a coupon",
+      question: "A store takes 20% off and then subtracts a 5-dollar coupon. How much is an item originally priced at 60 dollars?",
       steps: [
         "Write $D(p)=0.8p$ and $C(p)=p-5$. The rule is $C(D(p))=0.8p-5$.",
         "At 60 dollars the customer pays $48-5=43$. Reversing the order would give $0.8(55)=44$.",
       ],
+    }],
+    pitfall: "The symbol between the function names indicates composition. Multiplying the two outputs gives a different operation.",
+    lesson: {
+      quick: {
+        question: "Which function acts first in $f(g(5))$?",
+        choices: [
+          { text: "$f$", feedback: "The outer function waits for its input." },
+          { text: "$g$", correct: true, feedback: "The 5 goes directly into $g$." },
+          { text: "Both at once", feedback: "One rule needs the output of the other." },
+          { text: "Whichever is simpler", feedback: "The parentheses decide the order." },
+        ],
+      },
+      review: [
+        {
+          question: "If $g(2)=6$ and $f(x)=x+1$, what is $f(g(2))$?",
+          choices: [
+            { text: "$2$", feedback: "That is the starting input." },
+            { text: "$3$", feedback: "Apply $f$ to the output 6." },
+            { text: "$6$", feedback: "This is the intermediate value." },
+            { text: "$7$", correct: true, feedback: "Feed 6 into $f$ and add 1." },
+          ],
+        },
+        {
+          question: "If $f(x)=x^2$ and $g(x)=x+1$, what is $f(g(x))$?",
+          choices: [
+            { text: "$(x+1)^2$", correct: true, feedback: "The square applies to the whole inner result." },
+            { text: "$x^2+1$", feedback: "This applies $f$ first." },
+            { text: "$2(x+1)$", feedback: "Square the result instead of doubling it." },
+            { text: "$x^2+x$", feedback: "Multiply $x+1$ by itself." },
+          ],
+        },
+        {
+          question: "Which output of $g$ cannot be used in $\\sqrt{g(x)}$ over the reals?",
+          choices: [
+            { text: "$0$", feedback: "The square root of zero is zero." },
+            { text: "$1$", feedback: "The square root of 1 is 1." },
+            { text: "$-1$", correct: true, feedback: "The input to a real square root must be nonnegative." },
+            { text: "$4$", feedback: "The square root of 4 is 2." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Start with the innermost input.",
+        "Pass the whole result into the next rule.",
+        "Check that the intermediate value belongs to the next function’s domain.",
+      ],
     },
-    pitfall:
-      "The symbol between the function names indicates composition. Multiplying the two outputs gives a different operation.",
     check: {
-      question:
-        "For $f(x)=\\sqrt x$ and $g(x)=x-4$, what is the domain of $f(g(x))$?",
-      solution:
-        "The square root receives $x-4$. Requiring $x-4\\ge0$ gives $[4,\\infty)$.",
+      question: "For $f(x)=\\sqrt x$ and $g(x)=x-4$, what is the domain of $f(g(x))$?",
+      solution: "The square root receives $x-4$. Requiring $x-4\\ge0$ gives $[4,\\infty)$.",
     },
   },
   {
     slug: "polynomial-graphs",
-    skillCode: "FUNC.POLYNOMIAL",
     title: "Polynomial graphs, multiplicity, and end behavior",
-    intro:
-      "Factored form locates the zeros of a polynomial. The number of times each factor occurs helps you sketch how the graph meets the axis.",
+    skill: "Nonlinear functions",
+    skillCode: "FUNC.POLYNOMIAL",
+    related: ["factor-and-remainder-theorems", "reading-graph-features", "polynomial-operations"],
+    intro: "Predict what happens at each zero and where the two ends of a polynomial graph point.",
     sections: [
+      {
+        title: "Does the sign change?",
+        text: "The multiplicity of a zero counts how many times its factor occurs. In $y=x^2$, zero has multiplicity 2. Both $-1$ and 1 give positive heights, so the graph turns at the axis. In $y=x^3$, zero has multiplicity 3. The heights switch from negative to positive, so the graph crosses even though it flattens at zero.",
+        diagram: "crossOrTurn",
+      },
       {
         title: "Distinguish touching from crossing",
         text: "Near a zero, the other nonzero factors keep their signs. An odd power of the vanishing factor changes sign across that zero. An even power keeps its sign, so the graph touches the axis and turns back.",
@@ -1436,28 +2018,86 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Read the powers of the factors",
+      question: "Where does $P(x)=(x-2)^2(x+1)$ touch or cross the axis?",
+      steps: [
+        "The factors vanish at 2 and $-1$.",
+        "At 2 the squared factor has even multiplicity, so the graph touches and turns.",
+        "At $-1$ the factor $x+1$ occurs once. Its sign changes and the graph crosses. The leading term is $x^3$, so the left tail points down and the right tail up.",
+      ],
+    },
+    moreExamples: [{
+      title: "Sketch a cubic with a negative leading term",
       question: "Sketch the key features of $p(x)=-(x+2)^2(x-1)$.",
       steps: [
         "At $-2$ the factor is squared, so the graph touches. At 1 it crosses. At zero the height is 4.",
         "The leading term is $-x^3$. The left tail rises and the right tail falls. The graph stays above the axis on either side of $-2$ nearby.",
       ],
+    }],
+    pitfall: "A repeated zero can still be a crossing. Check whether its multiplicity is odd or even.",
+    lesson: {
+      quick: {
+        question: "What does $y=(x-4)^2$ do at $x=4$?",
+        choices: [
+          { text: "Crosses upward", feedback: "The square stays nonnegative on both sides." },
+          { text: "Crosses downward", feedback: "The graph stays above the axis nearby." },
+          { text: "Has a hole", feedback: "Polynomials are defined at every real input." },
+          { text: "Touches and turns", correct: true, feedback: "The repeated factor has even multiplicity." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the multiplicity of 2 in $(x-2)^3(x+5)$?",
+          choices: [
+            { text: "$1$", feedback: "The first factor repeats." },
+            { text: "$2$", feedback: "2 is the zero itself." },
+            { text: "$3$", correct: true, feedback: "The factor $x-2$ occurs three times." },
+            { text: "$4$", feedback: "4 is the degree of the entire polynomial." },
+          ],
+        },
+        {
+          question: "Which way do the ends of $y=-x^4+2$ point?",
+          choices: [
+            { text: "Both down", correct: true, feedback: "Even degree gives matching ends and the leading minus points them down." },
+            { text: "Both up", feedback: "Check the leading minus." },
+            { text: "Left down, right up", feedback: "An even degree gives matching ends." },
+            { text: "Left up, right down", feedback: "Opposite ends require odd degree." },
+          ],
+        },
+        {
+          question: "Which graph crosses the axis at zero?",
+          choices: [
+            { text: "$y=x^2$", feedback: "The square touches and turns." },
+            { text: "$y=x^3$", correct: true, feedback: "The cube changes sign at zero." },
+            { text: "$y=x^4$", feedback: "A fourth power is nonnegative on both sides." },
+            { text: "$y=x^2+1$", feedback: "This curve stays above the axis." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Find each zero and count the copies of its factor.",
+        "Even multiplicity gives a turn at the axis. Odd multiplicity gives a crossing.",
+        "The leading coefficient sets the right tail’s direction. Degree tells you whether the tails agree.",
+      ],
     },
-    pitfall:
-      "A repeated zero can still be a crossing. Check whether its multiplicity is odd or even.",
     check: {
       question: "How does $(x-3)^3(x+1)$ behave at 3 and at the two ends?",
-      solution:
-        "The triple root makes it cross at 3. Its positive fourth-degree leading term sends both ends up.",
+      solution: "The triple root makes it cross at 3. Its positive fourth-degree leading term sends both ends up.",
     },
-    skill: "Nonlinear functions",
   },
   {
     slug: "exponential-versus-linear",
-    skillCode: "FUNC.EXPONENTIAL",
     title: "Recognizing exponential and linear growth",
-    intro:
-      "An increase of 10 each week and an increase of 10 percent each week can look identical at first. Their next changes reveal how the rules differ.",
+    skill: "Nonlinear functions",
+    skillCode: "FUNC.EXPONENTIAL",
+    related: ["exponential-growth-and-decay", "comparing-functions", "linear-functions"],
+    intro: "Use equally spaced observations to decide whether a quantity grows by adding or multiplying.",
     sections: [
+      {
+        title: "Two patterns can start the same way",
+        text: "Two clubs each start with 5 members and reach 10 the next week. One adds five members each week. The other doubles its membership each week. Both rules fit the first two counts. Switch between them and look at week 2, when the predictions first disagree.",
+        diagram: "growthBars",
+      },
       {
         title: "Test equal input steps",
         text: "A linear model adds a fixed amount. An exponential model multiplies by a fixed positive factor. Compare successive differences and ratios only when the input spacing stays the same and the ratios are defined.",
@@ -1468,21 +2108,71 @@ export const expressionLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A population has values 80, 120, and 180 at months 0, 1, and 2. Predict month 3 under the matching model.",
+      title: "Use a third count to choose a model",
+      question: "A club has 5, 10 and 15 members in weeks 0, 1 and 2. Which model fits, and what does it predict for week 3?",
+      steps: [
+        "The increases are $10-5=5$ and $15-10=5$.",
+        "The ratios are $10/5=2$ and $15/10=1.5$. The multiplier changed.",
+        "Use the linear rule $M(t)=5+5t$. Week 3 gives $5+15=20$ members.",
+      ],
+    },
+    moreExamples: [{
+      title: "Predict with a constant multiplier",
+      question: "A population has values 80, 120, and 180 at months 0, 1, and 2. Predict month 3 under the matching model.",
       steps: [
         "The differences are 40 and 60. Both ratios are 1.5, so an exponential model is $P(t)=80(1.5)^t$.",
         "Multiply 180 by 1.5 to get 270. The increase from month 2 to month 3 is 90.",
       ],
+    }],
+    pitfall: "A growth factor of 1.5 represents a 50% increase. The initial 100% is already included.",
+    lesson: {
+      quick: {
+        question: "A club starts at 5 members and doubles each week. How many members are there after two weeks?",
+        choices: [
+          { text: "$10$", feedback: "10 is the count after one week." },
+          { text: "$20$", correct: true, feedback: "Two doublings give 5, then 10, then 20." },
+          { text: "$15$", feedback: "15 comes from adding 5 each week." },
+          { text: "$25$", feedback: "Multiply by 2 twice." },
+        ],
+      },
+      review: [
+        {
+          question: "Which sequence has a constant difference?",
+          choices: [
+            { text: "$3,7,11$", correct: true, feedback: "Both jumps add 4." },
+            { text: "$3,6,12$", feedback: "The jumps are 3 and 6." },
+            { text: "$2,5,9$", feedback: "The jumps are 3 and 4." },
+            { text: "$4,8,10$", feedback: "The jumps are 4 and 2." },
+          ],
+        },
+        {
+          question: "What is the weekly multiplier for counts of 6, 18 and 54 in consecutive weeks?",
+          choices: [
+            { text: "$12$", feedback: "12 is the first difference." },
+            { text: "$6$", feedback: "6 is the starting count." },
+            { text: "$2$", feedback: "Doubling 6 would give 12." },
+            { text: "$3$", correct: true, feedback: "Both $18/6$ and $54/18$ equal 3." },
+          ],
+        },
+        {
+          question: "A value drops by 10% each month. Which factor gives next month’s value?",
+          choices: [
+            { text: "$1.1$", feedback: "That models a 10% increase." },
+            { text: "$0.1$", feedback: "This is the fraction lost." },
+            { text: "$0.9$", correct: true, feedback: "You keep 90% of the current value." },
+            { text: "$-0.1$", feedback: "Multiply by the fraction that remains." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Compare changes across equal time intervals.",
+        "A constant difference fits a linear model.",
+        "A constant positive ratio between consecutive positive amounts fits an exponential model.",
+      ],
     },
-    pitfall:
-      "A growth factor of 1.5 represents a 50% increase. The initial 100% is already included.",
     check: {
-      question:
-        "An amount falls from 200 to 128 over two equal periods by the same percent each period. Find the factor.",
-      solution:
-        "The two-period factor is $128/200=0.64$. Its positive square root is 0.8, a 20% decrease each period.",
+      question: "An amount falls from 200 to 128 over two equal periods by the same percent each period. Find the factor.",
+      solution: "The two-period factor is $128/200=0.64$. Its positive square root is 0.8, a 20% decrease each period.",
     },
-    skill: "Nonlinear functions",
   },
 ];

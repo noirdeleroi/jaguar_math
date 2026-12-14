@@ -22,6 +22,12 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "completing-the-square", "quadratic-formula", "building-a-quadratic",
     "lines-and-parabolas", "quadratic-models", "equivalent-expressions",
     "nonlinear-equations-and-systems", "nonlinear-functions", "exponential-growth-and-decay",
+    "rational-and-radical-equations", "powers-and-roots", "polynomial-division",
+    "rational-functions", "evaluating-expressions", "simplifying-radicals",
+    "rational-exponents", "solving-radical-equations", "polynomial-operations",
+    "factor-and-remainder-theorems", "rational-expression-operations", "reading-graph-features",
+    "function-transformations", "composing-functions",
+    "polynomial-graphs", "exponential-versus-linear",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

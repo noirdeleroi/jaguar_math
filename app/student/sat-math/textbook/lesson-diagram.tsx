@@ -3,16 +3,22 @@
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { areaDiagrams } from "./area-diagrams";
+import { expressionDiagrams } from "./expression-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
+import { functionDiagrams } from "./function-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
 import { parabolaDiagrams } from "./parabola-diagrams";
 import { patternDiagrams } from "./pattern-diagrams";
+import { polynomialDiagrams } from "./polynomial-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
   ...areaDiagrams,
+  ...expressionDiagrams,
+  ...functionDiagrams,
+  ...polynomialDiagrams,
   ...parabolaDiagrams,
   ...patternDiagrams,
   ...foundationDiagrams,

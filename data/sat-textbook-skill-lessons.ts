@@ -650,12 +650,17 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "powers-and-roots",
     title: "Exponent rules, radicals, and fractional powers",
+    skill: "Equivalent expressions",
     skillCode: "ALG.EXPONENT_RULES",
     relatedVideoSkills: ["ALG.RADICALS", "ALG.RATIONAL_EXPONENTS"],
-    skill: "Equivalent expressions",
-    intro:
-      "Exponents count repeated factors and extend naturally to roots. Identify the base before combining powers.",
+    related: ["rational-exponents", "simplifying-radicals", "signed-arithmetic"],
+    intro: "Use groups of factors to decide when exponents add and when they multiply.",
     sections: [
+      {
+        title: "Count the copies of the base",
+        text: "In $2^2\\cdot2^3$, two copies of 2 sit beside three more. That makes five factors. In $(2^2)^3$, the outer 3 repeats the entire pair three times. Switch between the pictures and count the factors before evaluating.",
+        diagram: "factorGroups",
+      },
       {
         title: "Combine powers of the same base",
         text: "Multiplying $a^ma^n$ adds exponents. Raising a power to another power multiplies exponents. A negative exponent takes a reciprocal and requires a nonzero base.",
@@ -666,28 +671,87 @@ export const extraAdvanced: Chapter[] = [
       },
     ],
     example: {
+      title: "Compare two similar expressions",
+      question: "Which is larger, $3^2\\cdot3^2$ or $(3^2)^3$?",
+      steps: [
+        "The product has two pairs of threes, so it equals $3^{2+2}=3^4$.",
+        "The nested power has three pairs, so it equals $3^{2\\cdot3}=3^6$.",
+        "Each extra factor of 3 makes the value larger. The second expression wins, $729$ to $81$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Take the root before raising the power",
       question: "Simplify $(27x^6)^{2/3}$ for $x>0$.",
       steps: [
         "Take the cube root first. The cube root of 27 is 3 and the cube root of $x^6$ is $x^2$.",
         "Square the result to get $(3x^2)^2=9x^4$.",
       ],
-    },
+    }],
     pitfall: "An exponent on parentheses applies to every factor inside.",
+    lesson: {
+      quick: {
+        question: "Simplify $5^2\\cdot5^3$.",
+        choices: [
+          { text: "$5^6$", feedback: "Count two factors and three more." },
+          { text: "$5^5$", correct: true, feedback: "There are $2+3=5$ factors of 5." },
+          { text: "$10^5$", feedback: "Both groups use the same base 5." },
+          { text: "$25^6$", feedback: "Keep the common base and add the exponents." },
+        ],
+      },
+      review: [
+        {
+          question: "Write $(x^3)^2$ as one power.",
+          choices: [
+            { text: "$x^5$", feedback: "Two groups each have three factors." },
+            { text: "$2x^3$", feedback: "Squaring means multiplying the group by itself." },
+            { text: "$x^6$", correct: true, feedback: "Two copies of $x^3$ contain six factors of $x$." },
+            { text: "$x^9$", feedback: "The outer exponent repeats the group twice." },
+          ],
+        },
+        {
+          question: "What is $25^{1/2}$?",
+          choices: [
+            { text: "$5$", correct: true, feedback: "The square root of 25 is 5." },
+            { text: "$12.5$", feedback: "The exponent asks for a square root, not half the base." },
+            { text: "$50$", feedback: "Find the number whose square is 25." },
+            { text: "$625$", feedback: "That is the square of 25." },
+          ],
+        },
+        {
+          question: "If $x=-4$, what is $\\sqrt{x^2}$?",
+          choices: [
+            { text: "$-4$", feedback: "A principal square root is nonnegative." },
+            { text: "$16$", feedback: "Now take the square root of 16." },
+            { text: "$\\pm4$", feedback: "The radical symbol returns a single nonnegative value." },
+            { text: "$4$", correct: true, feedback: "Squaring gives 16 and its principal square root is 4." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Add exponents when multiplying powers of the same base.",
+        "Multiply exponents when raising a power to a power.",
+        "For a positive base, the denominator of a fractional exponent tells you which root to take.",
+      ],
+    },
     check: {
       question: "Evaluate $16^{-3/4}$.",
-      solution:
-        "The fourth root of 16 is 2. Cube it and take the reciprocal to get $1/8$.",
+      solution: "The fourth root of 16 is 2. Cube it and take the reciprocal to get $1/8$.",
     },
   },
   {
     slug: "polynomial-division",
     title: "Polynomial division, remainders, and zeros",
+    skill: "Equivalent expressions",
     skillCode: "ALG.POLYNOMIAL_DIVISION",
     relatedVideoSkills: ["ALG.POLYNOMIAL_ZEROS", "FUNC.POLYNOMIAL"],
-    skill: "Equivalent expressions",
-    intro:
-      "Division connects the arithmetic of polynomials to their graphs. A zero remainder identifies a factor and a horizontal intercept.",
+    related: ["polynomial-operations", "factor-and-remainder-theorems", "polynomial-graphs"],
+    intro: "Find a polynomial quotient and remainder, then multiply back to check your work.",
     sections: [
+      {
+        title: "What fits and what is left?",
+        text: "Think of $13=3\\cdot4+1$. The 4 counts complete groups and the 1 sits outside. Polynomial division follows the same pattern. In the picture, the rectangle is the divisor times the quotient. The separate unit square is the remainder. It has lower degree than the divisor, so division stops there.",
+        diagram: "divisionPieces",
+      },
       {
         title: "Track each subtraction",
         text: "Divide leading terms to find the next term of the quotient. Multiply the divisor by that term and subtract the whole product. Write a zero coefficient for a missing power to align like terms.",
@@ -698,15 +762,69 @@ export const extraAdvanced: Chapter[] = [
       },
     ],
     example: {
+      title: "Divide with one unit left over",
+      question: "Divide $x^2+3x+3$ by $x+1$.",
+      steps: [
+        "Divide $x^2$ by $x$ to get $x$. Subtract $x(x+1)$ from the polynomial to leave $2x+3$.",
+        "Divide $2x$ by $x$ to get 2. Subtract $2(x+1)$ to leave 1.",
+        "The quotient is $x+2$ and the remainder is 1. Check by expanding $(x+1)(x+2)+1$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Divide a cubic with a missing term",
       question: "Divide $x^3-4x+3$ by $x-1$.",
       steps: [
         "The leading term is $x^2$. Subtract $x^3-x^2$ to leave $x^2-4x+3$.",
         "The next term is $x$. Subtract $x^2-x$ to leave $-3x+3$.",
         "The final term is $-3$ and the remainder is zero. The quotient is $x^2+x-3$, and $x=1$ is a zero.",
       ],
+    }],
+    pitfall: "When subtracting a product, reverse the sign of every term in that product.",
+    lesson: {
+      quick: {
+        question: "In $P(x)=(x+1)(x+2)+1$, what is the remainder on division by $x+1$?",
+        choices: [
+          { text: "$x+2$", feedback: "That is the quotient." },
+          { text: "$2$", feedback: "The 2 belongs to the quotient." },
+          { text: "$0$", feedback: "The product alone misses one unit." },
+          { text: "$1$", correct: true, feedback: "The separate constant 1 remains after removing the product." },
+        ],
+      },
+      review: [
+        {
+          question: "When dividing $x^3+2x$ by $x-1$, what is the first quotient term?",
+          choices: [
+            { text: "$x^2$", correct: true, feedback: "The leading terms give $x^3/x=x^2$." },
+            { text: "$x^3$", feedback: "Divide by the leading $x$ first." },
+            { text: "$2x$", feedback: "Start with the highest power." },
+            { text: "$-1$", feedback: "Use the leading term of the divisor." },
+          ],
+        },
+        {
+          question: "What remains after subtracting $x^2+x$ from $x^2+4x+2$?",
+          choices: [
+            { text: "$5x+2$", feedback: "Subtract the second $x$ term too." },
+            { text: "$3x+2$", correct: true, feedback: "The squares cancel and $4x-x=3x$. The 2 stays." },
+            { text: "$3x$", feedback: "The constant has nothing to cancel it." },
+            { text: "$2x^2+5x+2$", feedback: "Subtract the whole second polynomial." },
+          ],
+        },
+        {
+          question: "If division by $x-4$ leaves zero remainder, what is $P(4)$?",
+          choices: [
+            { text: "$4$", feedback: "4 is the input for the test." },
+            { text: "$-4$", feedback: "The divisor vanishes at positive 4." },
+            { text: "$0$", correct: true, feedback: "At 4 the product vanishes, leaving the zero remainder." },
+            { text: "$1$", feedback: "Only the remainder survives at 4." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Divide the leading terms, multiply back and subtract.",
+        "Stop when the remainder is zero or its degree is smaller than the divisor’s.",
+        "Check that divisor times quotient plus remainder gives the original polynomial.",
+      ],
     },
-    pitfall:
-      "When subtracting a product, reverse the sign of every term in that product.",
     check: {
       question: "What is the remainder when $x^3+2x-1$ is divided by $x+2$?",
       solution: "Evaluate at $-2$ to get $-8-4-1=-13$.",
@@ -715,35 +833,93 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "rational-functions",
     title: "Rational functions, holes, and asymptotes",
+    skill: "Equivalent expressions",
     skillCode: "FUNC.RATIONAL",
     relatedVideoSkills: ["ALG.RATIONAL_EXPRESSIONS"],
-    skill: "Equivalent expressions",
-    intro:
-      "A quotient of polynomials can have missing points or branches near a forbidden input. Factor first so that you can distinguish the two behaviors.",
+    related: ["rational-and-radical-equations", "rational-expression-operations", "reading-graph-features"],
+    intro: "Decide whether a missing input leaves a hole or a vertical asymptote.",
     sections: [
+      {
+        title: "Look just beside the missing input",
+        text: "Both graphs exclude $x=1$. The first rule, $(x-1)/(x-1)$, gives 1 everywhere else. Its missing point has a clear height. For $1/(x-1)$, moving from $x=1.1$ to $1.01$ sends the output from 10 to 100. The closer you get from the right, the higher it climbs.",
+        diagram: "missingPoint",
+      },
       {
         title: "Keep the original domain",
         text: "Record every input where the original denominator is zero. Cancel common factors to describe the curve elsewhere. A canceled factor produces a hole if the simplified rule stays finite there.",
       },
       {
         title: "Read behavior near a remaining denominator zero",
-        text: "If the simplified denominator tends to zero while the numerator stays nonzero, the graph has a vertical asymptote. For large inputs, compare the leading powers to determine whether the graph approaches a horizontal line.",
+        text: "If the simplified denominator tends to zero while the numerator stays nonzero, the graph has a vertical asymptote. For large inputs, compare the leading powers to determine whether the graph approaches a horizontal line. For equal degrees, divide the leading coefficients. If the numerator has smaller degree, the horizontal asymptote is $y=0$. A larger numerator degree gives no horizontal asymptote.",
       },
     ],
     example: {
+      title: "Find the missing height",
+      question: "Where is the hole in $f(x)=(x^2-4)/(x-2)$?",
+      steps: [
+        "The original denominator rules out $x=2$.",
+        "Factor the top as $(x-2)(x+2)$. For every allowed input, the rule becomes $x+2$.",
+        "The line would have height $2+2=4$ there. Draw an open circle at $(2,4)$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a hole and two asymptotes",
       question: "Analyze $f(x)=(x^2-1)/((x-1)(x+2))$.",
       steps: [
         "The original denominator excludes $1$ and $-2$. Cancel $x-1$ to obtain $(x+1)/(x+2)$ on that domain.",
         "Substituting 1 into the simplified rule gives $2/3$, so the hole is at $(1,2/3)$. At $x=-2$ there is a vertical asymptote.",
         "The leading coefficients have ratio 1, giving the horizontal asymptote $y=1$.",
       ],
+    }],
+    pitfall: "A canceled input remains excluded even if the simplified formula produces a finite output there.",
+    lesson: {
+      quick: {
+        question: "What is missing from the graph of $y=x/x$?",
+        choices: [
+          { text: "$(1,0)$", feedback: "At 1 the rule gives 1." },
+          { text: "$(0,1)$", correct: true, feedback: "The height is always 1 where defined, but zero is excluded." },
+          { text: "$(0,0)$", feedback: "Nearby outputs equal 1." },
+          { text: "$(1,1)$", feedback: "At 1 the graph includes this point." },
+        ],
+      },
+      review: [
+        {
+          question: "Where is the vertical asymptote of $1/(x+3)$?",
+          choices: [
+            { text: "$x=3$", feedback: "At 3 the denominator is 6." },
+            { text: "$y=0$", feedback: "This line is horizontal." },
+            { text: "$x=-3$", correct: true, feedback: "As $x$ approaches $-3$, the denominator approaches zero." },
+            { text: "$x=0$", feedback: "At zero the output is $1/3$." },
+          ],
+        },
+        {
+          question: "Which rule agrees with $(x^2-1)/(x-1)$ everywhere it is defined?",
+          choices: [
+            { text: "$x-1$", feedback: "That is the factor that cancels." },
+            { text: "$1$", feedback: "A factor remains in the numerator." },
+            { text: "$x^2$", feedback: "Factor the difference of squares first." },
+            { text: "$x+1$", correct: true, feedback: "Cancel $x-1$ from $(x-1)(x+1)$ for $x\\ne1$." },
+          ],
+        },
+        {
+          question: "As $x$ grows very large, which height does $2x/(x+1)$ approach?",
+          choices: [
+            { text: "$2$", correct: true, feedback: "Dividing top and bottom by $x$ gives $2/(1+1/x)$, which approaches 2." },
+            { text: "$0$", feedback: "The numerator grows just as fast as the denominator." },
+            { text: "$1$", feedback: "Compare both leading coefficients." },
+            { text: "$-1$", feedback: "That is the excluded input." },
+          ],
+        },
+      ],
+      takeaways: [
+        "List the original denominator’s zeros before simplifying.",
+        "A finite value in the reduced rule gives the height of a hole at an excluded input.",
+        "A zero denominator with a nonzero numerator in the reduced rule signals a vertical asymptote.",
+      ],
     },
-    pitfall:
-      "A canceled input remains excluded even if the simplified formula produces a finite output there.",
     check: {
       question: "Where is the hole in $(x^2-9)/(x-3)$?",
-      solution:
-        "The simplified rule is $x+3$ with $x=3$ excluded, so the hole is at $(3,6)$.",
+      solution: "The simplified rule is $x+3$ with $x=3$ excluded, so the hole is at $(3,6)$.",
     },
   },
 ];
