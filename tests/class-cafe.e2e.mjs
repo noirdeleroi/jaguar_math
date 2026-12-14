@@ -64,7 +64,7 @@ try {
   checked(await admin.from("sat_study_sessions").insert({
     student_id: b.id, ids, mode: "daily",
     results: [now, now, yesterday, new Date(now.getTime() - 7 * 86400000)].map((at, i) => ({
-      id: ids[Math.max(0, i - 1)], at: at.toISOString(), isCorrect: true,
+      id: ids[Math.max(0, i - 1)], at: now.toISOString(), answeredAt: at.toISOString(), isCorrect: true,
     })),
   }));
   checked(await b.client.rpc("student_presence_ping"));

@@ -48,7 +48,7 @@ try {
   };
   const study = async (student, questions, at = new Date().toISOString()) => checked(await admin.from("sat_study_sessions").insert({
     student_id: student.id, ids: questions, mode: "daily",
-    results: questions.map(id => ({ id, at, isCorrect: true })),
+    results: questions.map(id => ({ id, at, answeredAt: at, isCorrect: true })),
   }));
   const aRun = await run(a), bRun = await run(b);
   const expect = async (student, solved, lead, crowned, index = 0) => {
@@ -57,6 +57,35 @@ try {
     assert.deepEqual(result.classes, [{ id: classes[index], name: index ? "11B" : "11A", lead, crowned }]);
   };
 
+  const currentSeat = async student => checked(await student.client.rpc("my_class_cafe")).seats.find(s => s.me);
+  const old = new Date(Date.now() - 14 * 86400000).toISOString();
+  const future = new Date(Date.now() + 3600000).toISOString();
+  const keyFor = async id => checked(await admin.from("question_keys").select("correct_answer")
+    .eq("question_id", id).single()).correct_answer;
+  // Finishing a quiz today does not re-date old, untimed or future answers.
+  const quiz = checked(await admin.from("sat_study_sessions").insert({
+    student_id: c.id, mode: "quiz", ids: ids.slice(0, 4),
+    drafts: {
+      [ids[0]]: { answer: await keyFor(ids[0]), answeredAt: old },
+      [ids[1]]: { answer: await keyFor(ids[1]) },
+      [ids[2]]: { answer: await keyFor(ids[2]), answeredAt: future },
+    },
+  }).select("id,drafts").single());
+  const save = async (drafts, submit) => assert.equal(checked(await c.client.rpc("save_sat_study", {
+    p_id: quiz.id, p_position: 0, p_drafts: drafts, p_submit: submit,
+  })), true);
+  const drafts = { ...quiz.drafts, [ids[3]]: { answer: await keyFor(ids[3]), answeredAt: old } };
+  await save(drafts, false);
+  const recorded = checked(await admin.from("sat_study_sessions").select("drafts").eq("id", quiz.id).single())
+    .drafts[ids[3]].answeredAt;
+  assert.ok(recorded && Date.parse(recorded) > Date.parse(yesterday));
+  await expect(c, 0, 0, false, 1);
+  await save(drafts, true);
+  const results = checked(await admin.from("sat_study_sessions").select("results").eq("id", quiz.id).single()).results;
+  assert.ok(results.every(r => r.isCorrect));
+  assert.equal(results[3].answeredAt, recorded);
+  await expect(c, 1, 1, true, 1);
+  assert.equal((await currentSeat(c)).week, 1);
   await study(c, ids);
   await expect(c, 6, 6, true, 1);
   await study(a, ids, yesterday);
@@ -75,19 +104,39 @@ try {
   await expect(a, 1, 2, false);
   // Private results and incomplete mocks must never affect the public lead.
   assignmentId = checked(await admin.from("assignments").insert({
-    title: "Crown test " + randomUUID(), kind: "quiz", status: "closed",
+    title: "Crown test " + randomUUID(), kind: "quiz", status: "published",
     show_score_after_submit: false, show_answers_after_submit: false,
   }).select("id").single()).id;
   const attempt = checked(await admin.from("attempts").insert({
     assignment_id: assignmentId, student_id: a.id, attempt_number: 1,
-    status: "submitted", submitted_at: new Date().toISOString(),
+    started_at: old,
   }).select("id").single());
-  checked(await admin.from("responses").insert({
-    attempt_id: attempt.id, question_id: ids[4], is_correct: true, student_answer: "test",
+  const snapshot = await Promise.all(ids.slice(3).map(async question_id => ({
+    question_id, student_answer: await keyFor(question_id), client_revision: 1,
+  })));
+  checked(await admin.from("attempt_questions").insert(snapshot.map(({ question_id }, i) => ({
+    question_id, attempt_id: attempt.id, position: i + 1, slot_position: i + 1, points: 1,
+  }))));
+  // One previously saved answer, one new answer, one untimed import.
+  checked(await a.client.rpc("save_response_batch", { p_attempt_id: attempt.id, p_responses: snapshot.slice(0, 2) }));
+  const response = id => admin.from("responses").select("student_answered_at,is_correct")
+    .eq("attempt_id", attempt.id).eq("question_id", id).single();
+  const original = checked(await response(ids[4])).student_answered_at;
+  assert.ok(original);
+  checked(await admin.from("responses").update({ student_answered_at: old })
+    .eq("attempt_id", attempt.id).eq("question_id", ids[3]));
+  checked(await admin.from("responses").insert({ attempt_id: attempt.id, ...snapshot[2] }));
+  checked(await a.client.rpc("submit_attempt_snapshot", {
+    p_attempt_id: attempt.id, p_responses: snapshot, p_client_submitted_at: new Date().toISOString(), p_timed: false,
   }));
+  for (const [i, time] of [old, original, null].entries()) {
+    const row = checked(await response(ids[i + 3]));
+    assert.equal(row.is_correct, true);
+    assert.equal(row.student_answered_at && Date.parse(row.student_answered_at), time && Date.parse(time));
+  }
   checked(await admin.from("sat_study_sessions").insert({
     student_id: a.id, ids, mode: "mock",
-    results: [{ id: ids[5], at: new Date().toISOString(), isCorrect: true }],
+    results: [{ id: ids[5], at: new Date().toISOString(), answeredAt: new Date().toISOString(), isCorrect: true }],
   }));
   await expect(a, 1, 2, false);
   await answer(a, aRun, 1);
@@ -143,6 +192,10 @@ try {
   } else {
     await expect(a, 3, 3, true);
   }
+  const seat = await currentSeat(a);
+  assert.equal(seat.today, browser ? 4 : 3);
+  assert.equal(seat.week, seat.today + (new Date(Date.now() - 5 * 3600000).getUTCDay() === 1 ? 0 : 6));
+  console.log("PASS answer times, unchanged snapshots, missing timestamps, late grading and weekly credit.");
   checked(await admin.from("class_members").insert({ class_id: classes[1], student_id: a.id }));
   assert.equal((await a.standings()).classes.length, 2);
   await expect(c, 6, 6, true, 1);
