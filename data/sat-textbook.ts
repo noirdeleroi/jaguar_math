@@ -12,7 +12,10 @@ type SkillCode = keyof typeof import("./jaguar_math_skill_youtube_map.json");
 export type WorkedExample = { title?: string; question: string; steps: string[] };
 export type Diagram =
   | "balance" | "percentBar" | "rightTriangle"
-  | "powerBase" | "hundredthsGrid" | "powersOfTen" | "integerLine" | "fractionStrips" | "decimalTrade";
+  | "powerBase" | "hundredthsGrid" | "powersOfTen" | "integerLine" | "fractionStrips" | "decimalTrade"
+  | "orderedPair" | "slopeSteps" | "lineIntersection" | "endpoint" | "planCosts"
+  | "reverseFormula" | "targetDistance" | "savings" | "intervals" | "tableGraph"
+  | "domainRange" | "piecewiseBoundary" | "roundingBounds" | "rootBounds" | "functionMachine";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -51,57 +54,6 @@ export const textbook: Unit[] = [
   {
     code: "ALGEBRA", title: "Algebra", chapters: [
       linearEquations,
-      {
-        slug: "linear-equations-two-variables", skill: "Linear equations in two variables", title: "Linear equations in two variables",
-        skillCode: "ALG.LINEAR_EQ_2VAR",
-        relatedVideoSkills: ["FUNC.MULTIPLE_REPRESENTATIONS"],
-        intro: "A solution is an ordered pair. All pairs that satisfy the same nondegenerate linear equation lie on one straight line.",
-        sections: [
-          { title: "Move between equation and graph", text: String.raw`In $y=mx+b$, $m$ is the change in $y$ per unit increase in $x$, and $b$ is the $y$-coordinate where the line crosses the vertical axis. The standard form $Ax+By=C$ also describes vertical lines when $B=0$ and $A\ne0$.` },
-          { title: "Find intercepts and compare lines", text: String.raw`Set $x=0$ to find the $y$-intercept and $y=0$ to find the $x$-intercept, when they exist. Distinct nonvertical lines with the same slope are parallel. Checking an ordered pair means substituting both coordinates into the original equation.` },
-        ],
-        example: { question: String.raw`Find the slope and intercepts of $3x+2y=12$.`, steps: [String.raw`Solve for $y$ to get $y=-\frac32x+6$. The slope is $-\frac32$.`, String.raw`Setting $x=0$ gives $(0,6)$. Setting $y=0$ gives $(4,0)$.`] },
-        pitfall: String.raw`The coefficient of $x$ in standard form is not automatically the slope. Solve for $y$ first, or use $-A/B$ when $B\ne0$.`,
-        check: { question: String.raw`Does $(2,5)$ lie on $4x-y=3$?`, solution: String.raw`Yes. Substitution gives $4(2)-5=3$.` },
-      },
-      {
-        slug: "linear-functions", skill: "Linear functions", title: "Linear functions",
-        skillCode: "FUNC.LINEAR",
-        relatedVideoSkills: ["FUNC.RATE_CHANGE", "FUNC.LINEAR_MODELING"],
-        intro: "A linear function adds a constant amount to its output for every one-unit increase in its input. That pattern looks the same in a table, graph, equation, or story.",
-        sections: [
-          { title: "Read the rate and starting value", text: String.raw`Given any two distinct inputs, find the rate of change by dividing the change in output by the change in input. Then write $f(x)=mx+b$ and substitute a known pair to find $b$. The value $b=f(0)$ may be outside the range where a real-world model makes sense.` },
-          { title: "Keep track of units", text: String.raw`If $x$ is hours and $f(x)$ is liters, the slope is in liters per hour. A negative slope describes a decrease. The sign is part of the rate, even when a question asks separately how fast something is decreasing.` },
-        ],
-        example: { question: String.raw`A tank has $42$ liters after $2$ minutes and $24$ liters after $8$ minutes. Its volume decreases at a constant rate. When is it empty?`, steps: [String.raw`The rate is $(24-42)/(8-2)=-3$ liters per minute.`, String.raw`Use $42=-3(2)+b$ to find $b=48$, so $V(t)=48-3t$.`, String.raw`Set $V(t)=0$ to get $t=16$ minutes.`] },
-        pitfall: "Divide by the actual change in input. Two neighboring rows in a table may be several units apart.",
-        check: { question: String.raw`A linear function satisfies $f(3)=11$ and $f(7)=19$. Find $f(0)$.`, solution: String.raw`The rate is $8/4=2$. Substituting into $f(x)=2x+b$ gives $11=6+b$, so $f(0)=5$.` },
-      },
-      {
-        slug: "linear-systems", skill: "Systems of two linear equations in two variables", title: "Systems of linear equations",
-        skillCode: "ALG.SYSTEMS_LINEAR",
-        intro: "A system asks for a pair that satisfies both equations at the same time. On a graph, that pair is where the two lines meet.",
-        sections: [
-          { title: "Choose an efficient method", text: "Use substitution if one variable is already isolated or has a coefficient of 1. Use elimination if multiplying one or both equations makes a variable cancel. To check a proposed solution, substitute it into both original equations." },
-          { title: "Recognize special cases", text: "Lines with different slopes meet once. Parallel distinct lines have no common solution. Equations that describe the same line have infinitely many. Compare the constants as well as the variable coefficients when deciding whether one equation is a multiple of the other." },
-        ],
-        example: { question: String.raw`Solve $2x+y=11$ and $3x-y=4$.`, steps: [String.raw`Add the equations to eliminate $y$. This gives $5x=15$, so $x=3$.`, String.raw`Substitute into the first equation. Then $y=11-2(3)=5$.`, String.raw`Check the second equation. $3(3)-5=4$, so $(3,5)$ works.`] },
-        pitfall: "Multiply the entire equation when preparing to eliminate a variable. That includes the constant on the right.",
-        check: { question: String.raw`How many solutions do $x+3y=7$ and $2x+6y=16$ share?`, solution: String.raw`None. Doubling the first equation gives a right side of $14$, so the lines are distinct and parallel.` },
-      },
-      {
-        slug: "linear-inequalities", skill: "Linear inequalities in one or two variables", title: "Linear inequalities",
-        skillCode: "ALG.LINEAR_INEQUALITIES",
-        relatedVideoSkills: ["ALG.COMPOUND_INEQUALITIES"],
-        intro: "An inequality describes a range or region. A solution can be any value or point that makes the comparison true.",
-        sections: [
-          { title: "Solve in one variable", text: String.raw`Use equation steps to isolate the variable. Multiplying or dividing both sides by a negative number reverses the inequality. Strict inequalities $<$ and $>$ exclude the endpoint. If the context counts whole items, check the largest or smallest allowed integer against the original condition.` },
-          { title: "Find the region in two variables", text: "Replace the inequality symbol with equality to draw the boundary. Use a solid boundary when equality is allowed and a dashed boundary for a strict inequality. Test a point away from the line to decide which side to shade. In a system, keep only the overlap." },
-        ],
-        example: { question: String.raw`Solve $-4x+7\ge19$.`, steps: [String.raw`Subtract $7$ to get $-4x\ge12$.`, String.raw`Divide by $-4$ and reverse the comparison. The solution is $x\le-3$.`, String.raw`The boundary $-3$ works, and $-4$ gives $23\ge19$.`] },
-        pitfall: String.raw`Subtracting a number does not reverse the sign. Dividing by a negative number does.`,
-        check: { question: String.raw`Is $(2,3)$ on the solution side of $y>2x-1$?`, solution: String.raw`No. It gives $3>3$, which is false. The strict inequality excludes the boundary.` },
-      },
       ...algebraLessons,
       ...extraAlgebra,
       ...linearLessons,

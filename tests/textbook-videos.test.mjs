@@ -12,6 +12,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "linear-equations-one-variable", "percentages", "right-triangles-and-trigonometry",
     "signed-arithmetic", "number-forms", "scientific-notation",
     "signed-integers", "fractions-and-mixed-numbers", "decimal-operations",
+    "linear-equations-two-variables", "linear-functions", "linear-systems",
+    "linear-inequalities", "comparing-linear-models", "rearranging-formulas",
+    "absolute-value-distance", "linear-word-problems", "compound-inequalities",
+    "matching-tables-and-graphs", "function-inputs", "piecewise-rules",
+    "estimation-and-bounds", "classifying-real-numbers", "function-notation",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

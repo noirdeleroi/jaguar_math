@@ -285,11 +285,16 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "estimation-and-bounds",
-    skillCode: "NUM.ESTIMATION",
     title: "Estimating answers and checking bounds",
-    intro:
-      "A quick estimate can catch a misplaced zero. When a decision depends on a cutoff, choose rounding directions that give a reliable bound.",
+    skillCode: "NUM.ESTIMATION",
+    related: ["classifying-real-numbers", "scientific-notation", "decimal-operations"],
+    intro: "Estimate a calculation quickly and use upper or lower bounds when you need a definite yes or no.",
     sections: [
+      {
+        title: "How close do you need to be?",
+        text: "Three tickets cost 4.80 dollars each. Rounding down to 4 gives a total below the true cost. Rounding up to 5 gives a total above it. Together these bounds trap the true cost between 12 and 15 dollars. Switch the direction of rounding to see which budget questions each bound can answer.",
+        diagram: "roundingBounds",
+      },
       {
         title: "Choose friendly numbers",
         text: "For $398/19.8$, use $400/20$ to predict an answer near 20. Compare the estimate with the size and units of your exact answer before accepting it.",
@@ -300,31 +305,88 @@ export const numberLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Can 17 notebooks costing 2.89 dollars each fit a 50-dollar budget before tax?",
+      title: "Decide without exact multiplication",
+      question: "Can 16 dollars cover the three tickets before tax?",
+      steps: [
+        "Use the upper price of 5 dollars because you want to show you have enough.",
+        "Even at that price, three tickets cost only $3\\times5=15$ dollars.",
+        "The real price is lower, so 16 dollars is enough. The exact total of 14.40 confirms the decision.",
+      ],
+    },
+    moreExamples: [{
+      title: "Tighten a loose bound",
+      question: "Can 17 notebooks costing 2.89 dollars each fit a 50-dollar budget before tax?",
       steps: [
         "Rounding to 3 gives a ceiling of 51 dollars, too loose to decide.",
         "Round up to 2.90 instead. The ceiling is $17(2.90)=49.30$, so the budget covers them.",
       ],
+    }],
+    pitfall: "Rounding to the nearest value can move either way. Pick a direction when you need a guarantee.",
+    lesson: {
+      quick: {
+        question: "Which whole-dollar price gives an upper bound for a ticket costing 4.80 dollars?",
+        choices: [
+          { text: "$5$", correct: true, feedback: "Five is above the ticket price, so it gives a safe ceiling." },
+          { text: "$4$", feedback: "Four underestimates the price." },
+          { text: "$3$", feedback: "Three is even lower than the whole-dollar part of the price." },
+          { text: "$0$", feedback: "A zero price would underestimate the cost." },
+        ],
+      },
+      review: [
+        {
+          question: "Which number is closest to $398\\div19.8$?",
+          choices: [
+            { text: "$2$", feedback: "Try dividing 400 by 20." },
+            { text: "$200$", feedback: "That would be close for a divisor of 2." },
+            { text: "$20$", correct: true, feedback: "Use $400\\div20=20$. Both changes are small." },
+            { text: "$40$", feedback: "That would fit a divisor near 10." },
+          ],
+        },
+        {
+          question: "A total lies between 12 and 15 dollars. Which budget definitely covers it?",
+          choices: [
+            { text: "$11$", feedback: "Even the lower bound exceeds 11." },
+            { text: "$13$", feedback: "The total could be 14." },
+            { text: "$14$", feedback: "The total could be 14.50." },
+            { text: "$16$", correct: true, feedback: "Sixteen covers even the upper bound." },
+          ],
+        },
+        {
+          question: "Each of 4 pens costs more than 2 dollars. What must be true of the total?",
+          choices: [
+            { text: "Exactly 8 dollars", feedback: "Exactly 8 would mean an average of 2 per pen." },
+            { text: "More than 8 dollars", correct: true, feedback: "Four prices each above 2 sum to more than $4\\times2=8$." },
+            { text: "Less than 8 dollars", feedback: "Every price exceeds the lower estimate." },
+            { text: "More than 12 dollars", feedback: "Four pens at 2.10 each would cost only 8.40." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use easy nearby numbers for a rough estimate.",
+        "An upper bound below your budget proves you can afford the purchase. A lower bound above it rules it out.",
+        "If your budget lies between the bounds, use closer numbers or calculate exactly.",
+      ],
     },
-    pitfall:
-      "Rounding to the nearest value can move either way. Pick a direction when you need a guarantee.",
     check: {
       question: "Is $49.8(6.02)$ greater than 250?",
-      solution:
-        "Both factors exceed 49 and 6 respectively. Their product exceeds $49(6)=294$, so yes.",
+      solution: "Both factors exceed 49 and 6 respectively. Their product exceeds $49(6)=294$, so yes.",
     },
   },
   {
     slug: "classifying-real-numbers",
-    skillCode: "NUM.REAL_NUMBERS",
     title: "Comparing rational and irrational numbers",
-    intro:
-      "Numbers can look different and still belong to the same set. A fraction, an integer, and a repeating decimal can all represent rational values.",
+    skillCode: "NUM.REAL_NUMBERS",
+    related: ["number-forms", "estimation-and-bounds"],
+    intro: "Classify real numbers by their exact values and compare square roots without relying on a rounded calculator display.",
     sections: [
       {
+        title: "How far along the line is a root?",
+        text: "The square root of 5 is the nonnegative number whose square is 5. Because $2^2=4$ and $3^2=9$, it lies between 2 and 3. Zoom in by squaring 2.2 and 2.3. Their squares, 4.84 and 5.29, put $\\sqrt5$ inside a much shorter interval.",
+        diagram: "rootBounds",
+      },
+      {
         title: "Test for a ratio of integers",
-        text: "A rational number has a terminating or eventually repeating decimal. For $x=0.272727\\ldots$, subtracting $x$ from $100x$ leaves $99x=27$, so $x=3/11$.",
+        text: "A rational number can be written as a ratio of integers with a nonzero denominator. Its decimal ends or eventually repeats. Let $x=0.272727\\ldots$ with 27 repeating. Multiplying by 100 shifts one full block. In $100x-x$, the repeating tails cancel, so $99x=27$ and $x=3/11$.",
       },
       {
         title: "Order roots without rounding",
@@ -332,27 +394,85 @@ export const numberLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Recognize a perfect square",
+      question: "Which of $\\sqrt{16}$ and $\\sqrt{17}$ is rational?",
+      steps: [
+        "The square of 4 is 16, so $\\sqrt{16}=4=4/1$. It is rational.",
+        "The integer 17 lies between the consecutive squares 16 and 25. It is not a perfect square.",
+        "The square root of a positive integer is rational only when the integer is a perfect square. So $\\sqrt{17}$ is irrational.",
+      ],
+    },
+    moreExamples: [{
+      title: "Compare close positive values",
       question: "Which is larger, $\\sqrt{7}$ or $2.65$?",
       steps: [
         "Both are positive. Compare 7 with $2.65^2=7.0225$.",
         "The decimal is larger. It equals $53/20$, while the square root of the nonsquare integer 7 is irrational.",
       ],
+    }],
+    pitfall: "A long calculator display gives too few digits to prove that a decimal never repeats.",
+    lesson: {
+      quick: {
+        question: "Between which consecutive integers is $\\sqrt{10}$?",
+        choices: [
+          { text: "2 and 3", feedback: "The larger square here is 9, still below 10." },
+          { text: "3 and 4", correct: true, feedback: "Nine and 16 surround 10, so their roots surround $\\sqrt{10}$." },
+          { text: "4 and 5", feedback: "Even $4^2$ exceeds 10." },
+          { text: "9 and 10", feedback: "Compare the squares of the proposed endpoints with 10." },
+        ],
+      },
+      review: [
+        {
+          question: "Which square root is rational?",
+          choices: [
+            { text: "$\\sqrt{3}$", feedback: "Three lies strictly between 1 and 4." },
+            { text: "$\\sqrt{8}$", feedback: "Eight is close to 9 but is not a perfect square." },
+            { text: "$\\sqrt{12}$", feedback: "Twelve lies between the squares of 3 and 4." },
+            { text: "$\\sqrt{25}$", correct: true, feedback: "Five times five equals 25, so this root is the integer 5." },
+          ],
+        },
+        {
+          question: "The digits 27 repeat forever in $0.272727\\ldots$. What kind of number is this?",
+          choices: [
+            { text: "An integer", feedback: "It is between zero and one." },
+            { text: "An irrational number", feedback: "An endless repeating block can be written as a fraction." },
+            { text: "A rational number", correct: true, feedback: "The repeating block gives the exact fraction $27/99$." },
+            { text: "A negative number", feedback: "The value is greater than zero." },
+          ],
+        },
+        {
+          question: "Which is the smallest number?",
+          choices: [
+            { text: "$-3$", correct: true, feedback: "Negative three lies farthest to the left." },
+            { text: "$-2$", feedback: "There is another option one unit farther left." },
+            { text: "$0$", feedback: "Negative numbers lie to the left of zero." },
+            { text: "$2$", feedback: "Positive two is the largest option." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A rational number is a ratio of integers with a nonzero denominator. Its decimal ends or eventually repeats.",
+        "For a nonnegative integer, check whether it is a perfect square before classifying its root.",
+        "For two nonnegative values, comparing their squares preserves their order.",
+      ],
     },
-    pitfall:
-      "A long calculator display gives too few digits to prove that a decimal never repeats.",
     check: {
-      question:
-        "Classify $\\sqrt{49}/2$ and place it between consecutive integers.",
+      question: "Classify $\\sqrt{49}/2$ and place it between consecutive integers.",
       solution: "It equals $7/2=3.5$, a rational number between 3 and 4.",
     },
   },
   {
     slug: "function-notation",
-    skillCode: "FUNC.CONCEPT",
     title: "Understanding inputs, outputs, and function notation",
-    intro:
-      "Think of a function as a lookup rule. Once you choose an allowed input, you must be able to report exactly one output.",
+    skillCode: "FUNC.CONCEPT",
+    related: ["function-inputs", "piecewise-rules", "linear-functions"],
+    intro: "Read a function like a set of instructions. Follow an input through the steps and decide whether a rule assigns exactly one answer to each input.",
     sections: [
+      {
+        title: "What happens inside the parentheses?",
+        text: "Imagine a machine that doubles a number and adds 1. We can name the machine $f$ and write its rule as $f(x)=2x+1$. The expression $f(3)$ tells you to put 3 into that machine. Switch the input below. Which parts of the calculation stay the same?",
+        diagram: "functionMachine",
+      },
       {
         title: "Test the input column",
         text: "Two inputs may produce the same output. Trouble arises when one input points to two different outputs. On a graph a vertical line through that input would meet two points.",
@@ -363,14 +483,68 @@ export const numberLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Run a rule backward",
+      question: "If $f(x)=2x+1$, which input gives an output of 11?",
+      steps: [
+        "The output is known. Write $2x+1=11$ and work backward through the two steps.",
+        "Undo the addition first. Subtract 1 from both sides to get $2x=10$.",
+        "Divide by 2 to get $x=5$. Running the rule forward confirms $f(5)=11$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Different inputs, equal outputs",
       question: "For $f(x)=x^2-2x$, how does $f(4)$ compare with $f(-2)$?",
       steps: [
         "Compute $f(4)=16-8=8$. For the other input, $f(-2)=4+4=8$.",
         "Both inputs produce 8. Each input still has exactly one output, so this is consistent with a function.",
       ],
+    }],
+    pitfall: "In $f(x+1)$ the change happens before evaluation. In $f(x)+1$ it happens afterward.",
+    lesson: {
+      quick: {
+        question: "If $f(x)=2x+1$, what is $f(4)$?",
+        choices: [
+          { text: "$5$", feedback: "Double the input before adding 1." },
+          { text: "$9$", correct: true, feedback: "Twice 4 is 8. Adding 1 gives 9." },
+          { text: "$8$", feedback: "That is the doubling step. Add 1 to finish." },
+          { text: "$10$", feedback: "That doubles $4+1$. Follow the rule in order." },
+        ],
+      },
+      review: [
+        {
+          question: "In $g(6)=13$, which number is the input?",
+          choices: [
+            { text: "$13$", feedback: "Thirteen is what came out." },
+            { text: "$7$", feedback: "The difference does not tell you what went in." },
+            { text: "$19$", feedback: "There is no need to combine the numbers. Look inside the parentheses." },
+            { text: "$6$", correct: true, feedback: "The 6 inside the parentheses is the value sent into $g$." },
+          ],
+        },
+        {
+          question: "Which two assignments would break the function rule?",
+          choices: [
+            { text: "$1\\to2$ and $1\\to3$", correct: true, feedback: "The same input 1 has two different outputs." },
+            { text: "$1\\to2$ and $3\\to2$", feedback: "Sharing an output is allowed. Check the inputs." },
+            { text: "$1\\to1$ and $2\\to2$", feedback: "An input can return itself." },
+            { text: "$2\\to4$ and $3\\to6$", feedback: "Each input has just one output here." },
+          ],
+        },
+        {
+          question: "For $h(x)=x^2$, what is $h(-3)$?",
+          choices: [
+            { text: "$-9$", feedback: "The entire negative input is squared." },
+            { text: "$-6$", feedback: "Squaring uses two identical factors." },
+            { text: "$9$", correct: true, feedback: "Substitute the whole input. $(-3)(-3)=9$." },
+            { text: "$6$", feedback: "Doubling the magnitude differs from squaring it." },
+          ],
+        },
+      ],
+      takeaways: [
+        "In $f(a)$, the input is $a$ and the whole expression names the output.",
+        "Replace every copy of the input variable with the same value or group.",
+        "One input cannot lead to two different outputs in a function.",
+      ],
     },
-    pitfall:
-      "In $f(x+1)$ the change happens before evaluation. In $f(x)+1$ it happens afterward.",
     check: {
       question: "If $g(x)=3x-1$, find $g(a+2)$.",
       solution: "Substitute the whole input. This gives $3(a+2)-1=3a+5$.",
@@ -381,11 +555,17 @@ export const numberLessons: Chapter[] = [
 export const linearLessons: Chapter[] = [
   {
     slug: "linear-word-problems",
-    skillCode: "ALG.LINEAR_EQ_CONTEXT",
     title: "Writing a linear equation from a story",
-    intro:
-      "Separate the starting amount from the change per unit. The unknown tells you how many times that change occurs.",
+    skill: "Linear equations in one variable",
+    skillCode: "ALG.LINEAR_EQ_CONTEXT",
+    related: ["linear-functions", "comparing-linear-models", "linear-equations-one-variable"],
+    intro: "Turn a starting amount, a steady change and a goal into an equation. Solve it and check what the answer means in the story.",
     sections: [
+      {
+        title: "What happens once and what repeats?",
+        text: "You already have 5 dollars saved. Every week you put aside another 2 dollars. The first 5 dollars count once, while the 2-dollar deposits repeat. After $w$ weeks the total is $5+2w$. Switch the number of weeks and count the new deposits.",
+        diagram: "savings",
+      },
       {
         title: "Choose a variable with units",
         text: "If a tank drains each minute, let $t$ count minutes. Multiplying liters per minute by minutes produces liters, so you can combine the result with the starting volume.",
@@ -396,63 +576,176 @@ export const linearLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A tank starts with 92 liters and drains at 3.5 liters each minute. When will 29 liters remain?",
+      title: "Reach a savings goal",
+      question: "How many weeks will it take to save 13 dollars in total?",
+      steps: [
+        "Let $w$ be the number of weekly deposits. The total has to reach 13, so write $5+2w=13$.",
+        "Remove the 5 dollars already saved. The deposits must cover $13-5=8$ dollars.",
+        "At 2 dollars per week, $w=8/2=4$ weeks. Check that $5+2(4)=13$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Track a decreasing amount",
+      question: "A tank starts with 92 liters and drains at 3.5 liters each minute. When will 29 liters remain?",
       steps: [
         "The amount is $92-3.5t$. Set it equal to 29. The total drained must be $92-29=63$ liters.",
         "Divide $63/3.5=18$ minutes. At that time the tank still contains 29 liters.",
       ],
+    }],
+    pitfall: "A target amount remaining differs from the amount removed. Label both before dividing.",
+    lesson: {
+      quick: {
+        question: "You start with 5 dollars and save 2 each week. Which expression gives the total after $w$ weeks?",
+        choices: [
+          { text: "$5w+2$", feedback: "That repeats the starting amount every week." },
+          { text: "$7w$", feedback: "The original 5 dollars are counted once." },
+          { text: "$5+2w$", correct: true, feedback: "Each week adds 2 to the original 5." },
+          { text: "$5-2w$", feedback: "Saving raises the total. A minus sign models spending." },
+        ],
+      },
+      review: [
+        {
+          question: "Water drains from a tank at 4 liters per minute. What is the signed rate in liters per minute?",
+          choices: [
+            { text: "$-4$", correct: true, feedback: "Four liters leave each minute, so the volume changes by $-4$." },
+            { text: "$4$", feedback: "A positive rate would fill the tank." },
+            { text: "$0$", feedback: "Zero would keep the volume constant." },
+            { text: "$-1$", feedback: "One is the length of the time step. Four liters leave in that step." },
+          ],
+        },
+        {
+          question: "A tank starts with 20 liters and has 8 left. How many liters drained?",
+          choices: [
+            { text: "$8$", feedback: "Eight is the amount remaining." },
+            { text: "$20$", feedback: "Twenty is the original amount." },
+            { text: "$28$", feedback: "The remaining water was part of the original 20." },
+            { text: "$12$", correct: true, feedback: "Subtract the amount left. $20-8=12$ liters drained." },
+          ],
+        },
+        {
+          question: "If $3+2v=11$, how many visits does $v$ represent?",
+          choices: [
+            { text: "$8$", feedback: "Eight is what remains after the fee. Each visit costs 2." },
+            { text: "$4$", correct: true, feedback: "Remove the fee of 3 and divide 8 by 2 to get 4 visits." },
+            { text: "$7$", feedback: "Subtract the fee before dividing." },
+            { text: "$5.5$", feedback: "The total includes the one-time fee. Remove it before dividing." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Define the unknown and its units before writing the equation.",
+        "Use starting amount plus signed rate times the number of units. Set that expression equal to the target.",
+        "Check the result in the story. Time, capacity or whole items may limit possible answers.",
+      ],
     },
-    pitfall:
-      "A target amount remaining differs from the amount removed. Label both before dividing.",
     check: {
-      question:
-        "A gym charges 15 dollars to join and 8 per visit. How many visits cost 71 dollars in total?",
-      solution:
-        "Subtract the joining fee to get 56 dollars for visits. Dividing by 8 gives 7 visits.",
+      question: "A gym charges 15 dollars to join and 8 per visit. How many visits cost 71 dollars in total?",
+      solution: "Subtract the joining fee to get 56 dollars for visits. Dividing by 8 gives 7 visits.",
     },
-    skill: "Linear equations in one variable",
   },
   {
     slug: "compound-inequalities",
-    skillCode: "ALG.COMPOUND_INEQUALITIES",
     title: "Compound inequalities and interval notation",
-    intro:
-      "A temperature rule can require a value to meet two limits at once. An alarm might activate when either limit is broken. The connecting word determines which values to keep.",
+    skill: "Linear inequalities in one or two variables",
+    skillCode: "ALG.COMPOUND_INEQUALITIES",
+    related: ["linear-inequalities", "absolute-value-distance"],
+    intro: "Combine two conditions on a number line, then write the result with brackets, parentheses and interval notation.",
     sections: [
       {
-        title: "Intersect conditions joined by “and”",
-        text: "Keep the overlap. In $2<x\\le5$, every allowed number is above 2 and at most 5. Parentheses exclude an endpoint and brackets include it, giving $(2,5]$.",
+        title: "Does a number need to pass both tests?",
+        text: "Suppose you need $x>2$ and $x\\le5$. The number 4 passes both tests. The number 1 passes only the second. Switch “and” to “or” with the same tests. Every real number now passes at least one of them, even outside the overlap.",
+        diagram: "intervals",
+      },
+      {
+        title: "When the overlap is empty",
+        text: "Try $x<1$ and $x\\ge4$. A point cannot lie to the left of 1 and also at or beyond 4. These two tests have no overlap, so the solution is the empty set $\\varnothing$.",
       },
       {
         title: "Combine alternatives joined by “or”",
-        text: "Keep every value satisfying either condition. For $x<1$ or $x\\ge4$, shade two rays. The gap contains the numbers that satisfy neither condition.",
+        text: "Keep every value satisfying either condition. For $x<1$ or $x\\ge4$, shade two rays. The gap contains the numbers that satisfy neither condition. The symbol $\\cup$ joins intervals in a union. Write these rays as $(-\\infty,1)\\cup[4,\\infty)$.",
       },
     ],
     example: {
+      title: "Translate a double inequality",
+      question: "Write $2<x\\le5$ in interval notation. Does 5 belong?",
+      steps: [
+        "Two is excluded because $2<x$ is strict. Start the interval with a parenthesis.",
+        "Five is allowed because $x\\le5$ includes equality. End with a square bracket.",
+        "The interval is $(2,5]$. Substituting 5 gives $2<5\\le5$, so the right endpoint belongs.",
+      ],
+    },
+    moreExamples: [{
+      title: "Divide a chain by a negative",
       question: "Solve $-3\\le 5-2x<9$.",
       steps: [
         "Subtract 5 across the chain to get $-8\\le-2x<4$.",
         "Dividing by $-2$ reverses both signs. Write $4\\ge x>-2$ in increasing order as $(-2,4]$.",
       ],
+    }],
+    pitfall: "Reversing both signs also changes which endpoint comes first. Test each boundary in the original inequality.",
+    lesson: {
+      quick: {
+        question: "Which number satisfies both $x>2$ and $x\\le5$?",
+        choices: [
+          { text: "$1$", feedback: "One fails the lower limit." },
+          { text: "$2$", feedback: "Two is excluded by the strict comparison." },
+          { text: "$6$", feedback: "Six is above the upper limit." },
+          { text: "$4$", correct: true, feedback: "Four is above 2 and no greater than 5." },
+        ],
+      },
+      review: [
+        {
+          question: "Which interval includes 3 and excludes 7?",
+          choices: [
+            { text: "$(3,7)$", feedback: "Both ends here are open." },
+            { text: "$[3,7)$", correct: true, feedback: "The bracket includes 3 and the parenthesis excludes 7." },
+            { text: "$(3,7]$", feedback: "This includes only the right endpoint of the two." },
+            { text: "$[3,7]$", feedback: "Both endpoints would be included." },
+          ],
+        },
+        {
+          question: "Which number satisfies $x<0$ or $x>5$?",
+          choices: [
+            { text: "$0$", feedback: "Zero is on an excluded boundary." },
+            { text: "$3$", feedback: "Three is in the gap between the two rays." },
+            { text: "$6$", correct: true, feedback: "Six passes the second test. One passing test is enough for “or.”" },
+            { text: "$5$", feedback: "The upper ray starts strictly above 5." },
+          ],
+        },
+        {
+          question: "What happens to both comparison signs when you divide a chain by $-2$?",
+          choices: [
+            { text: "Both reverse", correct: true, feedback: "A negative divisor reverses the order for each pair." },
+            { text: "Both stay the same", feedback: "Only positive divisors preserve both directions." },
+            { text: "Only the first reverses", feedback: "The second comparison is divided by the same negative value." },
+            { text: "Only the second reverses", feedback: "The first comparison also has a negative divisor." },
+          ],
+        },
+      ],
+      takeaways: [
+        "“And” keeps the overlap. “Or” keeps any number that passes at least one test.",
+        "A bracket includes an endpoint. A parenthesis excludes it. Always use parentheses at infinity.",
+        "When dividing a chain by a negative, reverse both signs and put the endpoints back in increasing order.",
+      ],
     },
-    pitfall:
-      "Reversing both signs also changes which endpoint comes first. Test each boundary in the original inequality.",
     check: {
-      question:
-        "Write the solution of $x+1<0$ or $2x\\ge6$ in interval notation.",
-      solution:
-        "The rays are $x<-1$ and $x\\ge3$, giving $(-\\infty,-1)\\cup[3,\\infty)$.",
+      question: "Write the solution of $x+1<0$ or $2x\\ge6$ in interval notation.",
+      solution: "The rays are $x<-1$ and $x\\ge3$, giving $(-\\infty,-1)\\cup[3,\\infty)$.",
     },
-    skill: "Linear inequalities in one or two variables",
   },
   {
     slug: "matching-tables-and-graphs",
-    skillCode: "FUNC.MULTIPLE_REPRESENTATIONS",
     title: "Matching a story, table, graph, and equation",
-    intro:
-      "Different representations highlight different information. To connect them, follow one input and its output through all four versions.",
+    skill: "Linear functions",
+    skillCode: "FUNC.MULTIPLE_REPRESENTATIONS",
+    related: ["linear-functions", "linear-equations-two-variables", "linear-word-problems"],
+    intro: "Match a story to a table, equation and graph by checking the starting amount and how much changes at each step.",
     sections: [
+      {
+        title: "One reading, four ways to see it",
+        text: "A tank starts with 1 liter and fills at 1 liter per minute. The rule is $V=1+t$. Each row in the table gives a time and a volume. Switch rows to locate the same pair on the line. The time tells you how far to move right and the volume tells you how high to go.",
+        diagram: "tableGraph",
+      },
       {
         title: "Label the axes and columns",
         text: "In a story about distance over time, put time on the horizontal axis and distance on the vertical axis. A table row then becomes a point with those coordinates.",
@@ -463,22 +756,72 @@ export const linearLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A tank holds 14 liters after 2 minutes and 26 after 5. It fills at a constant rate. Which line describes it?",
+      title: "Find a missing row",
+      question: "For the tank with $V=1+t$, what row belongs at 4 minutes?",
+      steps: [
+        "Read $t=4$ from the time column. Use it as the input in the rule.",
+        "The volume is $V=1+4=5$ liters.",
+        "Write $(4,5)$ in time–volume order. On the graph, move right 4 and up 5 to check the point.",
+      ],
+    },
+    moreExamples: [{
+      title: "Recover a rule from two readings",
+      question: "A tank holds 14 liters after 2 minutes and 26 after 5. It fills at a constant rate. Which line describes it?",
       steps: [
         "The rate is $(26-14)/(5-2)=4$ liters per minute. Go back two minutes from 14 to find 6 liters at time zero.",
         "The equation is $V=6+4t$. Its graph starts at $(0,6)$ and contains both given points.",
       ],
+    }],
+    pitfall: "The first row may occur after the process starts. Look for the input zero before reading an intercept.",
+    lesson: {
+      quick: {
+        question: "A table lists time first and volume second. Which point shows 2 minutes and 3 liters?",
+        choices: [
+          { text: "$(2,3)$", correct: true, feedback: "The time goes first, then the volume." },
+          { text: "$(3,2)$", feedback: "These coordinates reverse the column order." },
+          { text: "$(2,2)$", feedback: "The second coordinate must show 3 liters." },
+          { text: "$(0,3)$", feedback: "This point shows the volume at the start." },
+        ],
+      },
+      review: [
+        {
+          question: "For $V=1+t$, what is the starting volume in liters?",
+          choices: [
+            { text: "$0$", feedback: "The starting time is zero. Substitute it to find the volume." },
+            { text: "$2$", feedback: "This is the volume after one minute." },
+            { text: "$1$", correct: true, feedback: "At $t=0$, the volume is $1+0=1$." },
+            { text: "$3$", feedback: "This is the reading at two minutes." },
+          ],
+        },
+        {
+          question: "Volume rises from 4 to 10 liters in 3 minutes. What is the rate in liters per minute?",
+          choices: [
+            { text: "$6$", feedback: "Six is the total change. Divide by the elapsed time." },
+            { text: "$3$", feedback: "Three is the number of minutes." },
+            { text: "$10$", feedback: "Ten is the final volume." },
+            { text: "$2$", correct: true, feedback: "Divide the 6-liter rise by 3 minutes." },
+          ],
+        },
+        {
+          question: "Which rule matches the rows $(0,2)$ and $(1,5)$?",
+          choices: [
+            { text: "$y=2x+3$", feedback: "At zero this gives 3, but the first row gives 2." },
+            { text: "$y=3x+2$", correct: true, feedback: "Start at 2 and rise by 3 in one step. Both rows fit." },
+            { text: "$y=5x+2$", feedback: "This would reach 7 at input 1." },
+            { text: "$y=3x$", feedback: "The rise is correct. The starting value must be 2." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Label the inputs and outputs with units. Keep that order in every table row and graph point.",
+        "Check a linear model using its rate and its value at input zero.",
+        "Use an additional row to verify that the equation and graph describe the same data.",
+      ],
     },
-    pitfall:
-      "The first row may occur after the process starts. Look for the input zero before reading an intercept.",
     check: {
-      question:
-        "A line passes through $(1,7)$ and $(3,11)$. What table row belongs at zero?",
-      solution:
-        "The rate is 2 per input. Step back from 7 to get the row $(0,5)$.",
+      question: "A line passes through $(1,7)$ and $(3,11)$. What table row belongs at zero?",
+      solution: "The rate is 2 per input. Step back from 7 to get the row $(0,5)$.",
     },
-    skill: "Linear functions",
   },
   {
     slug: "average-rate-of-change",

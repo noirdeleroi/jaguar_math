@@ -287,9 +287,14 @@ export const foundationReadings: Chapter[] = [
     title: "Function notation, domain, and range",
     skillCode: "FUNC.DOMAIN_RANGE",
     relatedVideoSkills: ["FUNC.CONCEPT"],
-    intro:
-      "A function assigns one output to each allowed input. Start by determining which inputs the rule accepts, then work out what values can emerge.",
+    related: ["function-notation", "piecewise-rules"],
+    intro: "Tell the domain from the range, then use square roots and denominators to decide which inputs a formula can accept.",
     sections: [
+      {
+        title: "Which numbers go in and which come out?",
+        text: "Suppose the only allowed inputs are $-2$, $0$ and $2$. The rule $f(x)=x^2$ sends them to 4, 0 and 4. The domain lists the inputs. The range collects the distinct outputs that actually occur. Follow the arrows to see why there are fewer outputs than inputs here.",
+        diagram: "domainRange",
+      },
       {
         title: "Check the input restrictions",
         text: "Over the reals, an even root needs a nonnegative radicand, and a denominator must be nonzero. If the same expression is both a square root and a denominator, its radicand must be strictly positive.",
@@ -300,14 +305,68 @@ export const foundationReadings: Chapter[] = [
       },
     ],
     example: {
+      title: "Read a set of points",
+      question: "A graph consists of just $(1,5)$, $(2,5)$ and $(4,7)$. What are its domain and range?",
+      steps: [
+        "Read the first coordinate of each point. The domain is $\\{1,2,4\\}$.",
+        "Read the second coordinates. Both of the first two points are at height 5, so list 5 once. The range is $\\{5,7\\}$.",
+        "There is no point at $x=3$. A gap between two allowed inputs can stay empty.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find where a square root begins",
       question: "Find the domain and range of $f(x)=\\sqrt{x-2}+3$.",
       steps: [
         "Require $x-2\\ge0$, so the domain is $[2,\\infty)$.",
         "The square root starts at zero and attains every nonnegative value. Adding 3 gives range $[3,\\infty)$. The endpoint occurs at $x=2$.",
       ],
+    }],
+    pitfall: "Keep the input restriction and the output restriction attached to their respective variables.",
+    lesson: {
+      quick: {
+        question: "A rule takes only 2 and 3 as inputs. Both give 7. What is the range?",
+        choices: [
+          { text: "$\\{2,3\\}$", feedback: "Those are the inputs." },
+          { text: "$\\{2,7\\}$", feedback: "The 2 is an input. Only the outputs belong in the range." },
+          { text: "$\\{7\\}$", correct: true, feedback: "Both arrows end at 7. Write the shared value once." },
+          { text: "$\\{0,7\\}$", feedback: "Neither input produces zero." },
+        ],
+      },
+      review: [
+        {
+          question: "Which input is forbidden for $f(x)=1/(x-2)$?",
+          choices: [
+            { text: "$2$", correct: true, feedback: "At 2 the denominator is zero. Division by zero is undefined." },
+            { text: "$0$", feedback: "Zero gives a denominator of $-2$, which works." },
+            { text: "$-2$", feedback: "Subtracting 2 from $-2$ gives $-4$, a valid divisor." },
+            { text: "$1$", feedback: "A denominator of $-1$ is allowed." },
+          ],
+        },
+        {
+          question: "What is the smallest real input allowed for $g(x)=\\sqrt{x-4}$?",
+          choices: [
+            { text: "$-4$", feedback: "That would put $-8$ under the root." },
+            { text: "$0$", feedback: "At zero, the expression under the root is negative." },
+            { text: "$5$", feedback: "Five works, but a square root also accepts zero inside." },
+            { text: "$4$", correct: true, feedback: "At $x=4$ the root is zero. Smaller inputs would give a negative radicand." },
+          ],
+        },
+        {
+          question: "Which output is impossible for $h(x)=x^2$ on real inputs?",
+          choices: [
+            { text: "$1$", feedback: "The input 1 gives this value." },
+            { text: "$-1$", correct: true, feedback: "Every real square is zero or positive." },
+            { text: "$0$", feedback: "Try the input zero." },
+            { text: "$4$", feedback: "Both 2 and $-2$ square to 4." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Domain asks which inputs are allowed. Range asks which outputs are reached.",
+        "A square root over the real numbers can include zero. A denominator must exclude zero.",
+        "On a graph, read domain along the horizontal axis and range along the vertical axis.",
+      ],
     },
-    pitfall:
-      "Keep the input restriction and the output restriction attached to their respective variables.",
     check: {
       question: "Find the domain of $g(x)=1/\\sqrt{x+4}$.",
       solution: "The denominator must be positive, giving $x>-4$.",
@@ -317,9 +376,14 @@ export const foundationReadings: Chapter[] = [
     slug: "piecewise-rules",
     title: "Piecewise functions and boundary points",
     skillCode: "FUNC.PIECEWISE",
-    intro:
-      "Some rules change when the input crosses a threshold. Choose the applicable interval before substituting a number.",
+    related: ["function-notation", "function-inputs", "linear-inequalities"],
+    intro: "Choose the right formula at a boundary and use a piecewise rule to calculate a price that changes after a time limit.",
     sections: [
+      {
+        title: "Which piece owns the boundary?",
+        text: "A piecewise function uses different rules on different parts of its domain. Suppose $f(x)=x+1$ for $x<2$ and $f(x)=5$ for $x\\ge2$. At 2 the first line has an open circle at height 3. The second has a filled circle at height 5. Only the filled point gives the output.",
+        diagram: "piecewiseBoundary",
+      },
       {
         title: "Follow the inequality signs",
         text: "The condition beside each formula tells you when to use it. A filled endpoint on a graph includes the boundary value. An open endpoint shows a value approached through that piece.",
@@ -330,20 +394,71 @@ export const foundationReadings: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A locker costs 6 dollars for up to 2 hours and 1.50 dollars per additional hour, prorated continuously. What does 4.5 hours cost?",
+      title: "Check the switch",
+      question: "Using those rules, find $f(1)$ and $f(2)$.",
+      steps: [
+        "Compare 1 with the boundary. Since $1<2$, use $x+1$ and get $f(1)=2$.",
+        "For input 2, look for the condition that includes equality. The rule for $x\\ge2$ gives $f(2)=5$.",
+        "The output jumps from the rising piece to the flat piece. A function can have a jump and still give just one answer at each input.",
+      ],
+    },
+    moreExamples: [{
+      title: "Pay only for extra hours",
+      question: "A locker costs 6 dollars for up to 2 hours and 1.50 dollars per additional hour, prorated continuously. What does 4.5 hours cost?",
       steps: [
         "Use the second rule because $4.5>2$. The extra time is $4.5-2=2.5$ hours.",
         "The cost is $6+1.5(2.5)=9.75$ dollars. At exactly 2 hours the first rule gives 6 dollars.",
       ],
+    }],
+    pitfall: "A per-hour rate in a second tier may apply only to the portion above the threshold.",
+    lesson: {
+      quick: {
+        question: "Use $x+1$ for $x<2$ and 5 for $x\\ge2$. What is the output at 2?",
+        choices: [
+          { text: "$3$", feedback: "Three is the open point. The first condition excludes 2." },
+          { text: "$2$", feedback: "Two is the input. Find the height of the filled point." },
+          { text: "$1$", feedback: "The second piece is constant. Read its height." },
+          { text: "$5$", correct: true, feedback: "The second condition includes 2, and its rule returns 5." },
+        ],
+      },
+      review: [
+        {
+          question: "Which condition includes the input 3?",
+          choices: [
+            { text: "$x<3$", feedback: "A strict less-than sign excludes the endpoint." },
+            { text: "$x\\ge3$", correct: true, feedback: "The equality bar allows 3 itself." },
+            { text: "$x>3$", feedback: "A strict greater-than sign excludes the endpoint." },
+            { text: "$x\\le2$", feedback: "This stops at 2." },
+          ],
+        },
+        {
+          question: "For $x<4$, a function uses $2x$. What is its value at 3?",
+          choices: [
+            { text: "$6$", correct: true, feedback: "Three is below 4, so double it." },
+            { text: "$8$", feedback: "Four is the boundary. Substitute the given input." },
+            { text: "$3$", feedback: "The rule doubles the input." },
+            { text: "$5$", feedback: "The 2 multiplies the input." },
+          ],
+        },
+        {
+          question: "A flat fee covers the first 2 hours. How many extra hours are charged for a 5-hour stay?",
+          choices: [
+            { text: "$5$", feedback: "The first two hours are covered." },
+            { text: "$2$", feedback: "Two is the included time." },
+            { text: "$3$", correct: true, feedback: "Subtract the included time. $5-2=3$." },
+            { text: "$7$", feedback: "Remove the included hours from the total." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Compare the input with the boundary before calculating.",
+        "An open endpoint excludes that point. A filled endpoint includes it.",
+        "For a price per extra unit, subtract the units already covered.",
+      ],
     },
-    pitfall:
-      "A per-hour rate in a second tier may apply only to the portion above the threshold.",
     check: {
-      question:
-        "If $f(x)=x+4$ for $x<1$ and $f(x)=2x$ for $x\\ge1$, what are $f(0)$ and $f(1)$?",
-      solution:
-        "The first rule gives $f(0)=4$. The second includes the endpoint and gives $f(1)=2$.",
+      question: "If $f(x)=x+4$ for $x<1$ and $f(x)=2x$ for $x\\ge1$, what are $f(0)$ and $f(1)$?",
+      solution: "The first rule gives $f(0)=4$. The second includes the endpoint and gives $f(1)=2$.",
     },
   },
 ];
@@ -352,30 +467,88 @@ export const extraAlgebra: Chapter[] = [
   {
     slug: "rearranging-formulas",
     title: "Rearranging formulas with several variables",
-    skillCode: "ALG.REARRANGE_FORMULAS",
     skill: "Linear equations in one variable",
-    intro:
-      "When you solve for a letter, the other letters act as known quantities. Leave the units and any restrictions attached to the result.",
+    skillCode: "ALG.REARRANGE_FORMULAS",
+    related: ["linear-equations-one-variable", "linear-word-problems"],
+    intro: "Rearrange a formula to make a chosen variable the subject, then test the rearranged version with real numbers.",
     sections: [
       {
+        title: "Which step do you undo first?",
+        text: "A rental costs $C=3h+2$ dollars for $h$ hours. Going forward, multiply the hours by 3 and add the fee of 2. To recover the hours from the total, reverse the steps. Remove the fee before dividing the remaining cost by 3.",
+        diagram: "reverseFormula",
+      },
+      {
         title: "Undo the outer operation",
-        text: "Look at the last operation applied to the target. In $A=\\tfrac12 h(b+c)$, multiply by 2 before dividing by the sum. That keeps the grouped expression intact.",
+        text: "Look at the last operation applied to the target. In $A=\\tfrac12 h(b+c)$, multiply by 2 to get $2A=h(b+c)$. Divide by the whole sum to obtain $h=2A/(b+c)$ when $b+c\\ne0$.",
       },
       {
         title: "Gather repeated appearances",
-        text: "If the target appears in several terms, move those terms to one side and factor it out. Division is valid only when the factor you divide by is nonzero.",
+        text: "If $P=ax+bx$, both terms contain $x$. The distributive property lets you write $P=(a+b)x$. Now the variable appears only once, so $x=P/(a+b)$ whenever $a+b\\ne0$.",
       },
     ],
     example: {
-      question:
-        "Solve $P=2L+2W$ for $W$ and use the result for a rectangle with $P=38$ and $L=12$.",
+      title: "Turn a cost into hours",
+      question: "Solve $C=3h+2$ for $h$. How long was a 17-dollar rental?",
+      steps: [
+        "Subtract 2 from both sides to get $C-2=3h$.",
+        "Divide the entire difference by 3. This gives $h=(C-2)/3$.",
+        "Use $C=17$. The rental lasted $(17-2)/3=5$ hours. Check that $3(5)+2=17$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a rectangle’s width",
+      question: "Solve $P=2L+2W$ for $W$ and use the result for a rectangle with $P=38$ and $L=12$.",
       steps: [
         "Subtract $2L$ and divide by 2 to get $W=(P-2L)/2$.",
         "Substitute the known values to obtain $(38-24)/2=7$. Check that $2(12)+2(7)=38$.",
       ],
+    }],
+    pitfall: "When dividing a sum, divide every term or enclose the full numerator in parentheses.",
+    lesson: {
+      quick: {
+        question: "To isolate $h$ in $C=3h+2$, what removes the fixed fee?",
+        choices: [
+          { text: "Add 2 to both sides", feedback: "Adding increases the fixed term." },
+          { text: "Divide only $C$ by 3", feedback: "Both sides of the equation must change together." },
+          { text: "Subtract 3 from both sides", feedback: "Three multiplies the hours. The added fee is 2." },
+          { text: "Subtract 2 from both sides", correct: true, feedback: "Subtracting 2 leaves just $3h$ on the right." },
+        ],
+      },
+      review: [
+        {
+          question: "If $A=lw$ and $l>0$, what is $w$?",
+          choices: [
+            { text: "$A/l$", correct: true, feedback: "Division by $l$ undoes multiplication by $l$." },
+            { text: "$A-l$", feedback: "Subtraction undoes addition. Here the variables are multiplied." },
+            { text: "$l/A$", feedback: "The area goes on top because it is being divided by the length." },
+            { text: "$Al$", feedback: "Multiplying by the length again adds another factor." },
+          ],
+        },
+        {
+          question: "Which expression equals $ax+bx$?",
+          choices: [
+            { text: "$a+b+x$", feedback: "The variable multiplies both coefficients." },
+            { text: "$abx$", feedback: "The terms are added, so add the coefficients." },
+            { text: "$(a+b)x$", correct: true, feedback: "Distributing $x$ gives both original terms." },
+            { text: "$a+bx$", feedback: "The first term also has a factor of $x$." },
+          ],
+        },
+        {
+          question: "For $y=mx$, which value of $m$ prevents division by $m$?",
+          choices: [
+            { text: "$1$", feedback: "Dividing by 1 leaves a value unchanged." },
+            { text: "$0$", correct: true, feedback: "Division by zero is undefined. Here $m=0$ would make $y=0$ for every $x$." },
+            { text: "$-1$", feedback: "Negative divisors are allowed in an equation." },
+            { text: "$2$", feedback: "A positive divisor of 2 is valid." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Identify the variable you want alone. Undo its outermost operation first.",
+        "If the variable occurs in multiple terms, factor it out before dividing.",
+        "Keep sums grouped and divide only by nonzero quantities.",
+      ],
     },
-    pitfall:
-      "When dividing a sum, divide every term or enclose the full numerator in parentheses.",
     check: {
       question: "Solve $y=mx+b$ for $x$ assuming $m\\ne0$.",
       solution: "$x=(y-b)/m$.",
@@ -384,11 +557,16 @@ export const extraAlgebra: Chapter[] = [
   {
     slug: "absolute-value-distance",
     title: "Absolute value as distance",
-    skillCode: "ALG.ABSOLUTE_VALUE",
     skill: "Linear inequalities in one or two variables",
-    intro:
-      "The expression $|x-h|$ measures distance from $h$ on a number line. Thinking in distances explains why an equation can produce two answers.",
+    skillCode: "ALG.ABSOLUTE_VALUE",
+    related: ["compound-inequalities", "linear-inequalities", "signed-integers"],
+    intro: "Read absolute value as distance, locate two possible endpoints and turn a tolerance into a range of acceptable values.",
     sections: [
+      {
+        title: "How far from the target?",
+        text: "The bars in $|x-3|$ measure how far $x$ lies from 3 on a number line. Locations 1 and 5 are both two units away. Compare being exactly two units away with being at most two units away. Does the center itself count?",
+        diagram: "targetDistance",
+      },
       {
         title: "Locate both endpoints",
         text: "If $|x-3|=5$, the point lies five units to the left or right of 3. The endpoints are $-2$ and 8. Isolate the absolute value before interpreting the distance.",
@@ -399,15 +577,68 @@ export const extraAlgebra: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A part should measure 50 mm with a tolerance of 0.3 mm. Which measurements pass inspection?",
+      title: "Find both possible locations",
+      question: "Solve $|x-3|=2$.",
+      steps: [
+        "The target is 3 and the distance is 2. Travel 2 units left to reach $3-2=1$.",
+        "Travel the same distance right to reach $3+2=5$.",
+        "Check both. We get $|1-3|=|-2|=2$ and $|5-3|=|2|=2$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Check a manufacturing tolerance",
+      question: "A part should measure 50 mm with a tolerance of 0.3 mm. Which measurements pass inspection?",
       steps: [
         "Write the permitted deviation as $|x-50|\\le0.3$.",
         "Subtract and add the tolerance to obtain $49.7\\le x\\le50.3$. A measurement of 50.31 mm lies outside.",
       ],
+    }],
+    pitfall: "An absolute value is nonnegative. An equation that requires a negative distance has no real solution.",
+    lesson: {
+      quick: {
+        question: "How far is 1 from 3 on the number line?",
+        choices: [
+          { text: "$-2$", feedback: "The signed difference is negative, but distance has no direction." },
+          { text: "$2$", correct: true, feedback: "Two unit steps take you from 1 to 3." },
+          { text: "$3$", feedback: "Three is the location of the target." },
+          { text: "$4$", feedback: "Adding the coordinates does not measure their separation." },
+        ],
+      },
+      review: [
+        {
+          question: "Which equation has no real solution?",
+          choices: [
+            { text: "$|x|=-1$", correct: true, feedback: "A distance cannot be negative." },
+            { text: "$|x|=0$", feedback: "Zero is exactly zero units from itself." },
+            { text: "$|x|=1$", feedback: "Both 1 and $-1$ have this distance." },
+            { text: "$|x|=2$", feedback: "Two units from zero is possible in either direction." },
+          ],
+        },
+        {
+          question: "What is the center of $|x-7|\\le2$?",
+          choices: [
+            { text: "$2$", feedback: "Two is the allowed distance." },
+            { text: "$-7$", feedback: "The expression inside the bars becomes zero at positive 7." },
+            { text: "$9$", feedback: "Nine is the upper endpoint." },
+            { text: "$7$", correct: true, feedback: "At $x=7$, the distance $|x-7|$ is zero." },
+          ],
+        },
+        {
+          question: "Which value is within 1 unit of 5, including the endpoints?",
+          choices: [
+            { text: "$3$", feedback: "Three is two units below 5." },
+            { text: "$7$", feedback: "Seven is two units above 5." },
+            { text: "$4$", correct: true, feedback: "Four is one unit below 5, so it lies on the included boundary." },
+            { text: "$0$", feedback: "Zero is five units from 5." },
+          ],
+        },
+      ],
+      takeaways: [
+        "In $|x-c|$, the center is $c$. A distance can be zero or positive.",
+        "For a positive distance, equality gives two points. A maximum distance gives the interval between them.",
+        "A minimum positive distance gives two outside regions. Use the equality bar to decide whether to include endpoints.",
+      ],
     },
-    pitfall:
-      "An absolute value is nonnegative. An equation that requires a negative distance has no real solution.",
     check: {
       question: "Solve $2|x+1|=8$.",
       solution: "The distance from $-1$ is 4, giving $x=-5$ or $x=3$.",
