@@ -14,7 +14,13 @@ export default async function PracticePage() {
   const resume = info.recent.find((session) => !session.finished);
   return (
     <DestinationPage name="practice" title="Practice">
-      <h2>Choose a practice mode</h2>
+      {resume && <Link className={s.resume} href={studyPath + "?session=" + resume.id} prefetch={false}>
+        Resume {modes[resume.mode].toLowerCase()} · {resume.answered} of {resume.total} answered →
+      </Link>}
+      <div className={s.quick}>
+        <h2>Choose a practice mode</h2>
+        <Link href={practicePath + "#topics"} prefetch={false}>Browse all topics →</Link>
+      </div>
       <Options label="Practice modes" options={[
         [studyPath + "?view=daily", "Daily mix", "Try 5 to 30 questions based on your recent answers."],
         [studyPath + "?view=build", "Build a set", "Pick topics, difficulty and question types."],
@@ -25,9 +31,6 @@ export default async function PracticePage() {
         [studyPath + "?view=learn", "Guided practice", "Study a worked example before you try a skill."],
       ]} />
       {info.unavailable && <p role="alert">Practice history couldn’t load. Refresh to try again.</p>}
-      {resume && <Link className={s.resume} href={studyPath + "?session=" + resume.id} prefetch={false}>
-        Resume {modes[resume.mode].toLowerCase()} · {resume.answered} of {resume.total} answered →
-      </Link>}
       <h2>Focus on a topic</h2>
       <Options label="Topic practice" options={[
         [quadraticsPath, "Quadratics", "Practice factoring, roots and parabolas."],

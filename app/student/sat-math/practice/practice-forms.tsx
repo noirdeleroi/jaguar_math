@@ -1,6 +1,9 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { TopicPicker } from "../../practice/topic-picker";
+import { ActionBar } from "../../practice/action-bar";
+import controls from "../../practice/action-bar.module.css";
 import dynamic from "next/dynamic";
 import MathText from "@/app/components/math-text";
 import satTaxonomy from "@/data/sat_taxonomy.json";
@@ -73,53 +76,52 @@ export function PracticeSelector({ topics, initialTopic, focused = false }: { to
   const available = domainTopics
     .filter((topic) => skill ? topic.skill === skill : !topic.is_collection)
     .reduce((sum, topic) => sum + topic.available, 0);
+  const selection = skill || satTaxonomy.domains.find(area => area.code === domain)?.name || "Mixed practice";
   return <form action={action} className={styles.selector}>
-    {focused ? <>
-      <input type="hidden" name="domain" value={domain} />
-      <input type="hidden" name="skill" value={skill} />
-    </> : <div className={styles.fields}>
-      <div className={styles.field}>
-        <label htmlFor="practice-domain">SAT Math area</label>
-        <select id="practice-domain" name="domain" value={domain} onChange={(event) => { setDomain(event.target.value); setSkill(""); }}>
-          <option value="">Mixed practice</option>
-          {satTaxonomy.domains.filter(({ code }) => topics.some((topic) => topic.domain === code))
-            .map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-        </select>
-      </div>
-      <div className={styles.field}>
-        <label htmlFor="practice-skill">Topic</label>
-        <select id="practice-skill" name="skill" value={skill} onChange={(event) => {
-          const selected = domainTopics.find((topic) => topic.skill === event.target.value);
-          if (selected) setDomain(selected.domain);
-          setSkill(event.target.value);
-        }}>
-          <option value="">{domain ? "All topics in this area" : "All topics"}</option>
-          {domainTopics.map((topic) => <option key={topic.skill} value={topic.skill}>{topic.skill} ({topic.available})</option>)}
-        </select>
-      </div>
-    </div>}
-    <div className={styles.controls}>
-      <p aria-live="polite">{available ? `${available} ${available === 1 ? "question" : "questions"} available` : "No questions available for this selection."}</p>
-      <button type="submit" className="teacher-button" disabled={pending || !available}>{pending ? "Finding questions…" : focused ? domain === "GRAPHING" ? "Start graphing practice" : "Start quadratics practice" : "Start practice"}</button>
-    </div>
+    <input type="hidden" name="domain" value={domain} />
+    <input type="hidden" name="skill" value={skill} />
+    {!focused && <TopicPicker
+      topics={topics}
+      selected={skill ? [skill] : []}
+      domain={domain}
+      onSelect={([name]) => {
+        const topic = topics.find(item => item.skill === name);
+        if (topic) { setDomain(topic.domain); setSkill(topic.skill); }
+      }}
+      onMix={area => { setDomain(area); setSkill(""); }}
+    />}
     {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
+    <ActionBar label="Start practice">
+      <span aria-live="polite">
+        {!focused && <strong className={styles.selection}>{selection}</strong>}
+        {available ? `${available} ${available === 1 ? "question" : "questions"} available` : "No questions available"}
+      </span>
+      <button type="submit" disabled={pending || !available}>
+        {pending ? "Finding questions…" : focused ? domain === "GRAPHING" ? "Start graphing practice" : "Start quadratics practice" : "Start practice"}
+      </button>
+    </ActionBar>
   </form>;
 }
 
-export function PracticeAnswerFields({ question, position, name, answer, onAnswer }: {
-  question: PracticeQuestion; position: number; name: string; answer: string; onAnswer: (answer: string) => void;
+export function PracticeAnswerFields({ question, position, name, answer, onAnswer, onCheck }: {
+  question: PracticeQuestion; position: number; name: string; answer: string; onAnswer: (answer: string) => void; onCheck?: () => void;
 }) {
   return <fieldset className={styles.question}>
     <legend>Question {position}</legend>
     <div className={styles.prompt}><MathText>{question.prompt}</MathText></div>
     <PracticeCalculator expressions={question.graphExpressions} />
-    {question.type === "multiple_choice" ? <div className={styles.options}>
+    {question.type === "multiple_choice" ? <div id={`fields-${question.id}`} className={styles.options}>
       {question.options?.map((option, index) => <label key={option.id}>
         <input type="radio" name={name} value={option.id} checked={answer === option.id} onChange={() => onAnswer(option.id)} />
         <b>{String.fromCharCode(65 + index)}.</b><span><MathText>{option.text}</MathText></span>
       </label>)}
-    </div> : <label className={styles.numeric}>Your answer
-      <input name={name} value={answer} onChange={(event) => onAnswer(event.target.value)} maxLength={100} autoComplete="off" placeholder="Integer, decimal, or fraction" />
+    </div> : <label id={`fields-${question.id}`} className={styles.numeric}>Your answer
+      <input name={name} onKeyDown={event => {
+        if (onCheck && event.key === "Enter" && !event.nativeEvent.isComposing && answer.trim()) {
+          event.preventDefault();
+          onCheck();
+        }
+      }} value={answer} onChange={(event) => onAnswer(event.target.value)} maxLength={100} autoComplete="off" placeholder="Integer, decimal, or fraction" />
     </label>}
   </fieldset>;
 }
@@ -130,14 +132,14 @@ export function PracticeQuiz({ setId, questions }: { setId: string; questions: P
   const answered = Object.values(answers).filter((answer) => answer.trim()).length;
   const changeAnswer = (id: string, answer: string) => setAnswers((previous) => ({ ...previous, [id]: answer }));
 
-  return <form action={action} className={styles.quiz}>
+  return <form action={action} className={`${styles.quiz} ${controls.scope}`}>
     <input type="hidden" name="set" value={setId} />
     {questions.map((question, index) => <PracticeAnswerFields key={question.id} question={question} position={index + 1}
       name={`answer-${question.id}`} answer={answers[question.id] ?? ""} onAnswer={(answer) => changeAnswer(question.id, answer)} />)}
-    <div className={styles.controls}>
-      <p aria-live="polite">{answered} of {questions.length} answered</p>
-      <button type="submit" className="teacher-button" disabled={pending || answered === 0}>{pending ? "Scoring…" : "Score practice"}</button>
-    </div>
     {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
+    <ActionBar>
+      <span aria-live="polite">{answered} of {questions.length} answered</span>
+      <button type="submit" disabled={pending || answered === 0}>{pending ? "Scoring…" : "Score practice"}</button>
+    </ActionBar>
   </form>;
 }

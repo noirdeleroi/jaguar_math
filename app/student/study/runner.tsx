@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import QuestionReview from "@/app/components/question-review";
 import { PracticeAnswerFields } from "../sat-math/practice/practice-forms";
+import { ActionBar, AnswerJump } from "../practice/action-bar";
+import controls from "../practice/action-bar.module.css";
 import { usePracticeProgress } from "../practice-progress";
 import { saveSession } from "./actions";
 import { QuickLesson } from "./setup";
@@ -161,6 +163,13 @@ export default function Runner({
   lessons: Lessons;
   parent?: string;
 }) {
+  const heading = useRef<HTMLDivElement>(null);
+  function showQuestion() {
+    requestAnimationFrame(() => {
+      heading.current?.focus({ preventScroll: true });
+      heading.current?.scrollIntoView({ block: "start" });
+    });
+  }
   const [run, setRun] = useState(initial);
   const refreshProgress = usePracticeProgress();
   const batch = run.mode === "mock" || run.mode === "quiz";
@@ -191,7 +200,7 @@ export default function Runner({
     setIndex(i);
     setConfirm(false);
     setFeedback(false);
-    window.scrollTo(0, 0);
+    showQuestion();
   }
   async function submit() {
     if (sending.current) return;
@@ -210,8 +219,10 @@ export default function Runner({
       setStatus("");
       setSeconds(null);
       if (batch) move(0);
-      else setFeedback(true);
-      window.scrollTo(0, 0);
+      else {
+        setFeedback(true);
+        showQuestion();
+      }
     } catch {
       setError("Couldn’t confirm submission. Retry or refresh to check your saved progress.");
     } finally {
@@ -258,11 +269,15 @@ export default function Runner({
     };
   }, [drafts, run.id, position, busy, run.done, expired]);
 
-  if (run.done && !feedback) return <Results run={run} lessons={lessons} parent={parent} />;
+  if (run.done && !feedback) return (
+    <div className={controls.scope} ref={heading} tabIndex={-1}>
+      <Results run={run} lessons={lessons} parent={parent} />
+    </div>
+  );
   const last = index === total - 1;
   return (
-    <section className={s.stack}>
-      <div className={s.heading}>
+    <section className={`${s.stack} ${controls.scope}`}>
+      <div className={s.heading} ref={heading} tabIndex={-1}>
         <div className={s.row}>
           <p className={s.label}>{run.full ? "Module " + (run.offset ? 2 : 1) + " of 2" : modes[run.mode]}</p>
           {seconds !== null && (
@@ -300,14 +315,14 @@ export default function Runner({
       {feedback ? (
         <>
           <Solution key={current.id} run={run} index={index} lessons={lessons} />
-          <div className={s.line}>
-            <button className={s.primary} onClick={() => move(last ? 0 : index + 1)}>
-              {last ? "See results" : "Next question"} →
-            </button>
+          <ActionBar>
             <Start settings={{ mode: "similar", source: current.id, count: 1, parent: parent ?? run.id }}>
               Try a similar one
             </Start>
-          </div>
+            <button onClick={() => move(last ? 0 : index + 1)}>
+              {last ? "See results" : "Next question"} →
+            </button>
+          </ActionBar>
         </>
       ) : (
         <>
@@ -346,14 +361,14 @@ export default function Runner({
                   ? "Submitting locks this module and starts the next 35 minutes."
                   : "Submit to see your results. Blank answers count as incorrect."}
               </p>
-              <div className={s.line}>
+              <ActionBar>
                 <button className={s.ghost} onClick={() => move(index)}>
                   Keep working
                 </button>
                 <button className={s.primary} disabled={busy || expired} onClick={submit}>
                   {busy ? "Submitting…" : endFirst ? "Submit and start module 2" : "Submit answers"}
                 </button>
-              </div>
+              </ActionBar>
             </div>
           ) : (
             <>
@@ -366,6 +381,7 @@ export default function Runner({
                   name={current.id}
                   answer={draft.answer ?? ""}
                   onAnswer={(answer) => change({ answer })}
+                  onCheck={batch ? undefined : submit}
                 />
                 <div className={s.line}>
                   {batch && (
@@ -413,7 +429,8 @@ export default function Runner({
                   }}
                 />
               )}
-              <div className={s.row}>
+              <ActionBar>
+                <AnswerJump target={`fields-${current.id}`} disabled={busy || expired} />
                 {batch && (
                   <button className={s.ghost} disabled={!index || busy} onClick={() => move(index - 1)}>
                     ← Back
@@ -425,7 +442,7 @@ export default function Runner({
                     disabled={busy}
                     onClick={() => {
                       setConfirm(true);
-                      window.scrollTo(0, 0);
+                      showQuestion();
                     }}
                   >
                     Review
@@ -438,18 +455,18 @@ export default function Runner({
                     onClick={() => {
                       if (last) {
                         setConfirm(true);
-                        window.scrollTo(0, 0);
+                        showQuestion();
                       } else move(index + 1);
                     }}
                   >
                     {last ? "Review answers" : "Next"} →
                   </button>
                 ) : (
-                  <button className={s.primary} disabled={!draft.answer?.trim() || busy} onClick={submit}>
+                  <button disabled={!draft.answer?.trim() || busy} onClick={submit}>
                     {busy ? "Checking…" : "Check answer"}
                   </button>
                 )}
-              </div>
+              </ActionBar>
             </>
           )}
         </>

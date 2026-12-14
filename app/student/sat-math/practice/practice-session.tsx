@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import { usePracticeProgress } from "../../practice-progress";
 import { checkPracticeAnswer } from "./actions";
 import { nextUnanswered, practiceRunHref, type PracticeRun } from "./practice-data";
+import { ActionBar, AnswerJump } from "../../practice/action-bar";
+import controls from "../../practice/action-bar.module.css";
 import { PracticeCalculator } from "./practice-forms";
 import s from "./practice.module.css";
 
@@ -111,10 +113,31 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
 
   const refreshProgress = usePracticeProgress();
 
+  useEffect(() => {
+    // Start on the problem if the bank navigation fills the first screen.
+    const frame = requestAnimationFrame(() => {
+      const question = title.current;
+      if (question && window.scrollY === 0 && question.getBoundingClientRect().top > window.innerHeight / 2) {
+        question.scrollIntoView({ block: "start" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const pendingFocus = useRef<"question" | "feedback" | null>(null);
+  useEffect(() => {
+    if (!pendingFocus.current) return;
+    const el = pendingFocus.current === "feedback" ? feedback.current : title.current;
+    pendingFocus.current = null;
+    el?.focus({ preventScroll: true });
+    el?.scrollIntoView({ block: "start" });
+  }, [run]);
+
   async function change(target: number, checking = false) {
     if (busy || (checking && (result || !answer.trim()))) return;
     if (!checking && target === position) {
-      title.current?.focus();
+      title.current?.focus({ preventScroll: true });
+      title.current?.scrollIntoView({ block: "start" });
       return;
     }
     setError("");
@@ -136,13 +159,10 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
         if (error || data?.entries?.[0]?.position !== target) throw new Error();
         updated = data;
       }
+      pendingFocus.current = checking ? "feedback" : "question";
       setRun(updated);
       window.history.replaceState(null, "", `${practiceRunHref(run.id)}&q=${target}`);
-      requestAnimationFrame(() => {
-        const el = checking ? feedback.current : title.current;
-        el?.focus({ preventScroll: true });
-        el?.scrollIntoView({ block: checking ? "nearest" : "start" });
-      });
+
     } catch {
       setError(checking ? "Couldn’t load your result. Check again to retry." : "Couldn’t load that question. Please try again.");
     } finally {
@@ -152,7 +172,7 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
 
   return <>
     <QuestionMap run={run} current={position} onJump={change} busy={busy} />
-    <section key={question.id} className={s.card} data-result={state} aria-busy={busy}>
+    <section key={question.id} className={`${s.card} ${controls.scope}`} data-result={state} aria-busy={busy}>
       <header>
         <h2 ref={title} tabIndex={-1}>Question {position} <span>of {run.total}</span></h2>
         <strong role="status">{loading !== null ? loading === position ? "Checking…" : `Loading question ${loading}…`
@@ -161,8 +181,8 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
       <div className={s.body}>
         <div className={s.prompt}><MathText>{question.prompt}</MathText></div>
         <PracticeCalculator expressions={question.graphExpressions} />
-        <form onSubmit={event => { event.preventDefault(); void change(position, true); }}>
-          <fieldset disabled={busy || !!result} className={s.choices} aria-label="Your answer">
+        <form id="continuous-answer" onSubmit={event => { event.preventDefault(); void change(position, true); }}>
+          <fieldset id="continuous-fields" disabled={busy || !!result} className={s.choices} aria-label="Your answer">
             {question.type === "multiple_choice" ? question.options?.map((option, i) => {
               const selected = answer === option.id;
               const correct = i === correctIndex;
@@ -187,17 +207,19 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
               : <div><h4>Explanation</h4><MathText>{result.explanation}</MathText></div>)}
           </div>}
           {error && <p className={s.error} role="alert">{error}</p>}
-          <div className={s.footer}>
-            <button type="button" disabled={busy || position === 1} onClick={() => change(position - 1)}>← Previous</button>
-            {!result && next && <button type="button" disabled={busy} onClick={() => change(next)}>Skip</button>}
-            {!result ? <button className="teacher-button" type="submit" disabled={busy || !answer.trim()}>
-              {loading === position ? "Checking…" : "Check answer"}
-            </button> : next ? <button className="teacher-button" type="button" disabled={busy} onClick={() => change(next)}>
-              Next question · {next} →
-            </button> : <Link className="teacher-button" href={practiceRunHref(run.id, "results")} prefetch={false}>See full results →</Link>}
-          </div>
         </form>
       </div>
+      <ActionBar>
+        <button type="button" aria-label="Previous question" disabled={busy || position === 1}
+          onClick={() => change(position - 1)}>←<span className={controls.wide}>Previous</span></button>
+        {!result && <AnswerJump target="continuous-fields" disabled={busy} />}
+        {!result && next && <button type="button" disabled={busy} onClick={() => change(next)}>Skip</button>}
+        {!result ? <button form="continuous-answer" type="submit" disabled={busy || !answer.trim()}>
+          {loading === position ? "Checking…" : "Check answer"}
+        </button> : next ? <button type="button" disabled={busy} onClick={() => change(next)}>
+          Next question →
+        </button> : <Link href={practiceRunHref(run.id, "results")} prefetch={false}>See full results →</Link>}
+      </ActionBar>
     </section>
   </>;
 }

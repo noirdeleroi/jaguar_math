@@ -5,7 +5,8 @@ import { useState } from "react";
 import MathText from "@/app/components/math-text";
 import LessonVideos from "../sat-math/textbook/lesson-videos";
 import type { PracticeTopic } from "../sat-math/practice/practice-data";
-import taxonomy from "@/data/sat_taxonomy.json";
+import { TopicPicker } from "../practice/topic-picker";
+import { ActionBar } from "../practice/action-bar";
 import type { Lesson, Lessons } from "./types";
 import type { Overview } from "./data";
 import { Start } from "./study-home";
@@ -62,170 +63,121 @@ export function Builder({
   const [type, setType] = useState("");
   const [history, setHistory] = useState("");
   const [minutes, setMinutes] = useState(0);
-  const [query, setQuery] = useState("");
-  const filtered = topics.filter(
-    (t) =>
-      t.domain !== "GRAPHING" &&
-      (t.skill + " " + (lessons[t.skill]?.title ?? "")).toLowerCase().includes(query.trim().toLowerCase()),
-  );
   const focus = chosen[0];
-  const groups = [...taxonomy.domains, { code: "special", name: "Collections" }];
-  const menu = (
-    <div className={s.stack}>
-      <input
-        type="search"
-        placeholder="Find a topic"
-        aria-label="Find a topic"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
-      {groups.map((group) => {
-        const items = filtered.filter((t) =>
-          t.is_collection ? group.code === "special" : t.domain === group.code,
-        );
-        return items.length ? (
-          <div key={group.code}>
-            <h3>{group.name}</h3>
-            <div className={s.choices}>
-              {items.map((t) => (
-                <button
-                  key={t.skill}
-                  type="button"
-                  aria-pressed={chosen.includes(t.skill)}
-                  onClick={() => {
-                    pick(
-                      learn
-                        ? [t.skill]
-                        : chosen.includes(t.skill)
-                          ? chosen.filter((c) => c !== t.skill)
-                          : [...chosen, t.skill],
-                    );
-                    setQuery("");
-                  }}
-                >
-                  {chosen.includes(t.skill) ? "✓ " : ""}
-                  {t.skill}
-                </button>
-              ))}
-            </div>
-          </div>
-        ) : null;
-      })}
-      {!filtered.length && <p>No matching topic. Try another search.</p>}
-    </div>
+  const picker = (
+    <TopicPicker
+      multiple={!learn}
+      topics={topics.filter(t => t.domain !== "GRAPHING")}
+      titles={Object.fromEntries(Object.entries(lessons).map(([key, lesson]) => [key, lesson.title]))}
+      selected={chosen}
+      onSelect={skills => {
+        pick(skills);
+        if (skills.length > count) setCount([3, 5, 10, 15, 20, 30].find(n => n >= skills.length) ?? 30);
+      }}
+    />
   );
-  if (learn && !focus) return menu;
   return (
     <div className={s.stack}>
-      {learn ? (
-        <div className={s.row}>
-          <h2>{focus}</h2>
-          <button className={s.ghost} onClick={() => pick([])}>
-            Change topic
-          </button>
-        </div>
-      ) : (
-        <details className={s.panel}>
-          <summary>{chosen.length ? chosen.join(" · ") : "All topics · Choose one or more"}</summary>
-          {chosen.length > 0 && (
-            <button className={s.ghost} onClick={() => pick([])}>
-              Clear selection
-            </button>
-          )}
-          {menu}
-        </details>
-      )}
-      <div className={s.panel}>
-        {!learn && (
-          <div className={s.segment}>
-            <button aria-pressed={!quiz} onClick={() => setQuiz(false)}>
-              Study<small>Check each answer</small>
-            </button>
-            <button aria-pressed={quiz} onClick={() => setQuiz(true)}>
-              Quiz<small>Feedback at the end</small>
-            </button>
-          </div>
-        )}
-        <div className={s.fields}>
-          <label>
-            Questions
-            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-              {[1, 3, 5, 10, 15, 20, 30].map((n) => (
-                <option key={n}>{n}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Difficulty
-            <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-              <option value={0}>Mixed levels</option>
-              <option value={2}>Foundation · Easy</option>
-              <option value={3}>SAT standard · Medium</option>
-              <option value={4}>Advanced · Hard</option>
-            </select>
-          </label>
-          {!learn && (
-            <>
+      {picker}
+      {(!learn || focus) && (
+        <>
+          <div className={s.panel}>
+            {!learn && (
+              <div className={s.segment}>
+                <button aria-pressed={!quiz} onClick={() => setQuiz(false)}>
+                  Study<small>Check each answer</small>
+                </button>
+                <button aria-pressed={quiz} onClick={() => setQuiz(true)}>
+                  Quiz<small>Feedback at the end</small>
+                </button>
+              </div>
+            )}
+            <div className={s.fields}>
               <label>
-                Format
-                <select value={type} onChange={(e) => setType(e.target.value)}>
-                  <option value="">All formats</option>
-                  <option value="multiple_choice">Multiple choice</option>
-                  <option value="numeric">Numeric response</option>
+                Questions
+                <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                  {[1, 3, 5, 10, 15, 20, 30].map((n) => (
+                    <option key={n}>{n}</option>
+                  ))}
                 </select>
               </label>
               <label>
-                Question history
-                <select value={history} onChange={(e) => setHistory(e.target.value)}>
-                  <option value="">All · Prefer new</option>
-                  <option value="new">New questions only</option>
-                  <option value="missed">Missed skills</option>
-                  <option value="saved">Bookmarked questions</option>
+                Difficulty
+                <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+                  <option value={0}>Mixed levels</option>
+                  <option value={2}>Foundation · Easy</option>
+                  <option value={3}>SAT standard · Medium</option>
+                  <option value={4}>Advanced · Hard</option>
                 </select>
               </label>
-              {quiz && (
-                <label>
-                  Time limit
-                  <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                    <option value={0}>Untimed</option>
-                    {[5, 10, 15, 20, 30, 35, 45, 60].map((n) => (
-                      <option key={n} value={n}>
-                        {n} minutes
-                      </option>
-                    ))}
-                  </select>
-                </label>
+              {!learn && (
+                <>
+                  <label>
+                    Format
+                    <select value={type} onChange={(e) => setType(e.target.value)}>
+                      <option value="">All formats</option>
+                      <option value="multiple_choice">Multiple choice</option>
+                      <option value="numeric">Numeric response</option>
+                    </select>
+                  </label>
+                  <label>
+                    Question history
+                    <select value={history} onChange={(e) => setHistory(e.target.value)}>
+                      <option value="">All · Prefer new</option>
+                      <option value="new">New questions only</option>
+                      <option value="missed">Missed skills</option>
+                      <option value="saved">Bookmarked questions</option>
+                    </select>
+                  </label>
+                  {quiz && (
+                    <label>
+                      Time limit
+                      <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+                        <option value={0}>Untimed</option>
+                        {[5, 10, 15, 20, 30, 35, 45, 60].map((n) => (
+                          <option key={n} value={n}>
+                            {n} minutes
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <label className={s.check}>
+                    <input type="checkbox" checked={graph} onChange={(e) => setGraph(e.target.checked)} /> Graphing
+                    questions only
+                  </label>
+                </>
               )}
-              <label className={s.check}>
-                <input type="checkbox" checked={graph} onChange={(e) => setGraph(e.target.checked)} /> Graphing
-                questions only
-              </label>
-            </>
+            </div>
+          </div>
+          {count < chosen.length && <p role="alert">Choose at least one question per topic.</p>}
+          <ActionBar label="Start a session">
+            <span>{count} {count === 1 ? "question" : "questions"} · {chosen.length
+              ? chosen.length + (chosen.length === 1 ? " topic" : " topics") : "All topics"}</span>
+            <Start
+              disabled={count < chosen.length}
+              settings={{
+                mode: learn ? "learn" : quiz ? "quiz" : "study",
+                count,
+                topics: chosen,
+                level,
+                graph,
+                history,
+                type,
+                minutes,
+              }}
+            >
+              {learn ? "Try questions first" : quiz ? "Start quiz" : "Start set"}
+            </Start>
+          </ActionBar>
+          {learn && (
+            <details className={s.panel} key={focus}>
+              <summary>Learn first · Read the lesson or watch a video</summary>
+              <QuickLesson lesson={lessons[focus]} />
+              <Start settings={{ mode: "learn", count, topics: chosen, level }}>Practice this topic</Start>
+            </details>
           )}
-        </div>
-        {count < chosen.length && <p role="alert">Choose at least one question per topic.</p>}
-        <Start
-          disabled={count < chosen.length}
-          settings={{
-            mode: learn ? "learn" : quiz ? "quiz" : "study",
-            count,
-            topics: chosen,
-            level,
-            graph,
-            history,
-            type,
-            minutes,
-          }}
-        >
-          {learn ? "Try questions first" : quiz ? "Start quiz" : "Start set"}
-        </Start>
-      </div>
-      {learn && (
-        <details className={s.panel} key={focus}>
-          <summary>Learn first · Read the lesson or watch a video</summary>
-          <QuickLesson lesson={lessons[focus]} />
-          <Start settings={{ mode: "learn", count, topics: chosen, level }}>Practice this topic</Start>
-        </details>
+        </>
       )}
     </div>
   );

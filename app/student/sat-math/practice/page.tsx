@@ -18,7 +18,7 @@ function PracticePageFrame({ children, resultId }: { children: ReactNode; result
     <header className="student-header">
       <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
       <nav className="student-header-actions" aria-label="Student navigation">
-        <Link href="/student/study">Self-study</Link><Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
+        <Link href="/student/practice">← Practice</Link><Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
       </nav>
     </header>
     <PracticeProgress resultId={resultId}>{children}</PracticeProgress>
@@ -65,8 +65,8 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
   return <PracticePageFrame resultId={practice?.results ? practice.id : undefined}>
     <section className={styles.heading}>
       <p className="eyebrow">SAT Math practice</p>
-      <h1>{practice ? title : useGrapher ? "Graphing calculator practice" : focused ? "Quadratics practice" : "Practice SAT Math"}</h1>
-      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : useGrapher ? "Find intersections, read curves, and explore shaded regions. Each graph opens with the equations ready to edit." : focused ? "Practice factoring, solving for roots, and interpreting parabolas." : "Answer in any order. Check each answer for feedback, then move on when you’re ready."}</p>
+      <h1>{practice ? title : useGrapher ? "Graphing calculator practice" : focused ? "Quadratics practice" : "Continuous practice"}</h1>
+      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : useGrapher ? "Find intersections, read curves, and explore shaded regions. Each graph opens with the equations ready to edit." : focused ? "Practice factoring, solving for roots, and interpreting parabolas." : "Pick a topic or start a mixed session. Check each answer at your own pace."}</p>
       {!active && (focused ? <Link href={practicePath}>Browse all practice topics</Link> : <nav className={styles.runActions} aria-label="Practice collections">
         {quadratics && <Link href={quadraticsPath}>Quadratics practice</Link>}
         {graphing && <Link href={graphingPath}>Graphing practice</Link>}
@@ -90,7 +90,7 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
       <Link className="teacher-button" href={practicePath}>Build another set</Link>
     </section> : practice ? <PracticeQuiz key={practice.id} setId={practice.id} questions={practice.questions} />
       : focused && !collection ? <section className={styles.selector}>No questions are available for this collection yet.</section>
-      : <PracticeSelector key={focused ? collection?.skill : initialTopic?.skill ?? "mixed"} topics={focused ? topics : topics.filter(option => option !== graphing)} initialTopic={focused ? collection : initialTopic} focused={focused} />}
+      : <PracticeSelector key={focused ? collection?.skill : initialTopic?.skill ?? "mixed"} topics={topics} initialTopic={focused ? collection : initialTopic} focused={focused} />}
     {!active && <OfficialPractice />}
   </PracticePageFrame>;
 }
