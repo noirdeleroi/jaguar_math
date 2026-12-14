@@ -19,7 +19,6 @@ export async function markStudentNotificationRead(notificationId: string): Promi
   const supabase = await createClient();
   const { error } = await supabase.from("student_notifications").update({ read_at: new Date().toISOString() }).eq("id", notificationId).eq("student_id", student.id).is("read_at", null);
   if (error) return { error: "That notification could not be updated." };
-  revalidatePath("/student");
   return { ok: true };
 }
 
@@ -28,7 +27,6 @@ export async function markAllStudentNotificationsRead(): Promise<{ ok: true } | 
   const supabase = await createClient();
   const { error } = await supabase.from("student_notifications").update({ read_at: new Date().toISOString() }).eq("student_id", student.id).is("read_at", null);
   if (error) return { error: "Notifications could not be updated." };
-  revalidatePath("/student");
   return { ok: true };
 }
 

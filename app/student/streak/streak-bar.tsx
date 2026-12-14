@@ -8,9 +8,9 @@ import dashboard from "../student-dashboard.module.css";
 
 const arcade = Press_Start_2P({ weight: "400", subsets: ["latin"] });
 
-export function StreakBar({ studentId }: { studentId: string }) {
+export function StreakBar({ studentId, showPrizes }: { studentId: string; showPrizes: boolean }) {
   const { streak, failed, update, dismiss } = useStreak();
-  const [open, setOpen] = useState<boolean | null>(null);
+  const [open, setOpen] = useState<boolean | null>(showPrizes ? true : null);
   if (!streak || studentId !== streak.student_id) {
     return (
       <div className={dashboard.board} role="status">

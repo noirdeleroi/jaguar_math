@@ -51,6 +51,8 @@ try {
     results: questions.map(id => ({ id, at, answeredAt: at, isCorrect: true })),
   }));
   const aRun = await run(a), bRun = await run(b);
+  const crowns = async student => checked(await student.client.from("student_notifications")
+    .select("student_id,source_id,body").eq("kind", "daily_crown"));
   const expect = async (student, solved, lead, crowned, index = 0) => {
     const result = await student.standings();
     assert.equal(result.solved, solved);
@@ -93,14 +95,23 @@ try {
     run_id: aRun, position: 6, is_correct: false, student_answer: "wrong", correct_answer: "other",
   }));
   await expect(a, 0, 0, false);
+  assert.deepEqual(await crowns(a), []);
   await answer(a, aRun, 0);
   await expect(a, 1, 1, true);
+  const first = await crowns(a);
+  assert.equal(first.length, 1);
+  assert.equal(first[0].source_id, classes[0]);
+  assert.equal(first[0].student_id, a.id);
+  assert.match(first[0].body, /11A with 1 problem solved/);
   await answer(b, bRun, 0);
   await study(a, [ids[0]]);
   await expect(b, 1, 1, false);
+  assert.deepEqual(await crowns(b), []);
+  assert.deepEqual(await crowns(a), first);
   await expect(a, 1, 1, true);
   await answer(b, bRun, 1);
   await expect(b, 2, 2, true);
+  assert.equal((await crowns(b)).length, 1);
   await expect(a, 1, 2, false);
   // Private results and incomplete mocks must never affect the public lead.
   assignmentId = checked(await admin.from("assignments").insert({
@@ -193,6 +204,7 @@ try {
     await expect(a, 3, 3, true);
   }
   const seat = await currentSeat(a);
+  assert.deepEqual(await crowns(a), first, "Regaining a crown should not repeat its alert");
   assert.equal(seat.today, browser ? 4 : 3);
   assert.equal(seat.week, seat.today + (new Date(Date.now() - 5 * 3600000).getUTCDay() === 1 ? 0 : 6));
   console.log("PASS answer times, unchanged snapshots, missing timestamps, late grading and weekly credit.");

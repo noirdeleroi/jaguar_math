@@ -150,10 +150,13 @@ function Profile({ student, seats, close, shop }: { student: Student; seats: Stu
   );
 }
 
-export function Cafe({ titleFont, initialPeriod }: { titleFont: string; initialPeriod: CafePeriod }) {
+export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
+  titleFont: string; initialPeriod: CafePeriod; initialRoom: string | null; showMyTable: boolean;
+}) {
   const { streak } = useStreak();
   const [room, setRoom] = useState<CafeRoom | null>(null);
-  const [request, setRequest] = useState<{ id: string | null }>({ id: null });
+  const [request, setRequest] = useState({ id: initialRoom });
+  const openOnArrival = useRef(showMyTable);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [shop, setShop] = useState<string | null>(null);
@@ -179,10 +182,20 @@ export function Cafe({ titleFont, initialPeriod }: { titleFont: string; initialP
       try {
         const { data, error } = await createClient().rpc("my_cafe_shop", { p_class_id: request.id })
           .abortSignal(AbortSignal.timeout(12000));
+        if (active && request.id && error?.code === "42501") {
+          // A stored notification can outlive membership of its classroom.
+          openOnArrival.current = false;
+          enter(null);
+          return;
+        }
         if (error || !data) throw new Error("Class unavailable");
         if (active) {
           setRoom(data);
           setFailed(false);
+          if (openOnArrival.current) {
+            openOnArrival.current = false;
+            setSelected((data as CafeRoom).seats.find(student => student.me)?.seat ?? null);
+          }
         }
       } catch {
         if (active) {

@@ -197,7 +197,7 @@ export function StudentHeader() {
           </nav>
           <div className={s.tools}>
             <div className={s.bell}>
-              {details.data && <NotificationCenter studentId={studentId}
+              {details.data && <NotificationCenter studentId={studentId} onVisitCafe={rememberPractice}
                 initialNotifications={details.data.notifications} initialUnreadCount={details.data.unreadCount} />}
               {details.failed && !details.data && <button onClick={details.retry} aria-label="Retry notifications">↻</button>}
             </div>

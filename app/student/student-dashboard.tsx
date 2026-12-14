@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useStudentFrame } from "./cafe-header";
 import { Character } from "./avatar/character";
 import { catalog, isAvatar, starter } from "./avatar/catalog";
@@ -38,6 +39,7 @@ function BadgeBoard() {
 }
 
 export default function StudentDashboard({ studentId, nickname, classes, pending }: Props) {
+  const prizeNotice = useSearchParams().get("prizes");
   const { details } = useStudentFrame();
   const avatar = isAvatar(details.data?.avatar) ? details.data.avatar : starter;
   const { standings, crowned } = useDailyCrowns();
@@ -65,7 +67,7 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
             </span>
           </Link>
         </h1>
-        <StreakBar studentId={studentId} />
+        <StreakBar key={prizeNotice} studentId={studentId} showPrizes={Boolean(prizeNotice)} />
         <BadgeBoard />
       </div>
 
