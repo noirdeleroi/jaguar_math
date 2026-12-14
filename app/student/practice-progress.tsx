@@ -52,8 +52,9 @@ export function Achievements({ totals, retry, failed, children, className }: {
         <div className={s.panel}>
           <button type="button" className={s.close} aria-label="Close achievements" onClick={() => dialog.current?.close()}>×</button>
           <h2 id="practice-achievements"><span className={arcade.className}>Achievements</span></h2>
-          <strong className={s.balance}><Crystal /> {totals?.aura ?? "–"} Aura points</strong>
+          <strong className={s.balance}><Crystal /> {totals?.aura ?? "–"} Aura earned</strong>
           <p>Each question counts once a day. Solve it to earn 1 Aura point. Fixing a mistake counts too!</p>
+          <p>Spend Aura in the café spell shop. Badges use your total earned, so spending never costs you a badge.</p>
           {totals && <ul className={s.badges}>
             {badges.map(([tile, name, target]) => {
               const earned = totals.aura >= target;
@@ -153,7 +154,7 @@ export function PracticeProgress({ children, resultId }: { children: ReactNode; 
         </div>
         <div className={s.metric}>
           <span key={gain?.id} className={gain ? s.growing : s.gem}><Crystal /></span>
-          <span className={s.stat}><b>{totals?.aura ?? "–"}</b><span>Aura points</span></span>
+          <span className={s.stat}><b>{totals?.aura ?? "–"}</b><span>Aura earned</span></span>
           <span role="status" className={s.reward}>
             {gain && gain.amount > 0 && <span key={gain.id}>+{gain.amount} Aura</span>}
           </span>

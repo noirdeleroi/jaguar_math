@@ -8,7 +8,10 @@ import { isAvatar, starter } from "../avatar/catalog";
 import { Pixel, PrizeIcon } from "../streak/art";
 import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
-import { seating, type Student, type CafeRoom } from "./room";
+import { SpellArt } from "./spell-art";
+import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
+import magic from "./spells.module.css";
+import { spells, seating, type Student, type CafeRoom } from "./room";
 import s from "./cafe.module.css";
 
 function Music() {
@@ -53,6 +56,9 @@ function Portrait({ student }: { student: Student }) {
     <span className={s.portrait}>
       <AvatarSprite avatar={avatar} inventory={student} royal={student.crowned} crowned={false} />
       {student.crowned && <span className={s.crown} aria-hidden="true" />}
+      {student.magic?.active && <span className={magic.floating} data-royal={student.crowned}>
+        <SpellArt kind={student.magic.active.kind} />
+      </span>}
     </span>
   );
 }
@@ -60,7 +66,8 @@ function Portrait({ student }: { student: Student }) {
 function Table({ student, open }: { student: Student; open: () => void }) {
   const { name, online, me, crowned } = student;
   const { desk, pet, shelf } = cafePrizes(student, crowned);
-  const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown"].filter(Boolean).join(" · ");
+  const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown",
+    student.magic?.active && spells[student.magic.active.kind].name].filter(Boolean).join(" · ");
   return (
     <button className={s.table} type="button" aria-label={title} title={title}
       onClick={open} data-me={me} data-champion={crowned} aria-haspopup="dialog">
@@ -84,7 +91,7 @@ function Table({ student, open }: { student: Student; open: () => void }) {
   );
 }
 
-function Profile({ student, seats, close }: { student: Student; seats: Student[]; close: () => void }) {
+function Profile({ student, seats, close, shop }: { student: Student; seats: Student[]; close: () => void; shop: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { name, gifts, streak, crowned, online } = student;
   useEffect(() => {
@@ -96,7 +103,7 @@ function Profile({ student, seats, close }: { student: Student; seats: Student[]
     <dialog className={s.profile} ref={dialog} onCancel={close} aria-labelledby="student-name"
       onClick={event => { if (event.target === event.currentTarget) close(); }}>
       <div>
-        <div className={s.hero}>
+        <div className={s.hero} data-magic={Boolean(student.magic?.active)}>
           <Portrait student={student} />
           <button type="button" aria-label="Close" onClick={close}>×</button>
         </div>
@@ -106,6 +113,7 @@ function Profile({ student, seats, close }: { student: Student; seats: Student[]
             <i className={s.dot} data-online={online} />{online ? "Online" : "Offline"}
             {crowned && <strong>Daily crown</strong>}
           </div>
+          <TableMagic student={student} open={shop} />
           <div className={s.streak}>
             <span><Pixel tile={14} /></span> Visit streak <strong>{daysLabel(streak)}</strong>
           </div>
@@ -143,6 +151,18 @@ export function Cafe({ titleFont }: { titleFont: string }) {
   const [request, setRequest] = useState<{ id: string | null }>({ id: null });
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
+  const [shop, setShop] = useState<string | null>(null);
+
+  function openShop(seat: string) {
+    setSelected(null);
+    setShop(seat);
+  }
+
+  function refresh(updated?: CafeRoom) {
+    if (updated) setRoom(updated);
+    // Cancel the previous poll so its older snapshot cannot undo a purchase.
+    setRequest({ id: updated?.room ?? room?.room ?? null });
+  }
 
   useEffect(() => {
     let active = true, pending = false;
@@ -152,7 +172,7 @@ export function Cafe({ titleFont }: { titleFont: string }) {
       last = Date.now();
       pending = true;
       try {
-        const { data, error } = await createClient().rpc("my_class_cafe", { p_class_id: request.id })
+        const { data, error } = await createClient().rpc("my_cafe_shop", { p_class_id: request.id })
           .abortSignal(AbortSignal.timeout(12000));
         if (error || !data) throw new Error("Class unavailable");
         if (active) {
@@ -162,6 +182,7 @@ export function Cafe({ titleFont }: { titleFont: string }) {
       } catch {
         if (active) {
           setSelected(null);
+          setShop(null);
           setRoom(null);
           setFailed(true);
         }
@@ -183,14 +204,29 @@ export function Cafe({ titleFont }: { titleFont: string }) {
 
   function enter(id: string | null) {
     setSelected(null);
+    setShop(null);
     setRoom(null);
     setFailed(false);
     setRequest({ id });
   }
 
-  const seats = seating(room?.seats ?? []).map(seat => seat.me && streak ? {
-    ...seat, streak: streak.current_days, gifts: streak.gifts, worn: streak.worn, equipped: streak.equipped,
-  } : seat);
+  // Refresh at server-defined expiry boundaries between regular polls.
+  useEffect(() => {
+    if (!room?.room) return;
+    const next = Math.min(...Object.values(room.effects).map(effect =>
+      Date.parse(effect.active?.endsAt ?? effect.protectedUntil)));
+    if (!Number.isFinite(next)) return;
+    const timer = setTimeout(() => setRequest({ id: room.room }), Math.max(500, next - Date.parse(room.asOf)));
+    return () => clearTimeout(timer);
+  }, [room]);
+
+  const seats = seating(room?.seats ?? []).map(seat => ({
+    ...seat,
+    magic: room?.effects[seat.seat],
+    ...(seat.me && streak ? {
+      streak: streak.current_days, gifts: streak.gifts, worn: streak.worn, equipped: streak.equipped,
+    } : {}),
+  }));
   const guest = seats.find(student => student.seat === selected);
   return (
     <main className={s.cafe}>
@@ -211,18 +247,19 @@ export function Cafe({ titleFont }: { titleFont: string }) {
           </> : <span role="status">{failed ? "Café unavailable" : room ? "No class yet" : "Setting the tables…"}</span>}
         </div>
       </div>
-      {failed ? (
-        <button className={s.retry} type="button" onClick={() => enter(null)}>Try again</button>
-      ) : room && !room.room ? (
+      {failed && <button className={s.retry} type="button" onClick={() => enter(null)}>Try again</button>}
+      {room && !room.room ? (
         <p className={s.hint}>Your table will be ready when you join a class.</p>
       ) : room && <>
-        <p className={s.hint}>Pick a table to see streaks and solves</p>
+        <ShopBar room={room} me={seats.find(student => student.me)} open={openShop} />
         <div className={s.tables}>
           {seats.map(student => <Table key={student.seat} student={student} open={() => setSelected(student.seat)} />)}
         </div>
       </>}
       {guest && <Profile student={guest}
-        seats={seats} close={() => setSelected(null)} />}
+        seats={seats} close={() => setSelected(null)} shop={() => openShop(guest.seat)} />}
+      {room?.room && shop !== null && <SpellShop room={room} seats={seats} initial={shop}
+        font={titleFont} close={() => setShop(null)} refresh={refresh} />}
     </main>
   );
 }

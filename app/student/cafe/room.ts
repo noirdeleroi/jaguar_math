@@ -1,8 +1,21 @@
 import type { Avatar } from "../avatar/catalog";
 import type { Inventory } from "../streak/rewards";
 
+export const spells = {
+  cloud: { name: "Drizzle", note: "A tiny rain cloud with a serious case of the sniffles." },
+  sun: { name: "Sunshine", note: "A pocket sun that insists it’s morning." },
+  bubbles: { name: "Bubble bath", note: "A few runaway bubbles from the café sink." },
+  ghost: { name: "Boo!", note: "A shy little ghost trying very hard to be spooky." },
+} as const;
+export type Spell = keyof typeof spells;
+export type Enchantment = {
+  protectedUntil: string;
+  active?: { kind: Spell; endsAt: string; id: string };
+};
+
 export type Student = Inventory & {
   seat: string;
+  magic?: Enchantment;
   name: string;
   online: boolean;
   me: boolean;
@@ -17,6 +30,10 @@ export type CafeRoom = {
   rooms: { id: string; name: string }[];
   room: string | null;
   seats: Student[];
+  earned: number;
+  balance: number;
+  effects: Record<string, Enchantment>;
+  asOf: string;
 };
 
 // Place the viewer and the class champion up front. Keep the other seats in

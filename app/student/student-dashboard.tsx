@@ -23,7 +23,7 @@ function BadgeBoard() {
   return (
     <Achievements className={styles.board} totals={totals} failed={failed} retry={() => void refresh()}>
       <span className={styles.boardTitle}>Achievements</span>
-      <span id="aura-balance" className={styles.stat}><Crystal />{totals?.aura ?? "–"} Aura</span>
+      <span id="aura-balance" className={styles.stat} title="Total Aura earned"><Crystal />{totals?.aura ?? "–"} Aura</span>
       <span id="earned-badges" className={styles.sub}>
         {failed ? "Refresh progress" : totals ? earned + " of " + badges.length + " badges" : "Loading badges…"}
       </span>

@@ -108,8 +108,8 @@
   flex-wrap: wrap;
   max-width: 1320px;
   margin: 0 auto;
-  padding-top: 17px;
-  row-gap: 16px;
+  padding-top: 40px;
+  row-gap: 46px;
 }
 .table {
   position: relative;
@@ -227,6 +227,8 @@
   border-bottom: 4px solid var(--coffee);
 }
 .hero .portrait { left: calc(50% - 75px); top: 22%; width: 150px; }
+.hero[data-magic=true] { height: 192px; }
+.hero[data-magic=true] .portrait { top: 39%; }
 .hero button { position: absolute; right: 10px; top: 10px; color: white; font-size: 23px; line-height: 1; }
 .profile section { padding: 14px 24px 24px; }
 .profile h2 { font-size: 25px; text-align: center; font-weight: 900; line-height: 1.2; overflow-wrap: anywhere; }
