@@ -1,0 +1,208 @@
+.header {
+  --butter: #ffdf89;
+  --milk: #fff3d6;
+  --coffee: #301f2a;
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  color: var(--milk);
+  background: var(--coffee);
+  border-bottom: 3px solid #180f19;
+  box-shadow: inset 0 -3px #98513e, 0 2px 6px #25131c20;
+  font: 750 15px/1.2 var(--font-sans), sans-serif;
+}
+:global(html):has(.header) {
+  --student-nav: 70px;
+  scroll-padding-top: var(--student-nav);
+}
+.inner, .brand, .tabs, .tabs a, .tools, .account summary, .trail div, .trail a, .panel a {
+  display: flex;
+  align-items: center;
+}
+.inner {
+  height: calc(var(--student-nav) - 3px);
+  padding: 0 clamp(14px, 2.5vw, 48px) 3px;
+  max-width: 1480px;
+  justify-content: space-between;
+  gap: 14px;
+  margin: auto;
+}
+.brand {
+  gap: 10px;
+  color: var(--butter);
+  white-space: nowrap;
+}
+.brand strong {
+  font: 400 clamp(12px, 1.1vw, 17px)/1.35 var(--arcade), monospace;
+  text-shadow: 0 2px #b74c36;
+}
+.brand > span { width: 43px; }
+.brand small, .more { display: none; }
+.tabs { gap: clamp(3px, .45vw, 9px); }
+.tabs a, .brand, .account summary {
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.tabs a {
+  gap: 7px;
+  padding: 0 clamp(8px, 1vw, 18px);
+  white-space: nowrap;
+}
+.tabs a > :is(span, svg) { width: 28px; flex-shrink: 0; }
+.tabs a, .back { position: relative; }
+.pending {
+  position: absolute;
+  inset: auto 10% 0;
+  height: 3px;
+  background: #38d5ad;
+  border-radius: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pending { animation: waiting .55s ease-in-out infinite alternate; }
+  @keyframes waiting { from { transform: scaleX(.25); } to { transform: scaleX(1); } }
+}
+.tabs a:hover, .account summary:hover, .account[open] summary { background: #593541; }
+.tabs a[aria-current] {
+  color: #3b2029;
+  background: #ffdb80;
+  box-shadow: inset 0 2px #fff1b2, inset 0 -3px #e59649, 0 3px #170e1a;
+}
+.header :focus-visible, .trail a:focus-visible { outline: 3px solid #23baa8; outline-offset: 2px; }
+.tools { gap: 8px; }
+.bell { width: 42px; }
+.bell :global(.notification-bell), .bell > button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  cursor: pointer;
+  color: var(--butter);
+  background: #4e303c;
+  border: 1px solid #744957;
+  border-radius: 10px;
+  box-shadow: 0 2px #190f19;
+}
+.bell :global(.notification-popover) { color: #203e36; top: calc(100% + 15px); }
+.bell :global(.notification-bell):hover { border-color: var(--butter); }
+.account { position: relative; }
+.account summary { gap: 7px; padding: 0 8px 0 3px; list-style: none; }
+.account summary::-webkit-details-marker { display: none; }
+.account[open] summary svg { rotate: 180deg; }
+.face {
+  display: block;
+  width: 39px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  background: #ffe3a0;
+  border: 2px solid #be7a4c;
+}
+.student { max-width: 100px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.panel {
+  position: absolute;
+  top: calc(100% + 15px);
+  right: 0;
+  width: min(316px, calc(100vw - 20px));
+  max-height: calc(100dvh - var(--student-nav) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fffaf0;
+  color: #392433;
+  padding: 8px;
+  border-radius: 13px;
+  border: 2px solid #3b2028;
+  box-shadow: 0 4px #895040, 0 15px 32px #29131e40;
+}
+.panel a, .panel :global(.logout-button) {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  gap: 10px;
+  border-radius: 7px;
+  font: inherit;
+}
+.panel :global(.logout-button) {
+  text-align: left;
+  justify-content: flex-start;
+  cursor: pointer;
+  background: #f9e5dc;
+  color: #8c342c;
+  margin: 5px 0 0;
+  border: none;
+}
+.panel a:hover, .panel a[aria-current] { background: #ffe6ae; }
+.panel .compact { display: none; }
+.panel svg { width: 24px; }
+.panel .profile { background: #f5ebd4; margin-bottom: 4px; font-size: 13px; }
+.profile span { min-width: 0; overflow-wrap: anywhere; }
+.profile strong { display: block; font-size: 16px; margin-bottom: 3px; }
+.profile small { margin-left: auto; color: #145449; font-size: 12px; white-space: nowrap; }
+.trail {
+  background: #fff6e3;
+  color: #5e4237;
+  border-bottom: 1px solid #e2d1b6;
+  font: 750 14px/1.3 var(--font-sans), sans-serif;
+}
+.trail div { max-width: 1160px; margin: auto; gap: 20px; padding: 0 clamp(14px, 3vw, 40px); }
+.trail a { min-height: 44px; }
+.trail a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.trail .back { margin-right: auto; color: #185348; }
+.trail + :global(.student-page) > :global(.student-container) { margin-top: 0; }
+.trail + :global(.student-page) > div > section:first-child { margin-top: 8px; }
+@media (max-width: 1160px) {
+  .student { display: none; }
+  .tabs a { padding: 0 8px; font-size: 14px; }
+  .tabs a > :is(span,svg) { width: 24px; }
+}
+@media (max-width: 1010px) {
+  .brand strong { display: none; }
+  .inner { padding-inline: 14px; gap: 6px; }
+  .tabs { gap: 2px; }
+  .tabs a { gap: 4px; }
+}
+@media (max-width: 860px) {
+  .tabs a:nth-child(n+4) { display: none; }
+  .panel .compact { display: flex; }
+  .more { display: block; }
+  .account:is([data-section="records"],[data-section="assessments"],[data-section="avatar"]) summary { background: #63404a; }
+  .brand strong { display: block; }
+}
+@media (max-width: 735px) {
+  :global(html):has(.header) { --student-nav: 62px; }
+  .inner { gap: 3px; padding-inline: 8px; }
+  .brand strong, .account summary svg { display: none; }
+  .brand small { display: block; font-size: inherit; }
+  .tabs { flex: 1; justify-content: space-evenly; gap: 3px; }
+  .brand, .tabs a, .account summary {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 49px;
+    min-width: 44px;
+    padding: 3px;
+    font-size: clamp(11px, 3vw, 13px);
+    line-height: 1.1;
+  }
+  .tabs a { flex: 1; max-width: 94px; }
+  .brand > span, .account summary .face, .tabs a > :is(span,svg) { width: 26px; }
+  .account summary .face { border-width: 1px; border-radius: 5px; }
+  .tools { gap: 3px; }
+  .bell, .bell :global(.notification-bell), .bell > button { width: 38px; }
+  .account .panel, .bell :global(.notification-popover) {
+    position: fixed;
+    inset: calc(var(--student-nav) + 5px) 8px auto auto;
+    max-height: calc(100dvh - var(--student-nav) - 14px);
+    width: min(370px, calc(100vw - 16px));
+    overflow-y: auto;
+  }
+  .trail div { gap: 12px; padding-inline: 12px; font-size: 13px; }
+}
+@media (max-width: 365px) {
+  .inner { padding-inline: 4px; }
+  .trail div { font-size: 12px; gap: 9px; }
+}
+@media (max-height: 430px) {
+  .header { position: relative; }
+  :global(html):has(.header) { scroll-padding-top: 0; }
+}

@@ -15,47 +15,11 @@
 }
 .page button { cursor: pointer; }
 .page :focus-visible { outline: 3px solid #6ffff2; outline-offset: 5px; }
-.header, .brand, .account, .account > a, .stat, .shelf, .name {
+.stat, .shelf, .name {
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.header {
-  min-height: 74px;
-  padding: 10px clamp(16px, 4vw, 68px) 13px;
-  background: #302028;
-  border-bottom: 3px solid #170e1c;
-  box-shadow: inset 0 -3px #99513b;
-  justify-content: space-between;
-  gap: 6px;
-}
-.brand {
-  font: 400 clamp(14px, 1.55vw, 22px)/1.25 var(--arcade), monospace;
-  text-shadow: 0 3px #b34b31;
-  color: var(--gold);
-  gap: 12px;
-  white-space: nowrap;
-}
-.brand > span { width: 46px; }
-.account { gap: 12px; font-size: 14px; }
-.account > a, .account :global(.notification-bell), .account > button {
-  margin: 0;
-  white-space: nowrap;
-  min-height: 42px;
-  min-width: 42px;
-  padding: 0 13px;
-  gap: 6px;
-  font-size: inherit;
-  font-weight: 800;
-  background: #54313a;
-  color: var(--cream);
-  border: 2px solid #160e1b;
-  border-radius: 7px;
-  box-shadow: inset 0 2px #ffffff1f, 0 3px #160e1b;
-}
-.account :global(.notification-bell) { padding: 0; }
-.account > a > span { width: 26px; }
-.account > a:hover, .account :global(.notification-bell):hover, .account > button:hover { border-color: var(--gold); }
 .scene {
   position: relative;
   isolation: isolate;
@@ -204,13 +168,6 @@ button.board:hover { background: #19504a; }
 }
 @media (max-width: 740px) {
   .page { --window: 154px; padding-bottom: 28px; }
-  .header { min-height: 60px; padding: 8px 12px 11px; }
-  .brand { font-size: clamp(10px, 3.1vw, 16px); gap: 6px; }
-  .brand > span { width: 32px; }
-  .account { gap: 6px; font-size: 12px; }
-  .account > a, .account > button, .account :global(.notification-bell) { min-height: 38px; min-width: 36px; padding: 0 8px; }
-  .account > a > span { width: 21px; }
-  .account :global(.notification-popover) { position: fixed; inset: 68px 12px auto; width: auto; }
   .scene { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 5% 0; gap: 24px 18px; }
   .scene::before { background-size: max(100%, 636px) 100%; }
   .player { grid-area: 1 / 1 / 2 / 3; }
@@ -237,11 +194,6 @@ button.board:hover { background: #19504a; }
   .card svg { width: 54px; }
 }
 @media (max-width: 380px) {
-  .account > a > span { display: none; }
-  .account > a, .account > button { padding-inline: 6px; }
-  .account { gap: 4px; }
-  .brand > span { width: 26px; }
-  .header { padding-inline: 8px; }
   .card small { font-size: 11px; }
   .shelf { gap: 0; }
   .shelf > span { max-width: 23px; }

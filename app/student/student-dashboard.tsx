@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useDashboardDetails } from "./use-dashboard-data";
+import { useStudentFrame } from "./cafe-header";
 import { Character } from "./avatar/character";
 import { catalog, isAvatar, starter } from "./avatar/catalog";
 import { Pixel } from "./streak/art";
@@ -10,9 +10,7 @@ import { DailyCrown } from "./crown/daily-crown";
 import { useDailyCrowns } from "./crown/use-daily-crowns";
 import { Achievements, badges, Crystal, usePracticeTotals } from "./practice-progress";
 import { arcade } from "./arcade";
-import { CafeHeader } from "./cafe-header";
 import { MenuIcon } from "./menu-icon";
-import NotificationCenter from "./notification-center";
 import styles from "./student-dashboard.module.css";
 
 type Props = { studentId: string; nickname: string; classes: string[]; pending: number };
@@ -40,7 +38,7 @@ function BadgeBoard() {
 }
 
 export default function StudentDashboard({ studentId, nickname, classes, pending }: Props) {
-  const details = useDashboardDetails(studentId);
+  const { details } = useStudentFrame();
   const avatar = isAvatar(details.data?.avatar) ? details.data.avatar : starter;
   const { standings, crowned } = useDailyCrowns();
   const menu = [
@@ -52,13 +50,6 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
 
   return (
     <main className={`${styles.page} ${arcade.variable}`}>
-      <CafeHeader>
-        <Link prefetch={false} href="/student/cafe"><span><Pixel tile={0} /></span>Café</Link>
-        {details.data && <NotificationCenter initialNotifications={details.data.notifications}
-          initialUnreadCount={details.data.unreadCount} studentId={studentId} />}
-        {details.failed && <button className={styles.retry} onClick={details.retry} title="Retry notifications and profile">Retry</button>}
-      </CafeHeader>
-
       <div className={styles.scene}>
         <h1 className={styles.player}>
           <Link prefetch={false} href="/student/avatar"

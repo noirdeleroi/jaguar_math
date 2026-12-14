@@ -37,7 +37,6 @@ export default async function SatChapterPage({ params }: Props) {
   })).values());
 
   return <div className={styles.reader}>
-    <Link className={styles.back} href={textbookPath}>← Textbook contents</Link>
     <article className={styles.chapter}>
       <header className={styles.chapterHeader}>
         <p className={styles.kicker}>{chapter.unit}</p>

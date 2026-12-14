@@ -1,6 +1,6 @@
 .bar {
   position: sticky;
-  top: 6px;
+  top: calc(var(--student-nav, 0px) + 6px);
   z-index: 20;
   container-type: inline-size;
   display: flex;
@@ -216,3 +216,7 @@
 .panel p:last-child { font-size: 12px; }
 .retry { margin-top: 12px; color: #ffdc71; text-decoration: underline; }
 @media print { .bar { display: none; } }
+
+@media (max-height: 430px) {
+  .bar { top: 4px; }
+}

@@ -32,7 +32,7 @@ async function Content({ view, session, skill, parent }: Params) {
     if (!run?.questions?.length)
       return (
         <p role="alert">
-          This session is unavailable. <Link href={studyPath}>Return to self-study</Link>
+          This session is unavailable. <Link href="/student/practice">Return to practice options</Link>
         </p>
       );
     const skills = run.questions.map((q) => q.skill);
@@ -79,21 +79,9 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
   const title =
     params.view && Object.hasOwn(titles, params.view) ? titles[params.view as keyof typeof titles] : null;
   if (!params.session && !title) redirect("/student/practice");
-  const learn = params.view === "learn";
   return (
     <main className={s.page}>
       <div className={s.wrap}>
-        <header className={s.header}>
-          <Link href="/student" className="auth-brand">
-            <span className="brand-mark" aria-hidden>
-              ∑
-            </span>
-            Jaguar Math
-          </Link>
-          <Link href={learn ? "/student/learn" : "/student/practice"}>
-            ← {learn ? "Learn" : "Practice"}
-          </Link>
-        </header>
         <PracticeProgress>
           {!params.session && (
             <div className={s.heading}>

@@ -81,7 +81,10 @@ try {
       await page.setViewportSize({ width, height: 670 });
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      assert.ok((await bar.boundingBox()).y <= 8);
+      const header = await page.getByRole("banner").boundingBox();
+      const progressTop = (await bar.boundingBox()).y;
+      assert.equal(header.y, 0);
+      assert.ok(progressTop >= header.height && progressTop <= header.height + 8);
       await shot("mobile-" + width);
     }
     await bar.getByRole("button", { name: "Achievements" }).click();
@@ -118,7 +121,14 @@ try {
       checked(await admin.from("assignment_questions").insert({ assignment_id: id, question_id: questionId, position: 1 }));
     }
     await rpc("start_attempt", { p_assignment_id: assignments[0] });
-    await page.goto(base + "/student/assignments/" + assignments[0]);
+    await page.goto(base + "/student/assessments?filter=all");
+    const inProgress = page.getByRole("button", { name: "In progress", exact: true });
+    await inProgress.click();
+    await page.getByRole("link", { name: /Continue/ }).first().click();
+    await page.getByRole("link", { name: "← Assessments" }).click();
+    await inProgress.waitFor();
+    assert.equal(await inProgress.getAttribute("aria-pressed"), "true");
+    await page.getByRole("link", { name: /Continue/ }).first().click();
     await bar.locator("b").last().getByText("4", { exact: true }).waitFor();
     const check = page.getByRole("button", { name: /Check answer & solution/ });
     await page.getByLabel("Your answer").fill("5");
@@ -137,6 +147,7 @@ try {
     await page.goto(base + "/student/assignments/" + assignments[1]);
     await page.getByRole("heading", { name: "Progress check" }).first().waitFor();
     assert.equal(await bar.count(), 0);
+    assert.equal(await page.getByRole("navigation", { name: "Student navigation" }).count(), 0);
     assert.deepEqual(errors, []);
     console.log("PASS homework checks, retries and exam exclusion");
   }

@@ -28,7 +28,7 @@ export default async function PracticePage() {
           ? info.reviews.length + " to revisit · " + info.due + " due" : "Retry missed or guessed questions."],
         [studyPath + "?view=test", "Test yourself", "Take a timed module or a full SAT Math mock."],
         [practicePath, "Continuous practice", "Work through the SAT question bank at your pace."],
-        [studyPath + "?view=learn", "Guided practice", "Study a worked example before you try a skill."],
+        [studyPath + "?view=learn&from=practice", "Guided practice", "Study a worked example before you try a skill."],
       ]} />
       {info.unavailable && <p role="alert">Practice history couldn’t load. Refresh to try again.</p>}
       <h2>Focus on a topic</h2>

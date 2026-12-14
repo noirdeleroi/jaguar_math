@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useStudentFrame } from "../cafe-header";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarSprite } from "../avatar/character";
@@ -23,6 +24,7 @@ function Music() {
     const track = audio.current;
     if (!track) return;
     if (!track.paused) {
+      track.muted = true;
       track.pause();
       return;
     }
@@ -227,11 +229,14 @@ export function Cafe({ titleFont }: { titleFont: string }) {
       streak: streak.current_days, gifts: streak.gifts, worn: streak.worn, equipped: streak.equipped,
     } : {}),
   }));
+  const { cafeReturn } = useStudentFrame();
   const guest = seats.find(student => student.seat === selected);
   return (
     <main className={s.cafe}>
       <header className={s.header}>
-        <Link href="/student" aria-label="Dashboard"><b>←</b><span>Dashboard</span></Link>
+        <Link href={cafeReturn ?? "/student"} prefetch={false} data-session={!!cafeReturn} aria-label={cafeReturn ? "Back to practice session" : "Dashboard"}>
+          <b>←</b><span>{cafeReturn ? "Session" : "Dashboard"}</span>
+        </Link>
         <h1 className={titleFont}><span><Pixel tile={0} /></span>Café Jaguar</h1>
         <Music />
       </header>

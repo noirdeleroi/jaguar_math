@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { arcade } from "./arcade";
-import { CafeHeader } from "./cafe-header";
 import { MenuIcon, type Destination } from "./menu-icon";
 import s from "./destination.module.css";
 
@@ -11,7 +10,6 @@ export function DestinationPage({ name, title, children }: {
 }) {
   return (
     <main className={`${s.page} ${arcade.variable}`}>
-      <CafeHeader />
       <div className={s.banner}>
         <h1><MenuIcon name={name} />{title}</h1>
       </div>

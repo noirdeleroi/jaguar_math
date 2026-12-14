@@ -17,7 +17,6 @@
   margin: auto;
   padding: 0 clamp(16px, 4vw, 48px) 64px;
 }
-.header,
 .footer,
 .row,
 .line,
@@ -28,16 +27,11 @@
   flex-wrap: wrap;
   gap: 10px 16px;
 }
-.header,
 .row,
 .record {
   justify-content: space-between;
 }
-.header {
-  min-height: 76px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
+
 .footer {
   margin-top: 36px;
   padding-top: 20px;
@@ -51,7 +45,6 @@
   font-weight: 700;
   text-underline-offset: 4px;
 }
-.header a:hover,
 .row a:hover,
 .record:hover,
 .resume:hover,
@@ -374,16 +367,6 @@
 @media (max-width: 620px) {
   .fields {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .header :global(.auth-brand) {
-    font-size: 1rem;
-  }
-  .header {
-    gap: 8px;
-    min-height: 66px;
-  }
-  .header > a:last-child {
-    font-size: 0.94rem;
   }
   .line,
   .row {

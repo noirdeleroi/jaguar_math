@@ -11,7 +11,7 @@ export default async function StudentRecordsPage() {
   const record = await getStudentClassroomRecord(student.id);
   return (
     <DestinationPage name="records" title="Class Records">
-      <CurrentTopic key={student.id} studentId={student.id} />
+      <CurrentTopic />
       <StudentRecordsView record={record} />
     </DestinationPage>
   );

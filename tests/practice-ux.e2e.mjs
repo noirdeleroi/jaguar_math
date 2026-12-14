@@ -123,6 +123,10 @@ try {
     else await answer.fill("1");
     await visible(button("Check answer"));
     await shot("answer");
+    await page.getByRole("link", { name: "Café", exact: true }).click();
+    await page.getByRole("link", { name: "Back to practice session" }).click();
+    await button("Check answer").waitFor();
+    assert.ok(await button("Check answer").isEnabled(), "Retain the unchecked answer after visiting the café");
     await button("Check answer").click();
     await visible(button(/Next question/));
     await button(/Next question/).click();

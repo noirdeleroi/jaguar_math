@@ -1,5 +1,5 @@
 .page {
-  padding: clamp(12px, 3vw, 26px);
+  padding: 1px clamp(12px, 3vw, 26px) 26px;
   transition: background-color .25s;
 }
 
@@ -458,8 +458,6 @@
   .mapHeader { gap: 8px; font-size: .85rem; }
   .runHeading { margin: 16px 0 12px; }
   .runHeading .runActions { gap: 8px 12px; font-size: .78rem; }
-  .page .container :global(.student-header-actions) { font-size: .77rem; gap: 8px; }
-  .page .container :global(.student-header) { gap: 8px; }
   .card > [role="group"] { margin-inline: 4px; }
   .choices label:not(.numeric) { padding-inline: 9px; gap: 8px; }
   .numbers { grid-template-columns: repeat(auto-fill, minmax(41px, 1fr)); }

@@ -13,7 +13,7 @@ type Details = {
 };
 
 // Stagger classroom visits and keep profile failures independent of navigation.
-export function useDashboardDetails(studentId: string) {
+export function useDashboardDetails(studentId: string, refreshKey: string) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ data?: Details; failed?: boolean }>({});
   useEffect(() => {
@@ -32,6 +32,6 @@ export function useDashboardDetails(studentId: string) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [attempt, studentId]);
+  }, [attempt, studentId, refreshKey]);
   return { ...result, retry: () => { setResult({}); setAttempt(n => n + 1); } };
 }

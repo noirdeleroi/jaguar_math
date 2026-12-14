@@ -6,7 +6,6 @@ import satTaxonomy from "@/data/sat_taxonomy.json";
 import { textbookChapters, textbookPath } from "@/data/sat-textbook";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import LogoutButton from "../../logout-button";
 import { PracticeProgress } from "../../practice-progress";
 import { graphingPath, isPracticeId, practicePath, practiceRunHref, quadraticsPath, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
 import { OfficialPractice, PracticeQuiz, PracticeSelector } from "./practice-forms";
@@ -15,12 +14,6 @@ import styles from "./practice.module.css";
 
 function PracticePageFrame({ children, resultId }: { children: ReactNode; resultId?: string }) {
   return <main className={`student-page ${styles.page}`}><div className={`student-container ${styles.container}`}>
-    <header className="student-header">
-      <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
-      <nav className="student-header-actions" aria-label="Student navigation">
-        <Link href="/student/practice">← Practice</Link><Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
-      </nav>
-    </header>
     <PracticeProgress resultId={resultId}>{children}</PracticeProgress>
   </div></main>;
 }

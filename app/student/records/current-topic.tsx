@@ -1,10 +1,10 @@
 "use client";
 
-import { useDashboardDetails } from "../use-dashboard-data";
+import { useStudentFrame } from "../cafe-header";
 import s from "../destination.module.css";
 
-export function CurrentTopic({ studentId }: { studentId: string }) {
-  const { data, failed, retry } = useDashboardDetails(studentId);
+export function CurrentTopic() {
+  const { data, failed, retry } = useStudentFrame().details;
   if (failed) return <button className={s.topic} onClick={retry}>Retry current topic</button>;
   const topic = data?.currentTopic;
   if (!topic) return null;

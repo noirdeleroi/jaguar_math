@@ -77,16 +77,18 @@ export default function NotificationCenter({ initialNotifications, initialUnread
 
   useEffect(() => {
     if (!open) return;
-    function closeOnOutsideClick(event: MouseEvent) {
+    function closeOnOutsideClick(event: Event) {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function closeOnEscape(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
-    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("focusin", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("focusin", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
@@ -137,7 +139,7 @@ export default function NotificationCenter({ initialNotifications, initialUnread
       </button>
       {open ? (
         <section aria-label="Student notifications" className="notification-popover" role="dialog">
-          <header>
+          <header role="presentation">
             <div><p className="eyebrow">Your activity</p><h2>Notifications</h2></div>
             {unreadCount ? <button disabled={isPending} onClick={markAllRead} type="button">Mark all read</button> : <span>All caught up</span>}
           </header>

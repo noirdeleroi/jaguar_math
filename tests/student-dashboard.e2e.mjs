@@ -40,20 +40,25 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 830 } });
   await context.addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: base })));
   const page = await context.newPage();
+  page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   const link = name => page.getByRole("link", { name, exact: true });
   const button = name => page.getByRole("button", { name, exact: true });
   async function check(name) {
+    await page.locator('main h1').first().waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
+    const header = page.getByRole("banner").filter({ has: page.getByRole("navigation", { name: "Student navigation" }) });
+    assert.equal(await header.count(), 1);
+    assert.ok(await header.evaluate(el => el.scrollWidth <= el.clientWidth), name + " header overflow");
     if (process.env.DASHBOARD_SCREENSHOTS) {
-      await page.screenshot({ path: process.env.DASHBOARD_SCREENSHOTS + "/" + name + ".png", fullPage: true });
+      await page.screenshot({ path: process.env.DASHBOARD_SCREENSHOTS + "/" + name + ".png", fullPage: !name.startsWith("nav-") });
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " overflow");
   }
   await page.goto(base + "/student");
-  await page.getByText("Sofía", { exact: true }).waitFor();
+  await page.getByRole("main").getByText("Sofía", { exact: true }).waitFor();
   await page.getByText("7 days", { exact: true }).waitFor();
   await page.getByText("0 Aura", { exact: true }).waitFor();
   await page.locator("summary").filter({ hasText: "11A · Daily crown" }).waitFor();
@@ -71,7 +76,7 @@ try {
   await check("notifications");
   await page.keyboard.press("Escape");
   for (const [name, path] of [["Class Records", "records"], ["Assessments", "assessments"], ["Learn", "learn"], ["Practice", "practice"]]) {
-    await link(name).click();
+    await menu.getByRole("link", { name, exact: true }).click();
     await page.getByRole("heading", { level: 1, name, exact: true }).waitFor();
     assert.equal(new URL(page.url()).pathname, "/student/" + path);
     await check(path + "-phone");
@@ -86,15 +91,73 @@ try {
   await page.getByRole("link", { name: /Daily mix/ }).click();
   await page.getByLabel("Daily questions").selectOption("10");
   await page.getByRole("button", { name: /Start practice/ }).waitFor();
-  await link("← Practice").click();
+  await link("← Practice options").click();
   await page.getByRole("link", { name: /Build a set/ }).click();
   await page.getByRole("heading", { name: "Build a set" }).waitFor();
-  await page.getByRole("link", { name: "← Practice", exact: true }).click();
+  await page.getByRole("link", { name: "← Practice options", exact: true }).click();
   await page.getByRole("link", { name: /Daily mix/ }).click();
   await page.getByRole("button", { name: /Start practice/ }).click();
   await page.waitForURL(/study\?session=/);
-  await link("← Practice").click();
+  await link("← Practice options").click();
   await page.getByRole("link", { name: /Resume/ }).waitFor();
+  const nav = page.getByRole("navigation", { name: "Student navigation" });
+  const tab = name => nav.getByRole("link", { name, exact: true });
+  const account = page.locator('summary[aria-label="Student menu"]');
+  const shortcuts = page.getByRole("navigation", { name: "More destinations" });
+  await page.setViewportSize({ width: 320, height: 670 });
+  await tab("Café").click();
+  await button("Café music").waitFor();
+  await check("nav-cafe");
+  await tab("Practice").click();
+  await page.getByRole("heading", { name: "Choose a practice mode" }).waitFor();
+  await page.getByRole("link", { name: /Resume/ }).click();
+  await page.waitForURL(/study\?session=/);
+  const session = page.url();
+  await button("Check answer").waitFor();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await check("nav-session");
+  assert.ok((await nav.boundingBox()).y < 20);
+  await tab("Café").click();
+  await link("Back to practice session").waitFor();
+  await check("nav-cafe-session");
+  await link("Back to practice session").click();
+  await page.waitForURL(session);
+  await check("nav-return");
+  await tab("Practice").click();
+  await page.getByRole("link", { name: /Guided practice/ }).click();
+  await link("← Practice options").click();
+  await page.waitForURL("**/student/practice");
+  await tab("Learn").click();
+  await page.getByRole("link", { name: /Learn a topic/ }).click();
+  await link("← Learn").click();
+  await account.click();
+  await shortcuts.waitFor();
+  await check("nav-menu");
+  await page.keyboard.press("Escape");
+  await shortcuts.waitFor({ state: "hidden" });
+  for (const [label, path] of [
+    ["Assessments", "assessments"], ["Class Records", "records"], ["Practice history", "study"],
+    ["SAT progress", "progress"], ["Video lessons", "videos"], ["SAT guide", "sat-math"], ["SAT textbook", "sat-math/textbook"],
+  ]) {
+    await account.click();
+    await shortcuts.getByRole("link", { name: label, exact: true }).click();
+    await page.waitForURL(url => url.pathname === "/student/" + path);
+    await shortcuts.waitFor({ state: "hidden" });
+    await check("nav-" + path.replace("/", "-"));
+  }
+  await page.locator('main li a[href^="/student/sat-math/textbook/"]').first().click();
+  await link("← Textbook contents").click();
+  await page.waitForURL("**/textbook#contents");
+  await account.click();
+  await shortcuts.getByRole("link", { name: /Edit avatar/ }).click();
+  await page.waitForURL("**/student/avatar");
+  await check("nav-avatar");
+  await page.getByRole("banner").getByRole("link", { name: "Dashboard", exact: true }).click();
+  await menu.waitFor();
+  for (const width of [375, 736, 861, 1011, 1161, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await check("nav-" + width);
+  }
   assert.deepEqual(errors, []);
   console.log("PASS student dashboard, mobile, dialogs, destinations and practice setup on", base);
 } finally {

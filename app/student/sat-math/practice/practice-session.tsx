@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { memo, useEffect, useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
 import { createClient } from "@/lib/supabase/client";
+import { useStudentFrame } from "../../cafe-header";
 import { usePracticeProgress } from "../../practice-progress";
 import { checkPracticeAnswer } from "./actions";
 import { nextUnanswered, practiceRunHref, type PracticeRun } from "./practice-data";
@@ -99,7 +100,9 @@ export function QuestionMap({ run, current, onJump, busy }: {
 
 export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
   const [run, setRun] = useState(initialRun);
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const { bankDrafts, setBankDrafts } = useStudentFrame();
+  const drafts = bankDrafts?.id === run.id ? bankDrafts.answers : {};
+  const setDrafts = (answers: Record<string, string>) => setBankDrafts({ id: run.id, answers });
   const [loading, setLoading] = useState<number | null>(null);
   const [error, setError] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
