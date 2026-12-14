@@ -1,9 +1,37 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import katex from "katex";
 import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "json" };
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
+
+test("illustrated lessons include worked examples, clear choices and valid math", () => {
+  const lessons = textbookChapters.filter(chapter => chapter.lesson);
+  for (const slug of ["linear-equations-one-variable", "percentages", "right-triangles-and-trigonometry"]) {
+    assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
+  }
+  for (const chapter of lessons) {
+    const { lesson, slug } = chapter;
+    assert.ok(chapter.sections.some(section => section.diagram || section.figure), slug);
+    assert.ok(chapter.moreExamples?.length && lesson.takeaways.length, slug);
+    assert.ok(lesson.review.length >= 3, slug);
+    for (const { question, choices } of [lesson.quick, ...lesson.review]) {
+      assert.equal(choices.length, 4, question);
+      assert.equal(new Set(choices.map(choice => choice.text)).size, choices.length, question);
+      assert.equal(choices.filter(choice => choice.correct).length, 1, question);
+      assert.ok(choices.every(choice => choice.feedback.trim() && choice.text.trim()), question);
+    }
+    JSON.stringify(chapter, (_, value) => {
+      if (typeof value === "string" && value.includes("$")) {
+        const parts = value.split("$");
+        assert.equal(parts.length % 2, 1, value);
+        for (let i = 1; i < parts.length; i += 2) katex.renderToString(parts[i], { throwOnError: true });
+      }
+      return value;
+    });
+  }
+});
 
 test("each active Jaguar Math skill has one dedicated article and its own lead video", () => {
   const active = skills.skills.filter(skill => skill.active).map(skill => skill.code);

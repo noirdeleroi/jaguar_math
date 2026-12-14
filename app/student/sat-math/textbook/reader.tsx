@@ -1,14 +1,17 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import MathText from "@/app/components/math-text";
-import { textbook, textbookChapters } from "@/data/sat-textbook";
+import { textbook, textbookChapters, type WorkedExample } from "@/data/sat-textbook";
 import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
 import { chapterHref } from "@/lib/textbook-path";
 import { skillDisplayName } from "@/lib/skill-display-names";
 import { Start } from "../../study/study-home";
 import { studyPath } from "../../study/plan";
 import ChapterContents from "./chapter-contents";
+import ConceptCheck from "./concept-check";
+import LessonDiagram from "./lesson-diagram";
 import LessonVideos from "./lesson-videos";
 import styles from "./textbook.module.css";
 
@@ -32,9 +35,20 @@ export function findChapter({ chapter, skill }: Selection) {
   return textbookChapters[0];
 }
 
+function Example({ example, number }: { example: WorkedExample; number?: number }) {
+  return <section className={styles.example}>
+    {number && <span className={styles.kicker}>Worked example {number}</span>}
+    <h2>{example.title ?? "Worked example"}</h2>
+    <p><MathText>{example.question}</MathText></p>
+    <ol>{example.steps.map(step => <li key={step}><MathText>{step}</MathText></li>)}</ol>
+  </section>;
+}
+
 export default function TextbookReader(selection: Selection) {
   const chapter = findChapter(selection);
   if (!chapter) notFound();
+  const { lesson } = chapter;
+  const examples = lesson ? chapter.moreExamples ?? [] : [chapter.example, ...(chapter.moreExamples ?? [])];
   const index = textbookChapters.indexOf(chapter);
   const previous = textbookChapters[index - 1];
   const next = textbookChapters[index + 1];
@@ -58,33 +72,48 @@ export default function TextbookReader(selection: Selection) {
         </header>
         <LessonVideos videos={videos} />
         <div className={styles.theory}>
-          {chapter.sections.map(({ title, text, figure, table }) => <section key={title} className={styles.explanation}>
-            <h2>{title}</h2>
-            <p><MathText>{text}</MathText></p>
-            {figure && <figure className={styles.figure}>
-              <Image src={figure.src} width={figure.width} height={figure.height} sizes="(max-width: 760px) 90vw, 660px" alt={figure.alt} />
-              <figcaption>{figure.caption}</figcaption>
-            </figure>}
-            {table && <div className={styles.tableScroll}><table className={styles.table}>
-              <caption>{table.caption}</caption>
-              <thead><tr>{table.headers.map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
-              <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}>
-                <th scope="row">{label}</th>
-                {cells.map((cell, i) => <td key={i}><MathText>{cell}</MathText></td>)}
-              </tr>)}</tbody>
-            </table></div>}
-          </section>)}
-          {[chapter.example, ...(chapter.moreExamples ?? [])].map(example => <section key={example.question} className={styles.example}>
-            <h2>{example.title ?? "Worked example"}</h2>
-            <p><MathText>{example.question}</MathText></p>
-            <ol>{example.steps.map((step) => <li key={step}><MathText>{step}</MathText></li>)}</ol>
-          </section>)}
+          {chapter.sections.map(({ title, text, figure, table, diagram }, i) => <Fragment key={title}>
+            <section className={styles.explanation}>
+              <h2>{title}</h2>
+              <p><MathText>{text}</MathText></p>
+              {diagram && <LessonDiagram kind={diagram} />}
+              {figure && <figure className={styles.figure}>
+                <Image src={figure.src} width={figure.width} height={figure.height} sizes="(max-width: 760px) 90vw, 660px" alt={figure.alt} />
+                <figcaption>{figure.caption}</figcaption>
+              </figure>}
+              {table && <div className={styles.tableScroll}><table className={styles.table}>
+                <caption>{table.caption}</caption>
+                <thead><tr>{table.headers.map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
+                <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {cells.map((cell, i) => <td key={i}><MathText>{cell}</MathText></td>)}
+                </tr>)}</tbody>
+              </table></div>}
+            </section>
+            {lesson && i === 0 && <>
+              <Example example={chapter.example} number={1} />
+              <ConceptCheck item={lesson.quick} label="Quick check" />
+            </>}
+          </Fragment>)}
+          {examples.map((example, i) => <Example key={example.question} example={example} number={lesson ? i + 2 : undefined} />)}
           <aside className={styles.pitfall}>
             <h2>Common mistake</h2>
             <p><MathText>{chapter.pitfall}</MathText></p>
           </aside>
+          {lesson && <>
+            <section className={styles.review}>
+              <h2>Check your understanding</h2>
+              <p>Choose an answer for feedback. Try as often as you like.</p>
+              {lesson.review.map((item, i) => <ConceptCheck key={item.question} item={item}
+                label={`Question ${i + 1} of ${lesson.review.length}`} />)}
+            </section>
+            <section className={styles.takeaways}>
+              <h2>Key takeaways</h2>
+              <ul>{lesson.takeaways.map(point => <li key={point}><MathText>{point}</MathText></li>)}</ul>
+            </section>
+          </>}
           <section className={styles.checkpoint}>
-            <h2>Try it yourself</h2>
+            <h2>{lesson ? "Extra challenge" : "Try it yourself"}</h2>
             {[chapter.check, ...(chapter.moreChecks ?? [])].map(check => <div key={check.question} className={styles.exercise}>
               <p><MathText>{check.question}</MathText></p>
               <details><summary>Show solution</summary><p><MathText>{check.solution}</MathText></p></details>

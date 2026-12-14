@@ -1,4 +1,5 @@
 import { chapterHref } from "../lib/textbook-path.ts";
+import { linearEquations, percentages, rightTriangles } from "./sat-textbook-illustrated.ts";
 import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
 import { foundationReadings, extraAlgebra, extraAdvanced, extraData, extraGeometry } from "./sat-textbook-skill-lessons.ts";
@@ -8,7 +9,12 @@ import { statisticsLessons, shapeLessons } from "./sat-textbook-geometry-and-dat
 import { trigLessons, precalculusLessons, derivativeLessons } from "./sat-textbook-trig-and-calculus.ts";
 
 type SkillCode = keyof typeof import("./jaguar_math_skill_youtube_map.json");
-type WorkedExample = { title?: string; question: string; steps: string[] };
+export type WorkedExample = { title?: string; question: string; steps: string[] };
+export type Diagram = "balance" | "percentBar" | "rightTriangle";
+export type ConceptQuestion = {
+  question: string;
+  choices: { text: string; feedback: string; correct?: true }[];
+};
 type Check = { question: string; solution: string };
 export type Chapter = {
   slug: string;
@@ -21,12 +27,18 @@ export type Chapter = {
   sections: {
     title: string;
     text: string;
+    diagram?: Diagram;
     figure?: { src: string; alt: string; caption: string; width: number; height: number };
     table?: { headers: string[]; rows: string[][]; caption: string };
   }[];
   example: WorkedExample;
   moreExamples?: WorkedExample[];
   pitfall: string;
+  lesson?: {
+    quick: ConceptQuestion;
+    review: ConceptQuestion[];
+    takeaways: string[];
+  };
   check: Check;
   moreChecks?: Check[];
 };
@@ -36,19 +48,7 @@ type Unit = { code: string; domain?: string; title: string; chapters: Chapter[] 
 export const textbook: Unit[] = [
   {
     code: "ALGEBRA", title: "Algebra", chapters: [
-      {
-        slug: "linear-equations-one-variable", skill: "Linear equations in one variable", title: "Linear equations in one variable",
-        skillCode: "ALG.LINEAR_EQ_1VAR",
-        relatedVideoSkills: ["ALG.LINEAR_EQ_CONTEXT"],
-        intro: "A linear equation is a balance. Every valid step keeps both sides equal while making the unknown easier to see.",
-        sections: [
-          { title: "Isolate the variable", text: String.raw`Distribute across parentheses, combine like terms, and put the variable terms on one side. Use the same operation on both sides. For equations with fractions, multiply every term by a common denominator before simplifying.` },
-          { title: "Count the solutions", text: String.raw`After simplifying, $ax=b$ has one solution when $a\ne0$. If the variable cancels, a true statement such as $0=0$ means every real number works. A contradiction such as $0=5$ means no solution.` },
-        ],
-        example: { question: String.raw`Solve $3(x-2)+5=2x+9$.`, steps: [String.raw`Distribute and combine to get $3x-1=2x+9$.`, String.raw`Subtract $2x$ and add $1$ to find $x=10$.`, String.raw`Check by substitution. Both sides equal $29$.`] },
-        pitfall: String.raw`Distribute the multiplier to each term. For example, $3(x-2)=3x-6$.`,
-        check: { question: String.raw`How many solutions does $4(x+3)=4x+9$ have?`, solution: String.raw`None. Distributing and subtracting $4x$ gives $12=9$.` },
-      },
+      linearEquations,
       {
         slug: "linear-equations-two-variables", skill: "Linear equations in two variables", title: "Linear equations in two variables",
         skillCode: "ALG.LINEAR_EQ_2VAR",
@@ -170,19 +170,7 @@ export const textbook: Unit[] = [
         pitfall: String.raw`A part-to-part ratio of $2:5$ gives a part-to-whole fraction of $2/7$ for the first part.`,
         check: { question: String.raw`A $3:8$ mixture contains $24$ cups of the second ingredient. How many cups of the first ingredient are needed?`, solution: String.raw`The second ingredient is scaled by $24/8=3$, so the first is $3(3)=9$ cups.` },
       },
-      {
-        slug: "percentages", skill: "Percentages", title: "Percentages",
-        skillCode: "NUM.PERCENT",
-        relatedVideoSkills: ["NUM.FRACTIONS"],
-        intro: "Every percent has a base. Identify what counts as 100 percent before you calculate.",
-        sections: [
-          { title: "Turn a percent into a multiplier", text: String.raw`Convert $p\%$ to $p/100$. A markup of $p\%$ multiplies the original by $1+p/100$. A discount multiplies by $1-p/100$. If you know the new value and need the original, divide by the multiplier.` },
-          { title: "Compare the right quantities", text: String.raw`Percent change is $(\text{new}-\text{old})/\text{old}\times100\%$. Percentage points measure a direct difference between percentages. From $20\%$ to $30\%$ is an increase of 10 percentage points or a $50\%$ increase relative to the starting rate.` },
-        ],
-        example: { question: String.raw`A price of $80$ dollars increases by $25\%$ and then decreases by $20\%$. Find the final price.`, steps: [String.raw`The first multiplier is $1.25$, so the raised price is $100$ dollars.`, String.raw`The second multiplier is $0.80$, so the final price is $80$ dollars.`, String.raw`The net multiplier is $1.25(0.80)=1$. The two percentages use different bases.`] },
-        pitfall: "Successive percent changes multiply. Adding their signed percentages usually gives the wrong result.",
-        check: { question: String.raw`An item costs $63$ dollars after a $30\%$ discount. Find the original price.`, solution: String.raw`The sale price is $70\%$ of the original. Divide $63$ by $0.70$ to get $90$ dollars.` },
-      },
+      percentages,
       {
         slug: "one-variable-data", skill: "One-variable data: Distributions and measures of center and spread", title: "Mean, median, and mode in one-variable data",
         skillCode: "STAT.CENTER",
@@ -286,19 +274,7 @@ export const textbook: Unit[] = [
         pitfall: "Keep side ratios in the same direction. If a ratio starts with the smaller triangle, the next ratio should too.",
         check: { question: String.raw`A triangle has an exterior angle of $130^\circ$. One nonadjacent interior angle is $48^\circ$. Find the other.`, solution: String.raw`The two nonadjacent angles sum to $130^\circ$, so the missing angle is $82^\circ$.` },
       },
-      {
-        slug: "right-triangles-and-trigonometry", skill: "Right triangles and trigonometry", title: "Right triangles and trigonometry",
-        skillCode: "TRIG.RIGHT_TRIANGLE",
-        relatedVideoSkills: ["GEO.PYTHAGOREAN", "TRIG.SPECIAL_TRIANGLES"],
-        intro: "Label the sides relative to the angle in the question. The hypotenuse stays the same, while opposite and adjacent switch if you move to the other acute angle.",
-        sections: [
-          { title: "Choose the ratio that uses your sides", text: String.raw`Sine is opposite over hypotenuse, cosine is adjacent over hypotenuse, and tangent is opposite over adjacent. The hypotenuse is across from the right angle. If two sides are known, $a^2+b^2=c^2$ can find the third, with $c$ as the hypotenuse.` },
-          { title: "Recognize special triangles", text: String.raw`In a $45$-$45$-$90$ triangle the side ratios are $1:1:\sqrt{2}$. In a $30$-$60$-$90$ triangle they are $1:\sqrt{3}:2$, with the shortest side opposite $30^\circ$. The two acute angles in any right triangle sum to $90^\circ$.` },
-        ],
-        example: { question: String.raw`A ladder of length $13$ reaches $12$ units up a wall. Find the sine and cosine of the angle it makes with the ground.`, steps: [String.raw`The ladder is the hypotenuse. The vertical side of length $12$ is opposite the ground angle.`, String.raw`The ground distance is $\sqrt{13^2-12^2}=5$.`, String.raw`The sine is $12/13$, and the cosine is $5/13$.`] },
-        pitfall: "Opposite and adjacent depend on the named angle. Start by marking that angle in your sketch.",
-        check: { question: String.raw`A $30$-$60$-$90$ triangle has hypotenuse $18$. Find the leg opposite $60^\circ$.`, solution: String.raw`The short leg is $9$. The long leg is $9\sqrt{3}$.` },
-      },
+      rightTriangles,
       {
         slug: "circles", skill: "Circles", title: "Writing and reading circle equations",
         skillCode: "GEO.CIRCLE_EQUATIONS",

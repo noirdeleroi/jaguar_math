@@ -1,0 +1,110 @@
+"use client";
+
+import { useState } from "react";
+import type { Diagram } from "@/data/sat-textbook";
+import styles from "./textbook.module.css";
+
+const illustrations = {
+  balance: {
+    labels: ["Start", "Remove 3 per side"],
+    captions: [
+      "A bag and three gold counters balance seven counters. What happens if you remove the gold counters from both sides?",
+      "The bag balances four counters. Subtracting three from each side kept the scale level.",
+    ],
+    Drawing: Balance,
+  },
+  percentBar: {
+    labels: ["You save", "You pay"],
+    captions: [
+      "One of the four equal parts is the discount. You save 25% of 80 dollars, or 20 dollars.",
+      "Three of the four equal parts remain. You pay 75% of 80 dollars, or 60 dollars.",
+    ],
+    Drawing: PercentBar,
+  },
+  rightTriangle: {
+    labels: ["Angle A", "Angle B"],
+    captions: [
+      "From A, the opposite leg measures 3 and the adjacent leg measures 4. The hypotenuse measures 5.",
+      "From B, the opposite leg measures 4 and the adjacent leg measures 3. The hypotenuse still measures 5.",
+    ],
+    Drawing: RightTriangle,
+  },
+};
+
+export default function LessonDiagram({ kind }: { kind: Diagram }) {
+  const [index, setIndex] = useState(0);
+  const { labels, captions, Drawing } = illustrations[kind];
+  return <figure className={styles.diagram}>
+    <div className={styles.switcher}>
+      {labels.map((label, i) => <button key={label} type="button" aria-pressed={i === index}
+        onClick={() => setIndex(i)}>{label}</button>)}
+    </div>
+    <Drawing alternate={index === 1} />
+    <figcaption aria-live="polite">{captions[index]}</figcaption>
+  </figure>;
+}
+
+type DrawingProps = { alternate: boolean };
+
+function Balance({ alternate }: DrawingProps) {
+  return <svg viewBox="0 0 400 220" aria-hidden="true">
+    <text x="200" y="33" fontSize="29" fontFamily="Georgia, serif">{alternate ? "x = 4" : "x + 3 = 7"}</text>
+    <path d="M185 195 L197 65 H203 L215 195Z" fill="#4a786b" />
+    <path d="M164 198 H236 M90 64 H310" stroke="#154d40" strokeWidth="8" strokeLinecap="round" />
+    <circle cx="200" cy="64" r="11" fill="#ffcd72" stroke="#154d40" strokeWidth="4" />
+    {[90, 310].map(x => <g key={x} transform={`translate(${x} 0)`}>
+      <path d="M-72 153 L0 64 L72 153" stroke="#829b91" strokeWidth="2" fill="none" />
+      <path d="M-76 153 Q-62 178 0 178 T76 153Z" fill="#23614e" />
+      <path d="M-76 153 H76" stroke="#154d40" strokeWidth="4" strokeLinecap="round" />
+    </g>)}
+    <g transform={`translate(${alternate ? 90 : 75} 0)`}>
+      <path d="M-13 95 H13 L7 106 C18 117 37 150 10 151 H-10 C-37 150 -18 117 -7 106Z" fill="#247561" />
+      <path d="M-8 106 H8" stroke="#ffcd72" strokeWidth="4" strokeLinecap="round" />
+      <text y="141" fill="white" fontFamily="Georgia, serif" fontStyle="italic" fontSize="30">x</text>
+    </g>
+    {[0, 1, 2, 3].map(i => <circle key={i} cx={277 + i * 22} cy="140" r="10" fill="#66bfa5" stroke="#154d40" strokeWidth="2" />)}
+    {!alternate && [[112, 140], [134, 140], [123, 119], [288, 119], [310, 119], [332, 119]].map(([x, y]) =>
+      <circle key={x} cx={x} cy={y} r="10" fill="#ffcd72" stroke="#965314" strokeWidth="2" />)}
+  </svg>;
+}
+
+function PercentBar({ alternate }: DrawingProps) {
+  return <svg viewBox="0 0 400 197" aria-hidden="true">
+    <path d="M18 53 V43 H382 V53" stroke="#729284" strokeWidth="2" fill="none" />
+    <text x="200" y="30">100% = $80</text>
+    {[0, 1, 2, 3].map(i => {
+      const highlighted = alternate ? i > 0 : i === 0;
+      return <g key={i} transform={`translate(${18 + i * 92} 63)`}>
+        <rect width="88" height="64" rx="6" fill={highlighted ? (alternate ? "#176451" : "#ffcd72") : "#dee8e1"} />
+        <text x="44" y="40" fontSize="23" fill={highlighted && alternate ? "white" : "#163d31"}>$20</text>
+      </g>;
+    })}
+    <path d={alternate ? "M110 137 V147 H382 V137" : "M18 137 V147 H106 V137"}
+      stroke={alternate ? "#176451" : "#965314"} strokeWidth="3" fill="none" />
+    <text x={alternate ? 246 : 67} y="177" fill={alternate ? "#176451" : "#874708"}>
+      {alternate ? "75% = $60" : "25% = $20"}
+    </text>
+  </svg>;
+}
+
+function RightTriangle({ alternate }: DrawingProps) {
+  const opposite = "#a3461c", adjacent = "#205cab";
+  return <svg viewBox="0 0 400 251" aria-hidden="true">
+    <path d="M62 200 H286 V32Z" fill="#e5f2ed" />
+    <path d={alternate ? "M286 32 V80 A48 48 0 0 1 247.6 60.8Z" : "M62 200 L110 164 A60 60 0 0 1 122 200Z"}
+      stroke="#9b6417" strokeWidth="2" fill="#ffda8c" />
+    <path d="M266 200 V180 H286" stroke="#154d40" strokeWidth="2" fill="none" />
+    <g strokeWidth="5" strokeLinecap="round">
+      <path d="M62 200 H286" stroke={alternate ? opposite : adjacent} />
+      <path d="M286 200 V32" stroke={alternate ? adjacent : opposite} />
+      <path d="M62 200 L286 32" stroke="#154d40" />
+    </g>
+    <text x="40" y="207" fontSize="23">A</text>
+    <text x="304" y="30" fontSize="23">B</text>
+    <text transform="translate(163 102) rotate(-36.87)">Hypotenuse = 5</text>
+    <text x="174" y="234" fill={alternate ? opposite : adjacent}>{alternate ? "Opposite = 4" : "Adjacent = 4"}</text>
+    <text x="344" y="112" fill={alternate ? adjacent : opposite}>{alternate ? "Adjacent" : "Opposite"}
+      <tspan x="344" dy="25">3</tspan>
+    </text>
+  </svg>;
+}

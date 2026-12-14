@@ -142,6 +142,92 @@
   background: #edf5ee;
 }
 
+.diagram {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f5f5eb;
+  border: 1px solid var(--rule);
+}
+.diagram svg {
+  display: block;
+  width: min(100%, 460px);
+  margin: 10px auto;
+  fill: var(--forest);
+  font-size: 19px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.diagram figcaption { color: #39594d; font-size: .98rem; line-height: 1.5; }
+.switcher {
+  display: flex;
+  width: fit-content;
+  margin: auto;
+  padding: 3px;
+  border: 1px solid #c7d5cb;
+  border-radius: 10px;
+  background: #fffdf8;
+}
+.switcher button {
+  min-height: 44px;
+  padding: 6px 14px;
+  font-size: .93rem;
+  font-weight: 700;
+  line-height: 1.3;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.switcher button[aria-pressed="true"] { color: white; background: var(--forest); }
+.concept, .takeaways {
+  border: 1px solid #c7d5cb;
+  border-radius: 10px;
+  padding: clamp(14px, 1.6vw, 24px);
+  background: white;
+}
+.review .concept { margin-top: 16px; }
+.concept .kicker, .example .kicker { display: block; margin-bottom: 6px; }
+.concept p { line-height: 1.55; }
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  margin-top: 14px;
+}
+.choices[data-compact="true"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  line-height: 1.4;
+  text-align: left;
+  font-size: 1rem;
+  border: 1px solid #c7d5cb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.letter {
+  flex-shrink: 0;
+  width: 28px;
+  line-height: 28px;
+  background: #edf2ee;
+  text-align: center;
+  border-radius: 50%;
+  color: var(--forest);
+  font-size: .88rem;
+  font-weight: 750;
+}
+.choices button:hover { border-color: var(--forest); }
+.choices [data-result="right"], .feedback[data-correct="true"] { background: #e5f5ea; border-color: #298358; }
+.choices [data-result="right"] .letter { background: #186143; color: white; }
+.choices [data-result="retry"], .feedback[data-correct="false"] { background: #fff2de; border-color: #b56824; }
+.choices [data-result="retry"] .letter { background: #904510; color: white; }
+.concept .feedback { margin-top: 12px; padding: 12px; border-radius: 7px; font-size: 1rem; }
+.takeaways { background: #f1f6f2; }
+.takeaways li { padding-inline-start: 1.2em; position: relative; }
+.takeaways li::before { content: "•"; position: absolute; left: 0; color: var(--forest); }
+.takeaways li + li { margin-top: 6px; }
+
 .example ol {
   margin: 10px 0 0;
   padding-inline-start: 1.45em;
