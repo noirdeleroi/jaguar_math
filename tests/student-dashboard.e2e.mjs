@@ -87,13 +87,21 @@ try {
     await menu.waitFor();
     await page.setViewportSize({ width: 320, height: 830 });
   }
-  assert.equal(await page.getByRole("navigation", { name: "Practice modes" }).getByRole("link").count(), 6);
+  const modes = page.getByRole("navigation", { name: "Practice modes" });
+  assert.deepEqual(await modes.locator("a strong").allTextContents(), [
+    "Quadratics", "Daily mix", "Topic practice", "SAT mock", "Review mistakes", "Graphing",
+  ]);
+  assert.match(await modes.getByRole("link").first().innerText(), /Recommended by your teacher/);
+  const progress = page.getByRole("navigation", { name: "Progress", exact: true });
+  assert.equal(await progress.getByRole("link", { name: "Practice history" }).getAttribute("href"), "/student/study?view=history");
+  assert.equal(await progress.getByRole("link", { name: "SAT progress" }).getAttribute("href"), "/student/progress");
   await page.getByRole("link", { name: /Daily mix/ }).click();
   await page.getByLabel("Daily questions").selectOption("10");
   await page.getByRole("button", { name: /Start practice/ }).waitFor();
   await link("← Practice options").click();
-  await page.getByRole("link", { name: /Build a set/ }).click();
-  await page.getByRole("heading", { name: "Build a set" }).waitFor();
+  await modes.getByRole("link", { name: /Topic practice/ }).click();
+  await page.getByRole("heading", { name: "Topic practice" }).waitFor();
+  await check("topic-practice");
   await page.getByRole("link", { name: "← Practice options", exact: true }).click();
   await page.getByRole("link", { name: /Daily mix/ }).click();
   await page.getByRole("button", { name: /Start practice/ }).click();
@@ -124,7 +132,8 @@ try {
   await page.waitForURL(session);
   await check("nav-return");
   await tab("Practice").click();
-  await page.getByRole("link", { name: /Guided practice/ }).click();
+  await modes.getByRole("link", { name: /SAT mock/ }).click();
+  await page.getByRole("heading", { name: "SAT mock" }).waitFor();
   await link("← Practice options").click();
   await page.waitForURL("**/student/practice");
   await tab("Learn").click();

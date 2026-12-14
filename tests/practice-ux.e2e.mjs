@@ -44,7 +44,9 @@ try {
   }
   try {
     await page.goto(base + "/student/practice");
-    await page.getByRole("link", { name: /Browse all topics/ }).click();
+    await page.getByRole("link", { name: /Quadratics/ }).click();
+    await page.getByRole("heading", { name: "Quadratics practice" }).waitFor();
+    await page.getByRole("link", { name: "Browse all practice topics" }).click();
     await search.waitFor();
     await page.getByText("1 day", { exact: true }).first().waitFor({ timeout: 4000 }).catch(() => {});
     await shot("topics");
@@ -68,21 +70,35 @@ try {
     assert.equal(await search.inputValue(), "");
     console.log("PASS guided topic selection");
 
-    await page.goto(base + "/student/study?view=build");
-    await button("Choose topics").click();
-    await search.fill("linear");
-    await topics.first().click();
-    await search.fill("ratio");
-    await topics.first().click();
-    await button("Selected (2)").click();
-    assert.equal(await topics.count(), 2);
-    await shot("multi");
-    await button("Use 2 topics").click();
-    await button(/^Remove /).first().click();
+    await page.goto(base + "/student/practice");
+    await page.getByRole("link", { name: /Topic practice/ }).click();
+    const groups = page.getByRole("group", { name: "Matching topics" });
+    await groups.waitFor();
+    assert.deepEqual(await groups.locator("legend").allTextContents(), [
+      "Algebra", "Advanced Math", "Problem-Solving and Data Analysis", "Geometry and Trigonometry",
+    ]);
+    const bank = checked(await student.rpc("sat_practice_topic_options"));
+    assert.equal(await groups.getByRole("checkbox").count(), bank.filter(t => t.domain !== "GRAPHING").length);
+    const linear = groups.getByRole("checkbox", { name: "Linear functions", exact: true });
+    const percent = groups.getByRole("checkbox", { name: "Percentages", exact: true });
+    await linear.check();
     await button("Clear all").click();
+    assert.equal(await linear.isChecked(), false);
+    await search.fill("linear");
+    await linear.check();
+    await search.fill("percent");
+    await percent.check();
+    await button("Selected (2)").click();
+    assert.equal(await groups.getByRole("checkbox", { checked: true }).count(), 2);
+    assert.equal(await groups.getByRole("checkbox").count(), 2);
+    await shot("multi");
+    await button("Show all topics").click();
+    await percent.uncheck();
+    await percent.check();
     await page.getByRole("combobox", { name: /Format/ }).selectOption("numeric");
     await button(/^Start set/).click();
     await button("Check answer").waitFor();
+    await page.getByRole("heading", { name: "Linear functions", exact: true }).waitFor();
     if (await button("Open graphing calculator").isVisible()) await button("Open graphing calculator").click();
     await visible(button("Check answer"));
     await button("Go to answer").click();
@@ -92,6 +108,7 @@ try {
     await page.locator('[id^="fields-"] input').press("Enter");
     await visible(button(/Next question/));
     await button(/Next question/).click();
+    await page.getByRole("heading", { name: "Percentages", exact: true }).waitFor();
     await visible(button("Check answer"));
     console.log("PASS custom topic selection, calculator, check and advance");
 

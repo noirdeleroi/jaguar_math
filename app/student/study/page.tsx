@@ -18,9 +18,9 @@ type Params = { view?: string; session?: string; skill?: string; parent?: string
 const titles = {
   daily: "Daily mix",
   learn: "Learn a topic",
-  build: "Build a set",
+  build: "Topic practice",
   review: "Review mistakes",
-  test: "Test yourself",
+  test: "SAT mock",
   history: "Practice history",
 };
 

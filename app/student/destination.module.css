@@ -84,7 +84,6 @@
 .content :global(.dashboard-section-heading) { justify-content: center; }
 .content :global(.dashboard-tabs) button { font-size: 14px; }
 
-.quick { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 20px; margin-bottom: 16px; }
-.quick h2 { font: 850 23px/1.25 var(--font-sans), sans-serif; letter-spacing: -.03em; }
-.quick a { padding: 10px 15px; background: #19463f; color: #fff2d2; font-weight: 800; border-radius: 8px; }
-.quick a:hover { background: #286656; }
+.options .featured { background: #19463f; color: #fffdf6; }
+.featured small, .featured span { color: #ffdf8a; font-weight: 750; }
+.options .featured:hover { background: #286656; }

@@ -20,11 +20,15 @@ export function DestinationPage({ name, title, children }: {
 
 type Option = readonly [href: string, title: string, detail: string];
 
-export function Options({ label, options }: { label: string; options: readonly Option[] }) {
+export function Options({ label, options, highlightFirst }: {
+  label: string;
+  options: readonly Option[];
+  highlightFirst?: boolean;
+}) {
   return (
     <nav className={s.options} aria-label={label}>
-      {options.map(([href, title, detail]) => (
-        <Link key={href} href={href} prefetch={false}>
+      {options.map(([href, title, detail], index) => (
+        <Link key={href} href={href} prefetch={false} className={highlightFirst && index === 0 ? s.featured : undefined}>
           <strong>{title}</strong>
           <small>{detail}</small>
           <span aria-hidden="true">›</span>

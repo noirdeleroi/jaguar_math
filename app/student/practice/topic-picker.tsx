@@ -29,7 +29,7 @@ function normalize(text: string) {
 }
 
 export function TopicPicker({ topics, selected, onSelect, multiple, titles, domain, onMix }: Props) {
-  const [open, setOpen] = useState(!multiple && !selected.length);
+  const [open, setOpen] = useState(multiple || !selected.length);
   const [query, setQuery] = useState("");
   const [area, setArea] = useState("");
   const [onlySelected, setOnlySelected] = useState(false);
@@ -46,7 +46,7 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
     return terms.every(term => text.includes(term));
   });
   const mixed = areas.find(a => a.code === domain)?.name ?? "All topics";
-  const canClose = multiple || !!domain || selected.length > 0;
+  const canClose = !!domain || selected.length > 0;
 
   function reset() {
     setQuery("");
@@ -78,28 +78,20 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
   return (
     <div className={s.picker} id="topics" ref={root}>
       <div className={s.top}>
-        <strong>{multiple ? "Topics" : open ? "Choose a topic" : selected[0] ?? mixed}</strong>
-        {!open ? (
+        <strong>{multiple ? "Choose topics" : open ? "Choose a topic" : selected[0] ?? mixed}</strong>
+        {multiple ? selected.length > 0 && (
+          <button type="button" className={s.change} onClick={() => { onSelect([]); reset(); }}>Clear all</button>
+        ) : !open ? (
           <button type="button" className={s.change} onClick={() => {
             setOpen(true);
             requestAnimationFrame(() => {
               search.current?.focus({ preventScroll: true });
               root.current?.scrollIntoView({ block: "start" });
             });
-          }}>{multiple && !selected.length ? "Choose topics" : "Change topic" + (multiple ? "s" : "")}</button>
+          }}>Change topic</button>
         ) : canClose && <button type="button" className={s.change} onClick={finish}>Done</button>}
       </div>
-      {multiple && !open && !selected.length && <p>All topics included. Pick one or more to narrow your set.</p>}
-      {multiple && !open && selected.length > 0 && (
-        <div className={s.selected}>
-          {selected.map(skill => (
-            <button key={skill} type="button" aria-label={"Remove " + skill} onClick={() => toggle(skill)}>
-              {skill} <b aria-hidden="true">×</b>
-            </button>
-          ))}
-          <button type="button" onClick={() => { onSelect([]); reset(); }}>Clear all</button>
-        </div>
-      )}
+      {multiple && <p>Check one or more topics, or leave all unchecked for a mix of everything.</p>}
       {open && <>
         <div className={s.search}>
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -111,18 +103,18 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
               if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                 e.preventDefault();
                 if (matches.length === 1) toggle(matches[0].skill);
-                else results.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                else results.current?.querySelector<HTMLElement>("input, button")?.focus();
               }
             }} />
         </div>
-        <div className={s.filters} role="group" aria-label="Filter by SAT area">
+        {!multiple && <div className={s.filters} role="group" aria-label="Filter by SAT area">
           {[{ code: "", name: "All" }, ...filters].map(({ code, name }) => (
             <button key={code} type="button" aria-pressed={!onlySelected && area === code}
               onClick={() => { setArea(code); setOnlySelected(false); results.current?.scrollTo(0, 0); }}>
               {shortNames[code] ?? name}
             </button>
           ))}
-        </div>
+        </div>}
         <div className={s.count}>
           <span role="status">{matches.length} {matches.length === 1 ? "topic" : "topics"}</span>
           {multiple && selected.length > 0 && <button type="button" aria-pressed={onlySelected}
@@ -133,8 +125,24 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
             {area ? "Mix this area" : "Mix all topics"}
           </button>}
         </div>
-        <div ref={results} className={s.results} role="group" aria-label="Matching topics">
-          {matches.map(t => {
+        <div ref={results} className={multiple ? s.groups : s.results} role="group" aria-label="Matching topics">
+          {multiple ? filters.map(({ code, name }) => {
+            const group = matches.filter(t => t.domain === code);
+            if (!group.length) return null;
+            return (
+              <fieldset key={code}>
+                <legend>{name}</legend>
+                <div className={s.checklist}>
+                  {group.map(t => (
+                    <label key={t.skill}>
+                      <input type="checkbox" checked={selected.includes(t.skill)} onChange={() => toggle(t.skill)} />
+                      {t.skill}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            );
+          }) : matches.map(t => {
             const picked = selected.includes(t.skill);
             return (
               <button type="button" key={t.domain + t.skill} aria-pressed={picked}
@@ -143,7 +151,7 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
                   <strong>{t.skill}</strong>
                   <small>{t.is_collection ? "Collection" : shortNames[t.domain] ?? t.domain} · {t.available} {t.available === 1 ? "question" : "questions"}</small>
                 </span>
-                <b aria-hidden="true">{picked ? "✓" : multiple ? "+" : "›"}</b>
+                <b aria-hidden="true">{picked ? "✓" : "›"}</b>
               </button>
             );
           })}
@@ -151,9 +159,6 @@ export function TopicPicker({ topics, selected, onSelect, multiple, titles, doma
             <button type="button" onClick={() => { reset(); search.current?.focus(); }}>Reset search</button>
           </div>}
         </div>
-        {multiple && <button type="button" onClick={finish} className={s.done}>
-          {selected.length ? "Use " + selected.length + (selected.length === 1 ? " topic" : " topics") : "Use all topics"}
-        </button>}
       </>}
     </div>
   );
