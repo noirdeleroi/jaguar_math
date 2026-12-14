@@ -18,7 +18,39 @@ function Bubble({ x, y }: { x: number; y: number }) {
   </g>;
 }
 
+function Heart() {
+  return <>
+    <path fill="#681b46" d="M2 0h4v1h2V0h4v1h1v1h1v5h-1v1h-1v1h-1v1h-1v1H9v1H8v1H6v-1H5v-1H4v-1H3V9H2V8H1V7H0V2h1V1h1z" />
+    <path fill="#d51c55" d="M2 1h4v1h2V1h4v1h1v5h-1v1h-1v1h-1v1H9v1H8v1H6v-1H5v-1H4V9H3V8H2V7H1V2h1z" />
+    <path fill="currentColor" d="M2 1h4v1h2V1h4v5h-1v1h-1v1H8v1H5V8H3V7H2V6H1V2h1z" />
+    <path fill="#fff1e0" d="M3 2h2v1H3v2H2V3h1z" />
+  </>;
+}
+
+export function FlowingHearts() {
+  return (
+    <svg className={s.hearts} aria-hidden="true" viewBox="0 0 100 100" shapeRendering="crispEdges">
+      {[0, 1].map(side => (
+        <g key={side} transform={side ? "translate(100 0) scale(-1 1)" : undefined}>
+          {[0, 1, 2, 3, 4].map(i => (
+            <g key={i} className={s.heart} style={{ animationDelay: `-${(i * 2 + side) * 0.36}s` }}>
+              <Heart />
+            </g>
+          ))}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
 const sprites = {
+  love: <>
+    <g className={s.pulse}>
+      <g transform="translate(4 4) scale(1.7)" color="#ff557a"><Heart /></g>
+      <g transform="translate(21 1) scale(.75)" color="#ff96ce"><Heart /></g>
+    </g>
+    <path fill="#ffbb38" d="M3 0h2v2h2v2H5v2H3V4H1V2h2zm23 18h2v2h2v2h-2v2h-2v-2h-2v-2h2z" />
+  </>,
   cloud: <>
     <path fill="#382447" d="M11 2h9v2h3v3h4v2h2v2h2v7h-2v2H3v-2H1v-7h2V9h2V7h4V4h2z" />
     <path fill="#aec4ff" d="M12 4h7v2h2v3h5v2h2v2h1v4h-2v1H5v-1H3v-5h2v-2h5V7h2z" />

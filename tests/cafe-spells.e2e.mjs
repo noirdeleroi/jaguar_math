@@ -55,7 +55,7 @@ try {
   }
   await Promise.all([
     seed(a, 40, "jaguar", "none"), seed(b, 10, "dog", "cap"), seed(c, 0, "cat", "bow"),
-    seed(d, 10, "capybara", "beanie"), seed(e, 10, "rabbit", "flower"), seed(f, 0, "monkey", "santa"),
+    seed(d, 10, "capybara", "beanie"), seed(e, 10, "rabbit", "flower"), seed(f, 30, "monkey", "santa"),
   ]);
   // The recipient leads the class so both the crown and spell render together.
   const problem = randomUUID(), now = new Date().toISOString();
@@ -122,6 +122,32 @@ try {
   }
   const after = await shop(a);
   assert.equal(after.balance, 20);
+  assert.equal((await cast(a, seat(d), "love")).error.message, "low_aura");
+  assert.equal((await shop(a)).balance, 20);
+  if (browser) {
+    const page = await visit(f, 390);
+    await button(page, /Sofía/).click();
+    await button(page, /Cast a spell/).click();
+    await button(page, /Love.*30 Aura/).click();
+    await shot(page, "love-shop");
+    await button(page, /Cast Love on Sofía.*30 Aura/).click();
+    await button(page, "Back to café").click();
+    const hearts = button(page, /Sofía.*Love/).locator("svg");
+    await hearts.waitFor();
+    assert.equal(await hearts.evaluate(el => el.getAnimations({ subtree: true }).length), 10);
+    await shot(page, "love-table");
+    await button(page, /Sofía.*Love/).click();
+    await shot(page, "love-profile");
+    await page.keyboard.press("Escape");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await hearts.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    await page.context().close();
+  } else checked(await cast(f, seat(a), "love"));
+  const love = await shop(f);
+  assert.equal(love.balance, 0);
+  assert.equal(love.earned, 30);
+  assert.equal(love.effects[seat(a)].active.kind, "love");
+  assert.equal((await shop(a)).effects[seat(a)].active.kind, "love");
   assert.equal(after.earned, 40);
   assert.equal((await shop(a, classes[1])).balance, 20);
   assert.deepEqual((await shop(a, classes[1])).effects, {});
@@ -159,6 +185,9 @@ try {
     await shot(page, "shop-small");
     assert.ok(await page.getByRole("dialog").evaluate(el => el.scrollWidth <= el.clientWidth));
     assert.ok(await button(page, /Cast Drizzle/).isDisabled());
+    await button(page, /Love.*30 Aura/).click();
+    await page.getByText(/21 more Aura needed/).waitFor();
+    assert.ok(await button(page, /Cast Love/).isDisabled());
     await page.keyboard.press("Escape");
     await page.goto(base + "/student");
     await button(page, "Achievements").click();

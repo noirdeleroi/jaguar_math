@@ -2,10 +2,11 @@ import type { Avatar } from "../avatar/catalog";
 import type { Inventory } from "../streak/rewards";
 
 export const spells = {
-  cloud: { name: "Drizzle", note: "A tiny rain cloud with a serious case of the sniffles." },
-  sun: { name: "Sunshine", note: "A pocket sun that insists it’s morning." },
-  bubbles: { name: "Bubble bath", note: "A few runaway bubbles from the café sink." },
-  ghost: { name: "Boo!", note: "A shy little ghost trying very hard to be spooky." },
+  cloud: { name: "Drizzle", price: 10, note: "A tiny rain cloud with a serious case of the sniffles." },
+  sun: { name: "Sunshine", price: 10, note: "A pocket sun that insists it’s morning." },
+  bubbles: { name: "Bubble bath", price: 10, note: "A few runaway bubbles from the café sink." },
+  ghost: { name: "Boo!", price: 10, note: "A shy little ghost trying very hard to be spooky." },
+  love: { name: "Love", price: 30, note: "A stream of little hearts floats up around your classmate." },
 } as const;
 export type Spell = keyof typeof spells;
 export type Enchantment = {

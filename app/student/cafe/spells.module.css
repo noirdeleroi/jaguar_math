@@ -60,13 +60,37 @@
 }
 .floating[data-royal=true] { top: -26%; left: -6%; width: 33%; }
 .floating svg { width: 100%; }
+.hearts {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #ff729780);
+}
+.heart { color: #ff537b; transform: translate(2px, 42px); }
+.heart:nth-child(2) { color: #ff98ca; transform: translate(-6px, 24px) scale(.72); }
+.heart:nth-child(3) { transform: translate(3px, 5px); }
+.heart:nth-child(4) { color: #ff94b2; transform: translate(13px, -10px) scale(.8); }
+.heart:nth-child(5) { transform: translate(30px, -21px) scale(.65); }
 @media (prefers-reduced-motion: no-preference) {
+  .heart { animation: flutter 3.6s linear infinite; }
+  .pulse { animation: heartbeat 1.5s ease-in-out infinite; transform-origin: center; }
   .floating { animation: bob 3s ease-in-out infinite; }
   .drops { animation: rain 1.1s steps(4) infinite; }
   .soap { animation: rise 2s ease-in-out infinite; }
   .rays { animation: glow 1.6s steps(4) infinite; }
   .result > svg { animation: pop .35s ease-out; }
 }
+@keyframes flutter {
+  0% { transform: translate(12px, 57px) scale(.4); opacity: 0; }
+  15% { transform: translate(2px, 45px) scale(.92); opacity: 1; }
+  34% { transform: translate(-5px, 28px) scale(.75); }
+  54% { transform: translate(4px, 10px) scale(1.1); }
+  72% { transform: translate(1px, -6px) scale(.85); opacity: 1; }
+  100% { transform: translate(28px, -26px) scale(.55); opacity: 0; }
+}
+@keyframes heartbeat { 15%, 38% { transform: scale(1.08); } 28%, 55% { transform: scale(1); } }
 @keyframes bob { 50% { transform: translateY(-9%); } }
 @keyframes rise { 50% { transform: translateY(-2px); } }
 @keyframes rain { from { transform: translateY(-2px); } to { transform: translateY(2px); opacity: .3; } }
@@ -124,6 +148,11 @@
 .shop section :focus-visible, .invite:focus-visible { outline: 3px solid #227e83; outline-offset: 2px; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px auto 10px; }
 .choices button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
   background: #fffaf0;
   border: 2px solid #b78c72;
   border-radius: 8px;
@@ -133,7 +162,10 @@
 }
 .choices button:hover { border-color: #674375; }
 .choices button[aria-pressed=true] { background: #e9dfff; border-color: #59357c; box-shadow: inset 0 0 0 2px #ab88dd, 0 3px #59357c; }
-.choices svg { display: block; margin: auto; width: 55px; }
+.choices svg { width: 46px; flex: none; }
+.choices small { display: block; color: #71426a; font-size: 12px; margin-top: 3px; }
+.choices [data-spell=love] { grid-column: 1 / -1; background: #ffe4e9; border-color: #d9899b; color: #982747; }
+.choices [data-spell=love][aria-pressed=true] { background: #ffc6d9; border-color: #ab325b; box-shadow: inset 0 0 0 2px #fff2e1, 0 3px #ab325b; }
 .description { min-height: 40px; display: grid; align-items: center; color: #61337a; font-size: 14px; }
 .shop label { display: block; text-align: left; font-weight: 850; }
 .shop select { display: block; width: 100%; padding: 9px; margin: 5px auto 10px; border: 2px solid #6c4a54; border-radius: 7px; background: #fffdf6; font-size: 16px; }
@@ -150,7 +182,8 @@
   .shop section { padding: 12px 14px 18px; font-size: 14px; }
   .shop header { padding: 18px 10px 12px; }
   .choices { margin-top: 10px; }
-  .choices svg { width: 44px; }
+  .choices svg { width: 34px; }
+  .choices button { font-size: 13px; gap: 3px; }
   .description { font-size: 13px; }
   .bar button { padding: 6px 9px; font-size: 15px; }
 }

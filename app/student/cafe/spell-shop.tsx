@@ -6,9 +6,9 @@ import { spells, type CafeRoom, type Spell, type Student } from "./room";
 import { SpellArt } from "./spell-art";
 import s from "./spells.module.css";
 
-const castPrice = 10;
 const clearPrice = 2;
 const kinds = Object.keys(spells) as Spell[];
+const startingPrice = Math.min(...kinds.map(id => spells[id].price));
 
 function when(iso: string) {
   return new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -39,7 +39,7 @@ export function TableMagic({ student, open }: { student: Student; open: () => vo
   if (!magic && me) return null;
   if (!magic) return (
     <button className={s.invite} type="button" onClick={open} aria-haspopup="dialog">
-      <SpellArt kind="wand" /> Cast a spell · {castPrice} Aura
+      <SpellArt kind="wand" /> Cast a spell · from {startingPrice} Aura
     </button>
   );
   const { active } = magic;
@@ -81,7 +81,7 @@ export function SpellShop({ room, seats, initial, close, refresh, font }: Props)
   const mine = target?.me;
   const active = target?.magic?.active;
   const peers = seats.filter(student => !student.me);
-  const cost = mine ? clearPrice : castPrice;
+  const cost = mine ? clearPrice : spells[kind].price;
   const short = cost - room.balance;
   const allowed = target && (mine ? Boolean(active) : !target.magic);
 
@@ -146,11 +146,11 @@ export function SpellShop({ room, seats, initial, close, refresh, font }: Props)
                 </> : <p>All clear! No spell to remove.</p>}
               </div>
             ) : <>
-              <p>Pick a spell · {castPrice} Aura for 7 days</p>
+              <p>Pick a spell · Lasts 7 days</p>
               <div className={s.choices} role="group" aria-label="Spells">
                 {kinds.map(id => (
-                  <button key={id} aria-pressed={kind === id} disabled={busy} onClick={() => { pick(id); setError(""); }}>
-                    <SpellArt kind={id} />{spells[id].name}
+                  <button key={id} data-spell={id} aria-pressed={kind === id} disabled={busy} onClick={() => { pick(id); setError(""); }}>
+                    <SpellArt kind={id} /><span>{spells[id].name}<small>{spells[id].price} Aura</small></span>
                   </button>
                 ))}
               </div>

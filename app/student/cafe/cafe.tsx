@@ -10,7 +10,7 @@ import { isAvatar, starter } from "../avatar/catalog";
 import { Pixel, PrizeIcon } from "../streak/art";
 import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
-import { SpellArt } from "./spell-art";
+import { FlowingHearts, SpellArt } from "./spell-art";
 import { Scenery } from "./scenery";
 import type { CafePeriod } from "./time";
 import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
@@ -61,7 +61,7 @@ function Portrait({ student }: { student: Student }) {
     <span className={s.portrait}>
       <AvatarSprite avatar={avatar} inventory={student} royal={student.crowned} crowned={false} />
       {student.crowned && <span className={s.crown} aria-hidden="true" />}
-      {student.magic?.active && <span className={magic.floating} data-royal={student.crowned}>
+      {student.magic?.active?.kind === "love" ? <FlowingHearts /> : student.magic?.active && <span className={magic.floating} data-royal={student.crowned}>
         <SpellArt kind={student.magic.active.kind} />
       </span>}
     </span>
