@@ -13,7 +13,12 @@ type Totals = { day: string; today: number; week: number; aura: number };
 const Progress = createContext<(correct: boolean) => void>(() => {});
 export const usePracticeProgress = () => useContext(Progress);
 
-function Crystal() {
+export const badges = [
+  [10, "First spark", 1], [13, "Gem collector", 10], [4, "High flyer", 50],
+  [12, "Gold medal", 100], [11, "Moon shot", 250], [15, "Aura champion", 500],
+] as const;
+
+export function Crystal() {
   return (
     <svg viewBox="0 0 16 16" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#1489ad" d="M6 0h4v2h2v2h2v3h1v3h-2v2h-2v2H9v2H7v-2H5v-2H3v-2H1V7h1V4h2V2h2z" />
@@ -25,20 +30,22 @@ function Crystal() {
   );
 }
 
-function Achievements({ totals, retry, failed }: { totals: Totals | null; retry: () => void; failed: boolean }) {
+export function Achievements({ totals, retry, failed, children, className }: {
+  totals: Totals | null;
+  retry: () => void;
+  failed: boolean;
+  children?: ReactNode;
+  className?: string;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { streak, failed: streakFailed, update } = useStreak();
-  const badges = [
-    [10, "First spark", 1], [13, "Gem collector", 10], [4, "High flyer", 50],
-    [12, "Gold medal", 100], [11, "Moon shot", 250], [15, "Aura champion", 500],
-  ] as const;
 
   return (
     <>
-      <button className={s.trophy} type="button" aria-label="Achievements" aria-haspopup="dialog"
+      <button className={className ?? s.trophy} type="button" aria-label="Achievements" aria-haspopup="dialog"
+        aria-describedby={children ? "aura-balance earned-badges" : undefined}
         onClick={() => dialog.current?.showModal()}>
-        <span className={s.icon}><Pixel tile={15} /></span>
-        <span>Achievements</span>
+        {children ?? <><span className={s.icon}><Pixel tile={15} /></span><span>Achievements</span></>}
       </button>
       <dialog ref={dialog} className={s.dialog} aria-labelledby="practice-achievements"
         onClick={e => { if (e.target === dialog.current) dialog.current.close(); }}>
@@ -76,8 +83,7 @@ function Achievements({ totals, retry, failed }: { totals: Totals | null; retry:
   );
 }
 
-export function PracticeProgress({ children, resultId }: { children: ReactNode; resultId?: string }) {
-  const { streak } = useStreak();
+export function usePracticeTotals(resultId?: string) {
   const [totals, setTotals] = useState<Totals | null>(null);
   const [failed, setFailed] = useState(false);
   const [gain, setGain] = useState<{ id: number; amount: number } | null>(null);
@@ -128,6 +134,12 @@ export function PracticeProgress({ children, resultId }: { children: ReactNode; 
     return () => clearTimeout(timer);
   }, [gain]);
 
+  return { totals, failed, gain, refresh };
+}
+
+export function PracticeProgress({ children, resultId }: { children: ReactNode; resultId?: string }) {
+  const { streak } = useStreak();
+  const { totals, failed, gain, refresh } = usePracticeTotals(resultId);
   return (
     <Progress.Provider value={refresh}>
       <aside aria-label="Practice progress" className={s.bar}>

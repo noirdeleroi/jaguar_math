@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -5,7 +6,7 @@ import { PracticeProgress } from "../practice-progress";
 import { isPracticeId, type PracticeTopic } from "../sat-math/practice/practice-data";
 import { history, lessons, overview } from "./data";
 import { studyPath } from "./plan";
-import { StudyHome } from "./study-home";
+import { DailyMix } from "./study-home";
 import { Builder, Records, TestSetup } from "./setup";
 import Runner from "./runner";
 import type { Session } from "./types";
@@ -15,6 +16,7 @@ export const metadata = { title: "SAT Math self-study | Jaguar Math" };
 
 type Params = { view?: string; session?: string; skill?: string; parent?: string };
 const titles = {
+  daily: "Daily mix",
   learn: "Learn a topic",
   build: "Build a set",
   review: "Review mistakes",
@@ -68,7 +70,7 @@ async function Content({ view, session, skill, parent }: Params) {
   }
   const info = overview(await history());
   if (view === "review" || view === "history") return <Records info={info} review={view === "review"} />;
-  return <StudyHome info={info} />;
+  return <DailyMix info={info} />;
 }
 
 export default async function StudyPage({ searchParams }: { searchParams: Promise<Params> }) {
@@ -76,6 +78,8 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
   const params = await searchParams;
   const title =
     params.view && Object.hasOwn(titles, params.view) ? titles[params.view as keyof typeof titles] : null;
+  if (!params.session && !title) redirect("/student/practice");
+  const learn = params.view === "learn";
   return (
     <main className={s.page}>
       <div className={s.wrap}>
@@ -86,8 +90,8 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
             </span>
             Jaguar Math
           </Link>
-          <Link href={params.session || title ? studyPath : "/student"}>
-            ← {params.session || title ? "Self-study" : "Dashboard"}
+          <Link href={learn ? "/student/learn" : "/student/practice"}>
+            ← {learn ? "Learn" : "Practice"}
           </Link>
         </header>
         <PracticeProgress>

@@ -68,7 +68,7 @@
 .heading h1,
 .home h2,
 .page h2,
-.daily h3 {
+.daily h2 {
   font:
     500 clamp(32px, 4.3vw, 49px) / 1.09 var(--font-display),
     Georgia,
@@ -95,14 +95,6 @@
   margin-top: 28px;
   container-type: inline-size;
 }
-.home .row {
-  margin-bottom: 14px;
-}
-.bento {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
-}
 .daily {
   display: flex;
   flex-direction: column;
@@ -127,7 +119,7 @@
   background: repeating-radial-gradient(circle, transparent 0 11px, #aec8ae 12px 13px, transparent 14px 21px);
   opacity: 0.65;
 }
-.daily h3 {
+.daily h2 {
   font-size: clamp(27px, 3.4cqw, 36px);
   margin: 10px 0 7px;
   max-width: 93%;
@@ -144,34 +136,17 @@
 .daily select {
   width: auto;
 }
-.tiles,
 .fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.tile {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  background: var(--tile);
-  border-radius: 13px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  color: #173b32;
-}
-.tile:hover,
 .ghost:hover,
 .choices button:hover,
 .segment button:hover {
   border-color: #58836d;
   background: #f1f6ed;
 }
-.tile strong {
-  font-size: 1.1rem;
-}
-.tile small,
 .record small,
 .segment small {
   display: block;
@@ -180,18 +155,6 @@
   font-weight: 500;
   margin-top: 4px;
   line-height: 1.4;
-}
-.tile > span:last-child {
-  font-size: 1.5rem;
-}
-.icon {
-  width: 40px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  background: #f5ead3;
-  color: #715325;
-  border-radius: 10px;
 }
 .resume {
   display: inline-block;
@@ -399,21 +362,11 @@
   font-variant-numeric: tabular-nums;
 }
 @container (max-width:920px) {
-  .bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .daily {
     padding: 20px;
   }
 }
 @container (max-width:600px) {
-  .tiles {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
-  }
-  .tile {
-    padding: 13px;
-  }
   .daily .line {
     width: 100%;
   }
@@ -422,9 +375,6 @@
   }
   .daily .primary {
     width: 100%;
-  }
-  .home .row a {
-    font-size: 0.9rem;
   }
 }
 @media (max-width: 620px) {

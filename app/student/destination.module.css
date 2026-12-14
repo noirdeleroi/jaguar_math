@@ -1,0 +1,85 @@
+.page {
+  min-height: 100dvh;
+  background: #fff6e2;
+  color: #382331;
+  padding-bottom: 50px;
+}
+.banner {
+  background: url("/cafe/andes.png") center 48% / max(100%, 720px) auto;
+  image-rendering: pixelated;
+  padding: 36px 0;
+  border-bottom: 5px solid #51272b;
+}
+.banner h1 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: fit-content;
+  margin: auto;
+  padding: 10px 22px;
+  border: 3px solid #f2ad5c;
+  border-radius: 6px;
+  background: #143e3c;
+  color: #ffdf8a;
+  box-shadow: 0 0 0 4px #391e27, 0 6px 0 4px #35122566;
+  font: 400 clamp(14px, 2vw, 23px)/1.35 var(--arcade), monospace;
+}
+.banner svg { width: 54px; }
+.content { width: min(960px, 92%); margin: 32px auto 0; }
+.content > h2 { font-family: var(--font-sans), sans-serif; margin: 24px 0 15px; font-size: 23px; font-weight: 850; letter-spacing: -.03em; }
+.content :focus-visible { outline: 3px solid #197a71; outline-offset: 3px; }
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.options a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  align-content: center;
+  gap: 3px 12px;
+  padding: 19px 24px;
+  background: #fffdf6;
+  border: 2px solid #643938;
+  border-radius: 9px;
+  box-shadow: 0 4px #a76340;
+}
+.options a:hover { background: #ffedbb; }
+.options strong { font-weight: 850; font-size: 19px; }
+.options small { color: #664d41; font-size: 15px; }
+.options span { grid-area: 1 / 2 / 3; color: #995332; font-size: 29px; }
+.links {
+  display: flex;
+  align-items: center;
+  gap: 10px 24px;
+  margin-top: 24px;
+  flex-wrap: wrap;
+}
+.links a { padding: 9px 0; font-weight: 800; color: #16594c; text-decoration: underline; text-underline-offset: 4px; }
+.resume, .topic {
+  display: block;
+  margin: 22px auto;
+  padding: 16px 20px;
+  background: #19463f;
+  color: #fff4cf;
+  border-radius: 8px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.topic p { margin: 5px 0 0; font-weight: 500; }
+@media (max-width: 640px) {
+  .banner { padding-block: 23px; }
+  .banner h1 { gap: 8px; padding: 8px 14px; }
+  .banner svg { width: 38px; }
+  .content { margin-top: 22px; }
+  .content :global(.dashboard-tabs) { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
+  .content :global(.dashboard-tabs) button { min-height: 42px; }
+  .options { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .options a { padding: 13px 16px; }
+  .options small { font-size: 14px; }
+  .options strong { font-size: 17px; }
+}
+
+.content :global(.dashboard-section-heading) { justify-content: center; }
+.content :global(.dashboard-tabs) button { font-size: 14px; }

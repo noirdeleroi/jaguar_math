@@ -1,58 +1,4 @@
-.bar, .placeholder {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 3.2vw, 48px);
-  width: 100%;
-  min-height: 82px;
-  margin-bottom: 18px;
-  padding: 14px clamp(14px, 2vw, 26px);
-  background: #fffaf0;
-  border: 1px solid #dfd5bf;
-  border-radius: 16px;
-  text-align: left;
-  font-size: 14px;
-  font-weight: 800;
-}
-.bar, .placeholder button, .dialog button:enabled { cursor: pointer; }
-.bar:hover { border-color: #9c8d6e; }
-.stat, .goal, .cta { display: flex; align-items: center; }
-.stat { gap: 9px; color: #51685f; font-size: 13px; }
-.stat > span:first-child { width: 42px; }
-.stat strong { display: block; color: #173b32; font-size: 21px; line-height: 1.15; }
-.goal { flex: 1; gap: 14px; padding-left: 4%; border-left: 1px solid #e2d9c8; }
-.goal > span { flex: 0 0 34px; }
-.cta {
-  gap: 12px;
-  background: #e7eee1;
-  padding: 0 16px;
-  min-height: 44px;
-  justify-content: center;
-  border-radius: 10px;
-}
-.cta[data-ready=true] { background: #ffdc71; }
-.cta > span { font-size: 19px; }
-@media (max-width: 840px) {
-  .bar { gap: 14px; }
-  .stat { gap: 4px; }
-  .stat > span:first-child { width: 34px; }
-  .goal { padding-left: 14px; }
-
-}
-@media (max-width: 740px) {
-  .bar, .placeholder { min-height: 138px; }
-  .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 6px; padding: 12px; }
-  .stat { justify-content: center; }
-  .stat + .stat { border-left: 1px solid #e2d9c8; }
-  .stat strong { font-size: 18px; }
-  .goal { grid-column: 1/-1; grid-row: 2; padding: 10px 133px 0 0; border: none; border-top: 1px solid #e2d9c8; gap: 6px; min-height: 54px; font-size: 13px; }
-  .cta { grid-column: 2; grid-row: 2; margin-top: 10px; justify-self: end; padding: 0 11px; font-size: 13px; gap: 6px; }
-}
-@media (max-width: 395px) {
-  .goal { padding-right: 104px; }
-  .goal > span { display: none; }
-  .cta { padding: 0 8px; }
-  .stat { font-size: 12px; }
-}
+.dialog button:enabled { cursor: pointer; }
 .dialog {
   position: fixed;
   inset: 0;
@@ -84,35 +30,6 @@
 .panel button:focus-visible { outline: 3px solid #66ffd7; outline-offset: 2px; }
 .close { position: absolute; top: 9px; right: 9px; font-size: 26px; width: 44px; color: #eeeaff; }
 
-.shelf {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(32px, 1fr));
-  width: min(17vw, 184px);
-  max-height: 136px;
-  overflow: auto;
-  scrollbar-width: thin;
-  gap: 4px;
-  align-items: center;
-  justify-items: center;
-  border-radius: 10px;
-  padding: 5px;
-  background: #efe9d9;
-  cursor: pointer;
-}
-.shelf > span { width: min(100%, 46px); }
-.shelf:has(> span:only-child) { width: 56px; }
-.shelf:hover { background: #f7e6b3; }
-@media (max-width: 950px) {
-  .shelf { width: 118px; }
-}
-@media (max-width: 740px) {
-  .shelf { width: 25vw; grid-template-columns: repeat(auto-fit, minmax(27px, 1fr)); max-height: 106px; }
-}
-@media (max-width: 500px) {
-  .shelf { order: 2; display: flex; width: 100%; flex-wrap: wrap; justify-content: center; }
-  .shelf:has(> span:only-child) { width: 100%; }
-  .shelf > span { width: 32px; }
-}
 .panel { overflow: hidden; }
 .panel h2 { padding: 0 20px; }
 .open, .open strong, .confirm, .another { display: block; width: 100%; }

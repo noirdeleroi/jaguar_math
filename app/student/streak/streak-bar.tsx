@@ -4,54 +4,42 @@ import { useStreak } from "./provider";
 import { Pixel, PrizeIcon } from "./art";
 import { collection, daysLabel, gift, type Choice, type Streak } from "./rewards";
 import styles from "./streak.module.css";
+import dashboard from "../student-dashboard.module.css";
 
 const arcade = Press_Start_2P({ weight: "400", subsets: ["latin"] });
 
-export function PrizeShelf({ studentId, open }: { studentId: string; open: () => void }) {
-  const { streak } = useStreak();
-  if (streak?.student_id !== studentId) return null;
-  const items = collection(streak.gifts);
-  if (!items.length) return null;
-  return (
-    <button className={styles.shelf} aria-label="My prize collection" onClick={open} aria-haspopup="dialog">
-      {items.map(item => (
-        <span key={item.id} title={item.name} aria-label={item.name} role="img">
-          <PrizeIcon tile={item.tile} />
-        </span>
-      ))}
-    </button>
-  );
-}
-
-type Props = { studentId: string; open: boolean | null; setOpen: (open: boolean) => void };
-
-export function StreakBar({ studentId, open, setOpen }: Props) {
+export function StreakBar({ studentId }: { studentId: string }) {
   const { streak, failed, update, dismiss } = useStreak();
+  const [open, setOpen] = useState<boolean | null>(null);
   if (!streak || studentId !== streak.student_id) {
     return (
-      <div className={styles.placeholder} role="status">
+      <div className={dashboard.board} role="status">
         {failed ? <button onClick={() => update()}>Couldn’t load your streak. Retry</button> : "Loading your streak…"}
       </div>
     );
   }
 
   const ready = streak.waiting.length > 0;
-  const count = Object.keys(streak.gifts).length;
+  const items = collection(streak.gifts);
   return (
     <>
-      <button className={styles.bar} onClick={() => { dismiss(); setOpen(true); }} aria-haspopup="dialog">
-        <span className={styles.stat}>
-          <span><Pixel tile={14} /></span>
-          <span>Current streak<strong>{daysLabel(streak.current_days)}</strong></span>
+      <button className={dashboard.board} onClick={() => { dismiss(); setOpen(true); }}
+        aria-haspopup="dialog" aria-describedby="visit-streak best-streak" aria-label={ready ? "Open present" : "My prize collection"}>
+        <span className={dashboard.boardTitle}>Visit streak</span>
+        <span id="visit-streak" className={dashboard.stat}>
+          <span><Pixel tile={14} /></span>{daysLabel(streak.current_days)}
         </span>
-        <span className={styles.stat}>
-          <span><Pixel tile={15} /></span>
-          <span>Best streak<strong>{daysLabel(streak.best_days)}</strong></span>
+        <span id="best-streak" className={dashboard.sub}>Best · {daysLabel(streak.best_days)}</span>
+        <span className={dashboard.shelf} data-ready={ready}>
+          {ready || !items.length ? <>
+            <span><PrizeIcon tile={28} /></span>{ready ? "Open present" : "My prizes"}
+          </> : items.map(item => (
+            <span key={item.id} title={item.name} aria-label={item.name} role="img">
+              <PrizeIcon tile={item.tile} />
+            </span>
+          ))}
+          <b aria-hidden="true">›</b>
         </span>
-        <span className={styles.goal}>
-          {ready ? <><span><PrizeIcon tile={28} /></span>Surprise!</> : count ? count + (count === 1 ? " prize" : " prizes") : "Keep it going!"}
-        </span>
-        <span className={styles.cta} data-ready={ready}>{ready ? "Open present" : "My prizes"} <span aria-hidden="true">→</span></span>
       </button>
       {(open ?? (ready && streak.first_visit)) && <GiftDialog streak={streak} keepOpen={() => setOpen(true)} close={() => setOpen(false)} />}
     </>
