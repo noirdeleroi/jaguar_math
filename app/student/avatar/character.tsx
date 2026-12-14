@@ -1,14 +1,17 @@
-import { catalog, type Avatar, type Category } from "./catalog";
+import { tileColumn, type Avatar, type Category } from "./catalog";
 import styles from "./character.module.css";
+import { useStreak } from "../streak/provider";
+import { Gift } from "../streak/art";
 
 const rows = { body: 0, animal: 1, outfit: 2, hat: 3, extra: 4 };
 
 function Tile({ layer, id }: { layer: Category | "body"; id: string }) {
-  const column = Object.keys(catalog[layer === "body" ? "animal" : layer]).indexOf(id);
+  const column = tileColumn(layer === "body" ? "animal" : layer, id);
   return <span className={styles.tile} style={{ backgroundPosition: `${column * 100 / 9}% ${rows[layer] * 25}%` }} />;
 }
 
 export function Character({ avatar }: { avatar: Avatar }) {
+  const { streak } = useStreak();
   return (
     <span className={styles.character} aria-hidden="true">
       <Tile layer="body" id={avatar.animal} />
@@ -16,6 +19,11 @@ export function Character({ avatar }: { avatar: Avatar }) {
       <Tile layer="animal" id={avatar.animal} />
       <Tile layer="hat" id={avatar.hat} />
       <Tile layer="extra" id={avatar.extra} />
+      {streak?.equipped && (
+        <span className={styles.gift}>
+          <Gift day={streak.equipped} choice={streak.gifts[streak.equipped]} />
+        </span>
+      )}
     </span>
   );
 }

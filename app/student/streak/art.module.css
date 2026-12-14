@@ -1,0 +1,21 @@
+.pixel {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  background: url("/avatar/gifts.png") no-repeat;
+  background-size: 400% 400%;
+  image-rendering: pixelated;
+  container-type: inline-size;
+}
+.pixel b {
+  position: absolute;
+  top: 62%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 2cqw 4cqw;
+  background: #311d4a;
+  color: #fff8cf;
+  border-radius: 4cqw;
+  font: bold 18cqw/1 monospace;
+}

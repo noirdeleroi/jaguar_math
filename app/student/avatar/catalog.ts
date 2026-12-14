@@ -10,7 +10,7 @@ export const catalog = {
   },
   hat: {
     none: "None", vueltiao: "Vueltiao", aguadeno: "Aguadeño", flower: "Hibiscus", cap: "Cap",
-    santa: "Santa", elf: "Elf", beanie: "Beanie", crown: "Crown", bow: "Bow",
+    santa: "Santa", elf: "Elf", beanie: "Beanie", bow: "Bow",
   },
   extra: {
     none: "None", shades: "Shades", glasses: "Glasses", hearts: "Hearts", flag: "Tricolor",
@@ -21,6 +21,11 @@ export const catalog = {
 export type Category = keyof typeof catalog;
 export type Avatar = { [K in Category]: keyof typeof catalog[K] };
 export const categories = Object.keys(catalog) as Category[];
+export function tileColumn(category: Category, id: string) {
+  // Hat column 8 is reserved for the crown.
+  if (category === "hat" && id === "bow") return 9;
+  return Object.keys(catalog[category]).indexOf(id);
+}
 export const starter: Avatar = { animal: "jaguar", outfit: "colombia", hat: "none", extra: "none" };
 
 export function isAvatar(value: unknown): value is Avatar {

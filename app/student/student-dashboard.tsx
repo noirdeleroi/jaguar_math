@@ -4,6 +4,7 @@ import { StudyHome } from "./study/study-home";
 import type { Overview } from "./study/data";
 import Link from "next/link";
 import { Character } from "./avatar/character";
+import { StreakBar } from "./streak/streak-bar";
 import { catalog, type Avatar } from "./avatar/catalog";
 import styles from "./student-dashboard.module.css";
 import { graphingPath, quadraticsPath } from "./sat-math/practice/practice-data";
@@ -94,6 +95,8 @@ export default function StudentDashboard({
             </svg>
           </Link>
         </div>
+
+        <StreakBar studentId={studentId} />
 
         <div className={styles.work}>
           <section className={styles.feature} aria-labelledby="next-heading">
