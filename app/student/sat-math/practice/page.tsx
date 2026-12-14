@@ -7,12 +7,13 @@ import { textbookChapters, textbookPath } from "@/data/sat-textbook";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import LogoutButton from "../../logout-button";
+import { PracticeProgress } from "../../practice-progress";
 import { graphingPath, isPracticeId, practicePath, practiceRunHref, quadraticsPath, type PracticeRun, type PracticeSet, type PracticeTopic, type PracticeView } from "./practice-data";
 import { OfficialPractice, PracticeQuiz, PracticeSelector } from "./practice-forms";
 import PracticeRunView from "./practice-run-view";
 import styles from "./practice.module.css";
 
-function PracticePageFrame({ children }: { children: ReactNode }) {
+function PracticePageFrame({ children, resultId }: { children: ReactNode; resultId?: string }) {
   return <main className={`student-page ${styles.page}`}><div className={`student-container ${styles.container}`}>
     <header className="student-header">
       <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
@@ -20,7 +21,7 @@ function PracticePageFrame({ children }: { children: ReactNode }) {
         <Link href="/student/study">Self-study</Link><Link href="/student/assessments">Assessments</Link><Link href={textbookPath}>SAT Math textbook</Link><LogoutButton />
       </nav>
     </header>
-    {children}
+    <PracticeProgress resultId={resultId}>{children}</PracticeProgress>
   </div></main>;
 }
 
@@ -61,7 +62,7 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
   const focused = useGrapher || (!active && (topic === "quadratics" || selectedChapter?.skill === "Quadratics"));
   const collection = useGrapher ? graphing : quadratics;
 
-  return <PracticePageFrame>
+  return <PracticePageFrame resultId={practice?.results ? practice.id : undefined}>
     <section className={styles.heading}>
       <p className="eyebrow">SAT Math practice</p>
       <h1>{practice ? title : useGrapher ? "Graphing calculator practice" : focused ? "Quadratics practice" : "Practice SAT Math"}</h1>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import { useRouter } from "next/navigation";
 import MathText from "@/app/components/math-text";
 import AssessmentGrapherLauncher from "@/app/components/grapher/AssessmentGrapherLauncher";
+import { usePracticeProgress } from "../practice-progress";
 import { checkHomeworkResponse, saveStudentResponseWithFeedback, submitAttemptSnapshot, submitExamAttempt, submitStudentAttempt } from "../actions";
 import { flushExamActivityQueue, sendExamActivity, type ExamActivityEvent, type ExamResponseSnapshot } from "./exam-activity-client";
 import { restoreFullscreenBeforeVerification } from "./exam-mode-attempt";
@@ -24,6 +25,7 @@ const draftKey = (attemptId: string) => `jaguar-attempt-draft:${attemptId}`;
 
 export default function AssessmentRunner({ allowGraphingCalculator, attemptId, expiresAt, formCode, questions, responsesClosed = false, homeworkMode = false, examMode, paperMode = false, questionDisplayMode, serverNow, showFeedbackAfterEachQuestion }: { allowGraphingCalculator: boolean; attemptId: string; expiresAt: string | null; formCode: string | null; questions: Question[]; responsesClosed?: boolean; homeworkMode?: boolean; examMode?: ExamMode; paperMode?: boolean; questionDisplayMode: "one_at_a_time" | "all_at_once"; serverNow?: string; showFeedbackAfterEachQuestion: boolean }) {
   const router = useRouter();
+  const refreshProgress = usePracticeProgress();
   const initialAnswers = useMemo(() => Object.fromEntries(questions.map((question) => [question.id, question.answer ?? ""])), [questions]);
   const [answers, setAnswers] = useState<Record<string, string>>(initialAnswers);
   const [feedback, setFeedback] = useState<Record<string, Feedback | null>>(() => Object.fromEntries(questions.map((question) => [question.id, homeworkMode || question.isCorrect === null ? null : { isCorrect: question.isCorrect, pointsAwarded: question.pointsAwarded ?? 0 }])));
@@ -371,14 +373,14 @@ export default function AssessmentRunner({ allowGraphingCalculator, attemptId, e
     setCheckingQuestionId(questionId);
     try {
       if (!(await syncPending())) { setNotice("Feedback will be available after this answer synchronizes."); setCheckingQuestionId(null); return; }
-      if (homeworkMode) {
-        const result = await checkHomeworkResponse(attemptId, questionId, answer);
-        if ("error" in result) setNotice(result.error);
-        else { setNotice(""); setFeedback((current) => ({ ...current, [questionId]: { isCorrect: result.isCorrect, correctAnswer: result.correctAnswer, explanation: result.explanation } })); }
-      } else {
-        const result = await saveStudentResponseWithFeedback(attemptId, questionId, answer);
-        if ("error" in result) setNotice(result.error);
-        else { setNotice(""); setFeedback((current) => ({ ...current, [questionId]: { isCorrect: result.isCorrect, pointsAwarded: result.pointsAwarded } })); }
+      const result = homeworkMode
+        ? await checkHomeworkResponse(attemptId, questionId, answer)
+        : await saveStudentResponseWithFeedback(attemptId, questionId, answer, !examMode);
+      if ("error" in result) setNotice(result.error);
+      else {
+        setNotice("");
+        setFeedback((current) => ({ ...current, [questionId]: result }));
+        if (!examMode) refreshProgress(result.isCorrect);
       }
     } catch { setNotice("Feedback is waiting for a connection. Your answer remains saved on this device."); }
     setCheckingQuestionId(null);

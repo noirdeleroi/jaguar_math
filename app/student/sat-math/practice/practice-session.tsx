@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { memo, useEffect, useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
 import { createClient } from "@/lib/supabase/client";
+import { usePracticeProgress } from "../../practice-progress";
 import { checkPracticeAnswer } from "./actions";
 import { nextUnanswered, practiceRunHref, type PracticeRun } from "./practice-data";
 import { PracticeCalculator } from "./practice-forms";
@@ -108,6 +109,8 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
   const state = status(result?.isCorrect);
   const correctIndex = question.options?.findIndex(option => option.id === result?.correctAnswer) ?? -1;
 
+  const refreshProgress = usePracticeProgress();
+
   async function change(target: number, checking = false) {
     if (busy || (checking && (result || !answer.trim()))) return;
     if (!checking && target === position) {
@@ -125,6 +128,7 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
           return;
         }
         updated = response.run;
+        refreshProgress(Boolean(updated.entries[0].result?.isCorrect));
       } else {
         const { data, error } = await createClient().rpc("get_my_sat_practice_run", {
           p_run_id: run.id, p_view: "question", p_position: target,

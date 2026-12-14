@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import QuestionReview from "@/app/components/question-review";
 import { PracticeAnswerFields } from "../sat-math/practice/practice-forms";
+import { usePracticeProgress } from "../practice-progress";
 import { saveSession } from "./actions";
 import { QuickLesson } from "./setup";
 import { Start } from "./study-home";
@@ -161,6 +162,7 @@ export default function Runner({
   parent?: string;
 }) {
   const [run, setRun] = useState(initial);
+  const refreshProgress = usePracticeProgress();
   const batch = run.mode === "mock" || run.mode === "quiz";
   const [index, setIndex] = useState(batch || run.done ? 0 : run.results.length);
   const [drafts, setDrafts] = useState(run.drafts);
@@ -200,6 +202,9 @@ export default function Runner({
       const result = await saveSession(run.id, position, drafts, true);
       if (!result || result === true) throw new Error();
       dirty.current = false;
+      if (!batch || result.done) {
+        refreshProgress(result.results.slice(run.results.length).some(r => r.isCorrect));
+      }
       setRun(result);
       setDrafts(result.drafts);
       setStatus("");

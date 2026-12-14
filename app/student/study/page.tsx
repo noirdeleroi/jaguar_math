@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { PracticeProgress } from "../practice-progress";
 import { isPracticeId, type PracticeTopic } from "../sat-math/practice/practice-data";
 import { history, lessons, overview } from "./data";
 import { studyPath } from "./plan";
@@ -89,13 +90,15 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
             ← {params.session || title ? "Self-study" : "Dashboard"}
           </Link>
         </header>
-        {!params.session && (
-          <div className={s.heading}>
-            <p className={s.label}>SAT Math · Independent practice</p>
-            <h1>{title ?? "Study at your own pace"}</h1>
-          </div>
-        )}
-        <Content {...params} />
+        <PracticeProgress>
+          {!params.session && (
+            <div className={s.heading}>
+              <p className={s.label}>SAT Math · Independent practice</p>
+              <h1>{title ?? "Study at your own pace"}</h1>
+            </div>
+          )}
+          <Content {...params} />
+        </PracticeProgress>
         {!params.session && (
           <nav className={s.footer} aria-label="Learning library">
             <Link href="/student/sat-math/textbook">SAT textbook</Link>
