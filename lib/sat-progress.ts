@@ -70,3 +70,11 @@ export function buildSatProgress(skills: SatSkillSource[], mappings: SatMappingS
   const totalEvidence = [...mappedCodes].reduce((sum, code) => sum + (evidenceByCode.get(code)?.attempted ?? 0), 0);
   return { readiness: domains.reduce((sum, domain) => sum + domain.readiness * domain.weight, 0), assessedSkills, totalSkills, totalEvidence, domains };
 }
+
+export function progressFromSummary(data: {
+  skills: SatSkillSource[];
+  mappings: SatMappingSource[];
+  evidence: SatEvidenceSource[];
+}) {
+  return buildSatProgress(data.skills, data.mappings, data.evidence);
+}

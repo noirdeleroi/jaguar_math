@@ -8,10 +8,12 @@ export function useDailyCrowns() {
   useEffect(() => {
     let active = true;
     let loading = false;
+    let last = 0;
     let midnight: ReturnType<typeof setTimeout>;
 
     async function refresh() {
-      if (!active || loading || document.hidden) return;
+      if (!active || loading || document.hidden || !navigator.onLine || Date.now() - last < 15000) return;
+      last = Date.now();
       loading = true;
       try {
         const { data, error } = await createClient().rpc("my_daily_crowns")
@@ -23,6 +25,7 @@ export function useDailyCrowns() {
         const remaining = Date.parse(result.resets_at) - Date.now();
         if (remaining > 0) {
           midnight = setTimeout(() => {
+            last = 0;
             setStandings(null);
             void refresh();
           }, remaining + 100);
@@ -34,12 +37,13 @@ export function useDailyCrowns() {
       }
     }
 
-    void refresh();
-    const poll = setInterval(refresh, 20000);
+    const initial = setTimeout(refresh, 2000 + Math.random() * 4000);
+    const poll = setInterval(refresh, 50000 + Math.random() * 15000);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("focus", refresh);
     return () => {
       active = false;
+      clearTimeout(initial);
       clearInterval(poll);
       clearTimeout(midnight);
       document.removeEventListener("visibilitychange", refresh);

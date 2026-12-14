@@ -69,7 +69,7 @@ export function StudyHome({ info }: { info: Overview }) {
     <section className={s.home} aria-label="SAT Math self-study">
       <div className={s.row}>
         <h2>Self-study</h2>
-        <Link href={studyPath + "?view=history"}>Practice history →</Link>
+        <Link prefetch={false} href={studyPath + "?view=history"}>Practice history →</Link>
       </div>
       {info.unavailable && <p role="alert">Your practice history couldn’t load. Refresh to try again.</p>}
       <div className={s.bento}>
@@ -102,7 +102,7 @@ export function StudyHome({ info }: { info: Overview }) {
         </div>
         <nav className={s.tiles} aria-label="Study modes">
           {tiles.map(([view, title, detail], i) => (
-            <Link key={view} href={studyPath + "?view=" + view} className={s.tile}>
+            <Link prefetch={false} key={view} href={studyPath + "?view=" + view} className={s.tile}>
               <span className={s.icon}>
                 <svg
                   width="23"
@@ -128,7 +128,7 @@ export function StudyHome({ info }: { info: Overview }) {
         </nav>
       </div>
       {resume && (
-        <Link className={s.resume} href={studyPath + "?session=" + resume.id}>
+        <Link prefetch={false} className={s.resume} href={studyPath + "?session=" + resume.id}>
           Resume {modes[resume.mode].toLowerCase()} · {resume.total} questions →
         </Link>
       )}

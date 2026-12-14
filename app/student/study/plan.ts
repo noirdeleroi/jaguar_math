@@ -208,3 +208,15 @@ export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, no
   }
   return { ids: [...new Set(ids(selected))].slice(0, count) };
 }
+
+export function overview(data: History | null) {
+  const { skills, reviews, due } = progress(data?.events ?? [], Date.now());
+  return {
+    skills,
+    reviews: reviews.map(([, row]) => row),
+    due: due.length,
+    recent: data?.recent ?? [],
+    unavailable: !data,
+  };
+}
+export type Overview = ReturnType<typeof overview>;

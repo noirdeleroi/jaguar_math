@@ -31,6 +31,7 @@ export function StreakProvider({ children }: { children: React.ReactNode }) {
   const [celebration, setCelebration] = useState<Streak | null>(null);
   const pending = useRef(false);
   const nextDay = useRef(0);
+  const lastAttempt = useRef(0);
   const sequence = useRef(0);
 
   const update = useCallback(async (operation?: Operation) => {
@@ -62,18 +63,21 @@ export function StreakProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // Only real visible visits count. Prefetching a student link never calls the RPC.
     function refresh() {
-      if (document.visibilityState === "visible") void update();
+      if (document.visibilityState !== "visible" || !navigator.onLine || Date.now() < nextDay.current) return;
+      if (Date.now() - lastAttempt.current < 15000) return;
+      lastAttempt.current = Date.now();
+      void update();
     }
     function checkDay() {
       if (nextDay.current && Date.now() >= nextDay.current) refresh();
     }
-    if (pathname === "/student" || !nextDay.current) refresh();
-    else checkDay();
+    const initial = setTimeout(refresh, 500 + Math.random() * 1400);
     document.addEventListener("visibilitychange", refresh);
     window.addEventListener("online", refresh);
     window.addEventListener("pointerdown", checkDay);
     window.addEventListener("keydown", checkDay);
     return () => {
+      clearTimeout(initial);
       document.removeEventListener("visibilitychange", refresh);
       window.removeEventListener("online", refresh);
       window.removeEventListener("pointerdown", checkDay);

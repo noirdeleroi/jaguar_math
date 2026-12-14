@@ -1,24 +1,24 @@
 "use client";
 
 import { StudyHome } from "./study/study-home";
-import type { Overview } from "./study/data";
+import { useDashboardPanels } from "./use-dashboard-data";
+import { overview } from "./study/plan";
 import Link from "next/link";
 import { Character } from "./avatar/character";
 import { Pixel } from "./streak/art";
 import { DailyCrown } from "./crown/daily-crown";
 import { useDailyCrowns } from "./crown/use-daily-crowns";
 import { StreakBar } from "./streak/streak-bar";
-import { catalog, type Avatar } from "./avatar/catalog";
+import { catalog, isAvatar, starter } from "./avatar/catalog";
 import styles from "./student-dashboard.module.css";
 import { graphingPath, quadraticsPath } from "./sat-math/practice/practice-data";
 import LogoutButton from "./logout-button";
 import NotificationCenter from "./notification-center";
 import type { DashboardAssignment } from "@/lib/student-assignments";
-import type { StudentNotification } from "@/lib/student-notifications";
-import type { StudentCurrentTopic } from "@/lib/student-current-topic";
 
-type SatSummary = { readiness: number; assessedSkills: number; totalSkills: number };
-type Props = { avatar: Avatar; study: Overview; studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[]; notifications: StudentNotification[]; unreadNotificationCount: number; satSummary: SatSummary; currentTopic: StudentCurrentTopic | null };
+type Props = { studentId: string; nickname: string; classes: string[]; assignments: DashboardAssignment[] };
+
+const initialStudy = { ...overview(null), unavailable: false };
 
 const scorePercent = (assignment: DashboardAssignment) => assignment.maxScore && assignment.maxScore > 0 && assignment.score !== null ? Math.round((assignment.score / assignment.maxScore) * 100) : null;
 
@@ -37,7 +37,7 @@ function Progress({ assignment }: { assignment: DashboardAssignment }) {
 function AssignmentAction({ assignment }: { assignment: DashboardAssignment }) {
   const pageAction = assignment.action === "start" ? <>Open {assignment.kind} <span>→</span></> : assignment.action === "continue" ? <>Continue <span>→</span></> : assignment.action === "review" ? <>Review <span>→</span></> : assignment.action === "view" ? <>View <span>→</span></> : null;
   if (!pageAction && !assignment.pdfAvailable) return null;
-  return <div className="dashboard-card-actions">{assignment.pdfAvailable && <a className="dashboard-action dashboard-action-quiet" download href={`/api/assignments/${assignment.id}/answer-key.pdf`}>Download PDF <span>↓</span></a>}{assignment.action === "continue" && assignment.latestCompletedAttemptId && <Link className="dashboard-action dashboard-action-quiet" href={`/student/assignments/${assignment.id}?attempt=${assignment.latestCompletedAttemptId}#attempt-result`}>Past results <span>→</span></Link>}{pageAction && <Link className={`dashboard-action${assignment.action === "review" || assignment.action === "view" ? " dashboard-action-quiet" : ""}`} href={`/student/assignments/${assignment.id}`}>{pageAction}</Link>}</div>;
+  return <div className="dashboard-card-actions">{assignment.pdfAvailable && <a className="dashboard-action dashboard-action-quiet" download href={`/api/assignments/${assignment.id}/answer-key.pdf`}>Download PDF <span>↓</span></a>}{assignment.action === "continue" && assignment.latestCompletedAttemptId && <Link prefetch={false} className="dashboard-action dashboard-action-quiet" href={`/student/assignments/${assignment.id}?attempt=${assignment.latestCompletedAttemptId}#attempt-result`}>Past results <span>→</span></Link>}{pageAction && <Link prefetch={false} className={`dashboard-action${assignment.action === "review" || assignment.action === "view" ? " dashboard-action-quiet" : ""}`} href={`/student/assignments/${assignment.id}`}>{pageAction}</Link>}</div>;
 }
 
 export function AssignmentCard({ assignment }: { assignment: DashboardAssignment }) {
@@ -56,7 +56,7 @@ const studyTools = [
 
 function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
   return (
-    <Link href={href} className={styles.tool}>
+    <Link prefetch={false} href={href} className={styles.tool}>
       <span aria-hidden="true" className={styles.icon}>{icon}</span>
       <span><strong>{label}</strong><small>{detail}</small></span>
       <span aria-hidden="true" className={styles.arrow}>→</span>
@@ -65,8 +65,13 @@ function ToolLink({ href, label, detail, icon }: typeof studyTools[number]) {
 }
 
 export default function StudentDashboard({
-  avatar, study, studentId, nickname, classes, assignments, notifications, unreadNotificationCount, satSummary, currentTopic,
+  studentId, nickname, classes, assignments,
 }: Props) {
+  const { details, progress, study } = useDashboardPanels(studentId);
+  const { target: progressTarget, data: satSummary, failed: progressFailed, retry: retryProgress } = progress;
+  const { target: studyTarget, data: studyData, failed: studyFailed, retry: retryStudy } = study;
+  const avatar = isAvatar(details.data?.avatar) ? details.data.avatar : starter;
+  const currentTopic = details.data?.currentTopic;
   const { standings, crowned } = useDailyCrowns();
   // Assignments arrive in priority order, including overdue work that can still be continued.
   const next = assignments.find((assignment) => assignment.actionable);
@@ -82,7 +87,8 @@ export default function StudentDashboard({
         <header className={styles.header}>
           <div className="auth-brand"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</div>
           <div className={styles.account}>
-            <NotificationCenter initialNotifications={notifications} initialUnreadCount={unreadNotificationCount} studentId={studentId} />
+            {details.data && <NotificationCenter initialNotifications={details.data.notifications} initialUnreadCount={details.data.unreadCount} studentId={studentId} />}
+            {details.failed && <button className={styles.retry} onClick={details.retry}>Retry notifications & profile</button>}
             <LogoutButton />
           </div>
         </header>
@@ -94,13 +100,13 @@ export default function StudentDashboard({
           </div>
           <DailyCrown standings={standings} />
           <div className={styles.identity}>
-            <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
+            <Link prefetch={false} className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
               <Character avatar={avatar} crowned={crowned} />
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M3 17.25V21h3.75L18 9.75 14.25 6 3 17.25ZM21 6.75a1 1 0 0 0 0-1.5L18.75 3a1 1 0 0 0-1.5 0l-2 2L19 8.75Z" />
               </svg>
             </Link>
-            <Link href="/student/cafe" className={styles.cafe}><span><Pixel tile={0} /></span>Café</Link>
+            <Link prefetch={false} href="/student/cafe" className={styles.cafe}><span><Pixel tile={0} /></span>Café</Link>
           </div>
         </div>
 
@@ -118,7 +124,7 @@ export default function StudentDashboard({
                   {next.action === "continue" && next.questionCount > 0 && <span>{next.answeredCount} of {next.questionCount} answered</span>}
                 </div>
               ) : <p>{classes.length || assignments.length ? "No assignments need your attention." : "Your assignments will appear here when you join a class."}</p>}
-              <Link className={styles.primary} href={next ? `/student/assignments/${next.id}` : "/student/study"}>
+              <Link prefetch={false} className={styles.primary} href={next ? `/student/assignments/${next.id}` : "/student/study"}>
                 {next ? (next.action === "continue" ? "Continue assignment" : "Open assignment") : "Practice SAT Math"}
                 <span aria-hidden="true">→</span>
               </Link>
@@ -128,11 +134,11 @@ export default function StudentDashboard({
           <section className={styles.assessments} aria-labelledby="assessments-heading">
             <div className={styles.sectionTop}>
               <h2 id="assessments-heading">Assessments</h2>
-              <Link href="/student/assessments?filter=all" aria-label="View all assessments">View all <span aria-hidden="true">→</span></Link>
+              <Link prefetch={false} href="/student/assessments?filter=all" aria-label="View all assessments">View all <span aria-hidden="true">→</span></Link>
             </div>
             <nav aria-label="Assessments by status">
               {filters.map(({ key, label, count }) => (
-                <Link key={key} href={`/student/assessments?filter=${key}`}>
+                <Link prefetch={false} key={key} href={`/student/assessments?filter=${key}`}>
                   <span>{label}</span><strong>{count}</strong><span aria-hidden="true" className={styles.arrow}>→</span>
                 </Link>
               ))}
@@ -140,12 +146,15 @@ export default function StudentDashboard({
           </section>
         </div>
 
-        <StudyHome info={study} />
+        <div ref={studyTarget}>
+          <StudyHome info={studyData ?? initialStudy} />
+          {studyFailed && <button className={styles.retry} onClick={retryStudy}>Retry practice history</button>}
+        </div>
 
         <div className={styles.tools}>
           <nav aria-labelledby="class-heading">
             <h2 id="class-heading">My learning</h2>
-            <div className={styles.links}>
+            <div ref={progressTarget} className={styles.links}>
               <div className={styles.record}>
                 <ToolLink href="/student/records" label="Class record" icon="★" detail={currentTopic ? `Current topic · ${currentTopic.topic}` : "Class topics and grades"} />
                 {currentTopic && (
@@ -161,7 +170,8 @@ export default function StudentDashboard({
                   </details>
                 )}
               </div>
-              <ToolLink href="/student/progress" label="SAT progress" icon="%" detail={satSummary.assessedSkills ? `${Math.round(satSummary.readiness)}% readiness · ${satSummary.assessedSkills} of ${satSummary.totalSkills} skills assessed` : "Track your readiness"} />
+              <ToolLink href="/student/progress" label="SAT progress" icon="%" detail={satSummary?.assessedSkills ? `${Math.round(satSummary.readiness)}% readiness · ${satSummary.assessedSkills} of ${satSummary.totalSkills} skills assessed` : "Track your readiness"} />
+              {progressFailed && <button className={styles.retry} onClick={retryProgress}>Retry SAT summary</button>}
             </div>
           </nav>
           <nav aria-labelledby="study-heading">

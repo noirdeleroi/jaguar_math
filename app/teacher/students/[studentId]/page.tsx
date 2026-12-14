@@ -31,7 +31,7 @@ export default async function TeacherStudentProgressPage({ params }: PageProps) 
     supabase.from("attempts").select("id, assignment_id, attempt_number, status, submitted_at, score, max_score").eq("student_id", studentId).in("status", ["in_progress", "submitted"]).order("attempt_number", { ascending: false }),
     supabase.from("assignments").select("id, title, status, due_at, published_at").eq("created_by", teacher.id).in("status", ["published", "closed"]).order("published_at", { ascending: false }),
     supabase.from("assignment_classes").select("assignment_id").in("class_id", classIds),
-    getStudentSatProgress(studentId, { assignmentCreatedBy: teacher.id }),
+    getStudentSatProgress(studentId),
   ]); if (!student) notFound();
   const rows = (progress ?? []) as SkillProgress[];
   rows.forEach((row) => { row.skill_name = teacherSkillDisplayName(row.skill_code); });

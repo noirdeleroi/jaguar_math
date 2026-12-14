@@ -1,4 +1,5 @@
 import "server-only";
+import { withTimeout } from "@/lib/with-timeout";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
@@ -7,7 +8,7 @@ export type Profile = { id: string; email: string | null; full_name: string | nu
 
 export const getCurrentProfile = cache(async () => {
   const supabase = await createClient();
-  const { data, error: claimsError } = await supabase.auth.getClaims();
+  const { data, error: claimsError } = await withTimeout(supabase.auth.getClaims(), 11000);
   if (claimsError) {
     if (claimsError.name === "AuthSessionMissingError") return null;
     console.error(`[auth] session verification failed: name=${claimsError.name}; status=${claimsError.status ?? "unknown"}`);

@@ -141,8 +141,10 @@ export function Cafe({ titleFont }: { titleFont: string }) {
 
   useEffect(() => {
     let active = true, pending = false;
+    let last = 0;
     async function load() {
-      if (document.hidden || pending) return;
+      if (document.hidden || pending || (last && Date.now() - last < 10000)) return;
+      last = Date.now();
       pending = true;
       try {
         const { data, error } = await createClient().rpc("my_class_cafe", { p_class_id: request.id })
@@ -163,7 +165,7 @@ export function Cafe({ titleFont }: { titleFont: string }) {
       }
     }
     void load();
-    const interval = setInterval(load, 20000);
+    const interval = setInterval(load, 35000 + Math.random() * 10000);
     document.addEventListener("visibilitychange", load);
     window.addEventListener("online", load);
     return () => {

@@ -7,19 +7,27 @@ import { createClient } from "@/lib/supabase/client";
 // and sign-outs expire server-side without needing a reliable unload event.
 export function Presence() {
   useEffect(() => {
+    let pending = false;
+    let last = 0;
     async function ping() {
-      if (document.hidden || !navigator.onLine) return;
+      if (pending || document.hidden || !navigator.onLine || Date.now() - last < 25000) return;
+      pending = true;
+      last = Date.now();
       try {
         await createClient().rpc("student_presence_ping").abortSignal(AbortSignal.timeout(8000));
       } catch {
         // Presence is optional. Retry on the next interval or when the tab returns.
+      } finally {
+        pending = false;
       }
     }
-    void ping();
-    const timer = setInterval(ping, 40000);
+    // Keep the gap below the 90-second online threshold, including jitter.
+    const initial = setTimeout(ping, 3500 + Math.random() * 6000);
+    const timer = setInterval(ping, 50000 + Math.random() * 10000);
     document.addEventListener("visibilitychange", ping);
     window.addEventListener("online", ping);
     return () => {
+      clearTimeout(initial);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", ping);
       window.removeEventListener("online", ping);

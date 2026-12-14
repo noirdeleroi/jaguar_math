@@ -1,3 +1,4 @@
+import { withTimeout } from "@/lib/with-timeout";
 import { boundedFetch } from "./bounded-fetch";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
@@ -7,8 +8,20 @@ export async function updateSession(request: NextRequest) {
   const originalRequestHeaders = new Headers(request.headers);
   const hadAuthCookie = hasSupabaseAuthCookie(request.cookies.getAll());
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { global: { fetch: boundedFetch }, cookies: { getAll: () => request.cookies.getAll(), setAll: (cookiesToSet) => { cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value)); response = NextResponse.next({ request }); cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); } } });
-  const { data, error } = await supabase.auth.getClaims();
+  // Stop SDK refresh retries from issuing more requests after the proxy budget.
+  const budget = AbortSignal.timeout(10000);
+  const verify: typeof fetch = (input, init) => boundedFetch(input, {
+    ...init, signal: init?.signal ? AbortSignal.any([budget, init.signal]) : budget,
+  });
+  const supabase = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { global: { fetch: verify }, cookies: { getAll: () => request.cookies.getAll(), setAll: (cookiesToSet) => { cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value)); response = NextResponse.next({ request }); cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options)); } } });
+  const result = await withTimeout(supabase.auth.getClaims(), 10500).catch(() => null);
+  if (!result) {
+    // Protected pages and API handlers verify identity themselves. Never
+    // discard a valid session just because upstream verification stalled.
+    console.error("[auth-proxy] verification unavailable");
+    return NextResponse.next({ request: { headers: originalRequestHeaders } });
+  }
+  const { data, error } = result;
   const path = request.nextUrl.pathname;
   if (!data?.claims.sub && (path.startsWith("/student") || path.startsWith("/teacher"))) {
     if (error && !authFailureRequiresLogin(error, hadAuthCookie)) {
