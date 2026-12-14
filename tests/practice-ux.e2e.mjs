@@ -58,17 +58,45 @@ try {
     await visible(button("Start practice"));
     console.log("PASS area and topic selection");
 
+    const reader = base + "/student/study?view=learn";
+    const article = page.locator("main article");
+    const chapters = page.getByRole("navigation", { name: "Textbook chapters" });
+    const findChapter = chapters.getByRole("searchbox", { name: "Find a chapter" });
+    await page.goto(reader);
+    await visible(article.getByRole("heading", { name: "Isolate the variable" }));
+    await visible(article.locator("iframe"));
+    assert.ok((await chapters.boundingBox()).x < (await article.boundingBox()).x);
+    assert.match(await chapters.locator('[aria-current="page"]').innerText(), /Linear equations in one variable/);
+    await shot("reader");
+    const firstVideo = await article.locator("iframe").getAttribute("src");
+    await article.getByRole("button", { pressed: false }).first().click();
+    assert.notEqual(await article.locator("iframe").getAttribute("src"), firstVideo);
+
     await page.setViewportSize({ width: 390, height: 780 });
-    await page.goto(base + "/student/study?view=learn");
-    await search.fill("not-a-skill");
-    await button("Reset search").click();
-    await search.fill("linear");
+    await visible(article.locator("iframe"));
     await shot("guided");
-    await topics.first().click();
-    await visible(button("Try questions first"));
-    await button("Change topic").click();
-    assert.equal(await search.inputValue(), "");
-    console.log("PASS guided topic selection");
+    await button("Chapters").click();
+    await findChapter.fill("not-a-skill");
+    await chapters.getByText(/No chapters found/).waitFor();
+    await findChapter.fill("linear");
+    await chapters.getByRole("link", { name: "Linear functions", exact: true }).click();
+    await article.getByRole("heading", { name: "Linear functions", exact: true }).waitFor();
+    await findChapter.waitFor({ state: "hidden" });
+    await visible(article.locator("iframe"));
+    await button("Start practice").click();
+    await button("Check answer").waitFor();
+    await page.getByRole("heading", { name: "Linear functions", exact: true }).waitFor();
+    console.log("PASS textbook, video selection and matching practice");
+
+    await page.goto(base + "/student/sat-math/textbook/basic-integration");
+    await page.waitForURL(reader + "&chapter=basic-integration");
+    await article.getByText("Try it yourself").waitFor();
+    assert.equal(await button("Start practice").count(), 0);
+    await page.goto(reader + "&skill=Percentages");
+    await article.getByRole("heading", { name: "Percentages", exact: true }).waitFor();
+    await article.getByRole("link", { name: "Customize practice" }).click();
+    await page.getByRole("checkbox", { name: "Percentages", checked: true }).waitFor();
+    console.log("PASS chapter and skill links, textbook-only exercises and practice customization");
 
     await page.goto(base + "/student/practice");
     await page.getByRole("link", { name: /Topic practice/ }).click();

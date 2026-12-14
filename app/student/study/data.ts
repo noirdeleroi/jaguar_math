@@ -1,6 +1,7 @@
 import "server-only";
 import { createClient } from "@/lib/supabase/server";
-import { textbookChapters, textbookPath } from "@/data/sat-textbook";
+import { textbookChapters } from "@/data/sat-textbook";
+import { chapterHref } from "@/lib/textbook-path";
 import videos from "@/data/jaguar_math_skill_youtube_map.json";
 import type { History } from "./plan";
 import type { Lessons } from "./types";
@@ -20,7 +21,7 @@ export function lessons(skills: string[]) {
     if (!chapter.skill || (skills.length && !skills.includes(chapter.skill)) || result[chapter.skill]) continue;
     result[chapter.skill] = {
       title: chapter.title,
-      href: textbookPath + "/" + chapter.slug,
+      href: chapterHref(chapter.slug),
       intro: chapter.intro,
       pitfall: chapter.pitfall,
       example: chapter.example,

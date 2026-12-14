@@ -1,7 +1,7 @@
 export const studyPath = "/student/study";
 export const modes = {
   daily: "Today’s practice",
-  learn: "Learn a topic",
+  learn: "Chapter practice",
   study: "Custom practice",
   quiz: "Custom quiz",
   review: "Review mistakes",

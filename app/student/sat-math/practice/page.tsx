@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 import QuestionReview from "@/app/components/question-review";
 import satTaxonomy from "@/data/sat_taxonomy.json";
-import { textbookChapters, textbookPath } from "@/data/sat-textbook";
+import { textbookChapters } from "@/data/sat-textbook";
+import { chapterHref } from "@/lib/textbook-path";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PracticeProgress } from "../../practice-progress";
@@ -65,7 +66,7 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
         {graphing && <Link href={graphingPath}>Graphing practice</Link>}
       </nav>)}
       {practice && <Link href={practicePath}>{practice.results ? "Build another set" : "Back to the selector"}</Link>}
-      {selectedChapter && <p><Link href={`${textbookPath}/${selectedChapter.slug}`}>Read the chapter on {selectedChapter.title.toLowerCase()}</Link></p>}
+      {selectedChapter && <p><Link href={chapterHref(selectedChapter.slug)}>Read the chapter on {selectedChapter.title.toLowerCase()}</Link></p>}
       {selectedChapter && !active && !initialTopic && !response.error && <p>No practice questions are currently available for this chapter. You can choose another topic below.</p>}
     </section>
 

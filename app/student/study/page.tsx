@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import { textbookPath } from "@/lib/textbook-path";
+import TextbookReader, { findChapter } from "../sat-math/textbook/reader";
 import { PracticeProgress } from "../practice-progress";
 import { isPracticeId, type PracticeTopic } from "../sat-math/practice/practice-data";
 import { history, lessons, overview } from "./data";
@@ -12,12 +14,19 @@ import Runner from "./runner";
 import type { Session } from "./types";
 import s from "./study.module.css";
 
-export const metadata = { title: "SAT Math self-study | Jaguar Math" };
+type Props = { searchParams: Promise<Params> };
 
-type Params = { view?: string; session?: string; skill?: string; parent?: string };
+export async function generateMetadata({ searchParams }: Props) {
+  const params = await searchParams;
+  if (!params.session && params.view === "learn") {
+    return { title: `${findChapter(params)?.title ?? "Contents"} | SAT Math Textbook` };
+  }
+  return { title: "SAT Math self-study | Jaguar Math" };
+}
+
+type Params = { view?: string; session?: string; skill?: string; chapter?: string; parent?: string };
 const titles = {
   daily: "Daily mix",
-  learn: "Learn a topic",
   build: "Topic practice",
   review: "Review mistakes",
   test: "SAT mock",
@@ -53,7 +62,7 @@ async function Content({ view, session, skill, parent }: Params) {
     );
   }
   if (view === "test") return <TestSetup />;
-  if (view === "learn" || view === "build") {
+  if (view === "build") {
     const db = await createClient();
     const { data, error } = await db.rpc("sat_practice_topic_options").order("skill");
     if (error || !data?.length) return <p role="alert">Topics couldn’t load. Please refresh.</p>;
@@ -61,7 +70,6 @@ async function Content({ view, session, skill, parent }: Params) {
     return (
       <Builder
         key={view + skill}
-        learn={view === "learn"}
         initial={skill}
         topics={topics}
         lessons={lessons(topics.map((t) => t.skill))}
@@ -73,9 +81,10 @@ async function Content({ view, session, skill, parent }: Params) {
   return <DailyMix info={info} />;
 }
 
-export default async function StudyPage({ searchParams }: { searchParams: Promise<Params> }) {
+export default async function StudyPage({ searchParams }: Props) {
   await requireStudent();
   const params = await searchParams;
+  if (!params.session && params.view === "learn") return <TextbookReader {...params} />;
   const title =
     params.view && Object.hasOwn(titles, params.view) ? titles[params.view as keyof typeof titles] : null;
   if (!params.session && !title) redirect("/student/practice");
@@ -93,7 +102,7 @@ export default async function StudyPage({ searchParams }: { searchParams: Promis
         </PracticeProgress>
         {!params.session && (
           <nav className={s.footer} aria-label="Learning library">
-            <Link href="/student/sat-math/textbook">SAT textbook</Link>
+            <Link href={textbookPath}>SAT textbook</Link>
             <Link href="/student/videos">Video lessons</Link>
             <Link href="/student/sat-math/practice">Continuous practice</Link>
             <Link href="/student/sat-math">SAT guide</Link>

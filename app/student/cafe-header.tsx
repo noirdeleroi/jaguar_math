@@ -1,5 +1,6 @@
 "use client";
 
+import { textbookPath } from "@/lib/textbook-path";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -30,7 +31,7 @@ const destinations = [
 const shortcuts = [
   ["Practice history", "/student/study?view=history"],
   ["SAT progress", "/student/progress"],
-  ["SAT textbook", "/student/sat-math/textbook"],
+  ["SAT textbook", textbookPath],
   ["Video lessons", "/student/videos"],
   ["SAT guide", "/student/sat-math"],
 ] as const;
@@ -137,24 +138,23 @@ function Pending() {
 function SectionLinks({ path, section }: { path: string; section: string }) {
   const query = useSearchParams();
   if (section === "dashboard" || section === "cafe" || section === "avatar") return null;
-  const chapter = path.startsWith("/student/sat-math/textbook/");
+  const reading = path === "/student/study" && query.get("view") === "learn";
   const filter = query.get("filter");
   const list = filter === "todo" || filter === "in-progress" || filter === "completed" ? filter : "all";
-  const [back, href] = chapter ? ["Textbook contents", "/student/sat-math/textbook#contents"]
-    : path.startsWith("/student/assignments/") ? ["Assessments", "/student/assessments?filter=" + list]
+  const [back, href] = path.startsWith("/student/assignments/") ? ["Assessments", "/student/assessments?filter=" + list]
     : path === "/student/" + section ? ["Dashboard", "/student"]
     : section === "learn" ? ["Learn", "/student/learn"]
     : ["Practice options", "/student/practice"];
   const related = href === "/student/practice"
     ? [path === practicePath && !query.size ? ["SAT progress", "/student/progress"] : ["Browse topics", practicePath + "#topics"], ["History", "/student/study?view=history"]]
     : section === "learn" && href !== "/student"
-      ? [["Textbook", "/student/sat-math/textbook"], ["Videos", "/student/videos"]]
+      ? [["Textbook", textbookPath], ["Videos", "/student/videos"]]
       : [];
   return (
     <nav className={s.trail} aria-label="Section navigation">
       <div>
         <Link href={href} prefetch={false} className={s.back}>← {back}<Pending /></Link>
-        {related.filter(([, url]) => url !== path && url !== path + "?" + query && !(chapter && url.includes("textbook")))
+        {related.filter(([, url]) => url !== path && url !== path + "?" + query && !(reading && url === textbookPath))
           .map(([label, url]) => <Link key={url} href={url} prefetch={false}>{label}</Link>)}
       </div>
     </nav>

@@ -45,12 +45,10 @@ export function QuickLesson({ lesson }: { lesson?: Lesson }) {
 }
 
 export function Builder({
-  learn,
   topics,
   lessons,
   initial,
 }: {
-  learn: boolean;
   topics: PracticeTopic[];
   lessons: Lessons;
   initial?: string;
@@ -63,10 +61,9 @@ export function Builder({
   const [type, setType] = useState("");
   const [history, setHistory] = useState("");
   const [minutes, setMinutes] = useState(0);
-  const focus = chosen[0];
   const picker = (
     <TopicPicker
-      multiple={!learn}
+      multiple
       topics={topics.filter(t => t.domain !== "GRAPHING")}
       titles={Object.fromEntries(Object.entries(lessons).map(([key, lesson]) => [key, lesson.title]))}
       selected={chosen}
@@ -79,106 +76,89 @@ export function Builder({
   return (
     <div className={s.stack}>
       {picker}
-      {(!learn || focus) && (
-        <>
-          <div className={s.panel}>
-            {!learn && (
-              <div className={s.segment}>
-                <button aria-pressed={!quiz} onClick={() => setQuiz(false)}>
-                  Study<small>Check each answer</small>
-                </button>
-                <button aria-pressed={quiz} onClick={() => setQuiz(true)}>
-                  Quiz<small>Feedback at the end</small>
-                </button>
-              </div>
-            )}
-            <div className={s.fields}>
-              <label>
-                Questions
-                <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                  {[1, 3, 5, 10, 15, 20, 30].map((n) => (
-                    <option key={n}>{n}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Difficulty
-                <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-                  <option value={0}>Mixed levels</option>
-                  <option value={2}>Foundation · Easy</option>
-                  <option value={3}>SAT standard · Medium</option>
-                  <option value={4}>Advanced · Hard</option>
-                </select>
-              </label>
-              {!learn && (
-                <>
-                  <label>
-                    Format
-                    <select value={type} onChange={(e) => setType(e.target.value)}>
-                      <option value="">All formats</option>
-                      <option value="multiple_choice">Multiple choice</option>
-                      <option value="numeric">Numeric response</option>
-                    </select>
-                  </label>
-                  <label>
-                    Question history
-                    <select value={history} onChange={(e) => setHistory(e.target.value)}>
-                      <option value="">All · Prefer new</option>
-                      <option value="new">New questions only</option>
-                      <option value="missed">Missed skills</option>
-                      <option value="saved">Bookmarked questions</option>
-                    </select>
-                  </label>
-                  {quiz && (
-                    <label>
-                      Time limit
-                      <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
-                        <option value={0}>Untimed</option>
-                        {[5, 10, 15, 20, 30, 35, 45, 60].map((n) => (
-                          <option key={n} value={n}>
-                            {n} minutes
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  )}
-                  <label className={s.check}>
-                    <input type="checkbox" checked={graph} onChange={(e) => setGraph(e.target.checked)} /> Graphing
-                    questions only
-                  </label>
-                </>
-              )}
-            </div>
-          </div>
-          {count < chosen.length && <p role="alert">Choose at least one question per topic.</p>}
-          <ActionBar label="Start a session">
-            <span>{count} {count === 1 ? "question" : "questions"} · {chosen.length
-              ? chosen.length + (chosen.length === 1 ? " topic" : " topics") : "All topics"}</span>
-            <Start
-              disabled={count < chosen.length}
-              settings={{
-                mode: learn ? "learn" : quiz ? "quiz" : "study",
-                count,
-                topics: chosen,
-                level,
-                graph,
-                history,
-                type,
-                minutes,
-              }}
-            >
-              {learn ? "Try questions first" : quiz ? "Start quiz" : "Start set"}
-            </Start>
-          </ActionBar>
-          {learn && (
-            <details className={s.panel} key={focus}>
-              <summary>Learn first · Read the lesson or watch a video</summary>
-              <QuickLesson lesson={lessons[focus]} />
-              <Start settings={{ mode: "learn", count, topics: chosen, level }}>Practice this topic</Start>
-            </details>
+      <div className={s.panel}>
+        <div className={s.segment}>
+          <button aria-pressed={!quiz} onClick={() => setQuiz(false)}>
+            Study<small>Check each answer</small>
+          </button>
+          <button aria-pressed={quiz} onClick={() => setQuiz(true)}>
+            Quiz<small>Feedback at the end</small>
+          </button>
+        </div>
+        <div className={s.fields}>
+          <label>
+            Questions
+            <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+              {[1, 3, 5, 10, 15, 20, 30].map((n) => (
+                <option key={n}>{n}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Difficulty
+            <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+              <option value={0}>Mixed levels</option>
+              <option value={2}>Foundation · Easy</option>
+              <option value={3}>SAT standard · Medium</option>
+              <option value={4}>Advanced · Hard</option>
+            </select>
+          </label>
+          <label>
+            Format
+            <select value={type} onChange={(e) => setType(e.target.value)}>
+              <option value="">All formats</option>
+              <option value="multiple_choice">Multiple choice</option>
+              <option value="numeric">Numeric response</option>
+            </select>
+          </label>
+          <label>
+            Question history
+            <select value={history} onChange={(e) => setHistory(e.target.value)}>
+              <option value="">All · Prefer new</option>
+              <option value="new">New questions only</option>
+              <option value="missed">Missed skills</option>
+              <option value="saved">Bookmarked questions</option>
+            </select>
+          </label>
+          {quiz && (
+            <label>
+              Time limit
+              <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+                <option value={0}>Untimed</option>
+                {[5, 10, 15, 20, 30, 35, 45, 60].map((n) => (
+                  <option key={n} value={n}>
+                    {n} minutes
+                  </option>
+                ))}
+              </select>
+            </label>
           )}
-        </>
-      )}
+          <label className={s.check}>
+            <input type="checkbox" checked={graph} onChange={(e) => setGraph(e.target.checked)} /> Graphing
+            questions only
+          </label>
+        </div>
+      </div>
+      {count < chosen.length && <p role="alert">Choose at least one question per topic.</p>}
+      <ActionBar label="Start a session">
+        <span>{count} {count === 1 ? "question" : "questions"} · {chosen.length
+          ? chosen.length + (chosen.length === 1 ? " topic" : " topics") : "All topics"}</span>
+        <Start
+          disabled={count < chosen.length}
+          settings={{
+            mode: quiz ? "quiz" : "study",
+            count,
+            topics: chosen,
+            level,
+            graph,
+            history,
+            type,
+            minutes,
+          }}
+        >
+          {quiz ? "Start quiz" : "Start set"}
+        </Start>
+      </ActionBar>
     </div>
   );
 }

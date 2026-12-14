@@ -1,3 +1,4 @@
+import { chapterHref } from "../lib/textbook-path.ts";
 import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
 import { foundationReadings, extraAlgebra, extraAdvanced, extraData, extraGeometry } from "./sat-textbook-skill-lessons.ts";
@@ -332,9 +333,7 @@ export const textbookChapters = textbook.flatMap(({ code, domain = code, title, 
   })),
 );
 
-export const textbookPath = "/student/sat-math/textbook";
-
 export const articleBySkill = new Map<string, string>();
 for (const { skillCode, slug } of textbookChapters) {
-  if (skillCode) articleBySkill.set(skillCode, `${textbookPath}/${slug}`);
+  if (skillCode) articleBySkill.set(skillCode, chapterHref(slug));
 }

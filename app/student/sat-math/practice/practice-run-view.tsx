@@ -1,7 +1,8 @@
 import Link from "next/link";
 import QuestionReview from "@/app/components/question-review";
 import satTaxonomy from "@/data/sat_taxonomy.json";
-import { textbookChapters, textbookPath } from "@/data/sat-textbook";
+import { textbookChapters } from "@/data/sat-textbook";
+import { chapterHref } from "@/lib/textbook-path";
 import { PracticeSession, QuestionMap } from "./practice-session";
 import { practicePath, practiceRunHref, type PracticeRun, type PracticeView } from "./practice-data";
 import styles from "./practice.module.css";
@@ -35,7 +36,7 @@ export default function PracticeRunView({ run, view }: { run: PracticeRun; view:
           <Link href={completed ? selectorHref : questionHref} className="teacher-button" prefetch={false}>{completed ? "Choose another session" : "Continue practice"}</Link>
         ) : <Link href={resultsHref} className="secondary-inline-button" prefetch={false}>View results</Link>}
         {view !== "results" || !completed ? <Link className={styles.textLink} href={selectorHref}>Choose a topic</Link> : null}
-        {chapter && <Link className={styles.textLink} href={`${textbookPath}/${chapter.slug}`}>Read this chapter</Link>}
+        {chapter && <Link className={styles.textLink} href={chapterHref(chapter.slug)}>Read this chapter</Link>}
       </nav>
     </section>
 

@@ -137,7 +137,12 @@ try {
   await link("← Practice options").click();
   await page.waitForURL("**/student/practice");
   await tab("Learn").click();
-  await page.getByRole("link", { name: /Learn a topic/ }).click();
+  const library = page.getByRole("navigation", { name: "Learning library" });
+  await library.getByRole("link", { name: /SAT textbook/ }).waitFor();
+  assert.deepEqual(await library.locator("strong").allTextContents(), ["SAT textbook", "Video lessons", "SAT guide"]);
+  await library.getByRole("link", { name: /SAT textbook/ }).click();
+  await page.waitForURL("**/student/study?view=learn");
+  await page.locator("main article iframe").waitFor();
   await link("← Learn").click();
   await account.click();
   await shortcuts.waitFor();
@@ -146,7 +151,7 @@ try {
   await shortcuts.waitFor({ state: "hidden" });
   for (const [label, path] of [
     ["Assessments", "assessments"], ["Class Records", "records"], ["Practice history", "study"],
-    ["SAT progress", "progress"], ["Video lessons", "videos"], ["SAT guide", "sat-math"], ["SAT textbook", "sat-math/textbook"],
+    ["SAT progress", "progress"], ["Video lessons", "videos"], ["SAT guide", "sat-math"], ["SAT textbook", "study"],
   ]) {
     await account.click();
     await shortcuts.getByRole("link", { name: label, exact: true }).click();
@@ -154,9 +159,11 @@ try {
     await shortcuts.waitFor({ state: "hidden" });
     await check("nav-" + path.replace("/", "-"));
   }
-  await page.locator('main li a[href^="/student/sat-math/textbook/"]').first().click();
-  await link("← Textbook contents").click();
-  await page.waitForURL("**/textbook#contents");
+  await button("Chapters").click();
+  await link("Linear functions").click();
+  await page.waitForURL("**/study?view=learn&chapter=linear-functions");
+  await page.getByRole("heading", { name: "Linear functions", exact: true }).waitFor();
+  await check("nav-chapter");
   await account.click();
   await shortcuts.getByRole("link", { name: /Edit avatar/ }).click();
   await page.waitForURL("**/student/avatar");

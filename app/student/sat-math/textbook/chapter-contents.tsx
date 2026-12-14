@@ -1,13 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { chapterHref } from "@/lib/textbook-path";
 import styles from "./textbook.module.css";
 
-type UnitIndex = { code: string; title: string; chapters: { slug: string; title: string; keywords: string }[] };
+type UnitIndex = {
+  code: string;
+  title: string;
+  chapters: { slug: string; title: string; number: number; keywords: string }[];
+};
 
-export default function ChapterContents({ units, basePath }: { units: UnitIndex[]; basePath: string }) {
+export default function ChapterContents({ units, current }: { units: UnitIndex[]; current: string }) {
   const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  const previous = useRef(current);
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const visible = units.map(unit => ({
     ...unit,
@@ -18,26 +26,49 @@ export default function ChapterContents({ units, basePath }: { units: UnitIndex[
   })).filter(unit => unit.chapters.length);
   const count = visible.reduce((sum, unit) => sum + unit.chapters.length, 0);
 
-  return <>
-    <label className={styles.searchLabel}>Find a chapter
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)}
-        placeholder="Try quadratics or matrices" />
-    </label>
-    <p role="status" className={styles.searchStatus}>
-      {words.length > 0 && (count ? `${count} matching ${count === 1 ? "chapter" : "chapters"}` : "No chapters found. Try a different topic.")}
-    </p>
-    {visible.length > 0 && <nav className={styles.unitLinks} aria-label="Jump to a textbook unit">
-      {visible.map(unit => <a key={unit.code} href={`#${unit.code.toLowerCase()}`}>{unit.title}</a>)}
-    </nav>}
-    <div className={styles.units}>
-      {visible.map(({ code, title, chapters }) => <section key={code} id={code.toLowerCase()} className={styles.unit}>
-        <h3>{title}</h3>
-        <ul>
-          {chapters.map(chapter => <li key={chapter.slug}>
-            <Link href={`${basePath}/${chapter.slug}`} prefetch={false}>{chapter.title}<span aria-hidden="true">→</span></Link>
-          </li>)}
-        </ul>
-      </section>)}
+  useEffect(() => {
+    if (previous.current !== current) {
+      window.scrollTo(0, 0);
+      previous.current = current;
+    }
+    const container = list.current;
+    if (!container) return;
+    const active = container.querySelector<HTMLElement>("[aria-current]");
+    if (query || !active) container.scrollTop = 0;
+    else if (active.offsetTop < container.scrollTop || active.offsetTop + active.offsetHeight > container.scrollTop + container.clientHeight) {
+      container.scrollTop = active.offsetTop - container.clientHeight / 3;
+    }
+  }, [current, query, expanded]);
+
+  return <nav className={styles.contents} aria-label="Textbook chapters" id="contents">
+    <div className={styles.bookTitle}>
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" strokeWidth="1.6">
+        <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
+      </svg>
+      SAT textbook
+      <button type="button" aria-expanded={expanded} aria-controls="chapter-index"
+        onClick={() => setExpanded(!expanded)}>{expanded ? "Close" : "Chapters"}</button>
     </div>
-  </>;
+    <div id="chapter-index" className={styles.index} data-expanded={expanded}>
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+        aria-label="Find a chapter" placeholder="Find a chapter" />
+      <p role="status" className={styles.searchStatus}>
+        {words.length > 0 && (count ? `${count} matching ${count === 1 ? "chapter" : "chapters"}` : "No chapters found. Try a different topic.")}
+      </p>
+      <div ref={list} className={styles.units}>
+        {visible.map(({ code, title, chapters }) => <section key={code} className={styles.unit}>
+          <h2>{title}</h2>
+          <ul>
+            {chapters.map(chapter => <li key={chapter.slug}>
+              <Link href={chapterHref(chapter.slug)} prefetch={false}
+                aria-current={chapter.slug === current ? "page" : undefined}
+                onNavigate={() => { setExpanded(false); setQuery(""); }}>
+                <span aria-hidden="true">{String(chapter.number).padStart(2, "0")}</span>{chapter.title}
+              </Link>
+            </li>)}
+          </ul>
+        </section>)}
+      </div>
+    </div>
+  </nav>;
 }
