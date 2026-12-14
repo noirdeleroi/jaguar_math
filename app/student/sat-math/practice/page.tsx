@@ -13,7 +13,7 @@ import PracticeRunView from "./practice-run-view";
 import styles from "./practice.module.css";
 
 function PracticePageFrame({ children }: { children: ReactNode }) {
-  return <main className="student-page"><div className={`student-container ${styles.container}`}>
+  return <main className={`student-page ${styles.page}`}><div className={`student-container ${styles.container}`}>
     <header className="student-header">
       <Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link>
       <nav className="student-header-actions" aria-label="Student navigation">
@@ -24,19 +24,20 @@ function PracticePageFrame({ children }: { children: ReactNode }) {
   </div></main>;
 }
 
-export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ run?: string; view?: string; set?: string; chapter?: string; topic?: string }> }) {
+export default async function SatPracticePage({ searchParams }: { searchParams: Promise<{ run?: string; view?: string; q?: string; set?: string; chapter?: string; topic?: string }> }) {
   await requireStudent();
-  const { run, view, set, chapter, topic } = await searchParams;
+  const { run, view, q, set, chapter, topic } = await searchParams;
   const db = await createClient();
   if (typeof run === "string" && isPracticeId(run)) {
     const selectedView: PracticeView = view === "feedback" || view === "results" ? view : "question";
-    const { data, error } = await db.rpc("get_my_sat_practice_run", { p_run_id: run, p_view: selectedView });
+    const position = typeof q === "string" && /^[1-9]\d{0,8}$/.test(q) ? Number(q) : null;
+    const { data, error } = await db.rpc("get_my_sat_practice_run", { p_run_id: run, p_view: selectedView, p_position: position });
     if (error || !data) return <PracticePageFrame><section className={styles.heading}>
       <h1>Practice session unavailable</h1><Link href={practicePath}>Return to practice</Link>
     </section></PracticePageFrame>;
     const progress = data as PracticeRun;
     if (selectedView === "feedback" && progress.answered === 0) redirect(practiceRunHref(run));
-    if (selectedView === "question" && progress.answered === progress.total) redirect(practiceRunHref(run, "results"));
+    if (selectedView === "question" && !progress.entries.length) redirect(practiceRunHref(run, "results"));
     return <PracticePageFrame><PracticeRunView run={progress} view={selectedView} /></PracticePageFrame>;
   }
 
@@ -64,7 +65,7 @@ export default async function SatPracticePage({ searchParams }: { searchParams: 
     <section className={styles.heading}>
       <p className="eyebrow">SAT Math practice</p>
       <h1>{practice ? title : useGrapher ? "Graphing calculator practice" : focused ? "Quadratics practice" : "Practice SAT Math"}</h1>
-      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : useGrapher ? "Find intersections, read curves, and explore shaded regions. Each graph opens with the equations ready to edit." : focused ? "Practice factoring, solving for roots, and interpreting parabolas." : "Choose a topic, answer one question at a time, and get feedback on each answer."}</p>
+      <p>{practice?.results ? `${score} of ${practice.questions.length} correct. Review your answers below.` : practice ? `${practice.questions.length} questions. Submit when you’re ready to see your score and solutions.` : useGrapher ? "Find intersections, read curves, and explore shaded regions. Each graph opens with the equations ready to edit." : focused ? "Practice factoring, solving for roots, and interpreting parabolas." : "Answer in any order. Check each answer for feedback, then move on when you’re ready."}</p>
       {!active && (focused ? <Link href={practicePath}>Browse all practice topics</Link> : <nav className={styles.runActions} aria-label="Practice collections">
         {quadratics && <Link href={quadraticsPath}>Quadratics practice</Link>}
         {graphing && <Link href={graphingPath}>Graphing practice</Link>}

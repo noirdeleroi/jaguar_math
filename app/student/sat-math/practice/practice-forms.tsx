@@ -4,7 +4,7 @@ import { useActionState, useState } from "react";
 import dynamic from "next/dynamic";
 import MathText from "@/app/components/math-text";
 import satTaxonomy from "@/data/sat_taxonomy.json";
-import { checkPracticeAnswer, startPractice, submitPractice } from "./actions";
+import { startPractice, submitPractice } from "./actions";
 import type { PracticeQuestion, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
 
@@ -13,7 +13,7 @@ const JaguarGrapher = dynamic(() => import("@/app/components/grapher/JaguarGraph
   loading: () => <p role="status">Loading graphing calculator…</p>,
 });
 
-function PracticeCalculator({ expressions }: { expressions?: string[] | null }) {
+export function PracticeCalculator({ expressions }: { expressions?: string[] | null }) {
   const [mode, setMode] = useState(expressions?.length ? "open" : "unused");
   const [revision, setRevision] = useState(0);
   return <div className={styles.calculator}>
@@ -122,19 +122,6 @@ export function PracticeAnswerFields({ question, position, name, answer, onAnswe
       <input name={name} value={answer} onChange={(event) => onAnswer(event.target.value)} maxLength={100} autoComplete="off" placeholder="Integer, decimal, or fraction" />
     </label>}
   </fieldset>;
-}
-
-export function PracticeQuestionForm({ runId, question, position }: { runId: string; question: PracticeQuestion; position: number }) {
-  const [state, action, pending] = useActionState(checkPracticeAnswer, null);
-  const [answer, setAnswer] = useState("");
-
-  return <form action={action} className={styles.quiz}>
-    <input type="hidden" name="run" value={runId} />
-    <input type="hidden" name="question" value={question.id} />
-    <PracticeAnswerFields question={question} position={position} name="answer" answer={answer} onAnswer={setAnswer} />
-    <button type="submit" className={`teacher-button ${styles.checkButton}`} disabled={pending || !answer.trim()}>{pending ? "Checking…" : "Check answer"}</button>
-    {state?.error && <p className={styles.error} role="alert">{state.error}</p>}
-  </form>;
 }
 
 export function PracticeQuiz({ setId, questions }: { setId: string; questions: PracticeQuestion[] }) {

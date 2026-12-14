@@ -79,6 +79,55 @@ try {
   checked(await admin.from("sat_practice_runs").update({ question_ids: [original[0]] }).eq("id", last));
   const completed = await get(last, "results");
   assert.deepEqual([completed.total, completed.correct, completed.entries.length], [1, 1, 1]);
+
+  const skip = await createRun(original);
+  const jump = async position => checked(await student.rpc("get_my_sat_practice_run", {
+    p_run_id: skip, p_view: "question", p_position: position,
+  }));
+  const fifth = (await jump(5)).entries[0];
+  assert.equal(fifth.result, null);
+  assert.equal(fifth.question.id, original[4]);
+  assert.equal("correctAnswer" in fifth.question, false);
+  const scoreFifth = () => student.rpc("answer_sat_practice_question", {
+    p_run_id: skip, p_question_id: fifth.question.id, p_answer: "incorrect",
+  }).then(checked);
+  assert.deepEqual(await Promise.all([scoreFifth(), scoreFifth()]), [true, true]);
+  assert.equal((await get(skip, "feedback")).entries[0].position, 5);
+  assert.equal((await get(skip)).entries[0].position, 1);
+  assert.equal(await answerFirst(skip), true);
+  const review = await get(skip, "results");
+  assert.deepEqual(review.entries.map(e => e.position), [1, 5]);
+  assert.deepEqual(review.scores, { 1: true, 5: false });
+  assert.deepEqual([review.answered, review.correct], [2, 1]);
+  assert.equal((await jump(5)).entries[0].result.answer, "incorrect");
+  assert.equal((await get(skip)).entries[0].position, 2);
+  assert.equal((await jump(3)).entries[0].result, null);
+  if (browser) {
+    const page = browser.contexts()[0].pages()[0];
+    const base = process.env.SAT_QA_BASE ?? "http://localhost:3000";
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${base}/student/sat-math/practice?run=${skip}`);
+    const number = name => page.getByRole("button", { name, exact: true });
+    await number("Question 1, correct").waitFor();
+    await number("Question 5, incorrect").click();
+    await page.getByRole("heading", { name: "Explanation" }).waitFor();
+    await page.getByRole("button", { name: /Next question/ }).click();
+    await page.getByRole("heading", { name: /^Question 6 of / }).waitFor();
+    await number("Question 3, unattempted").click();
+    await page.getByRole("heading", { name: /^Question 3 of / }).waitFor();
+    const third = (await jump(3)).entries[0].question;
+    const solution = checked(await admin.from("question_keys").select("correct_answer")
+      .eq("question_id", third.id).single()).correct_answer;
+    if (third.type === "numeric") await page.getByPlaceholder("Integer, decimal, or fraction").fill(solution);
+    else await page.locator("label").filter({ has: page.locator(`input[value="${solution}"]`) }).click();
+    await number("Check answer").click();
+    await number("Question 3, correct").waitFor();
+    await page.getByRole("heading", { name: /^Question 3 of / }).waitFor();
+    await page.reload();
+    await number("Question 3, correct").waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+  }
+  console.log("PASS: out-of-order scoring, duplicate submissions, review and resume.");
   console.log(`PASS: resumed 5 → ${eligible.length}, preserved order and scores, concurrent reads, stale submission and completed history.`);
 } finally {
   if (browser) await browser.close();

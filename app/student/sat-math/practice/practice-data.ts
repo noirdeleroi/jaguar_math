@@ -45,5 +45,14 @@ export type PracticeRun = {
   total: number;
   answered: number;
   correct: number;
+  scores: Partial<Record<number, boolean>>;
   entries: { position: number; question: PracticeQuestion; result: PracticeResult | null }[];
 };
+
+export function nextUnanswered(run: PracticeRun, current: number) {
+  for (let step = 1; step < run.total; step++) {
+    const position = (current - 1 + step) % run.total + 1;
+    if (run.scores[position] === undefined) return position;
+  }
+  return null;
+}

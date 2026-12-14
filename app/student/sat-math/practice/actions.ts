@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { isPracticeId, practicePath, practiceRunHref } from "./practice-data";
+import { isPracticeId, practicePath, practiceRunHref, type PracticeRun } from "./practice-data";
 
 type State = { error: string } | null;
 
@@ -23,12 +23,10 @@ export async function startPractice(_: State, form: FormData): Promise<State> {
   redirect(practiceRunHref(data));
 }
 
-export async function checkPracticeAnswer(_: State, form: FormData): Promise<State> {
+export async function checkPracticeAnswer(runId: string, questionId: string, position: number, answer: string) {
   await requireStudent();
-  const runId = form.get("run");
-  const questionId = form.get("question");
-  const answer = form.get("answer");
-  if (typeof runId !== "string" || !isPracticeId(runId) || typeof questionId !== "string" || !isPracticeId(questionId)) {
+  if (typeof runId !== "string" || !isPracticeId(runId) || typeof questionId !== "string" || !isPracticeId(questionId)
+      || !Number.isSafeInteger(position) || position < 1) {
     return { error: "This practice question is unavailable." };
   }
   if (typeof answer !== "string" || answer.length > 100 || !answer.trim()) {
@@ -40,8 +38,14 @@ export async function checkPracticeAnswer(_: State, form: FormData): Promise<Sta
     p_run_id: runId, p_question_id: questionId, p_answer: answer.trim(),
   });
   if (error || !data) return { error: "Your answer could not be checked. Refresh if you already answered this question." };
-  revalidatePath(practicePath);
-  redirect(practiceRunHref(runId, "feedback"));
+  const { data: progress } = await supabase.rpc("get_my_sat_practice_run", {
+    p_run_id: runId, p_view: "question", p_position: position,
+  });
+  const run = progress as PracticeRun | null;
+  if (run?.entries[0]?.result?.id !== questionId) {
+    return { error: "Answer saved. Check again to load your feedback." };
+  }
+  return { run };
 }
 
 export async function submitPractice(_: State, form: FormData): Promise<State> {
