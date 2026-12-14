@@ -123,6 +123,18 @@ try {
     await dialog.getByRole("button", { name: "Close" }).click();
     assert.equal(await page.locator("button[data-champion=true]").count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const practice = page.locator("main").getByRole("link", { name: "Practice", exact: true });
+    assert.equal(await practice.getAttribute("href"), "/student/practice");
+    const scene = page.locator("main [data-period]");
+    assert.ok(await scene.evaluate(el => el.getAnimations({ subtree: true }).length > 0));
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await scene.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+    // A tab left open should catch up to Bogotá time when the student returns.
+    for (const [utcHour, period] of [[10, "dawn"], [12, "day"], [22, "sunset"], [23, "evening"], [1, "night"]]) {
+      await page.clock.setFixedTime(new Date(Date.UTC(2026, 11, 14, utcHour)));
+      await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+      await page.locator(`main [data-period="${period}"]`).waitFor({ timeout: 3000 });
+    }
     assert.deepEqual(errors, []);
     console.log("PASS dashboard to café, muted playback, profile, keyboard, mobile and class switch on " + base);
   }

@@ -53,8 +53,8 @@
 .header button[aria-pressed=true] { background: #186357; }
 .header a:hover, .header button:hover, .hero button:hover, .retry:hover { border-color: var(--honey); }
 .window {
-  height: clamp(160px, 21vw, 315px);
-  background: url("/cafe/andes.png") no-repeat center / max(100%, 645px) 100%;
+  position: relative;
+  height: clamp(146px, 20vw, 315px);
   display: flex;
   align-items: end;
   justify-content: center;
@@ -100,19 +100,20 @@
   color: #ffedcc;
 }
 .tables {
+  --columns: 9;
   display: flex;
   justify-content: center;
   flex-wrap: wrap;
-  max-width: 1320px;
+  max-width: 1404px;
   margin: 0 auto;
-  padding-top: 40px;
-  row-gap: 46px;
+  padding-top: 31px;
+  row-gap: 32px;
 }
 .table {
   position: relative;
-  flex: 0 0 16.666%;
+  flex: 0 0 calc(100% / var(--columns));
   aspect-ratio: 1 / 1.23;
-  max-width: 224px;
+  min-width: 0;
   border-radius: 12px;
   scroll-margin-top: 90px;
   touch-action: manipulation;
@@ -162,12 +163,13 @@
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 14px;
+  font-size: 13px;
+  gap: 5px;
   line-height: 1;
   width: max-content;
   min-width: 48%;
   max-width: 95%;
-  padding: 7px 12px;
+  padding: 5px 8px;
   border-radius: 6px;
   color: #fff0d6;
   background: #39212a;
@@ -247,17 +249,23 @@
 .profile li { display: flex; flex-direction: column; align-items: center; border-radius: 6px; background: #f6e0b8; padding: 6px 2px; text-align: center; font-size: 12px; overflow-wrap: anywhere; }
 .profile li span { width: 50px; }
 .profile li small { color: #734534; font-size: 11px; }
-@media (max-width: 1110px) { .table { flex-basis: 20%; } }
-@media (max-width: 900px) { .table { flex-basis: 25%; } }
+@media (max-width: 1220px) { .tables { --columns: 8; } }
+@media (max-width: 1070px) { .tables { --columns: 7; } }
+@media (max-width: 930px) { .tables { --columns: 6; } }
+@media (max-width: 790px) { .tables { --columns: 5; } }
+@media (max-width: 650px) { .tables { --columns: 4; } }
 @media (max-width: 695px) {
-  .table { flex-basis: 33.333%; }
   .header a[data-session=false] span, .header button span { display: none; }
   .header button, .header a { padding-inline: 8px; gap: 4px; }
-  .sign { bottom: 0; }
+  .sign { bottom: 0; height: 40px; padding-inline: 9px; }
+  .sign strong, .sign select { font-size: 15px; height: auto; }
+  .sign span { font-size: 12px; }
+  .sign span:not(:first-child) { padding-left: 8px; margin-left: 8px; }
 }
 @media (max-width: 515px) {
-  .table { flex-basis: 50%; }
-  .plate { font-size: 13px; gap: 6px; padding-inline: 8px; }
+  .tables { --columns: 3; padding-top: 26px; row-gap: 27px; }
+  .plate { font-size: 12px; gap: 4px; padding: 4px 5px; }
+  .sign { bottom: -17px; }
   .header h1 { gap: 2px; font-size: clamp(10px, 3.2vw, 13px); }
   .header:has(a[data-session=true]) { grid-template-columns: auto 1fr auto; gap: 6px; }
   .header a[data-session=true] { font-size: 12px; padding-inline: 6px; }

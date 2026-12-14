@@ -21,7 +21,7 @@ export function ShopBar({ room, me, open }: {
 }) {
   const active = me?.magic?.active;
   return (
-    <div className={s.bar}>
+    <>
       <button className={s.shopButton} onClick={() => open("")} aria-haspopup="dialog">
         <SpellArt kind="wand" /> Spell shop <span><Crystal />{room.balance} Aura</span>
       </button>
@@ -30,7 +30,7 @@ export function ShopBar({ room, me, open }: {
           <SpellArt kind={active.kind} /> My spell · {spells[active.kind].name} ›
         </button>
       )}
-    </div>
+    </>
   );
 }
 

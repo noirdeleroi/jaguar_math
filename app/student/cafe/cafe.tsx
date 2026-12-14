@@ -5,11 +5,14 @@ import { useStudentFrame } from "../cafe-header";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarSprite } from "../avatar/character";
+import { MenuIcon } from "../menu-icon";
 import { isAvatar, starter } from "../avatar/catalog";
 import { Pixel, PrizeIcon } from "../streak/art";
 import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
 import { SpellArt } from "./spell-art";
+import { Scenery } from "./scenery";
+import type { CafePeriod } from "./time";
 import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
 import magic from "./spells.module.css";
 import { spells, seating, type Student, type CafeRoom } from "./room";
@@ -147,7 +150,7 @@ function Profile({ student, seats, close, shop }: { student: Student; seats: Stu
   );
 }
 
-export function Cafe({ titleFont }: { titleFont: string }) {
+export function Cafe({ titleFont, initialPeriod }: { titleFont: string; initialPeriod: CafePeriod }) {
   const { streak } = useStreak();
   const [room, setRoom] = useState<CafeRoom | null>(null);
   const [request, setRequest] = useState<{ id: string | null }>({ id: null });
@@ -241,6 +244,7 @@ export function Cafe({ titleFont }: { titleFont: string }) {
         <Music />
       </header>
       <div className={s.window}>
+        <Scenery initialPeriod={initialPeriod} />
         <div className={s.sign}>
           {room?.room ? <>
             {room.rooms.length > 1 ? (
@@ -252,15 +256,23 @@ export function Cafe({ titleFont }: { titleFont: string }) {
           </> : <span role="status">{failed ? "Café unavailable" : room ? "No class yet" : "Setting the tables…"}</span>}
         </div>
       </div>
+      <div className={magic.bar}>
+        <Link href="/student/practice" prefetch={false} className={magic.practice}>
+          <MenuIcon name="practice" /> Practice
+          <svg aria-hidden="true" viewBox="0 0 10 10" width="15" fill="currentColor">
+            <path d="M3 0h2v2h2v2h2v2H7v2H5v2H3V8h2V6H0V4h5V2H3z" />
+          </svg>
+        </Link>
+        {room?.room && <ShopBar room={room} me={seats.find(student => student.me)} open={openShop} />}
+      </div>
       {failed && <button className={s.retry} type="button" onClick={() => enter(null)}>Try again</button>}
       {room && !room.room ? (
         <p className={s.hint}>Your table will be ready when you join a class.</p>
-      ) : room && <>
-        <ShopBar room={room} me={seats.find(student => student.me)} open={openShop} />
+      ) : room && (
         <div className={s.tables}>
           {seats.map(student => <Table key={student.seat} student={student} open={() => setSelected(student.seat)} />)}
         </div>
-      </>}
+      )}
       {guest && <Profile student={guest}
         seats={seats} close={() => setSelected(null)} shop={() => openShop(guest.seat)} />}
       {room?.room && shop !== null && <SpellShop room={room} seats={seats} initial={shop}
