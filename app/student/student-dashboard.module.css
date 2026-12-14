@@ -30,7 +30,7 @@
 .cafe:hover { background: #f3e7cf; }
 .avatar { position: relative; width: clamp(70px, 9vw, 96px); border-radius: 16px; background: #e6eee2; border: 1px solid #c9d9cb; }
 .avatar:hover { border-color: #1d463a; }
-.avatar svg { position: absolute; bottom: -4px; left: -4px; width: 25px; padding: 4px; color: white; background: #1d463a; border-radius: 50%; border: 2px solid #f8f5ee; }
+.avatar svg { position: absolute; top: -8px; left: -8px; width: 23px; padding: 4px; color: white; background: #1d463a; border-radius: 50%; border: 2px solid #f8f5ee; }
 .intro h1, .work h2, .tools h2 { margin: 0; font-family: var(--font-display), Georgia, serif; font-weight: 500; letter-spacing: -.045em; line-height: 1.12; }
 .intro h1 { font-size: clamp(2.35rem, 5vw, 4rem); }
 .intro p { margin: 5px 0 0; color: #4b6358; font-weight: 600; }

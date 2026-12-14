@@ -8,7 +8,8 @@ import { Character } from "./avatar/character";
 import { Pixel } from "./streak/art";
 import { DailyCrown } from "./crown/daily-crown";
 import { useDailyCrowns } from "./crown/use-daily-crowns";
-import { StreakBar } from "./streak/streak-bar";
+import { useState } from "react";
+import { PrizeShelf, StreakBar } from "./streak/streak-bar";
 import { catalog, isAvatar, starter } from "./avatar/catalog";
 import styles from "./student-dashboard.module.css";
 import { graphingPath, quadraticsPath } from "./sat-math/practice/practice-data";
@@ -73,6 +74,7 @@ export default function StudentDashboard({
   const avatar = isAvatar(details.data?.avatar) ? details.data.avatar : starter;
   const currentTopic = details.data?.currentTopic;
   const { standings, crowned } = useDailyCrowns();
+  const [prizes, setPrizes] = useState<boolean | null>(null);
   // Assignments arrive in priority order, including overdue work that can still be continued.
   const next = assignments.find((assignment) => assignment.actionable);
   const filters = [
@@ -99,6 +101,7 @@ export default function StudentDashboard({
             {classes.length > 0 && <p>{classes.join(" · ")}</p>}
           </div>
           <DailyCrown standings={standings} />
+          <PrizeShelf studentId={studentId} open={() => setPrizes(true)} />
           <div className={styles.identity}>
             <Link prefetch={false} className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
               <Character avatar={avatar} crowned={crowned} />
@@ -110,7 +113,7 @@ export default function StudentDashboard({
           </div>
         </div>
 
-        <StreakBar studentId={studentId} />
+        <StreakBar studentId={studentId} open={prizes} setOpen={setPrizes} />
 
         <div className={styles.work}>
           <section className={styles.feature} aria-labelledby="next-heading">

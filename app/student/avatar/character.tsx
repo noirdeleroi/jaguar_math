@@ -1,7 +1,8 @@
 import { tileColumn, type Avatar, type Category } from "./catalog";
 import styles from "./character.module.css";
 import { useStreak } from "../streak/provider";
-import { Gift } from "../streak/art";
+import { Gift, Pixel } from "../streak/art";
+import { gear, type Inventory } from "../streak/rewards";
 
 const rows = { body: 0, animal: 1, outfit: 2, hat: 3, extra: 4 };
 
@@ -11,26 +12,39 @@ function Tile({ layer, id }: { layer: Category | "body"; id: string }) {
   return <span className={styles.tile} style={{ backgroundPosition: `${column * 100 / 9}% ${rows[layer] * 25}%` }} />;
 }
 
-export function AvatarSprite({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
+type Look = { avatar: Avatar; crowned: boolean; inventory?: Inventory | null };
+
+export function AvatarSprite({ avatar, crowned, inventory, royal = false }: Look & { royal?: boolean }) {
+  const wearing = inventory ? gear(inventory) : [];
+  function layer(slot: "outfit" | "extra" | "hat" | "watch") {
+    const item = wearing.find(piece => piece.slot === slot);
+    if (item) return <span className={styles.tile} data-gear={slot}><Pixel tile={item.tile} /></span>;
+    return slot === "watch" ? null : <Tile layer={slot} id={avatar[slot]} />;
+  }
   return (
     <span className={styles.character} aria-hidden="true">
       <Tile layer="body" id={avatar.animal} />
-      <Tile layer="outfit" id={avatar.outfit} />
+      {layer("outfit")}
       <Tile layer="animal" id={avatar.animal} />
-      <Tile layer="hat" id={crowned ? "crown" : avatar.hat} />
-      <Tile layer="extra" id={avatar.extra} />
+      {!royal && (crowned ? <Tile layer="hat" id="crown" /> : layer("hat"))}
+      {layer("extra")}
+      {layer("watch")}
     </span>
   );
 }
 
-export function Character({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
+export function Character({ avatar, crowned, inventory }: Look) {
   const { streak } = useStreak();
+  const look = inventory ?? streak;
   return (
     <span className={styles.character} aria-hidden="true">
-      <AvatarSprite avatar={avatar} crowned={crowned} />
-      {streak?.equipped && (
+      <AvatarSprite avatar={avatar} crowned={crowned} inventory={look} />
+      {look && look.gifts[102] !== undefined && (
+        <span className={styles.pet}><Gift day={102} choice={look.gifts[102]} /></span>
+      )}
+      {look?.equipped && (
         <span className={styles.gift}>
-          <Gift day={streak.equipped} choice={streak.gifts[streak.equipped]} />
+          <Gift day={look.equipped} choice={look.gifts[look.equipped]} />
         </span>
       )}
     </span>

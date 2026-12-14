@@ -5,10 +5,10 @@ import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarSprite } from "../avatar/character";
 import { isAvatar, starter } from "../avatar/catalog";
-import { Pixel, Gift } from "../streak/art";
-import { daysLabel, gift } from "../streak/rewards";
+import { Pixel, PrizeIcon } from "../streak/art";
+import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
-import { displayGifts, seating, type Student, type CafeRoom } from "./room";
+import { seating, type Student, type CafeRoom } from "./room";
 import s from "./cafe.module.css";
 
 function Music() {
@@ -51,14 +51,15 @@ function Portrait({ student }: { student: Student }) {
   const avatar = isAvatar(student.avatar) ? student.avatar : starter;
   return (
     <span className={s.portrait}>
-      <AvatarSprite avatar={student.crowned ? { ...avatar, hat: "none" } : avatar} crowned={false} />
+      <AvatarSprite avatar={avatar} inventory={student} royal={student.crowned} crowned={false} />
       {student.crowned && <span className={s.crown} aria-hidden="true" />}
     </span>
   );
 }
 
 function Table({ student, open }: { student: Student; open: () => void }) {
-  const { name, online, me, crowned, gifts } = student;
+  const { name, online, me, crowned } = student;
+  const { desk, pet, shelf } = cafePrizes(student, crowned);
   const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown"].filter(Boolean).join(" · ");
   return (
     <button className={s.table} type="button" aria-label={title} title={title}
@@ -66,12 +67,16 @@ function Table({ student, open }: { student: Student; open: () => void }) {
       <span className={s.chair} />
       <Portrait student={student} />
       <span className={s.desk}>
-        {displayGifts(student).map(day => (
-          <span key={day} title={gift(day, gifts[day]).name}>
-            <Gift day={day} choice={gifts[day]} />
+        {desk.map(item => (
+          <span key={item.id} title={item.name}>
+            <PrizeIcon tile={item.tile} />
           </span>
         ))}
       </span>
+      {pet && <span className={s.pet} title={pet.name}><PrizeIcon tile={pet.tile} /></span>}
+      {shelf.length > 0 && <span className={s.shelf}>
+        {shelf.map(item => <span key={item.id} title={item.name}><PrizeIcon tile={item.tile} /></span>)}
+      </span>}
       <span className={s.plate}>
         <i className={s.dot} data-online={online} /><b>{name}</b>{me && <small>You</small>}
       </span>
@@ -118,10 +123,10 @@ function Profile({ student, seats, close }: { student: Student; seats: Student[]
           {Object.keys(gifts).length > 0 && <>
             <h3>Streak gifts</h3>
             <ul>
-              {Object.keys(gifts).map(Number).map(day => (
-                <li key={day}>
-                  <span><Gift day={day} choice={gifts[day]} /></span>
-                  {gift(day, gifts[day]).name}<small>Day {day}</small>
+              {collection(gifts).map(item => (
+                <li key={item.id}>
+                  <span><PrizeIcon tile={item.tile} /></span>
+                  {item.name}
                 </li>
               ))}
             </ul>
@@ -183,7 +188,9 @@ export function Cafe({ titleFont }: { titleFont: string }) {
     setRequest({ id });
   }
 
-  const seats = seating(room?.seats ?? []);
+  const seats = seating(room?.seats ?? []).map(seat => seat.me && streak ? {
+    ...seat, streak: streak.current_days, gifts: streak.gifts, worn: streak.worn, equipped: streak.equipped,
+  } : seat);
   const guest = seats.find(student => student.seat === selected);
   return (
     <main className={s.cafe}>
@@ -214,7 +221,7 @@ export function Cafe({ titleFont }: { titleFont: string }) {
           {seats.map(student => <Table key={student.seat} student={student} open={() => setSelected(student.seat)} />)}
         </div>
       </>}
-      {guest && <Profile student={guest.me && streak ? { ...guest, streak: streak.current_days } : guest}
+      {guest && <Profile student={guest}
         seats={seats} close={() => setSelected(null)} />}
     </main>
   );

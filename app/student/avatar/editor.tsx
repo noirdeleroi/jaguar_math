@@ -6,6 +6,9 @@ import { saveAvatar } from "./actions";
 import { catalog, categories, randomAvatar, type Avatar, type Category } from "./catalog";
 import { Character, ItemPreview } from "./character";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
+import { useStreak } from "../streak/provider";
+import { collection } from "../streak/rewards";
+import { PrizeIcon } from "../streak/art";
 import styles from "./studio.module.css";
 
 const labels = { animal: "Animals", outfit: "Outfits", hat: "Hats", extra: "Extras" };
@@ -13,12 +16,18 @@ const icons = { animal: "jaguar", outfit: "colombia", hat: "santa", extra: "hear
 
 export function Editor({ initial }: { initial: Avatar }) {
   const { crowned } = useDailyCrowns();
+  const { streak, update } = useStreak();
+  const [category, setCategory] = useState<Category>("animal");
+  const [selection, setSelection] = useState<number[] | null>(null);
+  const worn = selection ?? streak?.worn ?? [];
+  const pieces = collection(streak?.gifts ?? {}).filter(item =>
+    item.slot === category || (category === "extra" && item.slot === "watch"));
+  const covered = pieces.some(item => item.slot === category && worn.includes(item.id));
   const router = useRouter();
   const [draft, setDraft] = useState(initial);
-  const [category, setCategory] = useState<Category>("animal");
   const [pending, startTransition] = useTransition();
   const [failed, setFailed] = useState(false);
-  const changed = categories.some((key) => draft[key] !== initial[key]);
+  const changed = selection !== null || categories.some((key) => draft[key] !== initial[key]);
   const items = Object.entries(catalog[category]);
 
   function change(next: Avatar) {
@@ -36,7 +45,8 @@ export function Editor({ initial }: { initial: Avatar }) {
     startTransition(async () => {
       setFailed(false);
       try {
-        if (!changed || await saveAvatar(draft)) {
+        if (!changed || await saveAvatar(draft, selection)) {
+          if (selection) await update();
           router.replace("/student");
           return;
         }
@@ -52,7 +62,7 @@ export function Editor({ initial }: { initial: Avatar }) {
       <div className={styles.preview}>
         <div className={styles.scene}>
           <div className={styles.hero} key={draft.animal}>
-            <Character avatar={draft} crowned={crowned && category !== "hat"} />
+            <Character avatar={draft} crowned={crowned && category !== "hat"} inventory={streak && { ...streak, worn }} />
           </div>
         </div>
         <div className={styles.name}>
@@ -80,13 +90,24 @@ export function Editor({ initial }: { initial: Avatar }) {
           ))}
         </div>
         <div className={styles.grid} role="group" aria-label={labels[category]}>
+          {pieces.map(item => (
+            <button key={item.id} aria-pressed={worn.includes(item.id)}
+              onClick={() => setSelection(worn.includes(item.id) ? worn.filter(id => id !== item.id) : [...worn, item.id])}>
+              <span className={styles.item}><PrizeIcon tile={item.tile} /></span>
+              {item.name}
+              {worn.includes(item.id) && <span className={styles.check} aria-hidden="true">✓</span>}
+            </button>
+          ))}
           {items.map(([id, label]) => (
-            <button key={id} aria-pressed={draft[category] === id} onClick={() => change({ ...draft, [category]: id })}>
+            <button key={id} aria-pressed={!covered && draft[category] === id} onClick={() => {
+              if (covered) setSelection(worn.filter(key => !pieces.some(item => item.slot === category && item.id === key)));
+              change({ ...draft, [category]: id });
+            }}>
               <span className={styles.item}>
                 {id === "none" ? <span className={styles.none} aria-hidden="true" /> : <ItemPreview category={category} id={id} />}
               </span>
               {label}
-              {draft[category] === id && <span className={styles.check} aria-hidden="true">✓</span>}
+              {!covered && draft[category] === id && <span className={styles.check} aria-hidden="true">✓</span>}
             </button>
           ))}
         </div>
@@ -97,7 +118,7 @@ export function Editor({ initial }: { initial: Avatar }) {
             </svg>
             Randomize
           </button>
-          <button onClick={() => change(initial)} disabled={!changed}>Reset</button>
+          <button onClick={() => { setSelection(null); change(initial); }} disabled={!changed}>Reset</button>
           <button onClick={save} className={styles.save}>
             <svg aria-hidden="true" viewBox="0 0 12 10" fill="currentColor">
               <path d="M0 4h2v2h2V4h2V2h2V0h3v3H9v2H7v2H5v2H3V8H2V7H0z" />

@@ -3,11 +3,11 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { daysLabel, rewards, type Choice, type Streak } from "./rewards";
+import { type Choice, type Streak } from "./rewards";
 import { Pixel } from "./art";
 import styles from "./celebration.module.css";
 
-type Operation = { p_action: "claim"; p_day: number; p_choice: Choice } | { p_action: "equip"; p_day: number | null };
+type Operation = { p_action: "claim" | "wear"; p_day: number; p_choice: Choice } | { p_action: "equip"; p_day: number | null };
 
 type StreakState = {
   streak: Streak | null;
@@ -96,14 +96,13 @@ export function StreakProvider({ children }: { children: React.ReactNode }) {
   return (
     <Context.Provider value={{ streak, failed, update, dismiss: () => setCelebration(null) }}>
       {children}
-      {celebration && !quiet && (
+      {celebration && !quiet && !(pathname === "/student" && celebration.waiting.length) && (
         <div role="status" className={styles.toast}>
           <div><Pixel tile={14} /></div>
           <span>
             <strong>{celebration.current_days === 1 ? "Great start!" : `${celebration.current_days}-day streak!`}</strong>
-            {rewards(celebration).waiting.length ? "Pick a gift on your dashboard!" :
-              celebration.best_days === 1 ? "Come back tomorrow for coffee or tea." :
-              `${daysLabel(rewards(celebration).next - celebration.current_days)} until your next gift.`}
+            {celebration.lost ? `${celebration.lost} prize${celebration.lost === 1 ? "" : "s"} lost during your break. You can earn them back!` :
+              celebration.waiting.length ? "A surprise is waiting on your dashboard!" : "You showed up today. Keep it going!"}
           </span>
           <i aria-hidden="true" />
         </div>

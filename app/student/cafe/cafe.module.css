@@ -144,6 +144,23 @@
   align-items: start;
 }
 .desk > span { width: 25%; transform: translateY(-19%); filter: drop-shadow(0 3px #5a1c314f); }
+.pet { position: absolute; right: 0; bottom: 15%; width: 31%; filter: drop-shadow(0 4px #3d1e3280); }
+.shelf {
+  position: absolute;
+  left: 9%;
+  bottom: 18%;
+  width: 63%;
+  display: flex;
+  justify-content: center;
+  align-items: end;
+  border-bottom: 4px solid #613039;
+  box-shadow: 0 3px #321e27;
+}
+.shelf > span { flex: 0 1 26px; min-width: 0; max-width: 21%; }
+@media (prefers-reduced-motion: no-preference) {
+  .pet { animation: peek 4s ease-in-out infinite; }
+}
+@keyframes peek { 66%, 82% { transform: none; } 74% { transform: translateY(-9%); } }
 .plate {
   bottom: 0;
   left: 50%;
