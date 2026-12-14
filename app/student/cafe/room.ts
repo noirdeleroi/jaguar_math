@@ -37,9 +37,16 @@ export type CafeRoom = {
   asOf: string;
 };
 
-// Place the viewer and the class champion up front. Keep the other seats in
-// roster order so changes to online status don't move a table mid-click.
+const byName = new Intl.Collator("es-CO", { sensitivity: "base" });
+
+// The daily crown takes the top table. Before the first solve, all seats
+// follow the same streak ranking. Seat IDs break ties between identical names.
 export function seating(seats: Student[]) {
-  const priority = (s: Student) => s.me ? 0 : s.crowned ? 1 : 2;
-  return [...seats].sort((a, b) => priority(a) - priority(b));
+  return [...seats].sort((a, b) =>
+    Number(b.crowned) - Number(a.crowned) ||
+    b.streak - a.streak ||
+    b.today - a.today ||
+    byName.compare(a.name, b.name) ||
+    a.seat.localeCompare(b.seat)
+  );
 }

@@ -100,6 +100,9 @@ try {
     const leader = page.getByRole("button", { name: /Mateo.*Offline.*Daily crown/i });
     await leader.waitFor();
     assert.equal(await page.locator("button[data-champion=true]").count(), 1);
+    assert.equal(await leader.getAttribute("data-place"), "1");
+    const second = page.locator('button[data-place="2"]');
+    assert.ok((await leader.boundingBox()).y < (await second.boundingBox()).y);
     const music = page.getByRole("button", { name: "Café music" });
     assert.ok(await page.locator("audio").evaluate(el => el.paused && el.muted));
     await music.click();

@@ -12,6 +12,7 @@ import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
 import { FlowingHearts, SpellArt } from "./spell-art";
 import { Scenery } from "./scenery";
+import { GildedDesk, Laurels } from "./table-art";
 import type { CafePeriod } from "./time";
 import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
 import magic from "./spells.module.css";
@@ -58,7 +59,7 @@ function Music() {
 function Portrait({ student }: { student: Student }) {
   const avatar = isAvatar(student.avatar) ? student.avatar : starter;
   return (
-    <span className={s.portrait}>
+    <span className={s.portrait} data-spell={student.magic?.active?.kind}>
       <AvatarSprite avatar={avatar} inventory={student} royal={student.crowned} crowned={false} />
       {student.crowned && <span className={s.crown} aria-hidden="true" />}
       {student.magic?.active?.kind === "love" ? <FlowingHearts /> : student.magic?.active && <span className={magic.floating} data-royal={student.crowned}>
@@ -68,17 +69,20 @@ function Portrait({ student }: { student: Student }) {
   );
 }
 
-function Table({ student, open }: { student: Student; open: () => void }) {
+function Table({ student, place, open }: { student: Student; place: number; open: () => void }) {
   const { name, online, me, crowned } = student;
   const { desk, pet, shelf } = cafePrizes(student, crowned);
   const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown",
-    student.magic?.active && spells[student.magic.active.kind].name].filter(Boolean).join(" · ");
+    student.magic?.active && spells[student.magic.active.kind].name,
+    `${student.streak}-day streak`, `${student.today} solved today`].filter(Boolean).join(" · ");
   return (
     <button className={s.table} type="button" aria-label={title} title={title}
-      onClick={open} data-me={me} data-champion={crowned} aria-haspopup="dialog">
+      onClick={open} data-me={me} data-champion={crowned} data-place={place} aria-haspopup="dialog">
+      {place === 1 && <Laurels />}
       <span className={s.chair} />
       <Portrait student={student} />
       <span className={s.desk}>
+        {place <= 4 && <GildedDesk />}
         {desk.map(item => (
           <span key={item.id} title={item.name}>
             <PrizeIcon tile={item.tile} />
@@ -238,13 +242,16 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
     return () => clearTimeout(timer);
   }, [room]);
 
-  const seats = seating(room?.seats ?? []).map(seat => ({
+  const seats = (room?.seats ?? []).map(seat => ({
     ...seat,
     magic: room?.effects[seat.seat],
     ...(seat.me && streak ? {
       streak: streak.current_days, gifts: streak.gifts, worn: streak.worn, equipped: streak.equipped,
     } : {}),
   }));
+  const tables = seating(seats).map((student, index) => (
+    <Table key={student.seat} student={student} place={index + 1} open={() => setSelected(student.seat)} />
+  ));
   const { cafeReturn } = useStudentFrame();
   const guest = seats.find(student => student.seat === selected);
   return (
@@ -282,8 +289,10 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
       {room && !room.room ? (
         <p className={s.hint}>Your table will be ready when you join a class.</p>
       ) : room && (
-        <div className={s.tables}>
-          {seats.map(student => <Table key={student.seat} student={student} open={() => setSelected(student.seat)} />)}
+        <div className={s.floor}>
+          <div className={s.featured}>{tables[0]}</div>
+          {tables.length > 1 && <div className={s.featured}>{tables.slice(1, 4)}</div>}
+          {tables.length > 4 && <div className={s.tables}>{tables.slice(4)}</div>}
         </div>
       )}
       {guest && <Profile student={guest}

@@ -1,6 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { seating } from "../app/student/cafe/room.ts";
 import { cafePrizes, collection, gear, gift } from "../app/student/streak/rewards.ts";
+
+test("café seating puts the crown first, then streak, today's solves and Spanish name order", () => {
+  const seats = [
+    { seat: "1", name: "Zoe", streak: 2, today: 8, me: true, online: true },
+    { seat: "2", name: "Sara", streak: 3, today: 4 },
+    { seat: "3", name: "Ángel", streak: 3, today: 4 },
+    { seat: "4", name: "Luna", streak: 3, today: 5 },
+    { seat: "5", name: "José", streak: 0, today: 10, crowned: true },
+    { seat: "6", name: "Sara", streak: 3, today: 4 },
+  ].map(seat => ({ crowned: false, ...seat }));
+  const order = roster => seating(roster).map(student => student.seat);
+  assert.deepEqual(order(seats), ["5", "4", "3", "2", "6", "1"]);
+  assert.deepEqual(order([...seats].reverse()), order(seats));
+  assert.deepEqual(order(seats.map(s => ({ ...s, crowned: false }))), ["4", "3", "2", "6", "1", "5"]);
+  assert.equal(seats[0].name, "Zoe");
+  assert.deepEqual(order([]), []);
+});
 
 test("existing choices survive and students see only collected prizes", () => {
   assert.deepEqual(collection({}), []);

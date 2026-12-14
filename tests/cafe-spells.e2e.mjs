@@ -96,10 +96,19 @@ try {
     }
   }
   const button = (page, name) => page.getByRole("button", { name });
+  async function checkSeating(page) {
+    const rows = await page.locator("button[data-place]").evaluateAll(tables =>
+      tables.map(table => table.getBoundingClientRect().top));
+    assert.equal(rows.length, 6);
+    assert.ok(rows[0] < rows[1] && rows[1] === rows[2] && rows[2] === rows[3]);
+    assert.ok(rows[3] < rows[4] && rows[4] === rows[5]);
+    assert.equal(await button(page, /Mateo.*Daily crown/).getAttribute("data-place"), "1");
+  }
   if (process.env.PLAYWRIGHT_MODULE) {
     const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
     browser = await chromium.launch({ channel: "chrome", headless: true });
     const page = await visit(a, 1280);
+    await checkSeating(page);
     await button(page, /Mateo/).click();
     await button(page, /Cast a spell/).click();
     await shot(page, "shop");
@@ -132,7 +141,7 @@ try {
     await shot(page, "love-shop");
     await button(page, /Cast Love on Sofía.*30 Aura/).click();
     await button(page, "Back to café").click();
-    const hearts = button(page, /Sofía.*Love/).locator("svg");
+    const hearts = button(page, /Sofía.*Love/).locator('[data-spell="love"] svg');
     await hearts.waitFor();
     assert.equal(await hearts.evaluate(el => el.getAnimations({ subtree: true }).length), 10);
     await shot(page, "love-table");
@@ -172,6 +181,7 @@ try {
   assert.equal((await shop(d)).balance, 0);
   if (browser) {
     const page = await visit(b, 390);
+    await checkSeating(page);
     await shot(page, "spell-mobile");
     await page.setViewportSize({ width: 1280, height: 850 });
     await shot(page, "spell-party");
