@@ -11,8 +11,7 @@ function Tile({ layer, id }: { layer: Category | "body"; id: string }) {
   return <span className={styles.tile} style={{ backgroundPosition: `${column * 100 / 9}% ${rows[layer] * 25}%` }} />;
 }
 
-export function Character({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
-  const { streak } = useStreak();
+export function AvatarSprite({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
   return (
     <span className={styles.character} aria-hidden="true">
       <Tile layer="body" id={avatar.animal} />
@@ -20,6 +19,15 @@ export function Character({ avatar, crowned }: { avatar: Avatar; crowned: boolea
       <Tile layer="animal" id={avatar.animal} />
       <Tile layer="hat" id={crowned ? "crown" : avatar.hat} />
       <Tile layer="extra" id={avatar.extra} />
+    </span>
+  );
+}
+
+export function Character({ avatar, crowned }: { avatar: Avatar; crowned: boolean }) {
+  const { streak } = useStreak();
+  return (
+    <span className={styles.character} aria-hidden="true">
+      <AvatarSprite avatar={avatar} crowned={crowned} />
       {streak?.equipped && (
         <span className={styles.gift}>
           <Gift day={streak.equipped} choice={streak.gifts[streak.equipped]} />

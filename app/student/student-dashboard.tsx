@@ -4,6 +4,7 @@ import { StudyHome } from "./study/study-home";
 import type { Overview } from "./study/data";
 import Link from "next/link";
 import { Character } from "./avatar/character";
+import { Pixel } from "./streak/art";
 import { DailyCrown } from "./crown/daily-crown";
 import { useDailyCrowns } from "./crown/use-daily-crowns";
 import { StreakBar } from "./streak/streak-bar";
@@ -92,12 +93,15 @@ export default function StudentDashboard({
             {classes.length > 0 && <p>{classes.join(" · ")}</p>}
           </div>
           <DailyCrown standings={standings} />
-          <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
-            <Character avatar={avatar} crowned={crowned} />
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M3 17.25V21h3.75L18 9.75 14.25 6 3 17.25ZM21 6.75a1 1 0 0 0 0-1.5L18.75 3a1 1 0 0 0-1.5 0l-2 2L19 8.75Z" />
-            </svg>
-          </Link>
+          <div className={styles.identity}>
+            <Link className={styles.avatar} href="/student/avatar" aria-label={`Edit avatar, ${catalog.animal[avatar.animal]}${crowned ? " wearing the daily crown" : ""}`} title="Edit avatar">
+              <Character avatar={avatar} crowned={crowned} />
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M3 17.25V21h3.75L18 9.75 14.25 6 3 17.25ZM21 6.75a1 1 0 0 0 0-1.5L18.75 3a1 1 0 0 0-1.5 0l-2 2L19 8.75Z" />
+              </svg>
+            </Link>
+            <Link href="/student/cafe" className={styles.cafe}><span><Pixel tile={0} /></span>Café</Link>
+          </div>
         </div>
 
         <StreakBar studentId={studentId} />

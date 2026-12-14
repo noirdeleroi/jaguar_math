@@ -1,0 +1,219 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
+import { AvatarSprite } from "../avatar/character";
+import { isAvatar, starter } from "../avatar/catalog";
+import { Pixel, Gift } from "../streak/art";
+import { daysLabel, gift } from "../streak/rewards";
+import { useStreak } from "../streak/provider";
+import { displayGifts, seating, type Student, type CafeRoom } from "./room";
+import s from "./cafe.module.css";
+
+function Music() {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function toggle() {
+    const track = audio.current;
+    if (!track) return;
+    if (!track.paused) {
+      track.pause();
+      return;
+    }
+    setFailed(false);
+    track.muted = false;
+    track.volume = 0.5;
+    try {
+      await track.play();
+    } catch {
+      if (track.error) setFailed(true);
+    }
+  }
+
+  return (
+    <div>
+      <audio ref={audio} loop muted={!playing} preload="none" src="/cafe/valle.mp3"
+        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
+      <button type="button" onClick={toggle} aria-pressed={playing} aria-label="Café music">
+        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M6 3h5V2h6v13h-1v1h-4v-1h-1v-3h1v-1h3V6h-4v1H8v10H7v1H3v-1H2v-3h1v-1h3Z" />
+        </svg>
+        <span>Music</span> {failed ? "Retry" : playing ? "On" : "Off"}
+      </button>
+    </div>
+  );
+}
+
+function Portrait({ student }: { student: Student }) {
+  const avatar = isAvatar(student.avatar) ? student.avatar : starter;
+  return (
+    <span className={s.portrait}>
+      <AvatarSprite avatar={student.crowned ? { ...avatar, hat: "none" } : avatar} crowned={false} />
+      {student.crowned && <span className={s.crown} aria-hidden="true" />}
+    </span>
+  );
+}
+
+function Table({ student, open }: { student: Student; open: () => void }) {
+  const { name, online, me, crowned, gifts } = student;
+  const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown"].filter(Boolean).join(" · ");
+  return (
+    <button className={s.table} type="button" aria-label={title} title={title}
+      onClick={open} data-me={me} data-champion={crowned} aria-haspopup="dialog">
+      <span className={s.chair} />
+      <Portrait student={student} />
+      <span className={s.desk}>
+        {displayGifts(student).map(day => (
+          <span key={day} title={gift(day, gifts[day]).name}>
+            <Gift day={day} choice={gifts[day]} />
+          </span>
+        ))}
+      </span>
+      <span className={s.plate}>
+        <i className={s.dot} data-online={online} /><b>{name}</b>{me && <small>You</small>}
+      </span>
+    </button>
+  );
+}
+
+function Profile({ student, seats, close }: { student: Student; seats: Student[]; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const { name, gifts, streak, crowned, online } = student;
+  useEffect(() => {
+    const panel = dialog.current!;
+    panel.showModal();
+    return () => panel.close();
+  }, []);
+  return (
+    <dialog className={s.profile} ref={dialog} onCancel={close} aria-labelledby="student-name"
+      onClick={event => { if (event.target === event.currentTarget) close(); }}>
+      <div>
+        <div className={s.hero}>
+          <Portrait student={student} />
+          <button type="button" aria-label="Close" onClick={close}>×</button>
+        </div>
+        <section>
+          <h2 id="student-name">{name}</h2>
+          <div className={s.status}>
+            <i className={s.dot} data-online={online} />{online ? "Online" : "Offline"}
+            {crowned && <strong>Daily crown</strong>}
+          </div>
+          <div className={s.streak}>
+            <span><Pixel tile={14} /></span> Visit streak <strong>{daysLabel(streak)}</strong>
+          </div>
+          <h3>Problems solved</h3>
+          {(["today", "week"] as const).map(period => {
+            const high = Math.max(1, ...seats.map(peer => peer[period]));
+            return (
+              <div key={period} className={s.stat}>
+                {period === "today" ? "Today" : "This week"} <strong>{student[period]}</strong>
+                <div aria-hidden="true"><span style={{ width: student[period] / high * 100 + "%" }} /></div>
+              </div>
+            );
+          })}
+          <p>A full bar marks the class high for that period. The week starts Monday in Bogotá.</p>
+          {Object.keys(gifts).length > 0 && <>
+            <h3>Streak gifts</h3>
+            <ul>
+              {Object.keys(gifts).map(Number).map(day => (
+                <li key={day}>
+                  <span><Gift day={day} choice={gifts[day]} /></span>
+                  {gift(day, gifts[day]).name}<small>Day {day}</small>
+                </li>
+              ))}
+            </ul>
+          </>}
+        </section>
+      </div>
+    </dialog>
+  );
+}
+
+export function Cafe({ titleFont }: { titleFont: string }) {
+  const { streak } = useStreak();
+  const [room, setRoom] = useState<CafeRoom | null>(null);
+  const [request, setRequest] = useState<{ id: string | null }>({ id: null });
+  const [failed, setFailed] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true, pending = false;
+    async function load() {
+      if (document.hidden || pending) return;
+      pending = true;
+      try {
+        const { data, error } = await createClient().rpc("my_class_cafe", { p_class_id: request.id })
+          .abortSignal(AbortSignal.timeout(12000));
+        if (error || !data) throw new Error("Class unavailable");
+        if (active) {
+          setRoom(data);
+          setFailed(false);
+        }
+      } catch {
+        if (active) {
+          setSelected(null);
+          setRoom(null);
+          setFailed(true);
+        }
+      } finally {
+        pending = false;
+      }
+    }
+    void load();
+    const interval = setInterval(load, 20000);
+    document.addEventListener("visibilitychange", load);
+    window.addEventListener("online", load);
+    return () => {
+      active = false;
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", load);
+      window.removeEventListener("online", load);
+    };
+  }, [request]);
+
+  function enter(id: string | null) {
+    setSelected(null);
+    setRoom(null);
+    setFailed(false);
+    setRequest({ id });
+  }
+
+  const seats = seating(room?.seats ?? []);
+  const guest = seats.find(student => student.seat === selected);
+  return (
+    <main className={s.cafe}>
+      <header className={s.header}>
+        <Link href="/student" aria-label="Dashboard"><b>←</b><span>Dashboard</span></Link>
+        <h1 className={titleFont}><span><Pixel tile={0} /></span>Café Jaguar</h1>
+        <Music />
+      </header>
+      <div className={s.window}>
+        <div className={s.sign}>
+          {room?.room ? <>
+            {room.rooms.length > 1 ? (
+              <select aria-label="Class" value={room.room} onChange={event => enter(event.target.value)}>
+                {room.rooms.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            ) : <strong>{room.rooms[0].name}</strong>}
+            <span><i className={s.dot} data-online="true" />{seats.filter(student => student.online).length} / {seats.length} online</span>
+          </> : <span role="status">{failed ? "Café unavailable" : room ? "No class yet" : "Setting the tables…"}</span>}
+        </div>
+      </div>
+      {failed ? (
+        <button className={s.retry} type="button" onClick={() => enter(null)}>Try again</button>
+      ) : room && !room.room ? (
+        <p className={s.hint}>Your table will be ready when you join a class.</p>
+      ) : room && <>
+        <p className={s.hint}>Pick a table to see streaks and solves</p>
+        <div className={s.tables}>
+          {seats.map(student => <Table key={student.seat} student={student} open={() => setSelected(student.seat)} />)}
+        </div>
+      </>}
+      {guest && <Profile student={guest.me && streak ? { ...guest, streak: streak.current_days } : guest}
+        seats={seats} close={() => setSelected(null)} />}
+    </main>
+  );
+}
