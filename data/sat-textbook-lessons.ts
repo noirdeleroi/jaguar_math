@@ -472,14 +472,295 @@ export const algebraLessons: Chapter[] = [
 
 export const advancedLessons: Chapter[] = [
   {
+    slug: "equivalent-expressions",
+    title: "Equivalent expressions",
+    skill: "Equivalent expressions",
+    skillCode: "ALG.EQUIVALENT_EXPRESSIONS",
+    relatedVideoSkills: ["ALG.EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
+    related: ["factoring-quadratics", "completing-the-square", "evaluating-expressions"],
+    intro: "Rewrite an expression without changing its value and keep track of inputs that were excluded at the start.",
+    sections: [
+      {
+        title: "Would cutting a rectangle change its area?",
+        text: "A rectangle is 3 units tall and $x+2$ units wide. Measure it as a single piece or split it into widths $x$ and 2. You get $3(x+2)$ or $3x+6$. Both describe the same area. The distributive property makes the identity true for all real $x$, even when the lengths would not make sense.",
+        diagram: "distributeArea",
+      },
+      {
+        title: "Expand or factor with a purpose",
+        text: "Expanding makes coefficients visible. Factoring highlights common factors and zeros. Useful patterns include $a^2-b^2=(a-b)(a+b)$ and $(a+b)^2=a^2+2ab+b^2$. For powers of the same base, $x^m x^n=x^{m+n}$ wherever both sides are defined.",
+      },
+      {
+        title: "Respect domain restrictions",
+        text: "Cancel common factors, never terms separated by addition. If a factor you cancel was part of the original denominator, its zeros are still excluded. Also remember that $\\sqrt{x^2}=|x|$ for real $x$.",
+      },
+    ],
+    example: {
+      title: "Expand and check",
+      question: "Which expression equals $4(x+3)$ for every input?",
+      steps: [
+        "Distribute the height 4 across both widths. The first area is $4x$ and the second is $4(3)=12$.",
+        "Adding the parts gives $4x+12$. Distribution proves the expressions are equivalent.",
+        "Check at $x=2$. The original gives $4(5)=20$ and the expanded expression gives $8+12=20$. One check can catch an error, though agreement at one input alone cannot prove an identity.",
+      ],
+    },
+    moreExamples: [{
+      title: "Keep the original exclusions",
+      question: "Simplify $\\frac{x^2-9}{x^2+x-6}$ on its original domain.",
+      steps: [
+        "Factor the top as $(x-3)(x+3)$ and the bottom as $(x+3)(x-2)$.",
+        "The denominator excludes $x=-3$ and $x=2$.",
+        "Cancel $x+3$ to get $\\frac{x-3}{x-2}$, with both exclusions still in place.",
+      ],
+    }],
+    pitfall: "Even though the simplified form is defined at $x=-3$, the original is not. Keep the original restrictions.",
+    lesson: {
+      quick: {
+        question: "Expand $3(x+2)$.",
+        choices: [
+          { text: "$3x+2$", feedback: "The 2 is also multiplied by 3." },
+          { text: "$5x$", feedback: "The constant term represents a separate area." },
+          { text: "$3x+5$", feedback: "Multiply 3 by 2 to find the second part." },
+          { text: "$3x+6$", correct: true, feedback: "Both widths have height 3, so the areas add to $3x+6$." },
+        ],
+      },
+      review: [
+        {
+          question: "Which expression factors $6x+9$ correctly?",
+          choices: [
+            { text: "$3(2x+3)$", correct: true, feedback: "Multiplying back gives $6x+9$." },
+            { text: "$3(2x+9)$", feedback: "The constant would become 27." },
+            { text: "$6(x+3)$", feedback: "The constant would become 18." },
+            { text: "$3(x+3)$", feedback: "The coefficient of $x$ would be 3." },
+          ],
+        },
+        {
+          question: "Which input must stay excluded when simplifying $(x+2)/(x+2)$?",
+          choices: [
+            { text: "$2$", feedback: "The original denominator would be 4." },
+            { text: "$-2$", correct: true, feedback: "The original denominator is zero at $-2$, even after the factors cancel." },
+            { text: "$0$", feedback: "Zero gives a denominator of 2." },
+            { text: "$1$", feedback: "One gives a denominator of 3." },
+          ],
+        },
+        {
+          question: "Two expressions agree at $x=1$. What can you conclude from that check alone?",
+          choices: [
+            { text: "They agree for every input", feedback: "For instance, $x$ and $x^2$ agree at 1 but differ at 2." },
+            { text: "They disagree at zero", feedback: "You have not checked zero yet." },
+            { text: "They agree at that input", correct: true, feedback: "One matching value verifies that case. Other inputs still need justification." },
+            { text: "They have the same domain", feedback: "A single input cannot reveal all restrictions." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Distribute a factor to every term in the group. Factoring reverses that step.",
+        "A single counterexample disproves equivalence. Use algebra to show agreement for all allowed inputs.",
+        "Record excluded inputs before canceling common factors in a fraction.",
+      ],
+    },
+    check: {
+      question: "What is the coefficient of $x$ in $(2x-5)^2$?",
+      solution: "The middle term is $2(2x)(-5)=-20x$, so the coefficient is $-20$.",
+    },
+  },
+  {
+    slug: "nonlinear-equations-and-systems",
+    title: "Nonlinear equations and systems",
+    skill: "Nonlinear equations in one variable and systems of equations in two variables",
+    skillCode: null,
+    relatedVideoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
+    related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
+    intro: "Solve for possible answers, then check which ones work in the original equation or in both equations of a system.",
+    sections: [
+      {
+        title: "Why can squaring create an extra answer?",
+        text: "The numbers 2 and $-2$ have the same square. That means squaring two expressions can hide a difference in sign. In $\\sqrt{x+6}=x$, the square root on the left can never be negative. Compare two candidates that survive the squared equation. Only one survives the original.",
+        diagram: "rootCheck",
+      },
+      {
+        title: "Start with form and domain",
+        text: "Factor a quadratic when the factors are clear. Completing the square reveals the vertex or the number of real roots. For $ax^2+bx+c=0$, $b^2-4ac$ is positive, zero, or negative for two, one, or no real roots, respectively. Check original restrictions after clearing denominators or squaring.",
+      },
+      {
+        title: "Reduce a system to one variable",
+        text: "If both equations are solved for $y$, set their right sides equal. Solve for $x$, then find the corresponding $y$ with either original equation. A repeated root may describe a tangent point. When squaring a radical equation, substitute candidate roots back because squaring can introduce extraneous answers.",
+      },
+    ],
+    example: {
+      title: "Test the candidates",
+      question: "Solve $\\sqrt{x+6}=x$ over the real numbers.",
+      steps: [
+        "Square both sides to get $x+6=x^2$. Rearranging gives $x^2-x-6=0$.",
+        "Factor as $(x-3)(x+2)=0$. The candidates are 3 and $-2$.",
+        "At 3 the original reads $\\sqrt9=3$, which is true. At $-2$ it reads $\\sqrt4=-2$, which is false. Keep only 3.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a shared point",
+      question: "Where do $y=x^2-2x+3$ and $y=2x-1$ meet?",
+      steps: [
+        "Equate the right sides to obtain $x^2-4x+4=0$.",
+        "Factor to get $(x-2)^2=0$. The only $x$ is $2$.",
+        "Substitute into $y=2x-1$ to get the single intersection $(2,3)$.",
+      ],
+    }],
+    pitfall: "If the question asks for an intersection point, give both coordinates and verify them in both equations.",
+    lesson: {
+      quick: {
+        question: "Which input cannot satisfy $\\sqrt{x+6}=x$ because the right side is negative?",
+        choices: [
+          { text: "$-2$", correct: true, feedback: "At $-2$ the left side is positive 2, so the two sides disagree." },
+          { text: "$0$", feedback: "Zero is not negative. The sign test alone does not eliminate it." },
+          { text: "$1$", feedback: "One is positive. A different check would be needed." },
+          { text: "$3$", feedback: "Three is positive and also passes substitution." },
+        ],
+      },
+      review: [
+        {
+          question: "Which real numbers solve $x^2=9$?",
+          choices: [
+            { text: "Only 3", feedback: "A negative input can also square to 9." },
+            { text: "Only $-3$", feedback: "Positive 3 also has square 9." },
+            { text: "Only 9", feedback: "Nine squared is 81." },
+            { text: "Both $-3$ and 3", correct: true, feedback: "The two opposite numbers give the same square." },
+          ],
+        },
+        {
+          question: "Which point satisfies both $y=x^2$ and $y=x$?",
+          choices: [
+            { text: "$(2,4)$", feedback: "This works on the curve but the line gives 2." },
+            { text: "$(1,1)$", correct: true, feedback: "At input 1, both rules return 1." },
+            { text: "$(2,2)$", feedback: "The squared input would give 4." },
+            { text: "$(-1,1)$", feedback: "The line gives $-1$ at this input." },
+          ],
+        },
+        {
+          question: "After squaring an equation, where should you check a possible solution?",
+          choices: [
+            { text: "Only in the squared equation", feedback: "The squared equation can hide a sign difference." },
+            { text: "Only in a rounded estimate", feedback: "An approximation can hide a mismatch." },
+            { text: "In the original equation", correct: true, feedback: "The original retains every sign and restriction." },
+            { text: "Only in the factored result", feedback: "Factoring the squared equation leaves the same extra candidates." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Check restrictions before you square an equation or clear denominators.",
+        "Treat solutions of a transformed equation as candidates until they pass the original.",
+        "A point solves a system when both equations are true at its coordinates.",
+      ],
+    },
+    check: {
+      question: "Which real values solve $\\sqrt{x+2}=x$?",
+      solution: "Squaring gives $(x-2)(x+1)=0$. The candidate $-1$ fails in the original equation, and $2$ works.",
+    },
+  },
+  {
+    slug: "nonlinear-functions",
+    title: "Nonlinear functions",
+    skill: "Nonlinear functions",
+    skillCode: null,
+    relatedVideoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
+    related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
+    intro: "Recognize nonlinear patterns in a table and choose a rule that makes the feature you need easy to see.",
+    sections: [
+      {
+        title: "Do equal steps produce equal changes?",
+        text: "A linear rule adds the same amount at each equal step. Compare the outputs of $x^2$ and $2^x$ at inputs 0 through 4. For the squares, the jumps grow by 2 each time. For the powers of 2, each new output is twice the previous one. Two matching points can hide a difference in the pattern.",
+        diagram: "growthPatterns",
+      },
+      {
+        title: "Read quadratic forms",
+        text: "In $a(x-h)^2+k$, the vertex is $(h,k)$ and the axis of symmetry is $x=h$. A positive $a$ opens upward. Factored form $a(x-r)(x-s)$ gives zeros $r$ and $s$. Standard form $ax^2+bx+c$ makes the vertical intercept $c$ visible.",
+      },
+      {
+        title: "Recognize exponential change",
+        text: "For $f(t)=ab^t$, $a$ is the starting value and $b$ is the factor for each unit of $t$. With $a>0$, a factor above $1$ gives growth and a positive factor below $1$ gives decay. Constant differences suggest linear change, while a constant ratio between nonzero outputs at equally spaced inputs suggests exponential change.",
+      },
+    ],
+    example: {
+      title: "Look beyond the first match",
+      question: "Both $x^2$ and $2^x$ give 4 when $x=2$. Do they give the same value at 3?",
+      steps: [
+        "The square rule gives $3^2=3\\times3=9$.",
+        "The exponential rule gives $2^3=2\\times2\\times2=8$.",
+        "The outputs differ by 1. A shared point at input 2 does not make the rules identical.",
+      ],
+    },
+    moreExamples: [{
+      title: "Read a minimum and find zeros",
+      question: "Find the minimum and the zeros of $f(x)=2(x+1)^2-8$.",
+      steps: [
+        "The square is smallest when $x=-1$, so the minimum output is $-8$.",
+        "For zeros, set $2(x+1)^2-8=0$ to get $(x+1)^2=4$.",
+        "Use both square roots. $x+1=2$ or $x+1=-2$, giving $1$ and $-3$.",
+      ],
+    }],
+    pitfall: "A factor of $0.92$ leaves $92\\%$ of the previous amount. The decrease is $8\\%$ per step.",
+    lesson: {
+      quick: {
+        question: "Which sequence doubles at each step?",
+        choices: [
+          { text: "1, 2, 3, 4", feedback: "This adds 1 each time." },
+          { text: "1, 4, 9, 16", feedback: "These are successive squares." },
+          { text: "1, 2, 4, 8", correct: true, feedback: "Each output is twice the one before it." },
+          { text: "2, 4, 6, 8", feedback: "This adds 2 each time." },
+        ],
+      },
+      review: [
+        {
+          question: "What is $2^3$?",
+          choices: [
+            { text: "$6$", feedback: "This multiplies the base by the exponent." },
+            { text: "$8$", correct: true, feedback: "Three factors of 2 give $2\\times2\\times2=8$." },
+            { text: "$9$", feedback: "That value comes from $3^2$." },
+            { text: "$5$", feedback: "The exponent counts factors, not an amount to add." },
+          ],
+        },
+        {
+          question: "For equally spaced inputs, outputs are 0, 1, 4, 9. What are the first differences?",
+          choices: [
+            { text: "1, 1, 1", feedback: "The jump from 1 to 4 is larger than 1." },
+            { text: "2, 2, 2", feedback: "The second differences are 2. First subtract neighboring outputs." },
+            { text: "0, 1, 4", feedback: "Those are the first three outputs themselves." },
+            { text: "1, 3, 5", correct: true, feedback: "The jumps are $1-0=1$, $4-1=3$ and $9-4=5$." },
+          ],
+        },
+        {
+          question: "What is the minimum output of $f(x)=(x-2)^2+3$?",
+          choices: [
+            { text: "$3$", correct: true, feedback: "At input 2 the square vanishes. All other inputs add a positive amount to 3." },
+            { text: "$2$", feedback: "Two is the input at the minimum." },
+            { text: "$-2$", feedback: "The square is nonnegative and the rule adds 3." },
+            { text: "$0$", feedback: "The square can reach zero, but the whole expression adds 3." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Check that the inputs are equally spaced before comparing differences or ratios.",
+        "A quadratic has constant second differences. A positive exponential pattern has a constant ratio between consecutive outputs.",
+        "Use vertex form to find a turning point and factored form to read zeros.",
+      ],
+    },
+    check: {
+      question: "In $g(t)=120(1.05)^t$, what are the initial amount and percent change per step?",
+      solution: "The initial amount is $120$ at $t=0$. The factor $1.05$ represents $5\\%$ growth per step.",
+    },
+  },
+  {
     slug: "exponential-growth-and-decay",
-    skillCode: "FUNC.EXPONENTIAL_MODELING",
-    relatedVideoSkills: ["FUNC.EXPONENTIAL"],
     title: "Exponential growth, decay, and time units",
     skill: "Nonlinear functions",
-    intro:
-      "An exponential model repeatedly multiplies its current value by the same factor. The factor and the interval it applies to always belong together.",
+    skillCode: "FUNC.EXPONENTIAL_MODELING",
+    relatedVideoSkills: ["FUNC.EXPONENTIAL"],
+    related: ["percentages", "nonlinear-functions", "scientific-notation"],
+    intro: "Turn a percent change into a multiplier and count how many times that multiplier applies.",
     sections: [
+      {
+        title: "What changes after the first period?",
+        text: "Start with 100 points. Every round, increase or decrease the current score by 20 percent. The first change is 20 points either way. For the next round you have a different starting amount. Compare the size of the second change in each direction.",
+        diagram: "growthPeriods",
+      },
       {
         title: "Turn a percent into a factor",
         text: "Growth by a rate $r$ per period uses factor $1+r$. Decay by $r$ uses $1-r$. For an initial 80 grams decreasing by 15% per day, the daily multiplier is $0.85$ and the mass after $t$ days is $80(0.85)^t$.",
@@ -494,21 +775,72 @@ export const advancedLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A sample has 18 grams remaining after 12 hours. Its half-life is 4 hours. What was its original mass, and how much remains at 20 hours?",
+      title: "Count the periods",
+      question: "A score starts at 100 and grows by 20 percent every two days. What is it after four days?",
+      steps: [
+        "A gain of 20 percent leaves $100\\%+20\\%=120\\%$ of the previous score. The factor is $1.2$.",
+        "Four days contain $4/2=2$ growth periods. The first takes the score to $100(1.2)=120$.",
+        "The next increase is $0.2(120)=24$. The final score is $120+24=144$, or $100(1.2)^2$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Work backward through half-lives",
+      question: "A sample has 18 grams remaining after 12 hours. Its half-life is 4 hours. What was its original mass, and how much remains at 20 hours?",
       steps: [
         "Twelve hours is three half-lives. Work backward to obtain $18\\cdot2^3=144$ grams originally.",
         "From hour 12 to hour 20 there are two more half-lives. The sample falls to $18/2^2=4.5$ grams.",
         "The single model $M(t)=144(1/2)^{t/4}$ gives both values.",
       ],
+    }],
+    pitfall: "A 20% decrease each year compounds on the remaining amount. Two years leave $0.8^2=0.64$ of the original.",
+    lesson: {
+      quick: {
+        question: "Which factor represents a 20 percent decrease?",
+        choices: [
+          { text: "$0.2$", feedback: "This gives the amount removed. Find the share left." },
+          { text: "$0.8$", correct: true, feedback: "Removing 20 percent leaves 80 percent, or 0.8 times the starting value." },
+          { text: "$1.2$", feedback: "This factor increases the amount." },
+          { text: "$0.02$", feedback: "This leaves only 2 percent." },
+        ],
+      },
+      review: [
+        {
+          question: "A quantity doubles every 3 hours. How many doubling periods pass in 9 hours?",
+          choices: [
+            { text: "$9$", feedback: "Nine counts hours. Each period lasts three hours." },
+            { text: "$6$", feedback: "Subtracting 3 gives the hours after the first period." },
+            { text: "$3$", correct: true, feedback: "Divide the elapsed time by the period length. $9/3=3$." },
+            { text: "$27$", feedback: "The period length belongs in the denominator." },
+          ],
+        },
+        {
+          question: "A value of 80 halves once. What is left?",
+          choices: [
+            { text: "$40$", correct: true, feedback: "Multiplying 80 by one half gives 40." },
+            { text: "$160$", feedback: "That reverses a halving." },
+            { text: "$79$", feedback: "One period does not mean subtracting one unit." },
+            { text: "$20$", feedback: "That would be the value after two halvings." },
+          ],
+        },
+        {
+          question: "After one doubling a score is 30. What was the earlier score?",
+          choices: [
+            { text: "$60$", feedback: "Doubling again would move forward another round." },
+            { text: "$28$", feedback: "A doubling is multiplication by 2." },
+            { text: "$10$", feedback: "Ten would require a tripling to reach 30." },
+            { text: "$15$", correct: true, feedback: "Undo multiplication by 2 with division. $30/2=15$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use $1+r$ for growth and $1-r$ for decay, with $r$ written as a decimal.",
+        "Divide elapsed time by the length of one period to find the exponent.",
+        "Multiply to move forward one period. Divide by the same nonzero factor to move back.",
+      ],
     },
-    pitfall:
-      "A 20% decrease each year compounds on the remaining amount. Two years leave $0.8^2=0.64$ of the original.",
     check: {
-      question:
-        "A population grows by a factor of 1.21 every two years. What positive annual growth factor produces the same change?",
-      solution:
-        "The annual factor $b$ must satisfy $b^2=1.21$. Thus $b=1.1$, corresponding to 10% per year.",
+      question: "A population grows by a factor of 1.21 every two years. What positive annual growth factor produces the same change?",
+      solution: "The annual factor $b$ must satisfy $b^2=1.21$. Thus $b=1.1$, corresponding to 10% per year.",
     },
   },
   {

@@ -9,14 +9,14 @@ export default function ConceptCheck({ item, label }: { item: ConceptQuestion; l
   const id = useId();
   const [selected, setSelected] = useState<number | null>(null);
   const answer = selected === null ? null : item.choices[selected];
-  const compact = item.choices.every(choice => choice.text.length <= 14);
+  const longest = Math.max(...item.choices.map(choice => choice.text.length));
 
   return <div className={styles.concept} role="group" aria-labelledby={id}>
     <div id={id}>
       <span className={styles.kicker}>{label}</span>
       <p><MathText>{item.question}</MathText></p>
     </div>
-    <div className={styles.choices} data-compact={compact}>
+    <div className={styles.choices} data-length={longest <= 9 ? "short" : longest <= 14 ? "medium" : "long"}>
       {item.choices.map((choice, index) => (
         <button type="button" key={choice.text} aria-pressed={index === selected}
           data-result={index === selected ? (choice.correct ? "right" : "retry") : undefined}

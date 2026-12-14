@@ -2,13 +2,19 @@
 
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
+import { areaDiagrams } from "./area-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
+import { parabolaDiagrams } from "./parabola-diagrams";
+import { patternDiagrams } from "./pattern-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  ...areaDiagrams,
+  ...parabolaDiagrams,
+  ...patternDiagrams,
   ...foundationDiagrams,
   ...graphDiagrams,
   ...modelDiagrams,
@@ -47,7 +53,7 @@ export default function LessonDiagram({ kind }: { kind: Diagram }) {
       {labels.map((label, i) => <button key={label} type="button" aria-pressed={i === index}
         onClick={() => setIndex(i)}>{label}</button>)}
     </div>
-    <Drawing alternate={index === 1} />
+    <Drawing alternate={index === 1} index={index} />
     <figcaption aria-live="polite">{captions[index]}</figcaption>
   </figure>;
 }

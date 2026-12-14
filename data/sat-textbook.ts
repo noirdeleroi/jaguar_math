@@ -15,7 +15,10 @@ export type Diagram =
   | "powerBase" | "hundredthsGrid" | "powersOfTen" | "integerLine" | "fractionStrips" | "decimalTrade"
   | "orderedPair" | "slopeSteps" | "lineIntersection" | "endpoint" | "planCosts"
   | "reverseFormula" | "targetDistance" | "savings" | "intervals" | "tableGraph"
-  | "domainRange" | "piecewiseBoundary" | "roundingBounds" | "rootBounds" | "functionMachine";
+  | "domainRange" | "piecewiseBoundary" | "roundingBounds" | "rootBounds" | "functionMachine"
+  | "secantRate" | "compareRates" | "linearPrediction" | "mirrorPoints" | "formFeatures"
+  | "factorTiles" | "squareTiles" | "discriminant" | "rootScale" | "lineContacts"
+  | "fenceArea" | "distributeArea" | "rootCheck" | "growthPatterns" | "growthPeriods";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -62,48 +65,6 @@ export const textbook: Unit[] = [
   { code: "QUADRATICS", domain: "ADVANCED_MATH", title: "Quadratics", chapters: quadraticsChapters },
   {
     code: "ADVANCED_MATH", title: "Advanced Math", chapters: [
-      {
-        slug: "equivalent-expressions", skill: "Equivalent expressions", title: "Equivalent expressions",
-        skillCode: "ALG.EQUIVALENT_EXPRESSIONS",
-        relatedVideoSkills: ["ALG.EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
-        related: ["factoring-quadratics", "completing-the-square"],
-        intro: "Equivalent expressions give the same value throughout the original domain. Rewrite an expression to reveal the feature the question asks for.",
-        sections: [
-          { title: "Expand or factor with a purpose", text: String.raw`Expanding makes coefficients visible. Factoring highlights common factors and zeros. Useful patterns include $a^2-b^2=(a-b)(a+b)$ and $(a+b)^2=a^2+2ab+b^2$. For powers of the same base, $x^m x^n=x^{m+n}$ wherever both sides are defined.` },
-          { title: "Respect domain restrictions", text: String.raw`Cancel common factors, never terms separated by addition. If a factor you cancel was part of the original denominator, its zeros are still excluded. Also remember that $\sqrt{x^2}=|x|$ for real $x$.` },
-        ],
-        example: { question: String.raw`Simplify $\frac{x^2-9}{x^2+x-6}$ on its original domain.`, steps: [String.raw`Factor the top as $(x-3)(x+3)$ and the bottom as $(x+3)(x-2)$.`, String.raw`The denominator excludes $x=-3$ and $x=2$.`, String.raw`Cancel $x+3$ to get $\frac{x-3}{x-2}$, with both exclusions still in place.`] },
-        pitfall: String.raw`Even though the simplified form is defined at $x=-3$, the original is not. Keep the original restrictions.`,
-        check: { question: String.raw`What is the coefficient of $x$ in $(2x-5)^2$?`, solution: String.raw`The middle term is $2(2x)(-5)=-20x$, so the coefficient is $-20$.` },
-      },
-      {
-        slug: "nonlinear-equations-and-systems", skill: "Nonlinear equations in one variable and systems of equations in two variables", title: "Nonlinear equations and systems",
-        skillCode: null,
-        relatedVideoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
-        related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
-        intro: "Nonlinear equations can have several solutions or none. In a system, each common solution represents an intersection of the two graphs.",
-        sections: [
-          { title: "Start with form and domain", text: String.raw`Factor a quadratic when the factors are clear. Completing the square reveals the vertex or the number of real roots. For $ax^2+bx+c=0$, $b^2-4ac$ is positive, zero, or negative for two, one, or no real roots, respectively. Check original restrictions after clearing denominators or squaring.` },
-          { title: "Reduce a system to one variable", text: String.raw`If both equations are solved for $y$, set their right sides equal. Solve for $x$, then find the corresponding $y$ with either original equation. A repeated root may describe a tangent point. When squaring a radical equation, substitute candidate roots back because squaring can introduce extraneous answers.` },
-        ],
-        example: { question: String.raw`Where do $y=x^2-2x+3$ and $y=2x-1$ meet?`, steps: [String.raw`Equate the right sides to obtain $x^2-4x+4=0$.`, String.raw`Factor to get $(x-2)^2=0$. The only $x$ is $2$.`, String.raw`Substitute into $y=2x-1$ to get the single intersection $(2,3)$.`] },
-        pitfall: "If the question asks for an intersection point, give both coordinates and verify them in both equations.",
-        check: { question: String.raw`Which real values solve $\sqrt{x+2}=x$?`, solution: String.raw`Squaring gives $(x-2)(x+1)=0$. The candidate $-1$ fails in the original equation, and $2$ works.` },
-      },
-      {
-        slug: "nonlinear-functions", skill: "Nonlinear functions", title: "Nonlinear functions",
-        skillCode: null,
-        relatedVideoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
-        related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
-        intro: "Nonlinear functions change at different rates. Identify the family, then choose an equation form that makes the requested feature visible.",
-        sections: [
-          { title: "Read quadratic forms", text: String.raw`In $a(x-h)^2+k$, the vertex is $(h,k)$ and the axis of symmetry is $x=h$. A positive $a$ opens upward. Factored form $a(x-r)(x-s)$ gives zeros $r$ and $s$. Standard form $ax^2+bx+c$ makes the vertical intercept $c$ visible.` },
-          { title: "Recognize exponential change", text: String.raw`For $f(t)=ab^t$, $a$ is the starting value and $b$ is the factor for each unit of $t$. With $a>0$, a factor above $1$ gives growth and a positive factor below $1$ gives decay. Constant differences suggest linear change, while a constant ratio between nonzero outputs at equally spaced inputs suggests exponential change.` },
-        ],
-        example: { question: String.raw`Find the minimum and the zeros of $f(x)=2(x+1)^2-8$.`, steps: [String.raw`The square is smallest when $x=-1$, so the minimum output is $-8$.`, String.raw`For zeros, set $2(x+1)^2-8=0$ to get $(x+1)^2=4$.`, String.raw`Use both square roots. $x+1=2$ or $x+1=-2$, giving $1$ and $-3$.`] },
-        pitfall: String.raw`A factor of $0.92$ leaves $92\%$ of the previous amount. The decrease is $8\%$ per step.`,
-        check: { question: String.raw`In $g(t)=120(1.05)^t$, what are the initial amount and percent change per step?`, solution: String.raw`The initial amount is $120$ at $t=0$. The factor $1.05$ represents $5\%$ growth per step.` },
-      },
       ...advancedLessons,
       ...extraAdvanced,
       ...expressionLessons,

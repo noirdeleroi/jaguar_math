@@ -17,6 +17,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "absolute-value-distance", "linear-word-problems", "compound-inequalities",
     "matching-tables-and-graphs", "function-inputs", "piecewise-rules",
     "estimation-and-bounds", "classifying-real-numbers", "function-notation",
+    "average-rate-of-change", "comparing-functions", "building-linear-models",
+    "quadratics", "quadratic-forms", "factoring-quadratics",
+    "completing-the-square", "quadratic-formula", "building-a-quadratic",
+    "lines-and-parabolas", "quadratic-models", "equivalent-expressions",
+    "nonlinear-equations-and-systems", "nonlinear-functions", "exponential-growth-and-decay",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

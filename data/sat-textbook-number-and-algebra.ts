@@ -825,11 +825,17 @@ export const linearLessons: Chapter[] = [
   },
   {
     slug: "average-rate-of-change",
-    skillCode: "FUNC.RATE_CHANGE",
     title: "Average rate of change over an interval",
-    intro:
-      "A changing rate can be summarized by a single constant rate that gives the same total change over the interval.",
+    skill: "Linear functions",
+    skillCode: "FUNC.RATE_CHANGE",
+    related: ["linear-functions", "building-linear-models", "nonlinear-functions"],
+    intro: "Measure how fast a quantity changes across an interval, even when its graph bends.",
     sections: [
+      {
+        title: "How steep is the trip between two points?",
+        text: "On the curve $f(x)=x^2$, a step from 0 to 1 raises the output by 1. A step from 1 to 2 raises it by 3. Join the endpoints of each interval with a straight line, called a secant. Its slope gives the average rate over that interval.",
+        diagram: "secantRate",
+      },
       {
         title: "Compare the endpoints",
         text: "Subtract the starting output from the ending output. Divide by the corresponding change in input. On a graph this quotient is the slope of the line joining the two endpoints.",
@@ -840,29 +846,86 @@ export const linearLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A ball’s height is $h(t)=12t-2t^2$ meters. Find its average rate of change from 1 to 4 seconds.",
+      title: "Use a longer interval",
+      question: "What is the average rate of change of $f(x)=x^2$ from 1 to 3?",
+      steps: [
+        "Find the two heights. They are $f(1)=1$ and $f(3)=9$.",
+        "The rise is $9-1=8$. The horizontal run is $3-1=2$.",
+        "Divide rise by run. The average rate is $8/2=4$ output units per input unit.",
+      ],
+    },
+    moreExamples: [{
+      title: "Track a ball across its peak",
+      question: "A ball’s height is $h(t)=12t-2t^2$ meters. Find its average rate of change from 1 to 4 seconds.",
       steps: [
         "The heights are $h(1)=10$ and $h(4)=16$. The net change is 6 meters over 3 seconds.",
         "Divide to get 2 meters per second. The ball reaches a peak during the interval, so its speed varies along the way.",
       ],
+    }],
+    pitfall: "Divide by elapsed time. The ending time alone works only when timing starts at zero.",
+    lesson: {
+      quick: {
+        question: "An output rises by 8 while the input rises by 2. What is the average rate?",
+        choices: [
+          { text: "$8$", feedback: "Eight is the total change. Spread it over two input units." },
+          { text: "$4$", correct: true, feedback: "Divide 8 by 2 to get 4 per input unit." },
+          { text: "$16$", feedback: "The question asks for change per unit, so divide." },
+          { text: "$1/4$", feedback: "Put the output change on top." },
+        ],
+      },
+      review: [
+        {
+          question: "A timer reads 3 seconds at the start and 8 at the end. What is the elapsed time?",
+          choices: [
+            { text: "8 seconds", feedback: "The timer was already at 3 when the interval began." },
+            { text: "11 seconds", feedback: "Find the difference between the readings." },
+            { text: "3 seconds", feedback: "That is the starting reading." },
+            { text: "5 seconds", correct: true, feedback: "Subtract the starting time from the ending time. $8-3=5$." },
+          ],
+        },
+        {
+          question: "The height starts and ends at 6 meters over a 4-second interval. What is its average rate of change in meters per second?",
+          choices: [
+            { text: "$0$", correct: true, feedback: "The net change is zero. Dividing it by 4 still gives zero." },
+            { text: "$6$", feedback: "Six is a height. Find the difference in heights." },
+            { text: "$1.5$", feedback: "That uses the final height alone as the numerator." },
+            { text: "$4$", feedback: "Four is the time interval." },
+          ],
+        },
+        {
+          question: "Which unit describes the rate of change of height in meters with respect to time in seconds?",
+          choices: [
+            { text: "Meters", feedback: "Meters measure the height alone." },
+            { text: "Seconds per meter", feedback: "This reverses the order. Time goes in the denominator." },
+            { text: "Meters per second", correct: true, feedback: "The height change is divided by the elapsed time." },
+            { text: "Square meters", feedback: "Area uses square meters. Here we divide a length by time." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use the same endpoint order in the numerator and denominator.",
+        "For $a<b$, the rate is $[f(b)-f(a)]/(b-a)$.",
+        "Equal endpoint heights give a zero average rate even if the graph rises and falls between them.",
+      ],
     },
-    pitfall:
-      "Divide by elapsed time. The ending time alone works only when timing starts at zero.",
     check: {
       question: "Find the average rate of change of $x^2$ from $-2$ to 3.",
-      solution:
-        "The outputs are 4 and 9. Their difference is 5 over an input change of 5, giving 1.",
+      solution: "The outputs are 4 and 9. Their difference is 5 over an input change of 5, giving 1.",
     },
-    skill: "Linear functions",
   },
   {
     slug: "comparing-functions",
-    skillCode: "FUNC.COMPARE",
     title: "Comparing functions given in different forms",
-    intro:
-      "When one model is a table and another is an equation, choose one feature to compare. Starting value, rate, and output at a given input can lead to different winners.",
+    skill: "Linear functions",
+    skillCode: "FUNC.COMPARE",
+    related: ["average-rate-of-change", "comparing-linear-models", "matching-tables-and-graphs"],
+    intro: "Compare starting values, rates and outputs when one linear function comes from a table and another comes from an equation.",
     sections: [
+      {
+        title: "Can a slower plant start taller?",
+        text: "Plant A has height $A(t)=4+t$ centimeters after $t$ weeks. Plant B grows steadily. Its table shows 2 cm at week 0 and 6 cm at week 2. A starts taller, but B grows faster. Switch weeks to see when their order changes.",
+        diagram: "compareRates",
+      },
       {
         title: "Put rates on the same scale",
         text: "Find the table’s output change divided by its input change. Convert both rates to matching units. For a linear equation the coefficient of the input gives that rate directly.",
@@ -873,28 +936,86 @@ export const linearLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Plan A costs $A(n)=12+3n$ dollars. Linear plan B costs 18 dollars at 2 visits and 26 at 4. Which is cheaper at 5 visits?",
+      title: "Find the faster grower",
+      question: "Which plant is taller after three weeks?",
+      steps: [
+        "Plant B adds $6-2=4$ cm over 2 weeks. That is 2 cm per week, giving $B(t)=2+2t$.",
+        "At week 3, plant A measures $4+3=7$ cm. Plant B measures $2+2(3)=8$ cm.",
+        "B is taller by 1 cm. Its extra centimeter of growth each week has overcome A’s initial lead.",
+      ],
+    },
+    moreExamples: [{
+      title: "Compare two price plans",
+      question: "Plan A costs $A(n)=12+3n$ dollars. Linear plan B costs 18 dollars at 2 visits and 26 at 4. Which is cheaper at 5 visits?",
       steps: [
         "Plan B rises by 8 over 2 visits, so its rate is 4. Its starting cost is $18-2(4)=10$.",
         "At 5 visits, A costs 27 and B costs 30. A saves 3 dollars even though it starts higher.",
       ],
+    }],
+    pitfall: "A larger output at one input says little about the rate. Compare changes over equal intervals.",
+    lesson: {
+      quick: {
+        question: "A plant goes from 2 to 6 cm in two weeks. How many centimeters does it grow per week at a steady rate?",
+        choices: [
+          { text: "$6$", feedback: "Six is its new height." },
+          { text: "$4$", feedback: "Four is the total gain over two weeks." },
+          { text: "$2$", correct: true, feedback: "Four centimeters divided by two weeks gives 2 cm per week." },
+          { text: "$3$", feedback: "Subtract the starting height before dividing." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the starting value of $A(t)=4+t$?",
+          choices: [
+            { text: "$4$", correct: true, feedback: "At the start, $t=0$. Only 4 remains." },
+            { text: "$1$", feedback: "One is the growth rate." },
+            { text: "$0$", feedback: "Zero is the starting time. Find the height at that time." },
+            { text: "$5$", feedback: "Five is the height one week later." },
+          ],
+        },
+        {
+          question: "A grows 1 cm per week and B grows 2 cm per week. Which grows faster?",
+          choices: [
+            { text: "A", feedback: "Compare the amount added each week." },
+            { text: "B", correct: true, feedback: "B adds twice as much in the same time." },
+            { text: "They grow equally fast", feedback: "The weekly increases differ by 1 cm." },
+            { text: "We need starting heights", feedback: "The two rates already tell us how fast the plants grow." },
+          ],
+        },
+        {
+          question: "At week 2, A and B both measure 6 cm. What does this tell you?",
+          choices: [
+            { text: "They started equally tall", feedback: "Equal heights later do not tell us the starting heights." },
+            { text: "Their rates are equal", feedback: "Different rates can produce a tie at one time." },
+            { text: "A is taller at week 2", feedback: "Each height is exactly 6 cm." },
+            { text: "Their graphs meet at $(2,6)$", correct: true, feedback: "Both functions give output 6 at input 2." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use the row at input zero to compare starting values.",
+        "Divide the table’s output change by its input change before comparing slopes.",
+        "To compare actual amounts, evaluate both functions at the same input.",
+      ],
     },
-    pitfall:
-      "A larger output at one input says little about the rate. Compare changes over equal intervals.",
     check: {
-      question: "When do these plans have the same cost?",
+      question: "For the price plans $A(n)=12+3n$ and $B(n)=10+4n$, when do the costs match?",
       solution: "Solve $12+3n=10+4n$. At 2 visits each costs 18 dollars.",
     },
-    skill: "Linear functions",
   },
   {
     slug: "building-linear-models",
-    skillCode: "FUNC.LINEAR_MODELING",
     title: "Building a linear model from measurements",
-    intro:
-      "A linear model assumes the same change per unit throughout the interval of interest. Use the situation to decide how far that assumption can reasonably extend.",
+    skill: "Linear functions",
+    skillCode: "FUNC.LINEAR_MODELING",
+    related: ["average-rate-of-change", "comparing-functions", "linear-word-problems"],
+    intro: "Turn two measurements into a linear equation, make a prediction and decide when the prediction stops making sense.",
     sections: [
+      {
+        title: "Can you fill in a missing reading?",
+        text: "A tank fills at a steady rate. At minute 1 it holds 3 liters, and at minute 3 it holds 7 liters. A straight line models the equal amounts added in equal times. Compare the two measured points with the predicted point halfway between them.",
+        diagram: "linearPrediction",
+      },
       {
         title: "Estimate the rate",
         text: "From two measurements, divide the change in the response by the change in the input. With many noisy measurements, a trend line can represent the overall pattern better than a line through two unusual points.",
@@ -905,21 +1026,72 @@ export const linearLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A candle measures 17 cm after 2 hours and 11 cm after 5 hours. Model its height while it burns steadily.",
+      title: "Recover the starting amount",
+      question: "How much water was in the tank at minute zero?",
+      steps: [
+        "The tank gains $7-3=4$ liters over $3-1=2$ minutes. That is 2 liters per minute.",
+        "Step back one minute from the 3-liter reading. Subtract 2 liters to get an initial volume of 1 liter.",
+        "The rule $V(t)=1+2t$ gives 3 liters at minute 1 and 7 at minute 3. Both measurements fit.",
+      ],
+    },
+    moreExamples: [{
+      title: "Model a shrinking candle",
+      question: "A candle measures 17 cm after 2 hours and 11 cm after 5 hours. Model its height while it burns steadily.",
       steps: [
         "The slope is $(11-17)/(5-2)=-2$ cm per hour. Use $17=-2(2)+b$ to get $b=21$.",
         "The model is $h=21-2t$. It predicts zero height at 10.5 hours, so predictions beyond that point lose physical meaning.",
       ],
+    }],
+    pitfall: "A steady decrease needs a negative slope even when both measured heights are positive.",
+    lesson: {
+      quick: {
+        question: "A tank holds 3 liters at minute 1 and 7 liters at minute 3. At a steady rate, how many liters are in it at minute 2?",
+        choices: [
+          { text: "$4$", feedback: "Four is the total gain over both minutes." },
+          { text: "$5$", correct: true, feedback: "Minute 2 is halfway in time, so take the height halfway between 3 and 7." },
+          { text: "$6$", feedback: "That would add 3 liters and then only 1." },
+          { text: "$7$", feedback: "Seven is the reading at minute 3." },
+        ],
+      },
+      review: [
+        {
+          question: "A candle loses 2 cm per hour. What is the slope of height versus time?",
+          choices: [
+            { text: "$2$", feedback: "The height falls, so the slope must be negative." },
+            { text: "$0$", feedback: "Zero slope would mean no change." },
+            { text: "$-2$", correct: true, feedback: "Every hour the height changes by negative 2 cm." },
+            { text: "$-1$", feedback: "One is the time step. The change in height is two centimeters downward." },
+          ],
+        },
+        {
+          question: "A line has slope 2 and passes through $(1,5)$. What is its vertical intercept value?",
+          choices: [
+            { text: "$5$", feedback: "Five is the reading at input 1." },
+            { text: "$2$", feedback: "Two is the slope." },
+            { text: "$7$", feedback: "That steps forward to input 2." },
+            { text: "$3$", correct: true, feedback: "Step back one input unit and subtract 2 from 5." },
+          ],
+        },
+        {
+          question: "A candle model predicts a height of $-1$ cm. What is the best conclusion?",
+          choices: [
+            { text: "The model has gone past its useful time range", correct: true, feedback: "A candle cannot have negative height. Stop the model when the height reaches zero." },
+            { text: "The candle is growing", feedback: "A negative prediction alone gives no evidence of growth." },
+            { text: "Its height is exactly 1 cm", feedback: "Taking the absolute value would invent a new prediction." },
+            { text: "Every earlier reading was wrong", feedback: "A model can fit earlier data and still fail later." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use two different input values to find the slope.",
+        "Substitute one measured pair into $y=mx+b$ to solve for $b$. Check the other pair.",
+        "A prediction beyond the measurements depends on the rate staying steady and the situation allowing the result.",
+      ],
     },
-    pitfall:
-      "A steady decrease needs a negative slope even when both measured heights are positive.",
     check: {
-      question: "When will this candle reach 8 cm?",
-      solution:
-        "Solve $8=21-2t$ to get $t=6.5$ hours. This lies inside the model’s physical range.",
+      question: "The candle model is $h=21-2t$, with time in hours and height in centimeters. When will it reach 8 cm?",
+      solution: "Solve $8=21-2t$ to get $t=6.5$ hours. This lies inside the model’s physical range.",
     },
-    skill: "Linear functions",
   },
 ];
 
