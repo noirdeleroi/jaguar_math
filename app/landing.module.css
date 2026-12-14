@@ -129,6 +129,55 @@
   aspect-ratio: 160/112;
   background: url("/landing/jaguar.png") top / 100% 200% no-repeat;
 }
+.mascot button {
+  position: absolute;
+  inset: -4% 17% 25% 15%;
+  border-radius: 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.mascot[data-greeting=true] { animation: none; }
+/* Reveal only the right eye from the closed-eye frame for a wink. */
+.mascot[data-greeting=true]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-position: bottom;
+  clip-path: inset(35% 30% 46% 56%);
+}
+.butterfly {
+  position: absolute;
+  top: -4%;
+  left: 67%;
+  width: 10%;
+  pointer-events: none;
+}
+.butterfly svg { filter: drop-shadow(0 2px #fff3b0); }
+.reply {
+  position: absolute;
+  top: 2%;
+  left: 3%;
+  width: 14%;
+  padding: 2.8%;
+  background: #fff8df;
+  border: 3px solid var(--coffee);
+  border-radius: 20%;
+  box-shadow: inset 0 -4px #ffc771, 0 4px #351c2755;
+  pointer-events: none;
+}
+.reply::after {
+  content: "";
+  position: absolute;
+  right: 15%;
+  top: 100%;
+  width: 24%;
+  height: 22%;
+  background: linear-gradient(#ffc771 55%, var(--coffee) 55%);
+  border-inline: 3px solid var(--coffee);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 40% 100%, 40% 64%, 0 64%);
+}
+.mascot[data-greeting=true] .sparkle:nth-child(2) { visibility: hidden; }
 .steam, .steam::before, .steam::after {
   position: absolute;
   width: 4px;
@@ -172,11 +221,29 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .mascot { animation: blink 5s steps(1) infinite; }
+  .butterfly svg { animation: flutter 4s steps(2) infinite; }
+  .mascot[data-greeting=true] .butterfly { animation: flight 1.8s ease-in-out; }
+  .mascot:has(button:hover) .butterfly svg,
+  .mascot[data-greeting=true] .butterfly svg { animation: flap .32s steps(3) infinite; }
+  .reply { animation: pop 1.8s steps(4) both; }
   .steam { animation: rise 2.4s steps(6) infinite; }
   .sparkle { animation: twinkle 2s steps(4) infinite; }
   .login, .start, .card { transition: translate .14s; }
   .login:hover, .start:hover, .card:hover { translate: 0 -4px; }
   .login:active, .start:active, .card:active { translate: 0 3px; }
+}
+@keyframes flutter {
+  0%, 10%, 20%, 100% { scale: 1; }
+  5%, 15% { scale: .45 1; }
+}
+@keyframes flap { 50% { scale: .45 1; } }
+@keyframes flight {
+  35% { translate: 150% 20%; }
+  65% { translate: 170% 125%; }
+}
+@keyframes pop {
+  0%, 100% { scale: .5; opacity: 0; }
+  10%, 90% { scale: 1; opacity: 1; }
 }
 @keyframes blink {
   48%, 94% { background-position: bottom; }
@@ -226,7 +293,7 @@
   .start { margin: 18px auto 0; justify-content: center; padding: 14px 14px 17px; gap: 10px; font-size: 17px; }
   .start svg { width: 14px; }
   .chalk { display: none; }
-  .mascot { width: min(95%, 345px); margin: 16px auto 0; bottom: 0; }
+  .mascot { width: min(95%, 345px); margin: 32px auto 0; bottom: 0; }
   .menu { grid-template-columns: 1fr; max-width: 500px; }
   .card { flex-direction: row; text-align: left; padding: 12px 15px 16px; gap: 14px; }
   .card svg:last-child { display: block; width: 10px; }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { arcade } from "./student/arcade";
 import { ItemPreview } from "./student/avatar/character";
 import { MenuIcon } from "./student/menu-icon";
+import { LandingJaguar } from "./landing-jaguar";
 import styles from "./landing.module.css";
 
 const destinations = [
@@ -26,18 +27,22 @@ function Trophy() {
   );
 }
 
+function Heart() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 13 12" shapeRendering="crispEdges">
+      <path fill="#291829" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
+      <path fill="#ff5043" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/>
+      <path fill="#ffb586" d="M2 2h2v1H3v1H2z"/>
+    </svg>
+  );
+}
+
 function Chalkboard() {
   return (
     <div className={styles.board}>
       <p className={styles.grade}>
         <span className={styles.hearts} aria-hidden="true">
-          {[1, 2, 3].map(id => (
-            <svg key={id} viewBox="0 0 13 12" shapeRendering="crispEdges">
-              <path fill="#291829" d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"/>
-              <path fill="#ff5043" d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"/>
-              <path fill="#ffb586" d="M2 2h2v1H3v1H2z"/>
-            </svg>
-          ))}
+          <Heart /><Heart /><Heart />
         </span>
         Grades 11 &amp; 12
       </p>
@@ -77,12 +82,7 @@ export default function Home() {
       <div className={styles.scene}>
         <div className={styles.terrace}>
           <Chalkboard />
-          <div className={styles.mascot} aria-hidden="true">
-            <span className={styles.steam} />
-            <span className={styles.sparkle} />
-            <span className={styles.sparkle} />
-            <span className={styles.sparkle} />
-          </div>
+          <LandingJaguar><Heart /></LandingJaguar>
         </div>
       </div>
 
