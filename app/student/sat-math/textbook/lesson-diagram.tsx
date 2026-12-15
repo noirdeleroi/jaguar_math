@@ -30,6 +30,7 @@ import { precalculusDiagrams } from "./precalculus-diagrams";
 import { rateDiagrams } from "./rate-diagrams";
 import { sequenceDiagrams } from "./sequence-diagrams";
 import { statisticsDiagrams } from "./statistics-diagrams";
+import { CalculatorDiagram, isCalculatorPlot } from "./calculator-diagram";
 import { triangleTests } from "./triangle-tests";
 import { TangentDiagram } from "./tangent-diagram";
 import { triangleDiagrams } from "./triangle-diagrams";
@@ -102,6 +103,7 @@ const slopeViews = [0, 3, 1];
 
 export default function LessonDiagram({ kind }: { kind: Diagram }) {
   const [index, setIndex] = useState(0);
+  if (isCalculatorPlot(kind)) return <CalculatorDiagram key={kind} kind={kind} />;
   if (kind === "circleTangent") return <TangentDiagram />;
   if (kind === "conditionalArea") return <ConditionalArea />;
   if (kind === "targetOutput" || kind === "systemIntersections") {

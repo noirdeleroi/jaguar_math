@@ -10,6 +10,7 @@ import { skillDisplayName } from "@/lib/skill-display-names";
 import { Start } from "../../study/study-home";
 import { studyPath } from "../../study/plan";
 import ChapterContents from "./chapter-contents";
+import CalculatorDrills, { CalculatorLink } from "./calculator-drills";
 import ConceptCheck from "./concept-check";
 import LessonDiagram from "./lesson-diagram";
 import LessonVideos from "./lesson-videos";
@@ -66,6 +67,10 @@ export default function TextbookReader(selection: Selection) {
           <p className={styles.kicker}>{chapter.unit} · Chapter {index + 1} of {textbookChapters.length}</p>
           <h1>{chapter.title}</h1>
           <p className={styles.lead}><MathText>{chapter.intro}</MathText></p>
+          {chapter.drills && <div className={styles.guideLinks}>
+            <CalculatorLink />
+            <a href="#guided-drills">Go to five drills ↓</a>
+          </div>}
         </header>
         <LessonVideos videos={videos} />
         <div className={styles.theory}>
@@ -117,6 +122,7 @@ export default function TextbookReader(selection: Selection) {
             </div>)}
           </section>
         </div>
+        {chapter.drills && <CalculatorDrills drills={chapter.drills} />}
         {practiceTopic && <aside className={styles.practice}>
           <div>
             <h2>Practice this topic</h2>

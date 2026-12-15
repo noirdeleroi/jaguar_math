@@ -1,3 +1,4 @@
+import { calculatorGuides } from "./sat-textbook-desmos.ts";
 import { chapterHref } from "../lib/textbook-path.ts";
 import { linearEquations } from "./sat-textbook-illustrated.ts";
 import { geometryReadings } from "./sat-textbook-geometry.ts";
@@ -50,13 +51,19 @@ export type Diagram =
   | "commonBase" | "growthClock" | "matchCurve"
   | "reciprocalShift" | "targetOutput" | "systemIntersections"
   | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea"
-  | "triangleTests" | "circleTangent";
+  | "triangleTests" | "circleTangent"
+  | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
 };
 type Check = { question: string; solution: string };
+export type CalculatorDrill = { question: string; hint: string; solution: string } & (
+  | { answer: number; choices?: never }
+  | { answer: string; choices: string[] }
+);
 export type Chapter = {
+  drills?: CalculatorDrill[];
   slug: string;
   skill?: string;
   practiceTopic?: string;
@@ -122,6 +129,7 @@ export const textbook: Unit[] = [
       ...shapeLessons,
     ],
   },
+  { code: "DESMOS", title: "Desmos calculator guides", chapters: calculatorGuides },
   { code: "FOUNDATIONS", title: "Math foundations", chapters: [...foundationReadings, ...numberLessons] },
   { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
   { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },

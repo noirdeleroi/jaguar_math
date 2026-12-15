@@ -5,6 +5,8 @@ import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
+import { matchesCalculatorAnswer } from "../lib/calculator-answer.ts";
+import { youtubeEmbedUrl } from "../lib/youtube-embed.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
 import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
@@ -138,4 +140,72 @@ test("each textbook chapter has an address and matched library videos", () => {
     }
   }
   assert.deepEqual([...assigned].sort(), Object.keys(videoMap).sort());
+});
+
+
+test("Desmos chapters have timed video segments, four checks and five unscored drills each", () => {
+  const guides = textbookChapters.filter(c => c.drills);
+  const offsets = [131,837,771,1513,1080,303];
+  assert.equal(guides.length,6);
+  const topics = new Set();
+  for (const [index, guide] of guides.entries()) {
+    assert.equal(guide.domain, "DESMOS");
+    assert.equal(guide.skillCode, null);
+    assert.equal(guide.practiceTopic, undefined);
+    assert.equal(guide.lesson.review.length,3);
+    assert.equal(guide.drills.length,5);
+    assert.equal(guide.drills.filter(d => d.choices).length,2);
+    assert.ok(guide.sections.some(s => s.title === "When algebra is faster"));
+    const links = chapterVideos(guide);
+    assert.ok(links.length >= 2);
+    const watch = new URL(links[0].url);
+    const embed = new URL(youtubeEmbedUrl(watch.href));
+    assert.equal(watch.searchParams.get("t"), offsets[index]+"s");
+    assert.equal(embed.searchParams.get("start"), String(offsets[index]));
+    assert.equal(embed.pathname, "/embed/"+watch.searchParams.get("v"));
+    for (const drill of guide.drills) {
+      assert.ok(drill.question && drill.hint && drill.solution);
+      topics.add(drill.question);
+      if (drill.choices) {
+        assert.equal(new Set(drill.choices).size,4);
+        assert.equal(drill.choices.filter(s => s === drill.answer).length,1);
+      } else {
+        assert.ok(matchesCalculatorAnswer(2*drill.answer+"/2",drill.answer));
+        assert.ok(!matchesCalculatorAnswer(String(drill.answer+1),drill.answer));
+      }
+    }
+  }
+  assert.equal(topics.size,30);
+});
+
+test("solve all six groups of calculator drills without reading their keys", () => {
+  const answers = [
+    [(10+2)/3, "$-4$ and $4$", 0, 2, String((7-1)/0.1)],
+    [(8-2)/2, String(3*8/4), 4+7, 0, "The same line"],
+    [-Math.sqrt(9), "8", -2, 1, String((3-6)**2)],
+    [-3, String(12/4), (5-2)/2, 6, "$a>2$"],
+    ["$(3,14)$", (8-4)/2, (9-2*3+1)/2, String(18/6), 1.5*7+4],
+    [(2+1)**2-(2**2+1), "$x^2+x-6$", 5, Math.log2(8), "Expand both squares and subtract"],
+  ];
+  const guides = textbookChapters.filter(c => c.drills);
+  assert.deepEqual(guides.map(c => c.drills.map(d => d.answer)),answers);
+});
+
+test("calculator answer checking supports equivalent fractions and rejects invalid or rounded values", () => {
+  for (const value of ["1.500", ".15", "3/2", "6 / 4", "-3/-2"]) {
+    assert.ok(matchesCalculatorAnswer(value, value === ".15" ? 0.15 : 1.5));
+  }
+  assert.ok(matchesCalculatorAnswer("−6/2",-3));
+  assert.ok(matchesCalculatorAnswer("-0",0));
+  for (const value of ["", "  ", ".", "-", "0/0", "3/0", "1/2/3", "x", "1e0", "1.50000000000000001"]) {
+    assert.ok(!matchesCalculatorAnswer(value,1.5));
+  }
+  assert.ok(!matchesCalculatorAnswer("",0));
+});
+
+test("video timestamps preserve ordinary and autoplay embeds", () => {
+  assert.equal(youtubeEmbedUrl("https://youtu.be/abc"),"https://www.youtube-nocookie.com/embed/abc?rel=0");
+  assert.equal(youtubeEmbedUrl("https://youtu.be/abc?t=15s",true),"https://www.youtube-nocookie.com/embed/abc?rel=0&start=15&autoplay=1");
+  assert.equal(youtubeEmbedUrl("https://www.youtube.com/watch?v=abc&start=5"),"https://www.youtube-nocookie.com/embed/abc?rel=0&start=5");
+  assert.doesNotMatch(youtubeEmbedUrl("https://youtu.be/abc?t=-3"),/start=/);
 });
