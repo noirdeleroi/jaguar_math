@@ -20,6 +20,58 @@ function checked({ error, data }) {
   return data;
 }
 
+async function checkExamAccess(page, studentId) {
+  const paper = randomUUID(), test = randomUUID();
+  const at = minutes => new Date(Date.now() + minutes * 60000).toISOString();
+  const params = { p_student: studentId };
+  const access = async (expected, label) => {
+    assert.equal(checked(await admin.rpc("math_battle_eligible", params)), expected, label);
+    const duel = checked(await admin.rpc("math_duel_sync", { ...params, p_op: "peek" }));
+    assert.equal(!duel.error, expected, "duel: " + label);
+  };
+  assert.ok((await student.rpc("math_battle_eligible", params)).error);
+  try {
+    checked(await admin.from("assignments").insert({
+      id: paper, title: "Temporary battle access check", kind: "paper", status: "published",
+      paper_started_at: at(-3000), paper_writing_ends_at: at(-2980),
+    }));
+    checked(await admin.from("attempts").insert({
+      assignment_id: paper, student_id: studentId, attempt_number: 1, started_at: at(-3001),
+    }));
+    await access(true, "old paper with no answer release");
+    await page.goto(base + "/student/math-battle");
+    await page.getByRole("button", { name: /Play 5 rounds/ }).waitFor();
+
+    const updatePaper = async values => checked(await admin.from("assignments").update(values).eq("id", paper));
+    await updatePaper({ paper_writing_paused_at: at(-2990) });
+    await access(false, "paused writing");
+    await updatePaper({ paper_writing_paused_at: null, paper_started_at: at(-5), paper_writing_ends_at: at(15) });
+    await access(false, "active writing");
+    await page.reload();
+    await page.getByText("Finish your exam before playing Math Battle.", { exact: true }).waitFor();
+    await updatePaper({ paper_writing_ends_at: at(0) });
+    await access(false, "waiting for teacher to release answers");
+    await updatePaper({ questions_released_at: at(0), paper_answer_duration_seconds: 600 });
+    await access(false, "answer entry");
+    checked(await admin.from("attempts").update({ expires_at: at(-1) }).eq("assignment_id", paper));
+    await access(true, "expired answer entry");
+
+    checked(await admin.from("assignments").insert({
+      id: test, title: "Temporary online exam check", kind: "test", status: "published",
+    }));
+    checked(await admin.from("attempts").insert({
+      assignment_id: test, student_id: studentId, attempt_number: 1, expires_at: at(20),
+    }));
+    await access(false, "another active exam");
+    await updatePaper({ status: "closed" });
+    checked(await admin.from("attempts").update({ expires_at: at(-1) }).eq("assignment_id", test));
+    await access(true, "online exam expired");
+  } finally {
+    checked(await admin.from("attempts").delete().eq("student_id", studentId).in("assignment_id", [paper, test]));
+    checked(await admin.from("assignments").delete().in("id", [paper, test]));
+  }
+}
+
 const email = `battle-${randomUUID()}@example.test`, password = randomUUID();
 const { user } = checked(await admin.auth.admin.createUser({ email, password, email_confirm: true }));
 let browser;
@@ -49,6 +101,7 @@ try {
     await page.locator('main [aria-label="Computer capybara"]').waitFor();
     await page.waitForLoadState("load");
   };
+  await checkExamAccess(page, user.id);
   await visit();
   await shot("desktop");
   const level = n => page.getByRole("button", { name: new RegExp("^Level " + n) });
