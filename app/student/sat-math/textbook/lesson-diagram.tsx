@@ -14,6 +14,7 @@ import { distributionDiagrams } from "./distribution-diagrams";
 import { eventDiagrams } from "./event-diagrams";
 import { expressionDiagrams } from "./expression-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
+import { arithmeticDiagrams } from "./arithmetic-diagrams";
 import { functionDiagrams } from "./function-diagrams";
 import { geometryDiagrams } from "./geometry-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
@@ -39,6 +40,7 @@ import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  ...arithmeticDiagrams,
   triangleTests,
   reciprocalShift,
   ...advancedDiagrams,

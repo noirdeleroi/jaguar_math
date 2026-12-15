@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
-import type { CalculatorDrill } from "@/data/sat-textbook";
+import type { PracticeQuestion } from "@/data/sat-textbook";
 import { matchesCalculatorAnswer } from "@/lib/calculator-answer";
 import styles from "./textbook.module.css";
 
@@ -11,44 +11,72 @@ export function CalculatorLink() {
     target="_blank" rel="noopener noreferrer">Open SAT Desmos <span aria-hidden="true">↗</span></a>;
 }
 
-export default function CalculatorDrills({ drills }: { drills: CalculatorDrill[] }) {
+export default function CalculatorDrills({ drills }: { drills: PracticeQuestion[] }) {
+  return <Practice sets={[drills]} calculator />;
+}
+
+export function FoundationPractice({ sets }: { sets: PracticeQuestion[][] }) {
+  return <Practice sets={sets} />;
+}
+
+type Response = { value: string; checked: boolean };
+
+function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; calculator?: boolean }) {
+  const [set, setActive] = useState(0);
   const [index, setIndex] = useState(0);
-  const [answers, setAnswers] = useState<string[]>([]);
-  const [checked, setChecked] = useState<boolean[]>([]);
+  const [responses, setResponses] = useState<Response[][]>(() => sets.map(() => []));
   const heading = useRef<HTMLHeadingElement>(null);
+  const drills = sets[set];
   const item = drills[index];
-  const current = answers[index] ?? "";
-  const correct = drills.map((drill,i) => checked[i] && (typeof drill.answer === "number"
-    ? matchesCalculatorAnswer(answers[i],drill.answer) : answers[i] === drill.answer));
+  const { value: current = "", checked = false } = responses[set][index] ?? {};
+  const results = sets.map((questions,s) => questions.map((q,i) => {
+    const response = responses[s][i];
+    return response?.checked && (typeof q.answer === "number"
+      ? matchesCalculatorAnswer(response.value,q.answer) : response.value === q.answer);
+  }));
+  const correct = results[set];
   const count = correct.filter(Boolean).length;
   const done = count === drills.length;
+  const nextSet = results.findIndex(row => !row.every(Boolean));
+  const title = calculator ? "Guided calculator practice" : "Practice this topic";
+  const label = calculator ? "Drill" : "Question";
   const next = index+1 < drills.length ? index+1 : correct.findIndex((ok,i) => !ok && i !== index);
   function select(i: number) {
     setIndex(i);
     heading.current?.focus();
     heading.current?.scrollIntoView({ block: "start" });
   }
-  function respond(value: string, submit: boolean) {
-    const updated = [...answers];
-    updated[index] = value;
-    setAnswers(updated);
-    const results = [...checked];
-    results[index] = submit;
-    setChecked(results);
+  function changeSet(s: number) {
+    setActive(s);
+    select(Math.max(0, results[s].findIndex(ok => !ok)));
+  }
+  function respond(value: string, checked: boolean) {
+    const updated = responses[set].slice();
+    updated[index] = { value, checked };
+    setResponses(responses.map((row,s) => s === set ? updated : row));
   }
 
-  return <section id="guided-drills" className={styles.drills} aria-label="Guided calculator practice">
-    <h2 ref={heading} tabIndex={-1}>Guided calculator practice</h2>
-    <p>Try five drills here. They stay separate from your SAT readiness score.</p>
-    <CalculatorLink />
+  return <section id={calculator ? "guided-drills" : "foundation-practice"} className={styles.drills} aria-label={title}>
+    <h2 ref={heading} tabIndex={-1}>{title}</h2>
+    {calculator ? <>
+      <p>Try five drills here. They stay separate from your SAT readiness score.</p>
+      <CalculatorLink />
+    </> : <>
+      <p>Choose a set of five. Your answers stay here until you leave this lesson. They don’t affect SAT readiness.</p>
+      <div className={styles.setSelector}>
+        {results.map((row,s) => <button key={s} type="button" aria-pressed={set === s} onClick={() => changeSet(s)}>
+          Set {"ABC"[s]} <small>{row.filter(Boolean).length} / {row.length}</small>
+        </button>)}
+      </div>
+    </>}
     <div className={styles.drillNav}>
       {drills.map((d,i) => <button type="button" key={d.question} aria-current={index === i ? "step" : undefined}
-        aria-label={`Drill ${i+1}${correct[i] ? ", correct" : ""}`} onClick={() => select(i)}>
+        aria-label={`${label} ${i+1}${correct[i] ? ", correct" : ""}`} onClick={() => select(i)}>
         {i+1}{correct[i] ? " ✓" : ""}
       </button>)}
     </div>
-    <div key={index} className={styles.concept}>
-      <span className={styles.kicker}>Drill {index+1} of {drills.length} · {count} correct</span>
+    <div key={item.question} className={styles.concept}>
+      <span className={styles.kicker}>{label} {index+1} of {drills.length} · {count} correct</span>
       <p><MathText>{item.question}</MathText></p>
       {item.choices ? <div className={styles.choices}>
         {item.choices.map((choice,i) => <button type="button" key={choice}
@@ -66,23 +94,25 @@ export default function CalculatorDrills({ drills }: { drills: CalculatorDrill[]
         <button type="submit" disabled={!current.trim()}>Check answer</button>
       </form>}
       <div role="status">
-        {checked[index] && <p className={styles.feedback} data-correct={correct[index]}>
+        {checked && <p className={styles.feedback} data-correct={correct[index]}>
           <strong>{correct[index] ? "Correct! " : "Try again. "}</strong>
           <MathText>{correct[index] ? item.solution : item.hint}</MathText>
         </p>}
-        {done && <p><strong>All five drills correct.</strong></p>}
+        {done && <p><strong>{calculator ? "All five drills correct." :
+          nextSet < 0 ? "All 15 questions correct!" : "All five questions correct!"}</strong></p>}
       </div>
-      {!correct[index] && <details key={checked[index] ? "solution" : "hint"}>
-        <summary>{checked[index] ? "Show solution" : "Get a hint"}</summary>
-        <p><MathText>{checked[index] ? item.solution : item.hint}</MathText></p>
+      {!correct[index] && <details key={checked ? "solution" : "hint"}>
+        <summary>{checked ? "Show solution" : "Get a hint"}</summary>
+        <p><MathText>{checked ? item.solution : item.hint}</MathText></p>
       </details>}
       <div className={styles.actions}>
+        {done && nextSet >= 0 && <button type="button" onClick={() => changeSet(nextSet)}>Go to set {"ABC"[nextSet]}</button>}
         {done ? <button type="button" onClick={() => {
-          setChecked([]);
-          setAnswers([]);
+          setResponses(responses.map((row,s) => s === set ? [] : row));
           select(0);
-        }}>Practice again</button> : next >= 0 && <button type="button" onClick={() => select(next)}>
-          {index+1 < drills.length ? "Next drill" : "Review remaining drills"}
+        }}>{calculator ? "Practice again" : "Retry this set"}</button> : next >= 0 && <button type="button" onClick={() => select(next)}>
+          {index+1 < drills.length ? (calculator ? "Next drill" : "Next question") :
+            (calculator ? "Review remaining drills" : "Review remaining questions")}
         </button>}
       </div>
     </div>

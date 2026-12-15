@@ -134,7 +134,7 @@ test("each textbook chapter has an address and matched library videos", () => {
     assert.ok(!slugs.has(chapter.slug), `Duplicate chapter URL: ${chapter.slug}`);
     slugs.add(chapter.slug);
     assert.equal(chapterHref(chapter.slug), `${textbookPath}&chapter=${chapter.slug}`);
-    assert.ok(chapter.videoSkills.length, `No videos for ${chapter.slug}`);
+    assert.ok(chapterVideos(chapter).length, `No videos for ${chapter.slug}`);
     for (const skill of chapter.videoSkills) {
       assert.ok(videoMap[skill]?.youtube_video_title, `Missing video for ${skill} in ${chapter.slug}`);
       assigned.add(skill);
@@ -143,6 +143,69 @@ test("each textbook chapter has an address and matched library videos", () => {
   assert.deepEqual([...assigned].sort(), Object.keys(videoMap).sort());
 });
 
+
+test("arithmetic foundations have three separate five-question sets with checked solutions", () => {
+  const topics = ["factors-and-multiples", "gcf-and-lcm", "simplifying-fractions", "perfect-squares-and-cubes"];
+  const videos = ["N_S_wrN8ue8", "zvaxUJOv6jM", "R-FXE3g8GpU", "Sjpkp8-0t1s"];
+  const checkKeys = ["CBDA", "BCAD", "DACB", "ADBC"];
+  const gcd = (a,b) => b ? gcd(b,a%b) : a;
+  const lcm = (a,b) => a*b/gcd(a,b);
+  const numbers = text => text.match(/\d+/g).map(Number);
+  const seen = new Set();
+  for (const [topic,slug] of topics.entries()) {
+    const chapter = textbookChapters.find(c => c.slug === slug);
+    assert.equal(chapter.domain, "FOUNDATIONS");
+    assert.equal(chapter.practiceTopic, undefined);
+    assert.equal(chapter.drills, undefined);
+    assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=" + videos[topic]);
+    assert.ok(chapterVideos(chapter).length >= 2);
+    const checks = [chapter.lesson.quick, ...chapter.lesson.review];
+    assert.equal(checks.map(q => "ABCD"[q.choices.findIndex(c => c.correct)]).join(""), checkKeys[topic]);
+    assert.equal(chapter.foundationSets.length, 3);
+    for (const set of chapter.foundationSets) {
+      assert.equal(set.length, 5);
+      assert.equal(set.filter(q => q.choices).length, 3);
+      for (const [design,q] of set.entries()) {
+        assert.ok(q.hint && q.solution);
+        const id = JSON.stringify([q.question, q.choices?.toSorted()]);
+        assert.ok(!seen.has(id), q.question);
+        seen.add(id);
+        if (q.choices) assert.equal(new Set(q.choices).size, 4);
+        else assert.ok(matchesCalculatorAnswer(2*q.answer+"/2",q.answer));
+        const [a,b,c] = q.question.match(/\d+/g)?.map(Number) ?? [];
+        const valid = (q.choices ?? [q.answer]).filter(option => {
+          const v = Number(option);
+          const [x,y] = numbers(String(option));
+          switch (topic*5+design) {
+            case 0: return a%v === 0;
+            case 1: return v > b && v-a <= b && v%a === 0;
+            case 2: return v>1 && Array.from({length:v-2},(_,j) => j+2).every(k => v%k !== 0);
+            case 3: return v*12 === a;
+            case 4: return option === "$"+b+"s="+a+"$";
+            case 5: return v === gcd(a,b);
+            case 6: return v === lcm(a,b);
+            case 7: return v === gcd(a,b);
+            case 8: return v === lcm(a,b);
+            case 9: return v === lcm(b,numbers(q.question)[3]);
+            case 10: return x*b === y*a && gcd(x,y) === 1;
+            case 11: return v*b === a*c;
+            case 12: return gcd(x,y) === 1;
+            case 13: return x*(c+numbers(q.question)[3]) === y*(a+b);
+            case 14: return v === (a+b)/gcd(a+b,b);
+            case 15: return Number.isInteger(Math.sqrt(v));
+            case 16: return a**b === v;
+            case 17: return v*v === a;
+            case 18: return x*x<a && a<y*y && y-x === 1;
+            case 19: return v**3 === a;
+            default: throw Error(q.question);
+          }
+        });
+        assert.deepEqual(valid, [q.answer], q.question);
+      }
+    }
+  }
+  assert.equal(seen.size,60);
+});
 
 test("Desmos chapters have timed video segments, four checks and five unscored drills each", () => {
   const guides = textbookChapters.filter(c => c.drills);

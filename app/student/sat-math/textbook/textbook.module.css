@@ -288,7 +288,11 @@
 .practice > div:first-child { flex: 1 1 275px; }
 .actions { font-size: 1rem; }
 .guideLinks, .drillForm, .drillNav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-.guideLinks > a:last-child { color: var(--forest); text-decoration: underline; margin-top: 10px; }
+.guideLinks > a:last-child:not(:only-child) { color: var(--forest); text-decoration: underline; margin-top: 10px; }
+.setSelector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 16px; }
+.setSelector button { padding: 9px 4px; background: white; border: 1px solid #aac6b7; border-radius: 8px; font-weight: 700; color: var(--forest); cursor: pointer; }
+.setSelector small { display: block; margin-top: 2px; font-weight: 500; }
+.setSelector [aria-pressed="true"] { background: var(--forest); color: white; }
 .drills { min-width: 0; background: #e5efe7; border-radius: 12px; padding: clamp(12px, 2vw, 24px); }
 .drills, .drills h2 { scroll-margin-top: calc(var(--student-nav) + 22px); }
 .drills p { line-height: 1.5; }
