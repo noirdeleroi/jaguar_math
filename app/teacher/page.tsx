@@ -32,7 +32,7 @@ export default async function TeacherDashboard() {
 
     <section className="teacher-stats"><article><span>Students</span><strong>{studentCount ?? 0}</strong></article><article><span>Classes</span><strong>{classes?.length ?? 0}</strong></article><article><span>Assignments</span><strong>{assignmentCount ?? 0}</strong></article></section>
 
-    <section className="teacher-section"><div className="section-row"><div><p className="eyebrow">Your classes</p><h2>Classrooms</h2></div><Link prefetch={false} className="teacher-button" href="/teacher/classes">Manage classes</Link></div>
+    <section className="teacher-section"><div className="section-row"><div><p className="eyebrow">Your classes</p><h2>Classrooms</h2></div><Link prefetch={false} className="teacher-button" href="/teacher/math-battle">Host Math Battle</Link><Link prefetch={false} className="teacher-button" href="/teacher/classes">Manage classes</Link></div>
       {classes?.length ? <div className="class-overview">{classes.map((classroom) => { const topic = curriculumTopic(classroom.grade_level, currentWeek); return <Link prefetch={false} href={`/teacher/classes/${classroom.id}`} key={classroom.id}><span>Grade {classroom.grade_level} · {counts.get(classroom.id) ?? 0} students</span><strong>{classroom.name}</strong><small>{currentWeek}: {topic?.topic ?? "Topic not set"}</small><b>→</b></Link>; })}</div> : <div className="compact-empty"><h3>No classes yet.</h3><p>Create or sync a class to begin.</p></div>}
     </section>
   </main>;

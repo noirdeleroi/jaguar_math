@@ -38,12 +38,12 @@ function Arena({ avatar, rival, match }: { avatar: Avatar; rival: number; match:
   </div>;
 }
 
-export function ReviewList({ rounds }: { rounds: Review }) {
+export function ReviewList({ rounds, timeoutLabel = "Time expired" }: { rounds: Review; timeoutLabel?:string }) {
   return <ol className={s.review}>
     {rounds.map((r, i) => <li key={i}>
       <strong>{i + 1}. {r.correct ? "Correct" : "Missed"}{r.hinted ? " · Hint used" : ""}</strong>
       <p>{r.prompt}</p>
-      <p>Your answer · {r.input || (r.reason === "timeout" ? "Time expired" : "Solution shown")}</p>
+      <p>Your answer · {r.input || (r.reason === "timeout" ? timeoutLabel : "Solution shown")}</p>
       <p><b>Answer · {r.answer}.</b> {r.explanation}</p>
     </li>)}
   </ol>;
@@ -64,6 +64,7 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
     <nav className={s.mode} aria-label="Battle mode">
       <span aria-current="page">Computer</span>
       <Link href="/student/math-battle?live=1" prefetch={false}>Challenge a classmate →</Link>
+      <Link href="/student/math-battle/class" prefetch={false}>Class battle</Link>
     </nav>
     <div className={s.topic}><h2>Linear equations</h2><Link href="/student/math-battle?preview=1">Try a sample</Link></div>
     <Advice advice={lobby.advice} />
@@ -169,6 +170,7 @@ export function Battle({ initial, avatar }: { initial: State; avatar: Avatar }) 
         match.paused ? <>
           <h2>Paused · Round {match.index + 1} of 5</h2>
           <p>Your match is saved. You can come back later.</p>
+            <Link href="/student/math-battle/class" prefetch={false}>Join class battle →</Link>
           <button disabled={busy} className={s.action} onClick={() => move("resume")}>Resume battle</button>
           <details className={s.log}>
             <summary>Leave this battle</summary>

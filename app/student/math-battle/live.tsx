@@ -16,7 +16,7 @@ function Portrait({ player }: { player: Player }) {
   return <Character avatar={isAvatar(player.avatar) ? player.avatar : starter} crowned={!!player.crowned} inventory={player.inventory} />;
 }
 
-function Arena({ avatar, duel }: { avatar: Avatar; duel?: DuelView }) {
+export function Arena({ avatar, duel }: { avatar: Avatar; duel?: Pick<DuelView,"review" | "index" | "myHP" | "theirHP"> & { you?: Player; peer?: Player } }) {
   const { crowned } = useDailyCrowns();
   const last = duel?.review[duel.index];
   const effect = !last ? "idle" : last.correct ? last.cpu ? "block" : "win" : last.cpu ? "lose" : "miss";
@@ -107,7 +107,10 @@ function useSession() {
 
 type Submit = (intent: Intent) => void;
 
-function Round({ duel, send, busy }: { duel: DuelView; send: Submit; busy: boolean }) {
+export function Round({ duel, send, busy }: {
+  duel: Pick<DuelView, "level" | "question" | "token" | "opponentLocked">;
+  send: (intent: { action:"answer"; input:string }) => void; busy: boolean;
+}) {
   const [answer, setAnswer] = useState("");
   const question = duel.question!;
   return <form onSubmit={e => { e.preventDefault(); send({ action: "answer", input: answer }); }}>
@@ -127,7 +130,7 @@ function Round({ duel, send, busy }: { duel: DuelView; send: Submit; busy: boole
   </form>;
 }
 
-function Countdown({ until, now, received }: { until: number; now: number; received: number }) {
+export function Countdown({ until, now, received }: { until: number; now: number; received: number }) {
   const [left, setLeft] = useState(Math.ceil((until - now) / 1000));
   useEffect(() => {
     const tick = () => setLeft(Math.max(0, Math.ceil((until - now - performance.now() + received) / 1000)));
@@ -229,6 +232,7 @@ export function LiveBattle({ avatar, suggested }: { avatar: Avatar; suggested: n
         send={intent => void send({ ...intent, token:duel.token, index:duel.index })} /> : <>
         <nav className={s.mode} aria-label="Battle mode">
           <Link prefetch={false} href="/student/math-battle">← Computer</Link><span aria-current="page">Classmates</span>
+          <Link prefetch={false} href="/student/math-battle/class">Class battle</Link>
         </nav>
         {session?.notice && <div role="status" className={s.feedback}>{session.notice}</div>}
         <h2>Linear equations</h2>
