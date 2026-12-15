@@ -1479,12 +1479,17 @@ export const extraGeometry: Chapter[] = [
   {
     slug: "proving-triangle-congruence",
     title: "Triangle congruence and polygon proofs",
+    skill: "Lines, angles, and triangles",
     skillCode: "GEO.CONGRUENCE",
     relatedVideoSkills: ["GEO.POLYGONS", "GEO.GEOMETRIC_REASONING"],
-    skill: "Lines, angles, and triangles",
-    intro:
-      "Drawing a diagonal turns a polygon question into a triangle question. Congruence lets you carry information across that diagonal.",
+    related: ["writing-geometry-proofs", "polygon-angle-sums", "similarity-and-scale"],
+    intro: "Match corners and sides to decide when two triangles are exactly the same size and shape.",
     sections: [
+      {
+        title: "Could one triangle cover the other?",
+        text: "Imagine cutting out a triangle and flipping the paper over. The corners move, but the lengths and angles stay the same. Two triangles that can line up exactly are congruent. In the picture, match each pair of equal sides first. Then look at the corners where those sides meet.",
+        diagram: "matchingTriangles",
+      },
       {
         title: "Name the corresponding parts",
         text: "SSS uses three pairs of equal sides. SAS uses two sides and the angle between them. Name the vertices in matching order so you can identify which angles correspond afterward.",
@@ -1495,20 +1500,71 @@ export const extraGeometry: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A kite has $AB=AD$ and $BC=DC$. Why does diagonal $AC$ bisect angle $BAD$?",
+      title: "Match corners by their neighbors",
+      question: "In triangle $ABC$, the sides $AB,BC,AC$ measure 4, 3 and 5. In triangle $DEF$, the sides $DE,EF,DF$ measure 4, 3 and 5. Which angle matches angle $B$?",
+      steps: [
+        "The 4-unit sides match, as do the 3-unit sides and the 5-unit sides. Three equal side pairs establish congruence by SSS.",
+        "At $B$, the sides of lengths 4 and 3 meet. In the second triangle those sides meet at $E$.",
+        "Therefore angle $B$ equals angle $E$. Flipping the drawing leaves the matching corners unchanged.",
+      ],
+    },
+    moreExamples: [{
+      title: "Prove that a diagonal bisects an angle",
+      question: "A kite has $AB=AD$ and $BC=DC$. Why does diagonal $AC$ bisect angle $BAD$?",
       steps: [
         "Compare triangles $ABC$ and $ADC$. Two side pairs are given and $AC$ is shared.",
         "SSS proves congruence. The corresponding angles $BAC$ and $CAD$ are equal, so $AC$ bisects the angle.",
       ],
+    }],
+    pitfall: "Three equal angle pairs establish similarity. To prove congruence you also need information that fixes the size.",
+    lesson: {
+      quick: {
+        question: "Triangles $ABC$ and $DEF$ are congruent in that order. Which vertex matches $B$?",
+        choices: [
+          { text: "$D$", feedback: "The first letters pair $A$ with $D$." },
+          { text: "$E$", correct: true, feedback: "Both letters are second in their triangle names." },
+          { text: "$F$", feedback: "The last letters pair $C$ with $F$." },
+          { text: "$A$", feedback: "Look in the second triangle for the matching corner." },
+        ],
+      },
+      review: [
+        {
+          question: "Which test uses three equal pairs of sides?",
+          choices: [
+            { text: "SAS", feedback: "SAS includes an angle." },
+            { text: "AAA", feedback: "Angles alone leave the size undetermined." },
+            { text: "Two sides alone", feedback: "Two sides can open to different angles." },
+            { text: "SSS", correct: true, feedback: "Each S represents one matching side pair." },
+          ],
+        },
+        {
+          question: "Which angle lies between $AB$ and $BC$?",
+          choices: [
+            { text: "Angle $B$", correct: true, feedback: "The two sides meet at $B$." },
+            { text: "Angle $A$", feedback: "Side $BC$ does not reach $A$." },
+            { text: "Angle $C$", feedback: "Side $AB$ does not reach $C$." },
+            { text: "All three angles", feedback: "The two sides have one shared endpoint." },
+          ],
+        },
+        {
+          question: "Two triangles share a diagonal $AC$. What length equality can you use immediately?",
+          choices: [
+            { text: "$AB=BC$", feedback: "Adjacent sides need not match." },
+            { text: "$AC=AB$", feedback: "A diagonal need not match a side." },
+            { text: "$AC=AC$", correct: true, feedback: "Both triangles use the very same segment." },
+            { text: "$AB=CD$", feedback: "That would require more information." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Match sides by their lengths or markings, even when the figure is flipped.",
+        "For SAS the equal angle must lie between the two matched sides.",
+        "After proving congruence, use the vertex order to identify equal angles and lengths.",
+      ],
     },
-    pitfall:
-      "Three equal angle pairs establish similarity. To prove congruence you also need information that fixes the size.",
     check: {
-      question:
-        "How does triangulating a convex pentagon from one vertex give its interior angle sum?",
-      solution:
-        "Two diagonals split it into three triangles. Their angles fill the pentagon, giving $3(180^\\circ)=540^\\circ$.",
+      question: "How does triangulating a convex pentagon from one vertex give its interior angle sum?",
+      solution: "Two diagonals split it into three triangles. Their angles fill the pentagon, giving $3(180^\\circ)=540^\\circ$.",
     },
   },
 ];

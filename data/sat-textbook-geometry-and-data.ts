@@ -995,11 +995,17 @@ export const statisticsLessons: Chapter[] = [
 export const shapeLessons: Chapter[] = [
   {
     slug: "triangle-constraints",
-    skillCode: "GEO.TRIANGLES",
     title: "Triangle angles and possible side lengths",
-    intro:
-      "Three measurements can look plausible and still fail to form a triangle. Check the angle sum and the side lengths before solving for additional information.",
+    skill: "Lines, angles, and triangles",
+    skillCode: "GEO.TRIANGLES",
+    related: ["proving-triangle-congruence", "pythagorean-distance", "lines-angles-and-triangles"],
+    intro: "Check whether three lengths can form a triangle and use equal sides to find missing angles.",
     sections: [
+      {
+        title: "Can the ends meet above the base?",
+        text: "Join sticks of lengths 3 and 4 at a hinge. Spread their free ends 5 units apart and a triangle forms. At a separation of 7 units, the sticks lie end to end on a straight line. The hinge has no height left. Folding them all the way together gives another flat arrangement, with the free ends just 1 unit apart.",
+        diagram: "hingedSides",
+      },
       {
         title: "Use the straight angle",
         text: "The three interior angles total $180^\\circ$. An exterior angle is supplementary to its neighboring interior angle, so it equals the sum of the two distant interior angles. Equal sides face equal angles.",
@@ -1010,30 +1016,86 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Two sides measure 5 and 9. How many integer lengths can the third side have?",
+      title: "Test a proposed third side",
+      question: "Two sides measure 3 and 4. Could the third side be 5? Could it be 7?",
+      steps: [
+        "Subtract to get the shortest flat separation, $4-3=1$. Add to get the longest, $4+3=7$.",
+        "A triangle with positive area needs $1<c<7$. The value 5 lies inside this interval.",
+        "The value 7 is exactly the upper endpoint. It makes a straight segment, so only 5 works.",
+      ],
+    },
+    moreExamples: [{
+      title: "Count all possible integer lengths",
+      question: "Two sides measure 5 and 9. How many integer lengths can the third side have?",
       steps: [
         "The difference is 4 and the sum is 14. The third side must satisfy $4<c<14$.",
         "The possible integers run from 5 through 13 inclusive. Counting gives $13-5+1=9$ lengths.",
       ],
+    }],
+    pitfall: "The bounds are strict. A proposed length exactly equal to the sum of the others makes a straight segment.",
+    lesson: {
+      quick: {
+        question: "Which third length works with sides 3 and 4?",
+        choices: [
+          { text: "$1$", feedback: "At the lower endpoint the sticks fold flat." },
+          { text: "$7$", feedback: "At the upper endpoint the sticks lie straight." },
+          { text: "$5$", correct: true, feedback: "5 is strictly between 1 and 7." },
+          { text: "$8$", feedback: "The two sides reach only 7 units even when straight." },
+        ],
+      },
+      review: [
+        {
+          question: "Two sides are 5 and 8. The third side must be greater than which lower bound?",
+          choices: [
+            { text: "$3$", correct: true, feedback: "Use the difference $8-5=3$." },
+            { text: "$5$", feedback: "A third side of 4 would also work." },
+            { text: "$8$", feedback: "Many possible third sides are shorter than 8." },
+            { text: "$13$", feedback: "13 is the upper bound." },
+          ],
+        },
+        {
+          question: "Two angles of a triangle are 50° and 60°. Find the third.",
+          choices: [
+            { text: "$110^\\circ$", feedback: "110° is the sum already used." },
+            { text: "$10^\\circ$", feedback: "Find what remains out of 180°." },
+            { text: "$90^\\circ$", feedback: "A right angle would make the total too large." },
+            { text: "$70^\\circ$", correct: true, feedback: "Subtract 110° from 180° to get 70°." },
+          ],
+        },
+        {
+          question: "An isosceles triangle has a 40° angle between its equal sides. What is each base angle?",
+          choices: [
+            { text: "$40^\\circ$", feedback: "The equal angles are the two remaining ones." },
+            { text: "$70^\\circ$", correct: true, feedback: "The two base angles share $180^\\circ-40^\\circ=140^\\circ$ equally." },
+            { text: "$140^\\circ$", feedback: "Divide the remaining 140° between two angles." },
+            { text: "$80^\\circ$", feedback: "Two angles of 80° would make the total 200°." },
+          ],
+        },
+      ],
+      takeaways: [
+        "The third side must exceed the absolute difference of the other two.",
+        "It must also be less than their sum. Neither endpoint works.",
+        "In an isosceles triangle, equal sides face equal angles.",
+      ],
     },
-    pitfall:
-      "The bounds are strict. A proposed length exactly equal to the sum of the others makes a straight segment.",
     check: {
-      question:
-        "An isosceles triangle has a vertex angle of $38^\\circ$ between its equal sides. Find a base angle.",
-      solution:
-        "The two equal angles share $180^\\circ-38^\\circ=142^\\circ$. Each is $71^\\circ$.",
+      question: "An isosceles triangle has a vertex angle of $38^\\circ$ between its equal sides. Find a base angle.",
+      solution: "The two equal angles share $180^\\circ-38^\\circ=142^\\circ$. Each is $71^\\circ$.",
     },
-    skill: "Lines, angles, and triangles",
   },
   {
     slug: "pythagorean-distance",
-    skillCode: "GEO.PYTHAGOREAN",
     title: "The Pythagorean theorem and its converse",
-    intro:
-      "A right angle connects a diagonal distance with two perpendicular distances. Identify the side across from the right angle before writing the equation.",
+    skill: "Right triangles and trigonometry",
+    skillCode: "GEO.PYTHAGOREAN",
+    related: ["triangle-constraints", "partitioning-line-segments", "special-right-triangles"],
+    intro: "Use the areas of three squares to find a missing length or test for a right angle.",
     sections: [
+      {
+        title: "Why square the lengths?",
+        text: "Build a square on each side of a right triangle. The two smaller squares together have the same area as the square on the hypotenuse, the side opposite the right angle. Switch from lengths to areas. Sides of 3 and 4 units give squares of area 9 and 16, which together cover 25 square units.",
+        diagram: "sideSquares",
+      },
       {
         title: "Choose the hypotenuse",
         text: "For legs $a,b$ and hypotenuse $c$, the relationship is $a^2+b^2=c^2$. Add squares to find a missing hypotenuse. Subtract the known leg’s square from the hypotenuse’s square to find another leg.",
@@ -1044,29 +1106,85 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A 13-meter ladder rests against a vertical wall on level ground. Its base is 5 meters from the wall. How high does it reach?",
+      title: "Find the diagonal of a rectangle",
+      question: "A rectangle is 3 meters tall and 4 meters wide. How long is its diagonal?",
+      steps: [
+        "The height and width meet at a right angle. The diagonal crosses from one corner to the opposite corner, so it is the hypotenuse.",
+        "Add the squares to get $d^2=3^2+4^2=25$.",
+        "Take the positive square root. The diagonal is 5 meters, longer than either leg.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a leg from the hypotenuse",
+      question: "A 13-meter ladder rests against a vertical wall on level ground. Its base is 5 meters from the wall. How high does it reach?",
       steps: [
         "The ladder spans the right angle, so $5^2+h^2=13^2$. Subtract 25 from 169 to get 144.",
         "The height is the positive square root, 12 meters. It is shorter than the ladder, as expected.",
       ],
+    }],
+    pitfall: "The two lengths you know may include the hypotenuse. Adding their squares in that case produces a leg longer than the hypotenuse.",
+    lesson: {
+      quick: {
+        question: "A right triangle has legs 3 and 4. What is the area of the square on its hypotenuse?",
+        choices: [
+          { text: "$5$", feedback: "5 is the side length of that square." },
+          { text: "$7$", feedback: "Add the areas of the squares on the legs." },
+          { text: "$12$", feedback: "Multiplying the legs gives the rectangle’s area." },
+          { text: "$25$", correct: true, feedback: "The two smaller squares contribute $9+16=25$." },
+        ],
+      },
+      review: [
+        {
+          question: "Which side is the hypotenuse?",
+          choices: [
+            { text: "The shortest side", feedback: "The hypotenuse is longest." },
+            { text: "The side opposite 90°", correct: true, feedback: "Look across the triangle from the right angle." },
+            { text: "Either leg", feedback: "The legs meet at the right angle." },
+            { text: "The bottom side", feedback: "A rotation can change which side is at the bottom." },
+          ],
+        },
+        {
+          question: "A hypotenuse is 10 and one leg is 6. Which expression gives the other leg?",
+          choices: [
+            { text: "$10-6$", feedback: "Subtract the squares first." },
+            { text: "$\\sqrt{100+36}$", feedback: "The longest side is already known." },
+            { text: "$\\sqrt{100-36}$", correct: true, feedback: "Solve $b^2+36=100$ and take the positive root." },
+            { text: "$100-36$", feedback: "That gives the square of the missing leg." },
+          ],
+        },
+        {
+          question: "Which lengths form a right triangle?",
+          choices: [
+            { text: "6, 8, 10", correct: true, feedback: "The squares satisfy $36+64=100$." },
+            { text: "4, 5, 6", feedback: "The two smaller squares total 41, not 36." },
+            { text: "3, 3, 3", feedback: "An equilateral triangle has three 60° angles." },
+            { text: "5, 5, 8", feedback: "The legs would give 50 while $8^2=64$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "The hypotenuse faces the right angle and is the longest side.",
+        "Add the squared legs to find the squared hypotenuse. Subtract to find a squared leg.",
+        "To test for a right angle, compare the longest side’s square with the sum of the other two squares.",
+      ],
     },
-    pitfall:
-      "The two lengths you know may include the hypotenuse. Adding their squares in that case produces a leg longer than the hypotenuse.",
     check: {
       question: "Do sides of 8, 15, and 17 form a right triangle?",
-      solution:
-        "Yes. The longest side gives $17^2=289$ and $8^2+15^2=64+225=289$.",
+      solution: "Yes. The longest side gives $17^2=289$ and $8^2+15^2=64+225=289$.",
     },
-    skill: "Right triangles and trigonometry",
   },
   {
     slug: "polygon-angle-sums",
-    skillCode: "GEO.POLYGONS",
     title: "Polygon angles and quadrilateral properties",
-    intro:
-      "A polygon’s interior angles fill its corners. Its exterior angles measure how much you turn as you walk around the boundary.",
+    skillCode: "GEO.POLYGONS",
+    related: ["proving-triangle-congruence", "triangle-constraints", "lines-angles-and-triangles"],
+    intro: "Break a polygon into triangles to find its interior angle sum, then use exterior turns to check your result.",
     sections: [
+      {
+        title: "How many triangles fit in a pentagon?",
+        text: "Pick a corner of a convex pentagon. Draw a diagonal to each corner that is neither adjacent to it nor the corner itself. Two diagonals make three triangles. Their angles fill the five corners of the pentagon exactly. Switch to a hexagon to see what one more side adds.",
+        diagram: "polygonFan",
+      },
       {
         title: "Split the shape into triangles",
         text: "Drawing diagonals from one vertex of a convex $n$-gon creates $n-2$ triangles. The interior angle sum is $(n-2)180^\\circ$. In a regular polygon each corner gets an equal share.",
@@ -1077,29 +1195,86 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Each interior angle of a regular polygon measures $156^\\circ$. How many sides does it have?",
+      title: "Find one angle of a regular pentagon",
+      question: "How large is each interior angle of a regular pentagon?",
+      steps: [
+        "The three triangles contribute $3(180^\\circ)=540^\\circ$ altogether.",
+        "A regular pentagon has five equal interior angles. Each measures $540^\\circ/5=108^\\circ$.",
+        "Check by walking around it. Each exterior turn is $180^\\circ-108^\\circ=72^\\circ$, so five turns make 360°.",
+      ],
+    },
+    moreExamples: [{
+      title: "Work backward from an interior angle",
+      question: "Each interior angle of a regular polygon measures $156^\\circ$. How many sides does it have?",
       steps: [
         "At each vertex the exterior turn is $180^\\circ-156^\\circ=24^\\circ$.",
         "A full turn takes $360/24=15$ corners, so the polygon has 15 sides.",
       ],
+    }],
+    pitfall: "Dividing an angle sum by the number of sides gives an average. Only equal angles are guaranteed to match that average.",
+    lesson: {
+      quick: {
+        question: "How many triangles result from drawing all diagonals from one corner of a convex pentagon?",
+        choices: [
+          { text: "$2$", feedback: "There are two diagonals. Count the regions they create." },
+          { text: "$3$", correct: true, feedback: "Five sides give $5-2=3$ triangles." },
+          { text: "$5$", feedback: "5 counts the polygon’s sides." },
+          { text: "$4$", feedback: "Four such triangles would fit a hexagon." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the sum of the interior angles of a convex quadrilateral?",
+          choices: [
+            { text: "$90^\\circ$", feedback: "90° is one angle of a rectangle." },
+            { text: "$180^\\circ$", feedback: "A diagonal makes two triangles." },
+            { text: "$540^\\circ$", feedback: "540° belongs to a pentagon." },
+            { text: "$360^\\circ$", correct: true, feedback: "Two triangles contribute $2(180^\\circ)=360^\\circ$." },
+          ],
+        },
+        {
+          question: "Each exterior turn of a regular hexagon measures how many degrees?",
+          choices: [
+            { text: "$60^\\circ$", correct: true, feedback: "Divide the full turn by six." },
+            { text: "$120^\\circ$", feedback: "120° is the interior angle." },
+            { text: "$90^\\circ$", feedback: "Four equal right turns would close a square." },
+            { text: "$360^\\circ$", feedback: "Share the full turn among six corners." },
+          ],
+        },
+        {
+          question: "One angle of a parallelogram is 75°. What is the opposite angle?",
+          choices: [
+            { text: "$105^\\circ$", feedback: "105° is the neighboring angle." },
+            { text: "$15^\\circ$", feedback: "There is no right angle to complete here." },
+            { text: "$75^\\circ$", correct: true, feedback: "Opposite angles in a parallelogram are equal." },
+            { text: "$150^\\circ$", feedback: "The opposite angle keeps the same measure." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A convex polygon with $n$ sides splits into $n-2$ triangles from one corner.",
+        "Divide the interior angle sum by $n$ to find each angle when all angles are equal.",
+        "One exterior turn at each corner adds up to 360°.",
+      ],
     },
-    pitfall:
-      "Dividing an angle sum by the number of sides gives an average. Only equal angles are guaranteed to match that average.",
     check: {
-      question:
-        "One angle of a parallelogram is $68^\\circ$. Find the other three.",
-      solution:
-        "The opposite angle is $68^\\circ$. Each neighbor measures $180^\\circ-68^\\circ=112^\\circ$.",
+      question: "One angle of a parallelogram is $68^\\circ$. Find the other three.",
+      solution: "The opposite angle is $68^\\circ$. Each neighbor measures $180^\\circ-68^\\circ=112^\\circ$.",
     },
   },
   {
     slug: "chords-tangents-and-angles",
-    skillCode: "GEO.CIRCLES",
     title: "Chords, tangents, and inscribed angles",
-    intro:
-      "A circle diagram becomes easier to read once you locate the center and identify which arc each angle intercepts.",
+    skill: "Circles",
+    skillCode: "GEO.CIRCLES",
+    related: ["circles", "radians-and-arcs", "pythagorean-distance"],
+    intro: "Use the vertex of an angle to decide how much of its intercepted arc to count.",
     sections: [
+      {
+        title: "What changes when the vertex moves?",
+        text: "Keep two endpoints fixed on a circle and follow the gold arc between them. With its vertex at the center, the angle measures the same 120° as the arc. Move the vertex to the far side of the circle. The resulting inscribed angle sees the same arc and measures half as much. The two straight segments from the new vertex to the endpoints are chords.",
+        diagram: "sameArc",
+      },
       {
         title: "Compare central and inscribed angles",
         text: "A central angle measures the same number of degrees as its intercepted arc. An angle with its vertex on the circle measures half the arc between its endpoints that excludes the vertex. A diameter therefore subtends a right angle.",
@@ -1110,33 +1285,89 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A circle has radius 10. A chord is 6 units from the center. How long is the chord?",
+      title: "Compare two views of one arc",
+      question: "Arc $AB$ measures 120°. Find the central angle $AOB$ and the inscribed angle $ACB$ when $C$ lies on the other arc.",
+      steps: [
+        "The vertex $O$ is the center. The central angle measures the full 120° of arc $AB$.",
+        "The vertex $C$ is on the circle. The intercepted arc is the one from $A$ to $B$ that avoids $C$.",
+        "Halve its measure to get $120^\\circ/2=60^\\circ$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Use a right triangle to find a chord",
+      question: "A circle has radius 10. A chord is 6 units from the center. How long is the chord?",
       steps: [
         "Draw the perpendicular from the center. Half the chord is a leg of a right triangle with hypotenuse 10 and other leg 6.",
         "The half-length is $\\sqrt{100-36}=8$. Double it to get a chord length of 16.",
       ],
+    }],
+    pitfall: "An inscribed angle uses the arc away from its vertex. That arc can be the longer one.",
+    lesson: {
+      quick: {
+        question: "An inscribed angle intercepts an 80° arc. What is its measure?",
+        choices: [
+          { text: "$80^\\circ$", feedback: "The central angle would measure 80°." },
+          { text: "$160^\\circ$", feedback: "Starting from the arc, divide by 2." },
+          { text: "$40^\\circ$", correct: true, feedback: "Half of 80° is 40°." },
+          { text: "$100^\\circ$", feedback: "Subtracting from 180° gives a supplement." },
+        ],
+      },
+      review: [
+        {
+          question: "Where is the vertex of a central angle?",
+          choices: [
+            { text: "On the circle", feedback: "A vertex on the circle can form an inscribed angle." },
+            { text: "At the center", correct: true, feedback: "Two radii meet at the center." },
+            { text: "Outside the circle", feedback: "The center is inside the circle." },
+            { text: "Anywhere on a chord", feedback: "The position must be the center." },
+          ],
+        },
+        {
+          question: "A radius meets a tangent at the point of contact. What angle do they make?",
+          choices: [
+            { text: "$30^\\circ$", feedback: "The radius is perpendicular to the tangent." },
+            { text: "$45^\\circ$", feedback: "45° is only half a right angle." },
+            { text: "$60^\\circ$", feedback: "This pair always forms a right angle." },
+            { text: "$90^\\circ$", correct: true, feedback: "Perpendicular lines meet at 90°." },
+          ],
+        },
+        {
+          question: "A perpendicular from the center divides a chord into two parts. One part is 7 units. How long is the chord?",
+          choices: [
+            { text: "14 units", correct: true, feedback: "The two equal halves total $7+7=14$." },
+            { text: "7 units", feedback: "That is one half of the chord." },
+            { text: "3.5 units", feedback: "7 is already the half-length." },
+            { text: "49 units", feedback: "Add the two lengths to find the whole." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A chord joins two points on a circle.",
+        "An inscribed angle measures half the arc that excludes its vertex.",
+        "A tangent touches a circle at one point and makes a right angle with the radius there.",
+      ],
     },
-    pitfall:
-      "An inscribed angle uses the arc away from its vertex. That arc can be the longer one.",
     check: {
-      question:
-        "An inscribed angle intercepts an arc of $124^\\circ$. What is the angle?",
-      solution:
-        "Half of $124^\\circ$ is $62^\\circ$. A central angle intercepting the same arc measures $124^\\circ$.",
+      question: "An inscribed angle intercepts an arc of $124^\\circ$. What is the angle?",
+      solution: "Half of $124^\\circ$ is $62^\\circ$. A central angle intercepting the same arc measures $124^\\circ$.",
     },
-    skill: "Circles",
   },
   {
     slug: "composite-area",
-    skillCode: "GEO.AREA",
     title: "Area of triangles, trapezoids, and composite figures",
-    intro:
-      "Area measures the amount of surface inside a boundary. A difficult outline often becomes familiar after you add a dividing line or fill in a missing corner.",
+    skill: "Area and volume",
+    skillCode: "GEO.AREA",
+    related: ["polygon-angle-sums", "surface-area", "area-and-volume"],
+    intro: "Find the area of a composite shape by removing a cutout or adding smaller pieces.",
     sections: [
       {
+        title: "Two ways to measure an L-shaped floor",
+        text: "Imagine an 8 by 5 meter floor with a 3 by 2 meter corner missing. You can fill in the corner on paper and subtract its area afterward. Or draw a line down from the inside corner to split the floor into two rectangles. Both methods must count the same tiles once each.",
+        diagram: "cornerCut",
+      },
+      {
         title: "Find a perpendicular height",
-        text: "A triangle occupies half a parallelogram of the same base and height. A trapezoid has area equal to the average of its two parallel bases times their perpendicular separation.",
+        text: "A triangle occupies half a parallelogram of the same base and height, so $A=bh/2$. For a trapezoid, average the parallel bases $a$ and $b$, then multiply by their perpendicular separation $h$. This gives $A=(a+b)h/2$.",
       },
       {
         title: "Choose addition or subtraction",
@@ -1144,30 +1375,86 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A rectangular garden measures 12 by 8 meters. A triangular corner with perpendicular legs of 3 and 4 meters becomes a path. Find the planted area.",
+      title: "Check one area two ways",
+      question: "Find the area of an 8 by 5 meter rectangle with a 3 by 2 meter corner removed.",
+      steps: [
+        "The full rectangle covers $8\\cdot5=40$ square meters. The missing corner covers $3\\cdot2=6$.",
+        "Subtract to get $40-6=34$ square meters.",
+        "Check by splitting vertically. The left rectangle covers $5\\cdot5=25$ and the right covers $3\\cdot3=9$. Their total is 34 square meters.",
+      ],
+    },
+    moreExamples: [{
+      title: "Remove a triangular path",
+      question: "A rectangular garden measures 12 by 8 meters. A triangular corner with perpendicular legs of 3 and 4 meters becomes a path. Find the planted area.",
       steps: [
         "The full rectangle has area $12(8)=96$ square meters. The path occupies $3(4)/2=6$ square meters.",
         "Subtract the path to get $96-6=90$ square meters of planting space.",
       ],
+    }],
+    pitfall: "A slanted edge can be longer than the height. Find the segment perpendicular to the base.",
+    lesson: {
+      quick: {
+        question: "A floor covers 40 square meters before a 6-square-meter cutout. How much remains?",
+        choices: [
+          { text: "34 m²", correct: true, feedback: "Subtract the missing corner to get $40-6=34$." },
+          { text: "46 m²", feedback: "This adds the cutout to the original floor." },
+          { text: "6 m²", feedback: "6 is the part taken away." },
+          { text: "40 m²", feedback: "The full area includes the missing corner." },
+        ],
+      },
+      review: [
+        {
+          question: "A triangle has base 8 and perpendicular height 3. What is its area in square units?",
+          choices: [
+            { text: "$24$", feedback: "Halve the product for a triangle." },
+            { text: "$11$", feedback: "Multiply base by height before halving." },
+            { text: "$12$", correct: true, feedback: "Use $8(3)/2=12$." },
+            { text: "$6$", feedback: "Divide by 2 only once." },
+          ],
+        },
+        {
+          question: "Which lengths do you average in the area formula for a trapezoid?",
+          choices: [
+            { text: "Two diagonals", feedback: "The formula uses the two base lengths." },
+            { text: "The nonparallel sides", feedback: "The sloping sides need not be the bases." },
+            { text: "The base and height", feedback: "Multiply the average base by the height." },
+            { text: "The two parallel bases", correct: true, feedback: "Average the parallel bases and multiply by their perpendicular separation." },
+          ],
+        },
+        {
+          question: "Two rectangles of areas 9 and 15 share only an edge. What is their combined area?",
+          choices: [
+            { text: "$6$", feedback: "Both pieces belong to the shape." },
+            { text: "$24$", correct: true, feedback: "The shared edge has zero area, so add $9+15$." },
+            { text: "$135$", feedback: "Multiply lengths to get an area. Add areas to combine pieces." },
+            { text: "$15$", feedback: "Include the smaller piece too." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use the height perpendicular to the chosen base.",
+        "For a cutout, subtract the missing area from the complete shape.",
+        "When adding pieces, make sure their interiors do not overlap.",
+      ],
     },
-    pitfall:
-      "A slanted edge can be longer than the height. Find the segment perpendicular to the base.",
     check: {
-      question:
-        "A trapezoid has parallel bases 6 and 10 and height 5. Find its area.",
-      solution:
-        "The average base is 8. Multiplying by 5 gives 40 square units.",
+      question: "A trapezoid has parallel bases 6 and 10 and height 5. Find its area.",
+      solution: "The average base is 8. Multiplying by 5 gives 40 square units.",
     },
-    skill: "Area and volume",
   },
   {
     slug: "surface-area",
-    skillCode: "GEO.SURFACE_AREA",
     title: "Surface area from nets and exposed faces",
-    intro:
-      "Imagine unfolding a solid into a flat pattern. Every face you can touch contributes its own area to the total.",
+    skill: "Area and volume",
+    skillCode: "GEO.SURFACE_AREA",
+    related: ["composite-area", "volume-of-solids", "area-and-volume"],
+    intro: "Unfold a solid into a net and count the faces that actually need covering.",
     sections: [
+      {
+        title: "How much material does a lid add?",
+        text: "Cut along the edges of a box and unfold its faces into a flat pattern called a net. A box 3 units long, 2 wide and 1 high has a floor of area 6. Its lid covers the same area. Switch to the open box and follow the five faces that remain. The numbers inside the rectangles give their areas.",
+        diagram: "boxNet",
+      },
       {
         title: "Count the faces that exist",
         text: "A closed rectangular box has three pairs of equal faces. An open box loses the top. Two boxes glued together lose both touching faces from the outside surface.",
@@ -1178,30 +1465,86 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "An open cylindrical planter has radius 3 cm and height 8 cm. How much material covers its side and base, ignoring thickness?",
+      title: "Cover a box with and without a lid",
+      question: "Find the surface area of a 3 by 2 by 1 box when closed and when open at the top.",
+      steps: [
+        "The floor and lid each cover $3\\cdot2=6$ square units.",
+        "The four walls cover $3+2+3+2=10$ square units. The closed box needs $6+6+10=22$ square units.",
+        "Take away the lid. The open box needs $22-6=16$ square units.",
+      ],
+    },
+    moreExamples: [{
+      title: "Unroll the side of a planter",
+      question: "An open cylindrical planter has radius 3 cm and height 8 cm. How much material covers its side and base, ignoring thickness?",
       steps: [
         "The side rectangle has area $2\\pi(3)(8)=48\\pi$ square centimeters.",
         "The single base contributes $9\\pi$. The total is $57\\pi$ square centimeters.",
       ],
+    }],
+    pitfall: "A lid, a base, and an opening contribute different amounts. Sketch the net before counting circular faces.",
+    lesson: {
+      quick: {
+        question: "A box lid is 3 by 2 units. How much surface area disappears when you remove it?",
+        choices: [
+          { text: "3 square units", feedback: "3 measures only one edge." },
+          { text: "5 square units", feedback: "Find the product of the two lengths." },
+          { text: "6 square units", correct: true, feedback: "One lid covers $3\\cdot2=6$ square units." },
+          { text: "12 square units", feedback: "12 would remove the floor as well." },
+        ],
+      },
+      review: [
+        {
+          question: "How many rectangular faces does a box with an open top have, including its floor?",
+          choices: [
+            { text: "5", correct: true, feedback: "Four walls and a floor make five faces." },
+            { text: "4", feedback: "Remember the floor." },
+            { text: "6", feedback: "A closed box has six faces." },
+            { text: "3", feedback: "Count both pairs of walls and the floor." },
+          ],
+        },
+        {
+          question: "What is the width of a cylinder’s unrolled side if the radius is $r$ and the height is vertical?",
+          choices: [
+            { text: "$r$", feedback: "One radius does not reach around the base." },
+            { text: "$2\\pi r$", correct: true, feedback: "The rectangle wraps once around the base’s circumference." },
+            { text: "$\\pi r^2$", feedback: "That is the area of one circular end." },
+            { text: "$2r$", feedback: "The diameter goes straight across the base." },
+          ],
+        },
+        {
+          question: "Two unit cubes are glued face to face. How many unit squares are exposed?",
+          choices: [
+            { text: "12", feedback: "The two touching faces are hidden." },
+            { text: "11", feedback: "One face on each cube becomes hidden." },
+            { text: "8", feedback: "Only two of the twelve faces disappear." },
+            { text: "10", correct: true, feedback: "Start with 12 faces and remove the two touching faces." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A net lays out the surfaces of a solid without overlap.",
+        "Count only the exposed faces that the question asks you to cover.",
+        "Unroll a cylinder’s side into a rectangle with width equal to the circumference.",
+      ],
     },
-    pitfall:
-      "A lid, a base, and an opening contribute different amounts. Sketch the net before counting circular faces.",
     check: {
-      question:
-        "Find the surface area of a closed box with dimensions 2, 3, and 5.",
-      solution:
-        "The three distinct face areas are 6, 10, and 15. Double their sum to get 62 square units.",
+      question: "Find the surface area of a closed box with dimensions 2, 3, and 5.",
+      solution: "The three distinct face areas are 6, 10, and 15. Double their sum to get 62 square units.",
     },
-    skill: "Area and volume",
   },
   {
     slug: "volume-of-solids",
-    skillCode: "GEO.VOLUME",
     title: "Volume of prisms, cylinders, cones, and spheres",
-    intro:
-      "Volume counts how much space a solid occupies. A stack of equal slices suggests a different calculation from a solid that narrows to a point.",
+    skill: "Area and volume",
+    skillCode: "GEO.VOLUME",
+    related: ["surface-area", "geometry-and-density", "area-and-volume"],
+    intro: "Choose a volume formula by looking at the base and how the solid changes with height.",
     sections: [
+      {
+        title: "Why does the shape matter?",
+        text: "Compare a cylinder and a cone with identical circular bases and equal heights. Each horizontal slice of the cylinder has the same area. The cone’s slices get smaller toward the tip. Three full cones of water would fill the matching cylinder. This explains the factor of one third in the cone formula.",
+        diagram: "coneCompare",
+      },
       {
         title: "Choose a base and height",
         text: "A prism or cylinder has volume $Bh$, where $B$ is the area of its base. A pyramid or cone with the same base and perpendicular height holds one third as much.",
@@ -1212,29 +1555,85 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A solid consists of a cylinder of radius 3 and height 5 topped by a cone of the same radius and height 4. Find its volume.",
+      title: "Use the same base and height",
+      question: "A cylinder and a cone each have base area 12 square centimeters and perpendicular height 6 centimeters. Find both volumes.",
+      steps: [
+        "The base area is given, so use $B=12$ directly.",
+        "The cylinder has volume $Bh=12(6)=72$ cubic centimeters.",
+        "The cone has volume $Bh/3=72/3=24$ cubic centimeters. Check that three copies of 24 make 72.",
+      ],
+    },
+    moreExamples: [{
+      title: "Join a cone to a cylinder",
+      question: "A solid consists of a cylinder of radius 3 and height 5 topped by a cone of the same radius and height 4. Find its volume.",
       steps: [
         "Both bases have area $9\\pi$. The cylinder contributes $45\\pi$ cubic units.",
         "The cone contributes $9\\pi(4)/3=12\\pi$. Together they occupy $57\\pi$ cubic units.",
       ],
+    }],
+    pitfall: "Use the perpendicular height of a cone. Its slant height follows the surface and overstates the volume if used directly.",
+    lesson: {
+      quick: {
+        question: "A cylinder holds 72 cubic centimeters. What does a cone with the same base and height hold?",
+        choices: [
+          { text: "72 cm³", feedback: "The cone narrows toward the top." },
+          { text: "24 cm³", correct: true, feedback: "One third of 72 is 24." },
+          { text: "36 cm³", feedback: "Divide the matching cylinder’s volume by 3." },
+          { text: "216 cm³", feedback: "The cylinder is the larger solid." },
+        ],
+      },
+      review: [
+        {
+          question: "A prism has base area 8 and height 5. What is its volume in cubic units?",
+          choices: [
+            { text: "$13$", feedback: "Multiply base area by height." },
+            { text: "$20$", feedback: "A prism uses all five layers." },
+            { text: "$8$", feedback: "8 is the area of one base." },
+            { text: "$40$", correct: true, feedback: "The volume is $8\\cdot5=40$." },
+          ],
+        },
+        {
+          question: "Which height belongs in the volume formula for a cone?",
+          choices: [
+            { text: "Perpendicular height", correct: true, feedback: "Measure straight from the tip perpendicular to the base plane." },
+            { text: "Slant height", feedback: "That length follows the side of the cone." },
+            { text: "Base diameter", feedback: "The diameter measures across the base." },
+            { text: "Base radius", feedback: "The radius helps you find the base area." },
+          ],
+        },
+        {
+          question: "How much of a sphere’s volume is in one hemisphere of the same radius?",
+          choices: [
+            { text: "One quarter", feedback: "Two equal hemispheres make the sphere." },
+            { text: "One third", feedback: "The one-third rule compares a cone and a cylinder." },
+            { text: "One half", correct: true, feedback: "A plane through the center divides the sphere into two equal halves." },
+            { text: "All of it", feedback: "The other half is missing." },
+          ],
+        },
+      ],
+      takeaways: [
+        "For a prism or cylinder, multiply base area by perpendicular height.",
+        "A cone or pyramid holds one third as much as a cylinder or prism with the same base area and height.",
+        "For a solid with several parts, find each part’s volume and add without counting overlap.",
+      ],
     },
-    pitfall:
-      "Use the perpendicular height of a cone. Its slant height follows the surface and overstates the volume if used directly.",
     check: {
-      question:
-        "A sphere’s radius triples. By what factor does its volume grow?",
+      question: "A sphere’s radius triples. By what factor does its volume grow?",
       solution: "The radius is cubed, so the volume is multiplied by $3^3=27$.",
     },
-    skill: "Area and volume",
   },
   {
     slug: "partitioning-line-segments",
-    skillCode: "GEO.COORDINATE",
     title: "Midpoints, slope, and dividing a segment",
-    intro:
-      "A point partway along a segment covers the same fraction of the horizontal and vertical changes. This works even when the segment slopes downward.",
+    skillCode: "GEO.COORDINATE",
+    related: ["pythagorean-distance", "linear-functions", "motions-on-the-coordinate-plane"],
+    intro: "Use one horizontal and one vertical change to find slope, midpoint and points along a line segment.",
     sections: [
+      {
+        title: "How far along the trip are you?",
+        text: "Travel from $A=(1,1)$ to $B=(13,7)$. The full trip goes 12 units right and 6 up. At the midpoint you have made half of each change. For a point one third of the way along, make one third of both changes instead. In either case, start counting at $A$.",
+        diagram: "segmentRatio",
+      },
       {
         title: "Measure the displacement",
         text: "Subtract starting coordinates from ending coordinates to get $(\\Delta x,\\Delta y)$. Slope is $\\Delta y/\\Delta x$ for a nonvertical line. Distance is $\\sqrt{(\\Delta x)^2+(\\Delta y)^2}$.",
@@ -1245,28 +1644,85 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Find the point one third of the way from $A=(-2,5)$ to $B=(10,-1)$.",
+      title: "Split the trip in a 1 to 2 ratio",
+      question: "Point $P$ divides the segment from $(1,1)$ to $(13,7)$ so that $AP:PB=1:2$, with $A$ at the first point. Find $P$.",
+      steps: [
+        "The two lengths account for $1+2=3$ equal parts. The first part is one third of the trip.",
+        "Take one third of the full change $(12,6)$ to get $(4,2)$.",
+        "Add that change to $(1,1)$ to get $P=(5,3)$. The remaining change is $(8,4)$, twice the first.",
+      ],
+    },
+    moreExamples: [{
+      title: "Move right while moving down",
+      question: "Find the point one third of the way from $A=(-2,5)$ to $B=(10,-1)$.",
       steps: [
         "The full change is $(12,-6)$. One third of that change is $(4,-2)$.",
         "Add to the starting point to obtain $(-2+4,5-2)=(2,3)$. The remaining change is twice as large.",
       ],
+    }],
+    pitfall: "A ratio of $1:2$ splits the segment into three equal parts. The first piece is one third of the whole.",
+    lesson: {
+      quick: {
+        question: "A trip goes 12 units right and 6 up. What is half of that change?",
+        choices: [
+          { text: "$(12,3)$", feedback: "Halve the horizontal change too." },
+          { text: "$(6,6)$", feedback: "Halve the vertical change too." },
+          { text: "$(4,2)$", feedback: "This is one third of the trip." },
+          { text: "$(6,3)$", correct: true, feedback: "Divide both changes by 2." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the midpoint of $(2,4)$ and $(6,8)$?",
+          choices: [
+            { text: "$(4,6)$", correct: true, feedback: "Average the two horizontal coordinates and then the two vertical ones." },
+            { text: "$(8,12)$", feedback: "These are the sums. Divide both by 2." },
+            { text: "$(2,2)$", feedback: "This is half the change. Add it to the start." },
+            { text: "$(4,4)$", feedback: "That is the full change between the points." },
+          ],
+        },
+        {
+          question: "A segment rises 6 while moving 12 to the right. What is its slope?",
+          choices: [
+            { text: "$2$", feedback: "Use rise divided by run." },
+            { text: "$6$", feedback: "Divide the rise by the run." },
+            { text: "$1/2$", correct: true, feedback: "The slope is $6/12=1/2$." },
+            { text: "$-1/2$", feedback: "The segment rises as you move right." },
+          ],
+        },
+        {
+          question: "If $AP:PB=2:3$, which fraction of the trip from $A$ to $B$ ends at $P$?",
+          choices: [
+            { text: "$2/3$", feedback: "Include both parts in the total." },
+            { text: "$2/5$", correct: true, feedback: "The first part uses 2 of the 5 equal shares." },
+            { text: "$3/5$", feedback: "That is the fraction still left." },
+            { text: "$1/2$", feedback: "The two parts are unequal." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use the same starting point for both coordinate differences.",
+        "Apply the same fraction to the horizontal and vertical changes.",
+        "Add that partial change to the starting point. A midpoint uses one half.",
+      ],
     },
-    pitfall:
-      "A ratio of $1:2$ splits the segment into three equal parts. The first piece is one third of the whole.",
     check: {
-      question: "Find the midpoint and slope of the same segment.",
-      solution:
-        "Half the displacement is $(6,-3)$, so the midpoint is $(4,2)$. The slope is $-6/12=-1/2$.",
+      question: "Find the midpoint and slope of the segment from $A=(-2,5)$ to $B=(10,-1)$.",
+      solution: "Half the displacement is $(6,-3)$, so the midpoint is $(4,2)$. The slope is $-6/12=-1/2$.",
     },
   },
   {
     slug: "writing-geometry-proofs",
-    skillCode: "GEO.GEOMETRIC_REASONING",
     title: "Building a geometric proof from givens",
-    intro:
-      "A proof connects facts you are allowed to use to a conclusion. Each new statement needs a reason that another reader can check.",
+    skillCode: "GEO.GEOMETRIC_REASONING",
+    related: ["proving-triangle-congruence", "partitioning-line-segments", "lines-angles-and-triangles"],
+    intro: "Build a proof by connecting each new statement to a given fact, a definition or a theorem.",
     sections: [
+      {
+        title: "Which marks can you justify?",
+        text: "Suppose $M$ is the midpoint of $AB$ and $CM$ is perpendicular to $AB$. The word midpoint gives $AM=MB$. Perpendicular lines give two right angles at $M$. The left and right triangles also share side $CM$. Switch to the conclusion to see how these facts justify equal sloping sides.",
+        diagram: "proofMarks",
+      },
       {
         title: "Separate observations from givens",
         text: "Mark equal lengths, parallel lines, and right angles only when the question states them or a previous step proves them. Translate definitions such as midpoint into usable equations.",
@@ -1277,28 +1733,86 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Segments $AC$ and $BD$ bisect each other at $M$. Prove that $AB=CD$.",
+      title: "Prove a point is equally far from two endpoints",
+      question: "Given that $M$ is the midpoint of $AB$ and $CM$ is perpendicular to $AB$ at $M$, prove $CA=CB$.",
+      steps: [
+        "Compare triangles $AMC$ and $BMC$. The midpoint gives $AM=BM$ and the shared side gives $MC=MC$.",
+        "The included angles $AMC$ and $BMC$ both measure 90°. Two sides and the angle between them match, so the triangles are congruent by SAS.",
+        "The sides opposite the right angles correspond. Therefore $CA=CB$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Use vertical angles in a proof",
+      question: "Segments $AC$ and $BD$ bisect each other at $M$. Prove that $AB=CD$.",
       steps: [
         "Bisection gives $AM=CM$ and $BM=DM$. The angles $AMB$ and $CMD$ are equal because they are vertical angles.",
         "By SAS, triangles $AMB$ and $CMD$ are congruent. Their corresponding sides $AB$ and $CD$ are equal.",
       ],
+    }],
+    pitfall: "Using the desired conclusion as one of your premises makes the proof circular. Check the reason for each mark on your sketch.",
+    lesson: {
+      quick: {
+        question: "If $M$ is the midpoint of $AB$, which fact follows immediately?",
+        choices: [
+          { text: "$AM=MB$", correct: true, feedback: "A midpoint divides a segment into equal lengths." },
+          { text: "$AM=AB$", feedback: "One half is shorter than the entire segment." },
+          { text: "$CA=CB$", feedback: "This needs additional information about $C$." },
+          { text: "$AM=CM$", feedback: "The midpoint gives no length for $CM$." },
+        ],
+      },
+      review: [
+        {
+          question: "Why do the two angles at $M$ in the picture each measure 90°?",
+          choices: [
+            { text: "They look equal", feedback: "A drawing alone cannot establish an angle measure." },
+            { text: "The base is horizontal", feedback: "A horizontal line can meet another line at many angles." },
+            { text: "The lines are perpendicular", correct: true, feedback: "Perpendicular lines form right angles by definition." },
+            { text: "The sides are long", feedback: "Length does not determine this angle." },
+          ],
+        },
+        {
+          question: "What justifies $MC=MC$?",
+          choices: [
+            { text: "A midpoint", feedback: "The midpoint divides $AB$." },
+            { text: "Parallel lines", feedback: "Parallel lines are not needed here." },
+            { text: "Equal areas", feedback: "No area calculation is needed." },
+            { text: "It is the same segment", correct: true, feedback: "Both triangles use the same side." },
+          ],
+        },
+        {
+          question: "Which step would make a proof of $CA=CB$ circular?",
+          choices: [
+            { text: "Use the midpoint", feedback: "The midpoint is given." },
+            { text: "Assume $CA=CB$ to prove it", correct: true, feedback: "The conclusion would be serving as its own reason." },
+            { text: "Mark the right angles", feedback: "The perpendicular lines justify these marks." },
+            { text: "Identify a shared side", feedback: "A shared side is a valid equality." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Translate each given into a statement you can use.",
+        "Name the reason for each equal side or angle.",
+        "After proving congruence, match the corresponding parts to reach the conclusion.",
+      ],
     },
-    pitfall:
-      "Using the desired conclusion as one of your premises makes the proof circular. Check the reason for each mark on your sketch.",
     check: {
-      question: "Which fact supplies the included angle in this proof?",
-      solution:
-        "The two lines intersect at $M$, forming equal vertical angles between the two known pairs of equal sides.",
+      question: "Segments $AC$ and $BD$ bisect each other at $M$. Which fact shows that the included angles $AMB$ and $CMD$ are equal?",
+      solution: "The two lines intersect at $M$, forming equal vertical angles between the two known pairs of equal sides.",
     },
   },
   {
     slug: "geometry-and-density",
-    skillCode: "GEO.MODELING",
     title: "Modeling real objects with dimensions and density",
-    intro:
-      "A model replaces a real object with a shape whose dimensions you can measure. Decide which details affect the requested quantity before calculating.",
+    skill: "Area and volume",
+    skillCode: "GEO.MODELING",
+    related: ["volume-of-solids", "chords-tangents-and-angles", "unit-conversions"],
+    intro: "Find how much material an object contains and use density to turn that volume into mass.",
     sections: [
+      {
+        title: "Where is the material in a tube?",
+        text: "Look straight into the end of a tube. Its outside edge makes a circle, but part of that disk is empty. The material forms a ring. Subtract the hole’s area from the full disk area, then multiply by the tube’s length to count only the material that has mass.",
+        diagram: "tubeSection",
+      },
       {
         title: "Choose the relevant region",
         text: "A hollow object contains less material than a solid object with the same outside dimensions. For a pipe, subtract the inner cylinder from the outer cylinder. For capacity, measure the space inside.",
@@ -1309,63 +1823,176 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A hollow metal tube has outer radius 3 cm, inner radius 2 cm, and length 10 cm. Its density is 8 grams per cubic centimeter. Find the mass.",
+      title: "Separate material from empty space",
+      question: "A tube has outer radius 5 cm, inner radius 3 cm and length 2 cm. Its material has density 2 grams per cubic centimeter. Find its mass.",
+      steps: [
+        "The outside disk has area $25\\pi$ and the hole has area $9\\pi$. The ring has area $16\\pi$ square centimeters.",
+        "Multiply by the 2 cm length. The material occupies $32\\pi$ cubic centimeters.",
+        "Each cubic centimeter has mass 2 grams, so the mass is $64\\pi$ grams. The hole contributes no material.",
+      ],
+    },
+    moreExamples: [{
+      title: "Calculate mass in grams and kilograms",
+      question: "A hollow metal tube has outer radius 3 cm, inner radius 2 cm, and length 10 cm. Its density is 8 grams per cubic centimeter. Find the mass.",
       steps: [
         "The cross section has area $\\pi(3^2-2^2)=5\\pi$ square centimeters. Multiply by 10 to get $50\\pi$ cubic centimeters of metal.",
         "The mass is $8(50\\pi)=400\\pi$ grams, about 1.26 kilograms.",
       ],
+    }],
+    pitfall: "Squaring the difference of the radii gives the wrong cross section. Subtract the two disk areas.",
+    lesson: {
+      quick: {
+        question: "The outer disk has area $25\\pi$ and the hole has area $9\\pi$. What area belongs to the material?",
+        choices: [
+          { text: "$34\\pi$", feedback: "The hole is already inside the full disk." },
+          { text: "$25\\pi$", feedback: "Remove the empty region." },
+          { text: "$9\\pi$", feedback: "That measures only the hole." },
+          { text: "$16\\pi$", correct: true, feedback: "Subtract the inner area to get $(25-9)\\pi$." },
+        ],
+      },
+      review: [
+        {
+          question: "A solid occupies 4 cm³ and has density 3 grams per cm³. What is its mass?",
+          choices: [
+            { text: "7 grams", feedback: "Each of the four cubic centimeters contributes 3 grams." },
+            { text: "12 grams", correct: true, feedback: "Multiply $4\\cdot3=12$ grams." },
+            { text: "1 gram", feedback: "The quantities have different units, so subtraction does not apply." },
+            { text: "4 grams", feedback: "4 is the volume in cubic centimeters." },
+          ],
+        },
+        {
+          question: "Which measurement helps find how much water an open container can hold?",
+          choices: [
+            { text: "Inside volume", correct: true, feedback: "Capacity measures the space available inside." },
+            { text: "Outside paint area", feedback: "Paint area measures a surface." },
+            { text: "Wall thickness alone", feedback: "You also need the dimensions of the space inside." },
+            { text: "Outside perimeter", feedback: "A boundary length cannot give a three-dimensional capacity on its own." },
+          ],
+        },
+        {
+          question: "A block has mass 20 grams and volume 5 cm³. What is its density in grams per cm³?",
+          choices: [
+            { text: "$100$", feedback: "For mass per unit volume, divide." },
+            { text: "$15$", feedback: "Find a rate by division." },
+            { text: "$4$", correct: true, feedback: "Divide 20 grams by 5 cubic centimeters." },
+            { text: "$1/4$", feedback: "That gives volume per gram, reversing the units." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Match the dimensions to what the question asks for, such as capacity or material.",
+        "Subtract empty space before using the material’s density.",
+        "Mass equals density times volume. Use compatible units.",
+      ],
     },
-    pitfall:
-      "Squaring the difference of the radii gives the wrong cross section. Subtract the two disk areas.",
     check: {
-      question:
-        "If the length doubles with both radii fixed, what happens to the mass?",
-      solution:
-        "The cross section and density stay fixed. Twice the length gives twice the volume and twice the mass.",
+      question: "A uniform tube doubles in length while its inner radius, outer radius and material stay fixed. What happens to its mass?",
+      solution: "The cross section and density stay fixed. Twice the length gives twice the volume and twice the mass.",
     },
-    skill: "Area and volume",
   },
   {
     slug: "special-right-triangles",
-    skillCode: "TRIG.SPECIAL_TRIANGLES",
     title: "Exact side lengths in special right triangles",
-    intro:
-      "Two familiar shapes supply the side ratios of special right triangles. Scale a known ratio to the side you have been given.",
+    skill: "Right triangles and trigonometry",
+    skillCode: "TRIG.SPECIAL_TRIANGLES",
+    related: ["pythagorean-distance", "triangle-constraints", "right-triangles-and-trigonometry"],
+    intro: "Recognize the two special right triangles by seeing which familiar shapes produce them.",
     sections: [
+      {
+        title: "Which shape did the triangle come from?",
+        text: "Cut a square along a diagonal. Each half has two equal legs, so its acute angles split 90° evenly. Now cut an equilateral triangle down the middle from a vertex. The 60° top angle splits into two 30° angles. Each half has angles of 30°, 60° and 90°. The original side is now the hypotenuse.",
+        diagram: "specialHalves",
+      },
       {
         title: "Split a square",
         text: "A diagonal cuts a square into two 45-45-90 triangles. Equal legs of length $s$ give a hypotenuse of $s\\sqrt2$ by the Pythagorean theorem.",
       },
       {
         title: "Split an equilateral triangle",
-        text: "An altitude creates two 30-60-90 triangles. The short leg faces 30 degrees. For short leg $s$, the longer leg is $s\\sqrt3$ and the hypotenuse is $2s$.",
+        text: "An altitude creates two 30-60-90 triangles. The short leg faces 30 degrees. For short leg $s$, the longer leg is $s\\sqrt3$ and the hypotenuse is $2s$. For an equilateral triangle of side $2s$, the altitude halves the base. The Pythagorean theorem gives the altitude $\\sqrt{(2s)^2-s^2}=s\\sqrt3$.",
       },
     ],
     example: {
-      question:
-        "A 30-60-90 triangle has longer leg $9\\sqrt3$. Find its short leg and hypotenuse.",
+      title: "Find a square’s diagonal exactly",
+      question: "A square has sides of length 4 cm. What is its diagonal?",
+      steps: [
+        "The diagonal creates a right triangle with legs 4 and 4. Both acute angles are 45°.",
+        "Use the Pythagorean theorem. The diagonal satisfies $d^2=4^2+4^2=32$.",
+        "Take the positive square root. Since $32=16\\cdot2$, the diagonal is $4\\sqrt2$ cm.",
+      ],
+    },
+    moreExamples: [{
+      title: "Work backward from the longer leg",
+      question: "A 30-60-90 triangle has longer leg $9\\sqrt3$. Find its short leg and hypotenuse.",
       steps: [
         "Match the longer leg with $s\\sqrt3$. Dividing by $\\sqrt3$ gives $s=9$.",
         "The hypotenuse has twice the short leg’s length, so it is 18. Check that $81+243=324$.",
       ],
+    }],
+    pitfall: "Match each side to its opposite angle before scaling. The side facing 60 degrees is the longer leg.",
+    lesson: {
+      quick: {
+        question: "A square has side length 3. Which expression gives its diagonal?",
+        choices: [
+          { text: "$3$", feedback: "The diagonal is longer than one side." },
+          { text: "$6$", feedback: "Adding the two legs gives a path around the corner." },
+          { text: "$3\\sqrt2$", correct: true, feedback: "The diagonal is $\\sqrt2$ times a side." },
+          { text: "$3\\sqrt3$", feedback: "The factor $\\sqrt3$ belongs to the longer leg of a 30°–60°–90° triangle." },
+        ],
+      },
+      review: [
+        {
+          question: "A right triangle has two equal legs. What is each acute angle?",
+          choices: [
+            { text: "30°", feedback: "Two 30° angles leave too much of the total unused." },
+            { text: "60°", feedback: "Two 60° angles sum to more than 90°." },
+            { text: "90°", feedback: "One right angle is already present." },
+            { text: "45°", correct: true, feedback: "Two equal angles share the remaining 90°." },
+          ],
+        },
+        {
+          question: "Which side of a 30°–60°–90° triangle is shortest?",
+          choices: [
+            { text: "Opposite 90°", feedback: "The hypotenuse is longest." },
+            { text: "Opposite 30°", correct: true, feedback: "The smallest angle faces the shortest side." },
+            { text: "Opposite 60°", feedback: "This is the longer leg." },
+            { text: "All sides are equal", feedback: "The three angles differ, so the sides differ too." },
+          ],
+        },
+        {
+          question: "The short leg in a 30°–60°–90° triangle is 5. Find the hypotenuse.",
+          choices: [
+            { text: "$10$", correct: true, feedback: "The hypotenuse is twice the short leg." },
+            { text: "$5\\sqrt3$", feedback: "That is the longer leg." },
+            { text: "$5\\sqrt2$", feedback: "This factor belongs to a 45°–45°–90° triangle." },
+            { text: "$2.5$", feedback: "The hypotenuse must be longer than 5." },
+          ],
+        },
+      ],
+      takeaways: [
+        "In a 45°–45°–90° triangle, the sides are $s,s,s\\sqrt2$.",
+        "In a 30°–60°–90° triangle, the sides are $s,s\\sqrt3,2s$ in order of increasing length.",
+        "Match the shortest side to the smallest angle across from it.",
+      ],
     },
-    pitfall:
-      "Match each side to its opposite angle before scaling. The side facing 60 degrees is the longer leg.",
     check: {
       question: "The diagonal of a square is 10. Find its side.",
-      solution:
-        "Solve $s\\sqrt2=10$. Dividing and rationalizing gives $s=5\\sqrt2$.",
+      solution: "Solve $s\\sqrt2=10$. Dividing and rationalizing gives $s=5\\sqrt2$.",
     },
-    skill: "Right triangles and trigonometry",
   },
   {
     slug: "degrees-and-radians",
-    skillCode: "TRIG.RADIANS",
     title: "Converting between degrees and radians",
-    intro:
-      "One radian is the central angle that cuts off an arc equal in length to the radius. It measures a turn by comparing two lengths.",
+    skill: "Circles",
+    skillCode: "TRIG.RADIANS",
+    related: ["radians-and-arcs", "special-right-triangles", "motions-on-the-coordinate-plane"],
+    intro: "Convert between degrees and radians while keeping track of the direction of a turn.",
     sections: [
+      {
+        title: "What does the minus sign change?",
+        text: "Start with a ray pointing right. One sixth of a full turn is $360^\\circ/6=60^\\circ$. In radians the same turn is $2\\pi/6=\\pi/3$. A positive turn goes counterclockwise. Change the sign and the ray sweeps the same distance clockwise, ending below the starting ray.",
+        diagram: "signedTurns",
+      },
       {
         title: "Use half a revolution",
         text: "A semicircle has arc length $\\pi r$. Dividing by the radius gives $\\pi$ radians, the same turn as $180^\\circ$. Multiply degrees by $\\pi/180$ or radians by $180/\\pi$.",
@@ -1376,19 +2003,71 @@ export const shapeLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Convert a clockwise turn",
+      question: "Express $-60^\\circ$ in radians.",
+      steps: [
+        "A half-turn is both $180^\\circ$ and $\\pi$ radians. Use their ratio to change units.",
+        "Multiply to get $-60(\\pi/180)=-\\pi/3$ radians.",
+        "Check the direction. A clockwise turn of one sixth of a circle ends in quadrant IV.",
+      ],
+    },
+    moreExamples: [{
+      title: "Locate a turn beyond a semicircle",
       question: "Convert $225^\\circ$ to radians and identify its quadrant.",
       steps: [
         "Multiply by $\\pi/180$ and reduce $225/180$ to $5/4$. The result is $5\\pi/4$.",
         "This is between $\\pi$ and $3\\pi/2$, placing the terminal ray in quadrant III.",
       ],
+    }],
+    pitfall: "Set the calculator’s angle mode before evaluating trig functions. A bare input of 90 has a different meaning in radians.",
+    lesson: {
+      quick: {
+        question: "What is 60° in radians?",
+        choices: [
+          { text: "$\\pi/6$", feedback: "This is 30°." },
+          { text: "$\\pi/3$", correct: true, feedback: "Since 60° is one third of 180°, use one third of $\\pi$." },
+          { text: "$\\pi/2$", feedback: "A quarter-turn is 90°." },
+          { text: "$\\pi$", feedback: "A half-turn is 180°." },
+        ],
+      },
+      review: [
+        {
+          question: "Which angle is one full counterclockwise turn?",
+          choices: [
+            { text: "$2\\pi$", correct: true, feedback: "A full positive turn is $2\\pi$ radians." },
+            { text: "$\\pi$", feedback: "This gives half a turn." },
+            { text: "$\\pi/2$", feedback: "This gives a quarter-turn." },
+            { text: "$-2\\pi$", feedback: "The magnitude is right, but that turn is clockwise." },
+          ],
+        },
+        {
+          question: "What is $\\pi/2$ radians in degrees?",
+          choices: [
+            { text: "30°", feedback: "This would be $\\pi/6$." },
+            { text: "45°", feedback: "This would be $\\pi/4$." },
+            { text: "180°", feedback: "180° equals $\\pi$ radians." },
+            { text: "90°", correct: true, feedback: "Half of $\\pi$ radians is half of 180°." },
+          ],
+        },
+        {
+          question: "From the positive horizontal axis, which way does a negative angle turn?",
+          choices: [
+            { text: "Counterclockwise", feedback: "Positive angles use that direction." },
+            { text: "Always upward", feedback: "A small negative turn goes downward." },
+            { text: "Clockwise", correct: true, feedback: "Negative angles are measured clockwise from the starting ray." },
+            { text: "It stays still", feedback: "The sign tells you which way to move." },
+          ],
+        },
+      ],
+      takeaways: [
+        "One full turn is 360° or $2\\pi$ radians.",
+        "Multiply degrees by $\\pi/180$ to get radians. Use $180/\\pi$ for the reverse conversion.",
+        "From the positive horizontal axis, positive angles turn counterclockwise and negative angles turn clockwise.",
+      ],
     },
-    pitfall:
-      "Set the calculator’s angle mode before evaluating trig functions. A bare input of 90 has a different meaning in radians.",
     check: {
       question: "Convert $-2\\pi/3$ radians to degrees.",
-      solution:
-        "Multiplying by $180/\\pi$ cancels $\\pi$ and gives $-120^\\circ$, a clockwise turn.",
+      solution: "Multiplying by $180/\\pi$ cancels $\\pi$ and gives $-120^\\circ$, a clockwise turn.",
     },
-    skill: "Circles",
   },
 ];
