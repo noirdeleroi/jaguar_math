@@ -1,5 +1,7 @@
 # SAT Math coverage after Batch 8
 
+This report preserves the Batch 8 snapshot. The [subsequent practice update](sat-practice-coverage.md) added 90 questions and raised the six thinly covered skills to six designs each.
+
 The published bank has **2,346 questions in 353 families**. All 66 active app skills mapped directly to SAT Math have a primary question, up from 52 at the start. All 19 reporting categories appeared in each of the 2,000 full mocks simulated with the new planner. A primary tag establishes that a question exists. It says little about the breadth of practice or a student's readiness.
 
 ## What changed for students

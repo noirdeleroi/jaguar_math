@@ -1036,6 +1036,7 @@ export const advancedLessons: Chapter[] = [
     title: "Rational equations and extraneous roots",
     skill: "Nonlinear equations in one variable and systems of equations in two variables",
     skillCode: "ALG.RATIONAL_EQUATIONS",
+    practiceTopic: "Rational equations and excluded values",
     relatedVideoSkills: ["ALG.RADICAL_EQUATIONS"],
     related: ["rational-functions", "solving-radical-equations", "rational-expression-operations"],
     intro: "Learn to tell which answers survive a check in the original equation.",

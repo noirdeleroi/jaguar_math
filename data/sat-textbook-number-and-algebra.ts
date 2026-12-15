@@ -1310,6 +1310,7 @@ export const expressionLessons: Chapter[] = [
     title: "Reading fractional and negative exponents",
     skill: "Equivalent expressions",
     skillCode: "ALG.RATIONAL_EXPONENTS",
+    practiceTopic: "Fractional and negative powers",
     related: ["powers-and-roots", "simplifying-radicals", "solving-radical-equations"],
     intro: "Read a fractional exponent one operation at a time, including when it starts with a minus sign.",
     sections: [
@@ -1580,6 +1581,7 @@ export const expressionLessons: Chapter[] = [
     title: "Testing polynomial factors with remainders",
     skill: "Nonlinear equations in one variable and systems of equations in two variables",
     skillCode: "ALG.POLYNOMIAL_ZEROS",
+    practiceTopic: "Factors and remainders",
     related: ["polynomial-division", "polynomial-graphs", "polynomial-operations"],
     intro: "Test a possible factor by evaluating the polynomial at one carefully chosen input.",
     sections: [
@@ -1760,6 +1762,7 @@ export const expressionLessons: Chapter[] = [
     title: "Reading intercepts, turning points, and end behavior",
     skill: "Nonlinear functions",
     skillCode: "FUNC.GRAPH_FEATURES",
+    practiceTopic: "Reading features of graphs",
     related: ["function-transformations", "polynomial-graphs", "quadratics"],
     intro: "Use a graph to answer two different questions about height and direction.",
     sections: [
