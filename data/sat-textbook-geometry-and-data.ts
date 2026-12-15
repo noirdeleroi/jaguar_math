@@ -183,11 +183,17 @@ export const statisticsLessons: Chapter[] = [
   },
   {
     slug: "reading-data-displays",
-    skillCode: "STAT.DATA_DISPLAYS",
     title: "Choosing and reading a data display",
-    intro:
-      "A display should let a reader recover the information needed for the question. Start by deciding whether the data are categories, individual numbers, or measurements over time.",
+    skill: "One-variable data: Distributions and measures of center and spread",
+    skillCode: "STAT.DATA_DISPLAYS",
+    related: ["one-variable-data", "measuring-spread", "percentile-rank"],
+    intro: "Choose a display that preserves the information you need, then read its labels and boundaries.",
     sections: [
+      {
+        title: "What disappears when you group the dots?",
+        text: "Eight students report how many books they read. In the dot plot, each dot is one student. You can see how many students read exactly four books by counting the dots above each number. Switch to the histogram. Its bars group neighboring values, so you can count students in a range even when the exact values are hidden.",
+        diagram: "groupedDots",
+      },
       {
         title: "Match the display to the question",
         text: "Use separated bars for categories, a dot plot to preserve each individual value, and a histogram to show counts in numerical intervals. Equal-width histogram bins make heights easy to compare.",
@@ -198,30 +204,86 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A histogram has counts 4, 9, and 7 in the intervals $[0,5)$, $[5,10)$, and $[10,15)$. What fraction of values are at least 5?",
+      title: "Group the same eight observations",
+      question: "The counts are $0,1,1,2,3,4,4,5$. How many students read at least 2 but fewer than 4 books?",
+      steps: [
+        "The interval $2\\le x<4$ includes 2 and 3. The next interval starts at 4.",
+        "One student read 2 books and one read 3. The middle bar therefore has height 2.",
+        "The three bars have counts 3, 2 and 3. They add to 8, matching the number of dots.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find a fraction from bin counts",
+      question: "A histogram has counts 4, 9, and 7 in the intervals $[0,5)$, $[5,10)$, and $[10,15)$. What fraction of values are at least 5?",
       steps: [
         "There are $4+9+7=20$ observations. The last two bins contain all values at least 5.",
         "The fraction is $(9+7)/20=0.8$, or 80%. A value exactly equal to 5 belongs in the middle bin.",
       ],
+    }],
+    pitfall: "A histogram groups the observations. The exact number at a particular value can be hidden inside a bin.",
+    lesson: {
+      quick: {
+        question: "Which display lets you count students who read exactly 4 books?",
+        choices: [
+          { text: "A class average", feedback: "An average can hide the individual counts." },
+          { text: "One total", feedback: "A total does not show who read 4." },
+          { text: "A dot plot", correct: true, feedback: "Count the dots directly above 4." },
+          { text: "A histogram grouping 4 and 5", feedback: "A shared bar combines the two counts." },
+        ],
+      },
+      review: [
+        {
+          question: "Which value belongs in $2\\le x<4$?",
+          choices: [
+            { text: "$1$", feedback: "1 is below the lower endpoint." },
+            { text: "$2$", correct: true, feedback: "The lower endpoint is included." },
+            { text: "$4$", feedback: "The upper endpoint is excluded." },
+            { text: "$5$", feedback: "5 is above the interval." },
+          ],
+        },
+        {
+          question: "Three bars show counts of 3, 2 and 3. How many observations are there?",
+          choices: [
+            { text: "$8$", correct: true, feedback: "Adding all the counts gives $3+2+3=8$." },
+            { text: "$3$", feedback: "Three counts the bars." },
+            { text: "$2$", feedback: "This is just the middle bar." },
+            { text: "$6$", feedback: "Include the middle bar too." },
+          ],
+        },
+        {
+          question: "A category contains 25% of 20 students. How many students is that?",
+          choices: [
+            { text: "$25$", feedback: "25 is a percentage here." },
+            { text: "$4$", feedback: "One quarter means divide the class size by 4." },
+            { text: "$15$", feedback: "15 is the count outside the category." },
+            { text: "$5$", correct: true, feedback: "One quarter of 20 is 5." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A dot plot shows individual values. A histogram groups them into intervals.",
+        "Read the horizontal scale for values and the vertical scale for counts or proportions.",
+        "At a shared boundary, check which interval includes the endpoint.",
+      ],
     },
-    pitfall:
-      "A histogram groups the observations. The exact number at a particular value can be hidden inside a bin.",
     check: {
-      question:
-        "Can you tell how many values in this histogram are greater than 12?",
-      solution:
-        "No. The last bin contains 7 observations, but their individual locations within the interval are unknown.",
+      question: "A histogram’s highest interval is $10\\le x<15$ and contains 7 observations. Can you tell exactly how many values exceed 12?",
+      solution: "No. The last bin contains 7 observations, but their individual locations within the interval are unknown.",
     },
-    skill: "One-variable data: Distributions and measures of center and spread",
   },
   {
     slug: "measuring-spread",
-    skillCode: "STAT.VARIABILITY",
     title: "Range, interquartile range, and standard deviation",
-    intro:
-      "Two groups can share a mean while differing greatly in consistency. A measure of spread describes how far apart the values are.",
+    skill: "One-variable data: Distributions and measures of center and spread",
+    skillCode: "STAT.VARIABILITY",
+    related: ["one-variable-data", "percentile-rank", "comparing-distributions"],
+    intro: "Measure spread using the full range, the middle half or distances from the mean.",
     sections: [
+      {
+        title: "Same average, different consistency",
+        text: "Two machines fill four bags each. One gives counts of 3, 3, 5 and 5. The other gives 1, 1, 7 and 7. Both average 4 items per bag. Switch machines and watch how far each dot sits from 4. The second machine varies more even though its average is identical.",
+        diagram: "spreadDots",
+      },
       {
         title: "Compare the edges and the middle",
         text: "Range subtracts the minimum from the maximum. Interquartile range, $Q_3-Q_1$, measures the width of the middle half and is typically less sensitive to one extreme value.",
@@ -232,29 +294,86 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Compare two ranges",
+      question: "Which set has the smaller range, $3,3,5,5$ or $1,1,7,7$?",
+      steps: [
+        "Subtract the smallest value from the largest. The first range is $5-3=2$.",
+        "The second range is $7-1=6$. The first machine has the smaller range.",
+        "The first machine’s counts are all 1 away from 4. The second machine’s counts are all 3 away. Standard deviation also ranks the first as more consistent.",
+      ],
+    },
+    moreExamples: [{
+      title: "Calculate a population standard deviation",
       question: "Find the population standard deviation of $2,2,6,6$.",
       steps: [
         "The mean is 4. The deviations are $-2,-2,2,2$, so all four squared deviations equal 4.",
         "The variance is $16/4=4$. Its square root is 2 in the original units.",
       ],
+    }],
+    pitfall: "Averaging signed deviations always gives zero. Squaring before averaging prevents positive and negative deviations from canceling.",
+    lesson: {
+      quick: {
+        question: "What is the range of $2,4,4,9$?",
+        choices: [
+          { text: "$9$", feedback: "9 is the maximum. Subtract the minimum." },
+          { text: "$7$", correct: true, feedback: "The endpoints differ by $9-2=7$." },
+          { text: "$4$", feedback: "4 is the median." },
+          { text: "$11$", feedback: "Use the difference between the endpoints." },
+        ],
+      },
+      review: [
+        {
+          question: "If $Q_1=5$ and $Q_3=12$, what is the interquartile range?",
+          choices: [
+            { text: "$5$", feedback: "5 is the lower quartile." },
+            { text: "$12$", feedback: "12 is the upper quartile." },
+            { text: "$17$", feedback: "Use the difference between the quartiles." },
+            { text: "$7$", correct: true, feedback: "The middle half spans $12-5=7$ units." },
+          ],
+        },
+        {
+          question: "Which list has standard deviation zero?",
+          choices: [
+            { text: "$0,1,2$", feedback: "The values differ from their mean of 1." },
+            { text: "$2,2,3$", feedback: "The 3 differs from both 2s." },
+            { text: "$5,5,5$", correct: true, feedback: "All three values equal the mean, so all deviations are zero." },
+            { text: "$1,3,5$", feedback: "The endpoints are 2 away from the mean." },
+          ],
+        },
+        {
+          question: "Add 8 to every score. What happens to the range?",
+          choices: [
+            { text: "It stays the same", correct: true, feedback: "Both endpoints rise by the same amount, preserving the gap." },
+            { text: "It rises by 8", feedback: "The maximum rises, but the minimum does too." },
+            { text: "It doubles", feedback: "Doubling every score would double the range." },
+            { text: "It becomes zero", feedback: "A shift preserves any existing differences." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Range measures the full span. IQR measures the middle half.",
+        "Standard deviation describes how far values typically lie from the mean.",
+        "Adding a constant to every observation shifts the center while keeping all distances the same.",
+      ],
     },
-    pitfall:
-      "Averaging signed deviations always gives zero. Squaring before averaging prevents positive and negative deviations from canceling.",
     check: {
-      question:
-        "Add 10 to every value. What happens to the mean and standard deviation?",
-      solution:
-        "The mean rises to 14. Each deviation stays the same, so the standard deviation remains 2.",
+      question: "The population $2,2,6,6$ has mean 4 and standard deviation 2. Add 10 to every value. What happens to those two measures?",
+      solution: "The mean rises to 14. Each deviation stays the same, so the standard deviation remains 2.",
     },
-    skill: "One-variable data: Distributions and measures of center and spread",
   },
   {
     slug: "percentile-rank",
-    skillCode: "STAT.PERCENTILES",
     title: "Percentile rank and quartiles",
-    intro:
-      "A percentile describes a value’s position in a group. The same raw score can have different ranks in different groups.",
+    skill: "One-variable data: Distributions and measures of center and spread",
+    skillCode: "STAT.PERCENTILES",
+    related: ["measuring-spread", "comparing-distributions", "percentiles-and-normal-scores"],
+    intro: "Calculate percentile rank with ties and use quartiles to locate a score in a group.",
     sections: [
+      {
+        title: "Do tied scores count?",
+        text: "Read the ten scores from left to right. Four are below 7 and two equal 7. A report that counts only scores below 7 gives a different rank from one that counts scores at or below 7. Switch the rule and watch which scores join the count. The total stays at ten.",
+        diagram: "rankTies",
+      },
       {
         title: "Define how ties count",
         text: "Some reports count scores strictly below a given value. Others include scores equal to it. Follow the stated convention, divide the qualifying count by the total, and multiply by 100.",
@@ -265,62 +384,176 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Of 80 runners, 56 recorded times below 24 minutes and 4 recorded exactly 24. What percentile rank does 24 have under an at-or-below rule?",
+      title: "Use both ranking rules",
+      question: "Ten scores are $2,4,5,6,7,7,8,8,9,10$. Find the percentile rank of 7 using each rule.",
+      steps: [
+        "Four scores are strictly below 7. Compute $100(4/10)=40$ for the 40th percentile.",
+        "Include the two scores of 7 to get $100(6/10)=60$ for the 60th percentile.",
+        "The 20-point gap comes from the two tied scores, each worth one tenth of the group.",
+      ],
+    },
+    moreExamples: [{
+      title: "Rank a runner’s time",
+      question: "Of 80 runners, 56 recorded times below 24 minutes and 4 recorded exactly 24. What percentile rank does 24 have under an at-or-below rule?",
       steps: [
         "Include the ties. The qualifying count is $56+4=60$.",
         "The rank is $100(60/80)=75$. A shorter time is faster, so a higher time percentile here describes a slower run.",
       ],
+    }],
+    pitfall: "Percentile rank compares observations. It does not measure the fraction of questions answered correctly or a percent increase.",
+    lesson: {
+      quick: {
+        question: "Four of ten scores are below 7. Under a strictly-below rule, what rank does 7 have?",
+        choices: [
+          { text: "40th", correct: true, feedback: "Four tenths of the scores equal 40% of the group." },
+          { text: "60th", feedback: "This would count the two tied scores too." },
+          { text: "70th", feedback: "The score itself is 7, but rank comes from counting." },
+          { text: "4th", feedback: "4 is the count before converting to a percentage." },
+        ],
+      },
+      review: [
+        {
+          question: "Which scores are included under an at-or-below rule for 7?",
+          choices: [
+            { text: "Only scores of 7", feedback: "Include lower scores too." },
+            { text: "Scores above 7", feedback: "Count in the lower direction." },
+            { text: "Scores of 7 or less", correct: true, feedback: "The rule includes both lower scores and ties." },
+            { text: "Scores below 7 only", feedback: "The word “at” includes the ties." },
+          ],
+        },
+        {
+          question: "Which quartile is the median?",
+          choices: [
+            { text: "$Q_1$", feedback: "This marks roughly the first quarter." },
+            { text: "$Q_3$", feedback: "This marks roughly three quarters." },
+            { text: "The maximum", feedback: "The median is a middle value." },
+            { text: "$Q_2$", correct: true, feedback: "The second quartile marks the halfway point." },
+          ],
+        },
+        {
+          question: "A score is at the 80th percentile under an at-or-below rule. What does that mean?",
+          choices: [
+            { text: "80 questions were right", feedback: "Rank compares people even when tests have different lengths." },
+            { text: "80% scored that or less", correct: true, feedback: "The rule counts the share scoring at or below this score." },
+            { text: "80% scored higher", feedback: "That reverses the direction." },
+            { text: "The score was 80", feedback: "A rank does not specify the raw score." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Sort the values and check how ties are counted.",
+        "Divide the qualifying count by the full group size, then multiply by 100.",
+        "The second quartile is the median.",
+      ],
     },
-    pitfall:
-      "Percentile rank compares observations. It does not measure the fraction of questions answered correctly or a percent increase.",
     check: {
-      question: "Using only times strictly below 24, what is the rank?",
-      solution:
-        "Exclude the four ties to get $100(56/80)=70$, the 70th percentile under that rule.",
+      question: "Of 80 runners, 56 finished below 24 minutes and 4 tied at 24. What is the rank of 24 using only times strictly below it?",
+      solution: "Exclude the four ties to get $100(56/80)=70$, the 70th percentile under that rule.",
     },
-    skill: "One-variable data: Distributions and measures of center and spread",
   },
   {
     slug: "comparing-distributions",
-    skillCode: "STAT.DISTRIBUTIONS",
     title: "Comparing shape, center, spread, and outliers",
-    intro:
-      "A comparison of two distributions should explain what is typical and how much individual observations can vary. Read both groups on a common scale.",
+    skill: "One-variable data: Distributions and measures of center and spread",
+    skillCode: "STAT.DISTRIBUTIONS",
+    related: ["measuring-spread", "percentile-rank", "one-variable-data"],
+    intro: "Compare two groups on a common scale and decide whether a value is unusually far from the center.",
     sections: [
+      {
+        title: "What does a wider box mean?",
+        text: "Two routes have the same median travel time of 20 minutes. In a box plot, the mark inside each box shows the median and the edges show the first and third quartiles. Switch from the medians to the boxes. The middle half of travel times covers more minutes on route B. For someone trying to plan a trip, that difference matters.",
+        diagram: "boxComparison",
+      },
       {
         title: "Describe shape before choosing a center",
         text: "Look for clusters, gaps, and a long tail. A few large observations pull the mean toward the right tail. The median and interquartile range often describe a skewed group more clearly.",
       },
       {
         title: "Assess unusual values",
-        text: "A common screening rule flags observations below $Q_1-1.5\\,IQR$ or above $Q_3+1.5\\,IQR$. A flagged observation deserves investigation because it could be a recording error or a meaningful extreme.",
+        text: "The interquartile range is $IQR=Q_3-Q_1$. A common screening rule flags observations below $Q_1-1.5\\,IQR$ or above $Q_3+1.5\\,IQR$. A flagged observation deserves investigation because it could be a recording error or a meaningful extreme.",
       },
     ],
     example: {
-      question:
-        "Two groups have median 20. Group A has quartiles 17 and 23. Group B has quartiles 12 and 28. Compare them and assess a value of 36 in group A.",
+      title: "Choose the more predictable route",
+      question: "The middle half of times spans 17 to 23 minutes on route A and 12 to 28 on route B. Which middle half is more tightly grouped?",
+      steps: [
+        "Compute the interquartile range for route A. Its box has width $23-17=6$ minutes.",
+        "Route B has width $28-12=16$ minutes.",
+        "Route A has the narrower middle half. This comparison alone cannot tell you which route has the longest single trip.",
+      ],
+    },
+    moreExamples: [{
+      title: "Check a value against the upper fence",
+      question: "Two groups have median 20. Group A has quartiles 17 and 23. Group B has quartiles 12 and 28. Compare them and assess a value of 36 in group A.",
       steps: [
         "Their centers agree by the median. The middle half spans 6 units for A and 16 for B, so group A is more concentrated in the middle.",
         "Group A’s upper fence is $23+1.5(6)=32$. A value of 36 exceeds it and is flagged.",
       ],
+    }],
+    pitfall: "A wider box on a box plot represents a wider range of values. Each box still contains roughly half the group.",
+    lesson: {
+      quick: {
+        question: "Two boxes have median marks at 20. What must be equal?",
+        choices: [
+          { text: "The means", feedback: "Means can differ when the tails differ." },
+          { text: "The ranges", feedback: "The endpoints may differ." },
+          { text: "The group sizes", feedback: "The mark does not tell you the sample size." },
+          { text: "The medians", correct: true, feedback: "Both median marks identify the same middle value." },
+        ],
+      },
+      review: [
+        {
+          question: "What does a wider box show on the same scale?",
+          choices: [
+            { text: "A larger IQR", correct: true, feedback: "The width measures $Q_3-Q_1$." },
+            { text: "More people", feedback: "Box width measures a span of values." },
+            { text: "A higher median", feedback: "The internal mark shows the median." },
+            { text: "Fewer observations", feedback: "A box alone does not give a head count." },
+          ],
+        },
+        {
+          question: "Which measure of center usually changes less when one large value becomes much larger?",
+          choices: [
+            { text: "Mean", feedback: "The large value changes the sum directly." },
+            { text: "Median", correct: true, feedback: "The median depends on middle positions." },
+            { text: "Range", feedback: "The range measures spread and uses the largest value." },
+            { text: "Maximum", feedback: "The maximum is the value being changed." },
+          ],
+        },
+        {
+          question: "An upper fence is 32. Which value exceeds it?",
+          choices: [
+            { text: "$30$", feedback: "30 lies below the fence." },
+            { text: "$32$", feedback: "Equality does not exceed the fence." },
+            { text: "$36$", correct: true, feedback: "36 lies 4 units above 32." },
+            { text: "$25$", feedback: "25 is below 32." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Compare plots on the same numerical scale.",
+        "Use the median for center and the width of the box for the middle spread.",
+        "Investigate an outlier before deciding how to handle it.",
+      ],
     },
-    pitfall:
-      "A wider box on a box plot represents a wider range of values. Each box still contains roughly half the group.",
     check: {
-      question: "Would 36 be flagged by the same upper-fence rule in group B?",
-      solution:
-        "The upper fence is $28+1.5(16)=52$. A value of 36 is below it.",
+      question: "Group B has quartiles 12 and 28. Would the upper-fence rule flag 36?",
+      solution: "The upper fence is $28+1.5(16)=52$. A value of 36 is below it.",
     },
-    skill: "One-variable data: Distributions and measures of center and spread",
   },
   {
     slug: "compound-events",
-    skillCode: "PROB.COMPOUND",
     title: "Combining events with addition and multiplication",
-    intro:
-      "For a probability involving more than one event, ask which outcomes qualify. A diagram helps distinguish alternative ways to win from stages that must all succeed.",
+    skill: "Probability and conditional probability",
+    skillCode: "PROB.COMPOUND",
+    related: ["probability", "conditional-probability", "independent-events", "organized-counting"],
+    intro: "Multiply probabilities along a path, then add the chances of separate paths that satisfy the question.",
     sections: [
+      {
+        title: "How many routes lead to one head?",
+        text: "Flip a fair coin twice independently. The first flip can be heads or tails, and either result leads to two possibilities on the next flip. Trace heads then tails. Now include tails then heads. Both routes give exactly one head and only one route can happen in a single trial.",
+        diagram: "coinPaths",
+      },
       {
         title: "Add branches and remove overlap",
         text: "For either event to occur, use $P(A)+P(B)-P(A\\cap B)$. The intersection is counted twice when you add the separate probabilities. Disjoint events have zero overlap.",
@@ -331,30 +564,86 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A bag holds 3 red and 2 green counters. Draw two without replacement. What is the chance of one of each color?",
+      title: "Count both orders",
+      question: "What is the probability of exactly one head in two independent fair flips?",
+      steps: [
+        "The chance of heads followed by tails is $(1/2)(1/2)=1/4$.",
+        "Tails followed by heads also has probability $1/4$.",
+        "These paths are separate, so add them to get $1/4+1/4=1/2$. Check the four outcomes HH, HT, TH and TT. Two qualify.",
+      ],
+    },
+    moreExamples: [{
+      title: "Update the counts after a draw",
+      question: "A bag holds 3 red and 2 green counters. Draw two without replacement. What is the chance of one of each color?",
       steps: [
         "Red then green has probability $(3/5)(2/4)=3/10$. Green then red gives $(2/5)(3/4)=3/10$.",
         "These two orders cannot happen on the same draw. Add them to obtain $6/10=3/5$.",
       ],
+    }],
+    pitfall: "Counting just one order misses another route to the same result. List the successful paths before multiplying.",
+    lesson: {
+      quick: {
+        question: "Which two paths give exactly one head?",
+        choices: [
+          { text: "HH and TT", feedback: "These paths have two heads or none." },
+          { text: "HT and TH", correct: true, feedback: "Each path contains one H and one T." },
+          { text: "HT and HH", feedback: "HH has two heads." },
+          { text: "TH and TT", feedback: "TT has no heads." },
+        ],
+      },
+      review: [
+        {
+          question: "What is the chance of heads then heads in two independent fair flips?",
+          choices: [
+            { text: "$1/2$", feedback: "That is the chance on one flip." },
+            { text: "$1$", feedback: "Two heads are possible but not certain." },
+            { text: "$1/4$", correct: true, feedback: "Multiply $1/2$ by $1/2$ for the two stages." },
+            { text: "$3/4$", feedback: "Three of four paths have at least one head." },
+          ],
+        },
+        {
+          question: "Roll a fair die. What is the probability of 1 or 2?",
+          choices: [
+            { text: "$1/6$", feedback: "Include both winning faces." },
+            { text: "$1/36$", feedback: "This is one roll with two alternatives." },
+            { text: "$1/2$", feedback: "Two faces qualify out of six." },
+            { text: "$1/3$", correct: true, feedback: "Add the two disjoint chances to get $2/6=1/3$." },
+          ],
+        },
+        {
+          question: "A bag holds 3 red and 2 green beads. Remove one red bead. How many red beads remain out of how many total?",
+          choices: [
+            { text: "2 of 4", correct: true, feedback: "Both the red count and the total drop by one." },
+            { text: "3 of 4", feedback: "The removed bead was red." },
+            { text: "2 of 5", feedback: "The total has dropped to four." },
+            { text: "3 of 5", feedback: "Those are the original counts." },
+          ],
+        },
+      ],
+      takeaways: [
+        "For successive events, multiply using the chance at each stage.",
+        "Add separate successful paths when they cannot occur together.",
+        "For overlapping alternatives, subtract the overlap once.",
+      ],
     },
-    pitfall:
-      "Counting just one order misses another route to the same result. List the successful paths before multiplying.",
     check: {
-      question:
-        "On a fair die, what is the chance of rolling an even number or a number above 4?",
-      solution:
-        "The sets are $\\{2,4,6\\}$ and $\\{5,6\\}$. Removing the repeated 6 gives four successful outcomes out of six, or $2/3$.",
+      question: "On a fair die, what is the chance of rolling an even number or a number above 4?",
+      solution: "The sets are $\\{2,4,6\\}$ and $\\{5,6\\}$. Removing the repeated 6 gives four successful outcomes out of six, or $2/3$.",
     },
-    skill: "Probability and conditional probability",
   },
   {
     slug: "conditional-probability",
-    skillCode: "PROB.CONDITIONAL",
     title: "Choosing the denominator in conditional probability",
-    intro:
-      "The phrase “given that” narrows the group under consideration. Cross out outcomes that fail the condition before counting successes.",
+    skill: "Probability and conditional probability",
+    skillCode: "PROB.CONDITIONAL",
+    related: ["probability", "two-way-tables", "independent-events"],
+    intro: "Choose a denominator by first finding everyone or everything that meets the condition.",
     sections: [
+      {
+        title: "Which tickets are still possible?",
+        text: "A box holds tickets numbered 1 through 8. A ticket is drawn at random. Two winning tickets, 6 and 8, are even. If you learn that the drawn ticket is even, only 2, 4, 6 and 8 are possible. Switch views and see why the chance of winning increases although the two winning numbers stay the same.",
+        diagram: "ticketFilter",
+      },
       {
         title: "Restrict the sample space",
         text: "For $P(A\\mid B)$, count outcomes satisfying both events and divide by the count satisfying $B$ when outcomes are equally likely. In general use $P(A\\cap B)/P(B)$ for a positive conditioning probability.",
@@ -365,30 +654,86 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Of 60 students, 24 play a sport, 18 play an instrument, and 9 do both. Given that a student plays a sport, what is the chance they play an instrument?",
+      title: "Narrow the possible outcomes",
+      question: "Only tickets 6 and 8 win. Given that a randomly drawn ticket from 1 through 8 is even, what is the chance of winning?",
+      steps: [
+        "Keep the four even tickets. These form the denominator.",
+        "Of those four, tickets 6 and 8 win. The probability is $2/4=1/2$.",
+        "Without the condition, the same two winning tickets would give $2/8=1/4$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Reverse a condition about students",
+      question: "Of 60 students, 24 play a sport, 18 play an instrument, and 9 do both. Given that a student plays a sport, what is the chance they play an instrument?",
       steps: [
         "Restrict attention to the 24 athletes. Nine of those students also play an instrument.",
         "The conditional probability is $9/24=3/8$. Reversing the condition would give $9/18=1/2$.",
       ],
+    }],
+    pitfall: "When a student is chosen from a subgroup, use its size as the denominator. Dividing by the whole school would answer a different question.",
+    lesson: {
+      quick: {
+        question: "Given that a ticket from 1 through 8 is even, which denominator should you use?",
+        choices: [
+          { text: "$8$", feedback: "Half the tickets have been ruled out." },
+          { text: "$2$", feedback: "2 counts the winners." },
+          { text: "$4$", correct: true, feedback: "Four tickets meet the condition." },
+          { text: "$6$", feedback: "6 is one possible ticket number." },
+        ],
+      },
+      review: [
+        {
+          question: "In $P(A\\mid B)$, what is given?",
+          choices: [
+            { text: "$B$", correct: true, feedback: "The condition is the event after the bar." },
+            { text: "$A$", feedback: "$A$ is the event whose chance we want." },
+            { text: "Neither event", feedback: "The bar specifies a condition." },
+            { text: "Only outcomes outside $B$", feedback: "The allowed group is inside $B$." },
+          ],
+        },
+        {
+          question: "Of 12 swimmers, 3 also run. A swimmer is chosen at random. What is the chance they run?",
+          choices: [
+            { text: "$1/3$", feedback: "Divide 3 by the full swimmer count." },
+            { text: "$3/9$", feedback: "The nine nonrunners are only part of the group." },
+            { text: "$9/12$", feedback: "That counts swimmers who do not run." },
+            { text: "$1/4$", correct: true, feedback: "Three of the twelve swimmers run, so $3/12=1/4$." },
+          ],
+        },
+        {
+          question: "Only tickets 6 and 8 win. Given that a ticket wins, what is the chance it is even?",
+          choices: [
+            { text: "$1/2$", feedback: "Both winners are even." },
+            { text: "$1$", correct: true, feedback: "Two of the two possible winning tickets are even." },
+            { text: "$1/4$", feedback: "This is the original chance of winning among eight tickets." },
+            { text: "$0$", feedback: "Neither winning number is odd." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Read the condition after the vertical bar first.",
+        "Count successes within the allowed group.",
+        "Reversing the condition can change the denominator.",
+      ],
     },
-    pitfall:
-      "Dividing by all 60 answers the question about both activities in the full group. The condition selects a smaller denominator.",
     check: {
-      question:
-        "Given that a student plays an instrument, what is the chance they do not play a sport?",
-      solution:
-        "Of the 18 musicians, 9 play no sport. The probability is $9/18=1/2$.",
+      question: "Of 18 musicians, 9 play a sport. Given that a randomly chosen student is a musician, what is the chance they do not play a sport?",
+      solution: "Of the 18 musicians, 9 play no sport. The probability is $9/18=1/2$.",
     },
-    skill: "Probability and conditional probability",
   },
   {
     slug: "independent-events",
-    skillCode: "PROB.INDEPENDENCE",
     title: "Testing whether events are independent",
-    intro:
-      "Two events are independent when learning that one occurred leaves the probability of the other unchanged. You can test this claim from counts or probabilities.",
+    skill: "Probability and conditional probability",
+    skillCode: "PROB.INDEPENDENCE",
+    related: ["conditional-probability", "compound-events", "two-way-tables"],
+    intro: "Test independence by comparing the overall chance with the chance inside a group.",
     sections: [
+      {
+        title: "Does a clue change the odds?",
+        text: "Six of twelve cards carry a star. Four cards are gold. If two gold cards have stars, learning that your card is gold still leaves a one-half chance of a star. Now move one star from a green card to a gold card. The total number of stars stays at six, but the clue becomes useful.",
+        diagram: "rateMatch",
+      },
       {
         title: "Compare conditional and overall rates",
         text: "When $P(B)>0$, compare $P(A\\mid B)$ with $P(A)$. Equivalently, test whether $P(A\\cap B)=P(A)P(B)$. The product test also works when one probability is zero.",
@@ -399,30 +744,85 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "In a group of 100, 40 students cycle, 30 swim, and 12 do both. Are cycling and swimming independent in this group?",
+      title: "Check a changed overlap",
+      question: "A card is picked at random from 12 cards. Six have stars. Three of the four gold cards have stars. Are gold and star independent?",
+      steps: [
+        "For all cards, the chance of a star is $6/12=1/2$.",
+        "Among gold cards the chance is $3/4$.",
+        "The two chances differ. Knowing the card is gold raises the chance of a star, so the events are dependent.",
+      ],
+    },
+    moreExamples: [{
+      title: "Compare rates in a group of 100",
+      question: "In a group of 100, 40 students cycle, 30 swim, and 12 do both. Are cycling and swimming independent in this group?",
       steps: [
         "The overall swimming rate is $30/100=0.30$. Among cyclists the swimming rate is $12/40=0.30$.",
         "The rates match. For a student selected uniformly from this group, the two events are independent.",
       ],
+    }],
+    pitfall: "Independence is a statement about a probability model. A pattern in one sample alone cannot establish exact independence throughout a larger population.",
+    lesson: {
+      quick: {
+        question: "Half of all cards and half of the gold cards have stars. For a uniform draw, are gold and star independent?",
+        choices: [
+          { text: "Yes, the rates match", correct: true, feedback: "The chance of a star stays at one half after learning the color." },
+          { text: "No, they overlap", feedback: "Independent events can occur together." },
+          { text: "No, the groups differ in size", feedback: "Compare fractions even when the counts differ." },
+          { text: "Only if all cards have stars", feedback: "Equal rates can occur at any probability." },
+        ],
+      },
+      review: [
+        {
+          question: "Which rate is equal to $2/5$?",
+          choices: [
+            { text: "$2/10$", feedback: "The denominator doubled without the numerator." },
+            { text: "$5/2$", feedback: "That reverses the fraction." },
+            { text: "$3/5$", feedback: "The denominator matches but the numerator differs." },
+            { text: "$4/10$", correct: true, feedback: "Doubling both counts preserves the rate." },
+          ],
+        },
+        {
+          question: "A fair die is rolled once. Can rolling a 2 and rolling a 5 both happen?",
+          choices: [
+            { text: "Yes, always", feedback: "A single roll shows one label." },
+            { text: "No, they are disjoint", correct: true, feedback: "One face cannot show both numbers, so the events are disjoint." },
+            { text: "Yes, half the time", feedback: "Even a single shared outcome would require both labels." },
+            { text: "Yes, on an even roll", feedback: "An even roll rules out 5." },
+          ],
+        },
+        {
+          question: "Independent events each have probability $1/2$. What is the probability of both?",
+          choices: [
+            { text: "$1$", feedback: "Adding would count alternatives." },
+            { text: "$1/2$", feedback: "That describes just one event." },
+            { text: "$1/4$", correct: true, feedback: "Multiply the two probabilities to get $1/4$." },
+            { text: "$0$", feedback: "Independent events with positive probabilities can occur together." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Compare the same event in the full group and in the selected group.",
+        "Equal probabilities show independence for this model.",
+        "Two events with positive probabilities that cannot happen together are dependent.",
+      ],
     },
-    pitfall:
-      "Independence is a statement about a probability model. A pattern in one sample alone cannot establish exact independence throughout a larger population.",
     check: {
-      question:
-        "Keep the group totals but change the overlap to 16. Are the events independent?",
-      solution:
-        "Among cyclists the swimming rate becomes $16/40=0.40$, which differs from 0.30. The events are dependent.",
+      question: "Of 100 students, 40 cycle, 30 swim and 16 do both. For a uniformly selected student, are cycling and swimming independent?",
+      solution: "Among cyclists the swimming rate becomes $16/40=0.40$, which differs from 0.30. The events are dependent.",
     },
-    skill: "Probability and conditional probability",
   },
   {
     slug: "organized-counting",
-    skillCode: "PROB.COUNTING_PRINCIPLES",
     title: "Counting choices with lists and tree diagrams",
-    intro:
-      "A tree diagram tracks one decision at a time. Each path from the start to a final branch represents one complete outcome.",
+    skillCode: "PROB.COUNTING_PRINCIPLES",
+    related: ["compound-events", "permutations-and-combinations", "probability"],
+    intro: "Count complete choices with a tree, even when a rule removes one option.",
     sections: [
+      {
+        title: "What counts as one outfit?",
+        text: "Choose a green or gold shirt, then pick a cap labeled A, B or C. Follow the branches from a shirt to a cap. Each endpoint represents a complete outfit. Switch on the restriction that cap C cannot go with the gold shirt. Only one outfit disappears.",
+        diagram: "choiceTree",
+      },
       {
         title: "Multiply for successive choices",
         text: "If every first choice has the same number of second choices, multiply the counts. For three shirts and four pairs of trousers, each shirt leads to four outfits, giving 12 paths.",
@@ -433,29 +833,86 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A café offers three sandwich types and four drinks. One sandwich can only be paired with two of the drinks. How many meals are possible?",
+      title: "Count the remaining paths",
+      question: "Two shirts each go with three caps, except that the gold shirt cannot go with C. How many outfits work?",
+      steps: [
+        "The green shirt can go with A, B or C. That makes three outfits.",
+        "The gold shirt can go with A or B. That makes two more.",
+        "Add the separate groups to get $3+2=5$. Check by removing one forbidden outfit from $2\\cdot3=6$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Count meals with a restriction",
+      question: "A café offers three sandwich types and four drinks. One sandwich can only be paired with two of the drinks. How many meals are possible?",
       steps: [
         "The two unrestricted sandwiches give $2(4)=8$ meals. The restricted sandwich contributes 2 more.",
         "Add the disjoint groups to get 10 meals. A tree would have three first branches with 4, 4, and 2 leaves.",
       ],
+    }],
+    pitfall: "Multiplying all category sizes assumes every combination is permitted. Check the restrictions first.",
+    lesson: {
+      quick: {
+        question: "Two shirts each go with three caps. How many outfits are possible?",
+        choices: [
+          { text: "$2$", feedback: "Each shirt leads to several outfits." },
+          { text: "$3$", feedback: "Each cap goes with two shirts." },
+          { text: "$5$", feedback: "Pair each shirt with every cap." },
+          { text: "$6$", correct: true, feedback: "Three outfits per shirt give $2\\cdot3=6$." },
+        ],
+      },
+      review: [
+        {
+          question: "One branch has four endpoints and the other has two. How many complete paths are there?",
+          choices: [
+            { text: "$8$", feedback: "The two branches describe separate choices to add." },
+            { text: "$6$", correct: true, feedback: "The two groups contribute $4+2=6$ paths." },
+            { text: "$4$", feedback: "Include the other two endpoints." },
+            { text: "$2$", feedback: "Count endpoints beyond the first split." },
+          ],
+        },
+        {
+          question: "Choose one snack and one drink. What does a complete path describe?",
+          choices: [
+            { text: "A snack and a drink", correct: true, feedback: "The path records one decision at each stage." },
+            { text: "Only the snack", feedback: "A drink still needs to be chosen." },
+            { text: "Only the drink", feedback: "Include the choice at the first stage." },
+            { text: "Every snack at once", feedback: "One path picks one option per stage." },
+          ],
+        },
+        {
+          question: "A code uses two different digits from 1, 2 and 3. How many choices remain after the first digit?",
+          choices: [
+            { text: "$1$", feedback: "Only one of the original three digits has been used." },
+            { text: "$3$", feedback: "The first digit cannot repeat." },
+            { text: "$2$", correct: true, feedback: "Remove one used digit from the three available." },
+            { text: "$6$", feedback: "Six is the total number of possible codes." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Follow each path to the end before counting it.",
+        "Multiply when every choice leads to the same number of next options.",
+        "If the counts differ, count the paths in each group and add.",
+      ],
     },
-    pitfall:
-      "Multiplying all category sizes assumes every combination is permitted. Check the restrictions first.",
     check: {
-      question:
-        "How many three-digit codes can be made from 1, 2, 3, and 4 without repeating a digit?",
-      solution:
-        "There are 4 choices, then 3, then 2. Multiplication gives 24 codes.",
+      question: "How many three-digit codes can be made from 1, 2, 3, and 4 without repeating a digit?",
+      solution: "There are 4 choices, then 3, then 2. Multiplication gives 24 codes.",
     },
   },
   {
     slug: "sampling-and-bias",
-    skillCode: "STAT.SAMPLING",
     title: "Choosing a sample and detecting bias",
-    intro:
-      "A sample is useful when its selection process supports a claim about a defined population. Start by naming everyone the claim is supposed to describe.",
+    skill: "Inference from sample statistics and margin of error",
+    skillCode: "STAT.SAMPLING",
+    related: ["study-design", "sample-inference", "testing-a-claim"],
+    intro: "Check who can enter a sample and choose a way to represent each group.",
     sections: [
+      {
+        title: "Who never gets asked?",
+        text: "A class has 8 bus riders and 4 walkers. The teacher wants opinions about a new school entrance. Asking six students at the bus stop leaves every walker out. For a sample of six that reflects the class proportions, use the class list and randomly draw four riders and two walkers.",
+        diagram: "sampleFrame",
+      },
       {
         title: "Check who can be reached",
         text: "A sampling frame is the list used for selection. If a school surveys students from a single club, students outside the club have no chance of selection. Asking more club members leaves that gap in place.",
@@ -466,22 +923,72 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A school has 600 juniors and 400 seniors. How should it allocate a proportional stratified sample of 80 students?",
+      title: "Build a proportional sample",
+      question: "A class has 8 bus riders and 4 walkers. How many walkers belong in a proportional sample of 6?",
+      steps: [
+        "Walkers make up $4/12=1/3$ of the class.",
+        "Take one third of the sample. That gives $6(1/3)=2$ walkers.",
+        "Draw two walkers and four riders at random within the two groups. The sample shares now match the class shares.",
+      ],
+    },
+    moreExamples: [{
+      title: "Sample two grade levels",
+      question: "A school has 600 juniors and 400 seniors. How should it allocate a proportional stratified sample of 80 students?",
       steps: [
         "Juniors make up $600/1000=0.6$ of the population. Allocate $0.6(80)=48$ places to juniors.",
         "Select 48 juniors and the remaining 32 seniors randomly from their grade lists. Check response rates in both groups.",
       ],
+    }],
+    pitfall: "Random selection can still be undermined if people who respond differ systematically from those who ignore the survey.",
+    lesson: {
+      quick: {
+        question: "A school surveys only bus riders about the school entrance. Which group is missing?",
+        choices: [
+          { text: "Bus riders", feedback: "The survey already reaches bus riders." },
+          { text: "Walkers", correct: true, feedback: "Walkers never enter the bus-only selection." },
+          { text: "Riders in the sample", feedback: "These riders were included." },
+          { text: "Students on the bus", feedback: "These students are in the group being surveyed." },
+        ],
+      },
+      review: [
+        {
+          question: "Which list best covers a survey of the whole school?",
+          choices: [
+            { text: "One team roster", feedback: "Many students are outside that team." },
+            { text: "One class list", feedback: "Other classes are missing." },
+            { text: "The full school roster", correct: true, feedback: "The roster includes students across the school." },
+            { text: "Today’s library visitors", feedback: "Some students never visit the library." },
+          ],
+        },
+        {
+          question: "A grade makes up half the school. How many places does it get in a proportional sample of 40?",
+          choices: [
+            { text: "$40$", feedback: "That gives one grade every place." },
+            { text: "$10$", feedback: "10 would be a quarter of the sample." },
+            { text: "$80$", feedback: "The full sample is only 40." },
+            { text: "$20$", correct: true, feedback: "Half of 40 is 20." },
+          ],
+        },
+        {
+          question: "What helps reduce selection bias within a grade?",
+          choices: [
+            { text: "Draw names randomly", correct: true, feedback: "A random draw from the grade roster gives everyone a chance." },
+            { text: "Ask only friends", feedback: "Friends can share the same views." },
+            { text: "Pick the first arrivals", feedback: "Early arrivals may differ from other students." },
+            { text: "Use only volunteers", feedback: "Volunteers can have especially strong opinions." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Name the population before choosing a list.",
+        "Look for groups that have no chance of selection.",
+        "A proportional stratified sample matches the group shares and uses random selection within groups.",
+      ],
     },
-    pitfall:
-      "Random selection can still be undermined if people who respond differ systematically from those who ignore the survey.",
     check: {
-      question:
-        "An optional poll goes only to students who use the library. What limits a claim about the entire school?",
-      solution:
-        "Students who never use the library are excluded, and volunteers may hold stronger views. Both features can bias the result.",
+      question: "An optional poll goes only to students who use the library. What limits a claim about the entire school?",
+      solution: "Students who never use the library are excluded, and volunteers may hold stronger views. Both features can bias the result.",
     },
-    skill: "Inference from sample statistics and margin of error",
   },
 ];
 

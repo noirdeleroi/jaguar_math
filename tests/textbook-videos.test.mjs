@@ -33,6 +33,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "two-way-tables", "reading-regression-residuals", "percentiles-and-normal-scores",
     "sets-and-venn-diagrams", "permutations-and-combinations", "expected-value",
     "testing-a-claim", "proportional-relationships", "unit-conversions",
+    "reading-data-displays", "measuring-spread", "percentile-rank",
+    "comparing-distributions", "compound-events", "conditional-probability",
+    "independent-events", "organized-counting", "sampling-and-bias",
+    "area-and-volume", "lines-angles-and-triangles", "circles",
+    "similarity-and-scale", "radians-and-arcs", "motions-on-the-coordinate-plane",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

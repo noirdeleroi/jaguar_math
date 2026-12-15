@@ -4,9 +4,12 @@ import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
+import { distributionDiagrams } from "./distribution-diagrams";
+import { eventDiagrams } from "./event-diagrams";
 import { expressionDiagrams } from "./expression-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
 import { functionDiagrams } from "./function-diagrams";
+import { geometryDiagrams } from "./geometry-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
@@ -20,6 +23,9 @@ import styles from "./textbook.module.css";
 const illustrations = {
   ...areaDiagrams,
   ...chanceDiagrams,
+  ...distributionDiagrams,
+  ...eventDiagrams,
+  ...geometryDiagrams,
   ...rateDiagrams,
   ...statisticsDiagrams,
   ...expressionDiagrams,

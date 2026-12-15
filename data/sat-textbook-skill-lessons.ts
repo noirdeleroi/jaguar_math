@@ -1387,12 +1387,17 @@ export const extraGeometry: Chapter[] = [
     title: "Rigid motions and dilations on the coordinate plane",
     skillCode: "GEO.TRANSFORMATIONS",
     relatedVideoSkills: ["GEO.COORDINATE"],
-    intro:
-      "A transformation gives a rule for moving every point. Test it on two endpoints to see what happens to the segment between them.",
+    related: ["similarity-and-scale", "circles", "function-transformations"],
+    intro: "Track both endpoints of a segment to tell a rigid motion from a change in scale.",
     sections: [
       {
+        title: "Does the segment keep its length?",
+        text: "Take a segment from $(1,1)$ to $(3,1)$. A translation adds the same amounts to both endpoints, so the gap between them stays 2 units. A dilation centered at the origin with scale factor 2 doubles each coordinate. Switch between the moves and compare the lengths of the original and its image.",
+        diagram: "segmentMotion",
+      },
+      {
         title: "Translate, reflect, or rotate",
-        text: "A translation adds the same vector to both endpoints. Reflection across the vertical axis sends $(x,y)$ to $(-x,y)$. A counterclockwise quarter turn about the origin sends it to $(-y,x)$.",
+        text: "A translation adds the same vector to both endpoints. Reflection across the horizontal axis sends $(x,y)$ to $(x,-y)$. Reflection across the vertical axis sends $(x,y)$ to $(-x,y)$. A counterclockwise quarter turn about the origin sends it to $(-y,x)$.",
       },
       {
         title: "Check a motion with distance",
@@ -1404,18 +1409,70 @@ export const extraGeometry: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Rotate the segment from $(1,2)$ to $(4,6)$ a quarter turn counterclockwise about the origin. How long is the image?",
+      title: "Move the same segment two ways",
+      question: "Start with $A=(1,1)$ and $B=(3,1)$. Compare moving right 1 and up 2 with doubling both coordinates from the origin.",
+      steps: [
+        "For the translation, add 1 to each horizontal coordinate and 2 to each vertical coordinate. The new endpoints are $(2,3)$ and $(4,3)$.",
+        "Their horizontal gap is $4-2=2$, equal to the original length.",
+        "Start over for the dilation. The new endpoints are $(2,2)$ and $(6,2)$. The gap is $6-2=4$, twice the original length.",
+      ],
+    },
+    moreExamples: [{
+      title: "Rotate a segment and check its length",
+      question: "Rotate the segment from $(1,2)$ to $(4,6)$ a quarter turn counterclockwise about the origin. How long is the image?",
       steps: [
         "The image endpoints are $(-2,1)$ and $(-6,4)$.",
         "The horizontal change is $-4$ and the vertical change is 3. The length is $\\sqrt{16+9}=5$, the same as the original.",
       ],
+    }],
+    pitfall: "Rotations depend on their center. The quarter-turn rule here assumes the origin.",
+    lesson: {
+      quick: {
+        question: "A segment of length 5 moves 3 units right. What is its new length?",
+        choices: [
+          { text: "$8$", feedback: "The shift changes both endpoints equally." },
+          { text: "$2$", feedback: "Neither end moves closer to the other." },
+          { text: "$15$", feedback: "The shift is not a scale factor." },
+          { text: "$5$", correct: true, feedback: "A translation keeps the distance between endpoints." },
+        ],
+      },
+      review: [
+        {
+          question: "Dilate $(2,3)$ by a factor of 2 about the origin. Where does it go?",
+          choices: [
+            { text: "$(4,5)$", feedback: "Multiply each coordinate by 2." },
+            { text: "$(4,6)$", correct: true, feedback: "Double 2 and 3 to get 4 and 6." },
+            { text: "$(2,6)$", feedback: "Both coordinates must double." },
+            { text: "$(1,1.5)$", feedback: "That uses a factor of one half." },
+          ],
+        },
+        {
+          question: "Reflect $(3,2)$ across the vertical axis.",
+          choices: [
+            { text: "$(3,-2)$", feedback: "This reflects across the horizontal axis." },
+            { text: "$(-3,-2)$", feedback: "Only the horizontal coordinate changes sign." },
+            { text: "$(-3,2)$", correct: true, feedback: "Move the same distance to the left and keep the height." },
+            { text: "$(2,3)$", feedback: "Swapping coordinates reflects across $y=x$." },
+          ],
+        },
+        {
+          question: "A quarter-turn counterclockwise about the origin sends $(1,0)$ to which point?",
+          choices: [
+            { text: "$(0,1)$", correct: true, feedback: "The positive horizontal direction turns straight up." },
+            { text: "$(0,-1)$", feedback: "That would be a clockwise turn." },
+            { text: "$(-1,0)$", feedback: "This is a half-turn." },
+            { text: "$(1,1)$", feedback: "Rotation preserves distance from the origin." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Apply the same rule to every point.",
+        "Translations, rotations and reflections preserve distances.",
+        "A dilation with positive scale factor $k$ multiplies all lengths by $k$.",
+      ],
     },
-    pitfall:
-      "Rotations depend on their center. The quarter-turn rule here assumes the origin.",
     check: {
-      question:
-        "Reflect $(-3,5)$ across the horizontal axis, then translate 2 units right.",
+      question: "Reflect $(-3,5)$ across the horizontal axis, then translate 2 units right.",
       solution: "Reflection gives $(-3,-5)$. Translation gives $(-1,-5)$.",
     },
   },

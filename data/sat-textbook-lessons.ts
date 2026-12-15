@@ -1154,12 +1154,17 @@ export const dataLessons: Chapter[] = [
 export const geometryLessons: Chapter[] = [
   {
     slug: "similarity-and-scale",
-    skillCode: "GEO.SIMILARITY",
     title: "Similarity, area, and volume scale factors",
     skill: "Lines, angles, and triangles",
-    intro:
-      "Similar figures have the same shape. A change in length scales area in two dimensions and volume in three.",
+    skillCode: "GEO.SIMILARITY",
+    related: ["area-and-volume", "lines-angles-and-triangles", "proportional-relationships"],
+    intro: "Use a length scale factor to predict how area and volume change, and work backward from an area ratio.",
     sections: [
+      {
+        title: "How many copies cover the larger rectangle?",
+        text: "Start with a rectangle 2 units wide and 1 unit tall. Double its width and height. Two original rectangles fit across the new width, and two rows fit up the new height. The larger rectangle holds four copies because the factor of 2 acts in two directions.",
+        diagram: "scaleTiles",
+      },
       {
         title: "Match the corresponding lengths",
         text: "Use equal angles or the stated vertex order to identify matching sides. In similar triangles $ABC$ and $DEF$ listed in corresponding order, $AB$ matches $DE$ and $BC$ matches $EF$. Divide target length by original length to find the scale factor $k$.",
@@ -1174,32 +1179,88 @@ export const geometryLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Two similar triangular signs have areas 54 and 96 square inches. A side on the smaller sign is 9 inches. Find its matching side on the larger sign.",
+      title: "Compare lengths and areas",
+      question: "A 2 by 1 rectangle grows to 4 by 2. By what factors do its perimeter and area change?",
+      steps: [
+        "The width and height both double, so the length factor is 2.",
+        "The perimeter changes from $2(2+1)=6$ to $2(4+2)=12$. Distances around the boundary double too.",
+        "The area changes from $2\\cdot1=2$ to $4\\cdot2=8$. The area factor is $8/2=4$.",
+      ],
+    },
+    moreExamples: [{
+      title: "Recover a length from two areas",
+      question: "Two similar triangular signs have areas 54 and 96 square inches. A side on the smaller sign is 9 inches. Find its matching side on the larger sign.",
       steps: [
         "The large-to-small area ratio is $96/54=16/9$.",
         "Take the positive square root to obtain a length factor of $4/3$.",
         "The matching side is $9(4/3)=12$ inches.",
       ],
+    }],
+    pitfall: "Use the same direction for every ratio. A scale factor smaller than one should produce a smaller target length.",
+    lesson: {
+      quick: {
+        question: "Every length doubles. How many times as large is the new area?",
+        choices: [
+          { text: "4 times", correct: true, feedback: "Two directions each contribute a factor of 2." },
+          { text: "2 times", feedback: "This is the length factor." },
+          { text: "8 times", feedback: "8 is the volume factor in three dimensions." },
+          { text: "1 time", feedback: "The new shape covers more space." },
+        ],
+      },
+      review: [
+        {
+          question: "A side grows from 3 to 9. What is the length scale factor?",
+          choices: [
+            { text: "$6$", feedback: "6 is the increase in length." },
+            { text: "$1/3$", feedback: "This would shrink the larger side back to the original." },
+            { text: "$3$", correct: true, feedback: "Divide new by old to get $9/3=3$." },
+            { text: "$9$", feedback: "9 is the final length." },
+          ],
+        },
+        {
+          question: "Two similar shapes have area ratio $1:9$. What is the length ratio in the same order?",
+          choices: [
+            { text: "$1:9$", feedback: "Take the square root of the area ratio." },
+            { text: "$1:3$", correct: true, feedback: "The square roots of 1 and 9 are 1 and 3." },
+            { text: "$1:81$", feedback: "Squaring again moves in the wrong direction." },
+            { text: "$3:1$", feedback: "Keep the smaller length first." },
+          ],
+        },
+        {
+          question: "Every edge of a cube doubles. What is the volume factor?",
+          choices: [
+            { text: "$2$", feedback: "Account for all three dimensions." },
+            { text: "$4$", feedback: "This is the factor for one face’s area." },
+            { text: "$6$", feedback: "Multiply the three factors together." },
+            { text: "$8$", correct: true, feedback: "The factor is $2\\cdot2\\cdot2=8$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Divide a new length by its matching old length to get $k$.",
+        "For similar shapes, perimeter scales by $k$ and area by $k^2$.",
+        "For similar solids, volume scales by $k^3$. Take a cube root to recover $k$.",
+      ],
     },
-    pitfall:
-      "Use the same direction for every ratio. A scale factor smaller than one should produce a smaller target length.",
     check: {
-      question:
-        "Two similar containers have volume ratio $8:125$. What is their surface area ratio in the same order?",
-      solution:
-        "Their length ratio is $2:5$. Squaring gives surface area ratio $4:25$.",
+      question: "Two similar containers have volume ratio $8:125$. What is their surface area ratio in the same order?",
+      solution: "Their length ratio is $2:5$. Squaring gives surface area ratio $4:25$.",
     },
   },
   {
     slug: "radians-and-arcs",
-    skillCode: "GEO.CIRCLE_MEASURE",
-    relatedVideoSkills: ["TRIG.RADIANS"],
     title: "Radians, arc length, and sectors",
     skill: "Circles",
-    intro:
-      "A radian measures a central angle by comparing its arc length to the radius. It lets you move directly between an angle and a distance around a circle.",
+    skillCode: "GEO.CIRCLE_MEASURE",
+    relatedVideoSkills: ["TRIG.RADIANS"],
+    related: ["circles", "area-and-volume", "lines-angles-and-triangles"],
+    intro: "Use a fraction of a turn to connect degrees, radians, arc length and sector area.",
     sections: [
+      {
+        title: "Which part of the slice are you measuring?",
+        text: "Imagine a circular disk with radius 4 cm. A quarter-turn cuts out one fourth of the disk. The arc is the curved edge of that slice. The sector is the entire region between the two radii and the arc. Switch to half a turn. The radius stays fixed while both the curved length and the shaded area double.",
+        diagram: "circleSlice",
+      },
       {
         title: "Define the angle by a ratio",
         text: "For arc length $s$ and radius $r$, the central angle in radians is $\\theta=s/r$. When the arc length equals one radius, the angle is one radian. A full circle has arc length $2\\pi r$, so a full turn is $2\\pi$ radians.",
@@ -1214,19 +1275,71 @@ export const geometryLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A sector has radius 6 cm and arc length $5\\pi$ cm. Find its central angle in degrees and its area.",
+      title: "Measure a quarter of a disk",
+      question: "A circle has radius 4 cm. Find the arc length and sector area for a 90° central angle.",
+      steps: [
+        "The angle is $90/360=1/4$ of a full turn. In radians that is $2\\pi/4=\\pi/2$.",
+        "The full circumference is $2\\pi(4)=8\\pi$ cm. The arc is a quarter of that, or $2\\pi$ cm.",
+        "The disk has area $\\pi(4^2)=16\\pi$ square centimeters. The sector covers $4\\pi$ square centimeters.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find an angle from its arc",
+      question: "A sector has radius 6 cm and arc length $5\\pi$ cm. Find its central angle in degrees and its area.",
       steps: [
         "The radian measure is $5\\pi/6$. Multiplying by $180/\\pi$ gives $150^\\circ$.",
         "The sector area is $\\tfrac12(6^2)(5\\pi/6)=15\\pi$ square centimeters.",
         "As a check, $150/360$ of the full area $36\\pi$ also equals $15\\pi$.",
       ],
+    }],
+    pitfall: "Convert degrees to radians before using $r\\theta$. Using 90 in that formula for a quarter-turn would greatly exceed the circumference.",
+    lesson: {
+      quick: {
+        question: "What fraction of a full turn is 90°?",
+        choices: [
+          { text: "$1/2$", feedback: "A half-turn is 180°." },
+          { text: "$1/3$", feedback: "One third of a turn is 120°." },
+          { text: "$1/4$", correct: true, feedback: "Divide 90 by 360 to get one quarter." },
+          { text: "$1/8$", feedback: "One eighth would be 45°." },
+        ],
+      },
+      review: [
+        {
+          question: "How many radians are in a half-turn?",
+          choices: [
+            { text: "$2\\pi$", feedback: "That is a full turn." },
+            { text: "$\\pi/2$", feedback: "That is a quarter-turn." },
+            { text: "$1$", feedback: "One radian spans an arc one radius long." },
+            { text: "$\\pi$", correct: true, feedback: "Half of $2\\pi$ is $\\pi$." },
+          ],
+        },
+        {
+          question: "A full circumference is 20 cm. How long is a quarter-circle arc?",
+          choices: [
+            { text: "5 cm", correct: true, feedback: "Take one fourth of 20 cm." },
+            { text: "10 cm", feedback: "This is half the circumference." },
+            { text: "20 cm", feedback: "That is the whole circumference." },
+            { text: "80 cm", feedback: "The part is shorter than the full circle." },
+          ],
+        },
+        {
+          question: "Which units belong to sector area for a disk measured in centimeters?",
+          choices: [
+            { text: "cm", feedback: "Centimeters measure the arc’s length." },
+            { text: "$\\text{cm}^2$", correct: true, feedback: "A sector covers a two-dimensional region." },
+            { text: "$\\text{cm}^3$", feedback: "Cubic centimeters measure volume." },
+            { text: "Radians", feedback: "Radians measure the central angle." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A full turn is 360° or $2\\pi$ radians.",
+        "Multiply circumference by the fraction of a turn for arc length.",
+        "Use the same fraction of the full disk area for sector area.",
+      ],
     },
-    pitfall:
-      "Convert degrees to radians before using $r\\theta$. Using 90 in that formula for a quarter-turn would greatly exceed the circumference.",
     check: {
-      question:
-        "A circle of radius 10 has a central angle of $3\\pi/5$ radians. What is the intercepted arc length?",
+      question: "A circle of radius 10 has a central angle of $3\\pi/5$ radians. What is the intercepted arc length?",
       solution: "Multiply $10(3\\pi/5)=6\\pi$ length units.",
     },
   },
