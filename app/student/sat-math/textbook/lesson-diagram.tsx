@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { areaDiagrams } from "./area-diagrams";
+import { chanceDiagrams } from "./chance-diagrams";
 import { expressionDiagrams } from "./expression-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
 import { functionDiagrams } from "./function-diagrams";
@@ -12,10 +13,15 @@ import { numberLineDiagrams } from "./number-line-diagrams";
 import { parabolaDiagrams } from "./parabola-diagrams";
 import { patternDiagrams } from "./pattern-diagrams";
 import { polynomialDiagrams } from "./polynomial-diagrams";
+import { rateDiagrams } from "./rate-diagrams";
+import { statisticsDiagrams } from "./statistics-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
   ...areaDiagrams,
+  ...chanceDiagrams,
+  ...rateDiagrams,
+  ...statisticsDiagrams,
   ...expressionDiagrams,
   ...functionDiagrams,
   ...polynomialDiagrams,

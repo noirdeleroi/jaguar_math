@@ -951,13 +951,18 @@ export const advancedLessons: Chapter[] = [
 export const dataLessons: Chapter[] = [
   {
     slug: "two-way-tables",
-    skillCode: "STAT.TWO_WAY_TABLES",
-    relatedVideoSkills: ["PROB.CONDITIONAL"],
     title: "Conditional probability in two-way tables",
     skill: "Probability and conditional probability",
-    intro:
-      "The phrase “given that” changes which observations belong in the denominator. A two-way table makes that change visible.",
+    skillCode: "STAT.TWO_WAY_TABLES",
+    relatedVideoSkills: ["PROB.CONDITIONAL"],
+    related: ["probability", "sets-and-venn-diagrams", "conditional-probability"],
+    intro: "Use the row or column named by a condition to choose the right denominator.",
     sections: [
+      {
+        title: "Which students are eligible?",
+        text: "Of 60 students, 18 both ride the bus and play a sport. If you pick from bus riders, those 18 are part of a group of 30. If you pick from athletes, the same 18 are part of a group of 24. Follow the highlighted row or column to its total before dividing.",
+        diagram: "conditionTable",
+      },
       {
         title: "Choose the group first",
         text: "Suppose a class records how students travel and whether they play a sport. For a randomly chosen student, the denominator is the whole class. For a randomly chosen bus rider, the denominator is the bus row total.",
@@ -981,31 +986,87 @@ export const dataLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Among students who do not play a sport, what fraction walk? How does this compare with the fraction of all students who walk?",
+      title: "Reverse the condition",
+      question: "A student who plays a sport is chosen at random. What is the probability they ride the bus?",
+      steps: [
+        "Start in the sport column. It contains 18 bus riders and 6 walkers, for a total of 24.",
+        "Among those 24 students, 18 ride the bus. The probability is $18/24=3/4$.",
+        "Reversing the question would give $18/30=3/5$, because there are 30 bus riders.",
+      ],
+    },
+    moreExamples: [{
+      title: "Compare a subgroup with the full class",
+      question: "Among students who do not play a sport, what fraction walk? How does this compare with the fraction of all students who walk?",
       steps: [
         "Restrict attention to the no-sport column. Of 36 students, 24 walk, giving $24/36=2/3$.",
         "In the full group, 30 of 60 walk, giving $1/2$.",
         "Walking is more common in the no-sport group. The table alone cannot tell us the cause.",
       ],
+    }],
+    pitfall: "Read the condition in words first. Reversing the two events can change the denominator.",
+    lesson: {
+      quick: {
+        question: "Given that a student rides the bus, which total belongs in the denominator?",
+        choices: [
+          { text: "$60$", feedback: "60 includes walkers too." },
+          { text: "$18$", feedback: "18 counts the bus riders who play sports." },
+          { text: "$30$", correct: true, feedback: "The bus row contains 30 students." },
+          { text: "$24$", feedback: "24 is the sport column total." },
+        ],
+      },
+      review: [
+        {
+          question: "How many students both walk and play a sport?",
+          choices: [
+            { text: "$6$", correct: true, feedback: "The walk row meets the sport column at 6." },
+            { text: "$18$", feedback: "These students ride the bus." },
+            { text: "$24$", feedback: "That is the total for all athletes." },
+            { text: "$30$", feedback: "That counts every walker." },
+          ],
+        },
+        {
+          question: "Of all 60 students, 18 ride the bus and play a sport. What is the joint probability?",
+          choices: [
+            { text: "$18/30$", feedback: "This restricts the sample to bus riders." },
+            { text: "$18/24$", feedback: "This restricts the sample to athletes." },
+            { text: "$24/60$", feedback: "This counts everyone who plays a sport." },
+            { text: "$18/60$", correct: true, feedback: "The selection is from all 60 and 18 meet both conditions." },
+          ],
+        },
+        {
+          question: "Among 30 walkers, 6 play a sport. What fraction of walkers play a sport?",
+          choices: [
+            { text: "$1/4$", feedback: "Dividing by all 24 athletes reverses the condition." },
+            { text: "$1/5$", correct: true, feedback: "Divide 6 by 30 and simplify." },
+            { text: "$1/2$", feedback: "Half the whole class walks, but the question starts with walkers." },
+            { text: "$4/5$", feedback: "This is the fraction of walkers who do not play a sport." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Read the condition first and use its group total.",
+        "The cell where the categories meet counts students in both.",
+        "Compare conditional and overall probabilities to check independence.",
+      ],
     },
-    pitfall:
-      "Read the condition in words first. Reversing the two events can change the denominator.",
     check: {
-      question:
-        "One bus rider is chosen at random. What is the probability the rider does not play a sport?",
-      solution:
-        "Use the 30 bus riders as the denominator. Of these, 12 do not play, so the probability is $12/30=2/5$.",
+      question: "One bus rider is chosen at random. What is the probability the rider does not play a sport?",
+      solution: "Use the 30 bus riders as the denominator. Of these, 12 do not play, so the probability is $12/30=2/5$.",
     },
   },
   {
     slug: "reading-regression-residuals",
-    skillCode: "STAT.REGRESSION",
     title: "Residuals and model predictions",
     skill: "Two-variable data: Models and scatterplots",
-    intro:
-      "A fitted line gives a predicted output at each input. A residual measures the vertical gap between that prediction and an actual observation.",
+    skillCode: "STAT.REGRESSION",
+    related: ["two-variable-data", "linear-functions", "average-rate-of-change"],
+    intro: "Measure how far a prediction missed and use the sign to tell which value was higher.",
     sections: [
+      {
+        title: "How late was the delivery?",
+        text: "A model predicts 20 minutes for a delivery 4 km away. If it takes 24 minutes, the dot sits 4 minutes above the line. If it takes 16 minutes, it sits 4 minutes below. Both misses have the same size. The residual keeps the direction by subtracting the prediction from the observation.",
+        diagram: "signedGap",
+      },
       {
         title: "Find the predicted value first",
         text: "Use the observed input in the model equation, keeping the original units. A line fitted to hours of training and race time predicts a time at a given number of hours. Its slope has units of time per training hour.",
@@ -1020,21 +1081,72 @@ export const dataLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A model predicts delivery time in minutes as $T=8+3d$, where $d$ is distance in kilometers. A 5-km delivery takes 20 minutes and a 7-km delivery takes 33 minutes. Which prediction is closer?",
+      title: "Measure a vertical gap",
+      question: "The model $T=8+3d$ predicts minutes for a distance of $d$ kilometers. A 4 km delivery takes 16 minutes. What is its residual?",
+      steps: [
+        "Use the same distance as the observed trip. The prediction is $8+3(4)=20$ minutes.",
+        "Subtract the prediction from the actual time to get $16-20=-4$ minutes.",
+        "The trip took 4 fewer minutes than predicted. The point lies below the line.",
+      ],
+    },
+    moreExamples: [{
+      title: "Compare two delivery predictions",
+      question: "A model predicts delivery time in minutes as $T=8+3d$, where $d$ is distance in kilometers. A 5-km delivery takes 20 minutes and a 7-km delivery takes 33 minutes. Which prediction is closer?",
       steps: [
         "At 5 km the model predicts 23 minutes, giving residual $20-23=-3$ minutes.",
         "At 7 km it predicts 29 minutes, giving residual $33-29=4$ minutes.",
         "Compare magnitudes 3 and 4. The 5-km prediction is closer by 1 minute.",
       ],
+    }],
+    pitfall: "A small average signed residual can hide large positive and negative errors that cancel.",
+    lesson: {
+      quick: {
+        question: "A model predicts 20 minutes. The trip takes 24. What is the residual?",
+        choices: [
+          { text: "$+4$ minutes", correct: true, feedback: "The actual time exceeds the prediction by $24-20=4$." },
+          { text: "$-4$ minutes", feedback: "Subtract the prediction from the observation." },
+          { text: "$20$ minutes", feedback: "That is the prediction alone." },
+          { text: "$44$ minutes", feedback: "Use a difference to measure the gap." },
+        ],
+      },
+      review: [
+        {
+          question: "Where is a point with a negative residual?",
+          choices: [
+            { text: "Above the line", feedback: "Above the line means the observed value is higher." },
+            { text: "On the line", feedback: "A point on the line has zero residual." },
+            { text: "Always below zero", feedback: "The output itself can still be positive." },
+            { text: "Below the line", correct: true, feedback: "The observation is smaller than its prediction." },
+          ],
+        },
+        {
+          question: "Which residual represents the closest prediction?",
+          choices: [
+            { text: "$-6$", feedback: "This miss has size 6." },
+            { text: "$-1$", correct: true, feedback: "Its distance from zero is just 1." },
+            { text: "$3$", feedback: "A miss of 3 is larger than a miss of 1." },
+            { text: "$5$", feedback: "Compare distances from zero." },
+          ],
+        },
+        {
+          question: "A prediction is 10 and the residual is 2. What was observed?",
+          choices: [
+            { text: "$8$", feedback: "A positive residual puts the observation above 10." },
+            { text: "$2$", feedback: "2 is the difference." },
+            { text: "$12$", correct: true, feedback: "Add the residual back to the prediction to get $10+2=12$." },
+            { text: "$20$", feedback: "Add the residual instead of multiplying." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Use the same input for the observation and prediction.",
+        "Residual equals observed minus predicted, in output units.",
+        "The smaller absolute residual marks the closer prediction.",
+      ],
     },
-    pitfall:
-      "A small average signed residual can hide large positive and negative errors that cancel.",
     check: {
-      question:
-        "A point has residual $-2.5$ at an input where the predicted output is $14$. What is its actual output?",
-      solution:
-        "Observed equals predicted plus residual, giving $14-2.5=11.5$.",
+      question: "A point has residual $-2.5$ at an input where the predicted output is $14$. What is its actual output?",
+      solution: "Observed equals predicted plus residual, giving $14-2.5=11.5$.",
     },
   },
 ];

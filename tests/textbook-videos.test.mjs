@@ -28,6 +28,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "factor-and-remainder-theorems", "rational-expression-operations", "reading-graph-features",
     "function-transformations", "composing-functions",
     "polynomial-graphs", "exponential-versus-linear",
+    "ratios-rates-and-units", "one-variable-data", "two-variable-data",
+    "probability", "sample-inference", "study-design",
+    "two-way-tables", "reading-regression-residuals", "percentiles-and-normal-scores",
+    "sets-and-venn-diagrams", "permutations-and-combinations", "expected-value",
+    "testing-a-claim", "proportional-relationships", "unit-conversions",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

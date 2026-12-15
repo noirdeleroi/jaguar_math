@@ -928,46 +928,107 @@ export const extraData: Chapter[] = [
   {
     slug: "percentiles-and-normal-scores",
     title: "Percentiles and normal distributions",
+    skill: "One-variable data: Distributions and measures of center and spread",
     skillCode: "STAT.NORMAL_DISTRIBUTION",
     relatedVideoSkills: ["STAT.DATA_DISPLAYS", "STAT.PERCENTILES"],
-    skill: "One-variable data: Distributions and measures of center and spread",
-    intro:
-      "A score of 80 could be ordinary in one class and unusually high in another. Rank and distance from the mean answer different comparison questions.",
+    related: ["one-variable-data", "percentile-rank", "measuring-spread"],
+    intro: "Compare a score with the mean and read the fraction of scores below a cutoff.",
     sections: [
+      {
+        title: "What does the shaded area count?",
+        text: "Picture a smooth curve over a large set of scores. The whole area represents 100% of the scores. A percentile describes position using the share below a cutoff in this continuous model. With a normal curve centered at 70, half the area lies below 70. Move the cutoff to 75 and watch the shaded area grow.",
+        diagram: "normalAreas",
+      },
       {
         title: "Read position from a display",
         text: "In a histogram, add the counts up to a bin boundary and divide by the total to estimate the fraction below it. A bin containing the cutoff generally hides the exact count you need.",
       },
       {
         title: "Measure distance in standard deviations",
-        text: "A z-score is $(x-\\mu)/\\sigma$. If the distribution is approximately normal, about 68% of observations lie within one standard deviation of the mean. Symmetry then leaves about 16% in each tail.",
+        text: "Subtract the mean $\\mu$ from a score $x$, then divide by the standard deviation $\\sigma>0$. The result $z=(x-\\mu)/\\sigma$ counts standard deviations above or below the mean. For an approximately normal shape, about 68% of observations lie within one standard deviation of the mean. That leaves about 16% in each tail.",
       },
     ],
     example: {
-      question:
-        "A nearly normal distribution has mean 70 and standard deviation 5. About what percent score below 75?",
+      title: "Find the low tail by symmetry",
+      question: "Scores follow a normal model with mean 70 and standard deviation 5. About what percent fall below 65?",
+      steps: [
+        "The cutoff 65 is one standard deviation below 70 because $70-5=65$.",
+        "About 68% of the area lies from 65 to 75, leaving about $100-68=32$ percent outside.",
+        "Symmetry splits that area equally between the two tails. About $32/2=16$ percent fall below 65.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find the area below a higher score",
+      question: "A nearly normal distribution has mean 70 and standard deviation 5. About what percent score below 75?",
       steps: [
         "The z-score is $(75-70)/5=1$.",
         "About 50% lie below the mean and about 34% lie between the mean and one standard deviation above it. Together that is about 84%.",
       ],
+    }],
+    pitfall: "The 68% rule depends on the distribution's shape. A z-score alone does not determine a percentile.",
+    lesson: {
+      quick: {
+        question: "In a normal model centered at 70, what percent lies below 70?",
+        choices: [
+          { text: "16%", feedback: "That is about one lower tail beyond one standard deviation." },
+          { text: "34%", feedback: "That is about the area between the mean and one standard deviation above it." },
+          { text: "68%", feedback: "This covers a band on both sides of the mean." },
+          { text: "50%", correct: true, feedback: "The center divides the symmetric curve into two equal halves." },
+        ],
+      },
+      review: [
+        {
+          question: "Mean 70, standard deviation 5. Which score is one standard deviation above the mean?",
+          choices: [
+            { text: "$65$", feedback: "That is one step below." },
+            { text: "$70$", feedback: "That is the mean itself." },
+            { text: "$75$", correct: true, feedback: "Move up one step of 5 from 70." },
+            { text: "$80$", feedback: "That is two steps above." },
+          ],
+        },
+        {
+          question: "What is the z-score of a score equal to the mean, with positive standard deviation?",
+          choices: [
+            { text: "$0$", correct: true, feedback: "The distance from the mean is zero." },
+            { text: "$1$", feedback: "This would be one standard deviation above." },
+            { text: "$-1$", feedback: "This would be one standard deviation below." },
+            { text: "$100$", feedback: "Use the difference between the score and the mean." },
+          ],
+        },
+        {
+          question: "A cutoff has 80% of the area to its left. About what percentile is it?",
+          choices: [
+            { text: "20th", feedback: "20% lies to the right." },
+            { text: "80th", correct: true, feedback: "An 80th percentile cutoff has about 80% below it." },
+            { text: "50th", feedback: "The 50th percentile divides the area in half." },
+            { text: "100th", feedback: "Some area remains above the cutoff." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A z-score measures signed distance from the mean in standard deviations.",
+        "Under a continuous model, the area to the left gives the share below a cutoff.",
+        "The familiar 68% estimate applies to the middle band of an approximately normal distribution.",
+      ],
     },
-    pitfall:
-      "The 68% rule depends on the distribution's shape. A z-score alone does not determine a percentile.",
     check: {
-      question:
-        "A value of 58 comes from a distribution with mean 64 and standard deviation 3. Find its z-score.",
-      solution:
-        "$(58-64)/3=-2$. The value is two standard deviations below the mean.",
+      question: "A value of 58 comes from a distribution with mean 64 and standard deviation 3. Find its z-score.",
+      solution: "$(58-64)/3=-2$. The value is two standard deviations below the mean.",
     },
   },
   {
     slug: "sets-and-venn-diagrams",
     title: "Counting with Venn diagrams",
-    skillCode: "STAT.SET_OPERATIONS",
     skill: "Probability and conditional probability",
-    intro:
-      "A survey respondent can belong to two groups. A Venn diagram makes that overlap visible before you turn counts into probabilities.",
+    skillCode: "STAT.SET_OPERATIONS",
+    related: ["probability", "two-way-tables", "compound-events"],
+    intro: "Count people who belong to both groups, either group, exactly one group or neither.",
     sections: [
+      {
+        title: "Where do the students who do both go?",
+        text: "Of 12 students, 7 draw and 5 sing. Two do both. Put those two in the overlap first. They already count toward each group total, so only 5 more belong in drawing and 3 more in singing. Switch from “both” to “either” to see which regions count.",
+        diagram: "overlapCount",
+      },
       {
         title: "Fill the overlap first",
         text: "The intersection contains everyone in both groups. Subtract the intersection from each group total to find the two exclusive regions.",
@@ -978,19 +1039,71 @@ export const extraData: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Of 40 students, 22 play music, 18 play sports, and 7 do both. What is the probability a randomly chosen student does neither?",
+      title: "Find who is outside the circles",
+      question: "In the group of 12, how many students neither draw nor sing?",
+      steps: [
+        "Count the three regions inside the circles once each. There are $5+2+3=10$ students.",
+        "Subtract from the class total. The remaining $12-10=2$ students do neither.",
+        "Check using the group totals. Adding 7 and 5 includes the overlap twice, so subtract 2 to get 10 inside.",
+      ],
+    },
+    moreExamples: [{
+      title: "Turn the outside count into a probability",
+      question: "Of 40 students, 22 play music, 18 play sports, and 7 do both. What is the probability a randomly chosen student does neither?",
       steps: [
         "There are $22+18-7=33$ students in the union.",
         "That leaves $40-33=7$ outside both circles. The probability is $7/40$.",
       ],
+    }],
+    pitfall: "The phrase ‘music or sports’ includes students who do both unless the question says ‘exactly one’.",
+    lesson: {
+      quick: {
+        question: "Seven students draw and two of them also sing. How many draw only?",
+        choices: [
+          { text: "$7$", feedback: "This includes the two singers." },
+          { text: "$5$", correct: true, feedback: "Subtract the two in both groups from 7." },
+          { text: "$9$", feedback: "The two singers were already counted." },
+          { text: "$2$", feedback: "2 is the overlap." },
+        ],
+      },
+      review: [
+        {
+          question: "Which region represents students who both draw and sing?",
+          choices: [
+            { text: "Drawing only", feedback: "This leaves out all singers." },
+            { text: "Singing only", feedback: "This leaves out everyone who draws." },
+            { text: "Outside both", feedback: "Those students do neither." },
+            { text: "The overlap", correct: true, feedback: "The shared region belongs to both circles." },
+          ],
+        },
+        {
+          question: "Eight people swim, six run and three do both. How many do at least one?",
+          choices: [
+            { text: "$14$", feedback: "Adding totals counts three people twice." },
+            { text: "$8$", feedback: "This misses the runners who do not swim." },
+            { text: "$11$", correct: true, feedback: "Use $8+6-3=11$ to count each person once." },
+            { text: "$17$", feedback: "Subtract one copy of the overlap." },
+          ],
+        },
+        {
+          question: "A class has 20 students and 16 are inside at least one circle. How many are outside both?",
+          choices: [
+            { text: "$4$", correct: true, feedback: "Subtract the 16 inside from 20." },
+            { text: "$16$", feedback: "This counts students inside." },
+            { text: "$20$", feedback: "This is the full class." },
+            { text: "$36$", feedback: "The 16 are already part of the 20." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Put the intersection in the overlap first.",
+        "For at least one group, add both totals and subtract the overlap once.",
+        "For exactly one group, count the two outside portions of the circles and skip the overlap.",
+      ],
     },
-    pitfall:
-      "The phrase ‘music or sports’ includes students who do both unless the question says ‘exactly one’.",
     check: {
-      question: "In that survey, how many students do exactly one activity?",
-      solution:
-        "Music only accounts for 15 and sports only for 11. Together they give 26.",
+      question: "Of 40 students, 22 play music, 18 play sports and 7 do both. How many do exactly one activity?",
+      solution: "Music only accounts for 15 and sports only for 11. Together they give 26.",
     },
   },
   {
@@ -998,9 +1111,14 @@ export const extraData: Chapter[] = [
     title: "Choosing teams and assigning roles",
     skillCode: "PROB.PERM_COMB",
     relatedVideoSkills: ["PROB.COUNTING_PRINCIPLES"],
-    intro:
-      "Imagine swapping two chosen people. If the swap changes the outcome, keep the ordering in your count.",
+    related: ["organized-counting", "probability", "sets-and-venn-diagrams"],
+    intro: "Decide when to count different orders separately and when they describe the same group.",
     sections: [
+      {
+        title: "What changes when two names swap?",
+        text: "Ari, Bo and Cam want to help at a concert. For a host and a timekeeper, Ari then Bo is different from Bo then Ari. These ordered choices are permutations. For two helpers with the same job, both lists describe the same team. These unordered choices are combinations.",
+        diagram: "teamPairs",
+      },
       {
         title: "Count successive choices",
         text: "For a captain and a deputy chosen from six people, there are six choices followed by five. Multiplication gives 30 assignments because each first choice can be paired with five second choices.",
@@ -1011,18 +1129,70 @@ export const extraData: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "How many committees of three can be chosen from seven volunteers?",
+      title: "Turn ordered pairs into teams",
+      question: "How many two-person teams can Ari, Bo and Cam form?",
+      steps: [
+        "There are 3 choices for the first person and 2 left for the second. This makes $3\\cdot2=6$ ordered lists.",
+        "Each team appears twice, once in each order. Divide by 2 to get $6/2=3$ teams.",
+        "List the pairs to check. They are Ari and Bo, Ari and Cam, and Bo and Cam.",
+      ],
+    },
+    moreExamples: [{
+      title: "Choose a committee of three",
+      question: "How many committees of three can be chosen from seven volunteers?",
       steps: [
         "Choosing three people in order gives $7\\cdot6\\cdot5=210$ lists.",
         "Each committee gives six lists, so there are $210/6=35$ committees.",
       ],
+    }],
+    pitfall: "Dividing by the team size only works for teams of two. Count all rearrangements of the chosen group.",
+    lesson: {
+      quick: {
+        question: "Ari and Bo swap places on a two-person team with identical jobs. How many different teams do those two orders describe?",
+        choices: [
+          { text: "$0$", feedback: "The pair forms a valid team." },
+          { text: "$2$", feedback: "There are two lists, but the team members are the same." },
+          { text: "$1$", correct: true, feedback: "Both orders contain the same two people." },
+          { text: "$4$", feedback: "Count the distinct sets of members." },
+        ],
+      },
+      review: [
+        {
+          question: "Which job makes the order of two chosen names matter?",
+          choices: [
+            { text: "Host and deputy", correct: true, feedback: "The first and second names receive different roles." },
+            { text: "Two helpers with equal roles", feedback: "Swapping the names leaves the same helpers." },
+            { text: "A pair of classmates", feedback: "The pair stays the same after a swap." },
+            { text: "Two audience members", feedback: "The two audience members have the same role." },
+          ],
+        },
+        {
+          question: "Four students can fill two distinct roles. No one can do both. How many assignments are possible?",
+          choices: [
+            { text: "$4$", feedback: "After the first choice, the other role still needs a person." },
+            { text: "$6$", feedback: "This counts pairs with identical jobs." },
+            { text: "$16$", feedback: "The first student cannot be picked again." },
+            { text: "$12$", correct: true, feedback: "There are 4 choices followed by 3, giving 12." },
+          ],
+        },
+        {
+          question: "How many orders are possible for three different names?",
+          choices: [
+            { text: "$3$", feedback: "Each first choice has two possible orders for the rest." },
+            { text: "$6$", correct: true, feedback: "There are $3\\cdot2\\cdot1=6$ orders." },
+            { text: "$9$", feedback: "The number of choices goes down after each pick." },
+            { text: "$27$", feedback: "This would allow names to repeat." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Swap two names to test whether order matters.",
+        "Multiply the number of available choices at each step.",
+        "For an unordered team of three, divide the ordered count by $3\\cdot2\\cdot1=6$.",
+      ],
     },
-    pitfall:
-      "Dividing by the team size only works for teams of two. Count all rearrangements of the chosen group.",
     check: {
-      question:
-        "How many ways can seven volunteers fill three distinct offices?",
+      question: "How many ways can seven volunteers fill three distinct offices?",
       solution: "Order matters, so the answer is $7\\cdot6\\cdot5=210$.",
     },
   },
@@ -1030,9 +1200,14 @@ export const extraData: Chapter[] = [
     slug: "expected-value",
     title: "Expected value and the cost to play",
     skillCode: "PROB.EXPECTED_VALUE",
-    intro:
-      "An expected value describes the average outcome over many repetitions. It can be a number that never occurs on one play.",
+    related: ["probability", "one-variable-data", "compound-events"],
+    intro: "Use probabilities to find an average payout and account for the cost of playing.",
     sections: [
+      {
+        title: "What would an average play pay?",
+        text: "A spinner has four equal sections. One pays 8 points and the other three pay zero. Imagine landing on each section once. The four payouts share 8 points, an average of 2 per play. This is the expected payout even though no section pays 2. Actual sets of four spins can vary.",
+        diagram: "prizeShares",
+      },
       {
         title: "Build a payoff list",
         text: "List mutually exclusive outcomes and their probabilities. The probabilities should sum to one. If there is a cost to play, decide whether each payoff is gross or net before averaging.",
@@ -1043,28 +1218,85 @@ export const extraData: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A game costs 2 dollars and pays 9 dollars on one face of a fair die. What is the expected net gain?",
+      title: "Subtract the cost once",
+      question: "Each spin costs 3 points. One of four equal sections pays 8 points and the rest pay zero. What is the expected net gain?",
+      steps: [
+        "Weight each payout by its chance. The prize contributes $8(1/4)=2$ points and the other sections contribute $0(3/4)=0$.",
+        "The expected payout is 2 points. Subtract the cost to get $2-3=-1$ point per spin.",
+        "Over many spins, the player would expect to lose about one point per spin on average.",
+      ],
+    },
+    moreExamples: [{
+      title: "Find the net gain for a die game",
+      question: "A game costs 2 dollars and pays 9 dollars on one face of a fair die. What is the expected net gain?",
       steps: [
         "The winning net gain is 7 dollars. On the other five faces the net gain is negative 2 dollars.",
         "The expected net gain is $7(1/6)-2(5/6)=-0.50$ dollars per play.",
       ],
+    }],
+    pitfall: "Subtract the entry fee exactly once. You can subtract it after averaging gross payouts or include it in every net outcome.",
+    lesson: {
+      quick: {
+        question: "One of four equal sections pays 8 points and the others pay zero. What is the expected payout before costs?",
+        choices: [
+          { text: "$8$", feedback: "8 is the prize on the winning section." },
+          { text: "$4$", feedback: "The prize occurs on a quarter of the sections." },
+          { text: "$0$", feedback: "A rare win still contributes to the average." },
+          { text: "$2$", correct: true, feedback: "Weight the prize by its chance to get $8/4=2$." },
+        ],
+      },
+      review: [
+        {
+          question: "An average payout is 5 points and entry costs 2. What is the expected net gain?",
+          choices: [
+            { text: "$3$", correct: true, feedback: "The player keeps $5-2=3$ points on average." },
+            { text: "$7$", feedback: "The fee is paid by the player." },
+            { text: "$5$", feedback: "This is the payout before the fee." },
+            { text: "$-3$", feedback: "Subtract cost from payout in that order." },
+          ],
+        },
+        {
+          question: "A fair coin pays 6 points for heads and 2 for tails. What is the expected payout?",
+          choices: [
+            { text: "$6$", feedback: "Include the smaller prize as well." },
+            { text: "$8$", feedback: "Divide the sum by 2 for two equally likely outcomes." },
+            { text: "$4$", correct: true, feedback: "Each outcome has weight one half, giving $(6+2)/2=4$." },
+            { text: "$2$", feedback: "Include the larger prize too." },
+          ],
+        },
+        {
+          question: "A game pays 1 or 5 points with equal chances. Can its expected payout be 3?",
+          choices: [
+            { text: "No, 3 is missing", feedback: "The long-run average can fall between possible payouts." },
+            { text: "Yes, it is the average", correct: true, feedback: "The two equally likely values average to 3." },
+            { text: "No, it must be 5", feedback: "The maximum is only one outcome." },
+            { text: "Only if every play pays 3", feedback: "The average need not occur on any single play." },
+          ],
+        },
+      ],
+      takeaways: [
+        "List every outcome, including zero payouts.",
+        "Multiply each outcome by its probability and sum the results.",
+        "Subtract a fixed fee once to turn an average gross payout into an average net gain.",
+      ],
     },
-    pitfall:
-      "Subtract the entry fee exactly once. You can subtract it after averaging gross payouts or include it in every net outcome.",
     check: {
-      question: "What entry fee would make the same game fair on average?",
-      solution:
-        "The gross expected payout is $9/6=1.50$ dollars. Charging that amount gives zero expected net gain.",
+      question: "A fair die pays 9 dollars on one face and zero on the other five. What fee gives an expected net gain of zero?",
+      solution: "The gross expected payout is $9/6=1.50$ dollars. Charging that amount gives zero expected net gain.",
     },
   },
   {
     slug: "testing-a-claim",
     title: "Testing a claim about a population",
     skillCode: "STAT.INFERENCE",
-    intro:
-      "A sample can differ from a population claim through chance alone. A hypothesis test asks how surprising the sample would be under a specified claim.",
+    related: ["probability", "sample-inference", "study-design"],
+    intro: "Count outcomes at least as extreme as an observation under a stated chance model.",
     sections: [
+      {
+        title: "How surprising are two heads?",
+        text: "Suppose you decide in advance to look for a coin that favors heads. Under the fair-coin model, three independent tosses give eight equally likely sequences. If you see two heads, count every sequence with two heads and include three heads too. Three heads would provide even stronger evidence in the direction you chose.",
+        diagram: "coinEvidence",
+      },
       {
         title: "State the claim before seeing the data",
         text: "For a claim about a proportion, write a null value such as $p=0.5$. The alternative determines which outcomes count as more extreme. A one-sided test looks in the direction specified in advance.",
@@ -1073,23 +1305,78 @@ export const extraData: Chapter[] = [
         title: "Compare with a chance model",
         text: "Under a fair-coin model, each particular sequence of independent tosses has the same probability. For a test, add the probabilities of the observed result and outcomes more extreme in the direction of the alternative.",
       },
+      {
+        title: "Make a decision",
+        text: "Choose a significance level before collecting data. For a 5% level, reject the null if the p-value is at most $0.05$. A larger p-value means the evidence is insufficient to reject it. A two-sided test counts extreme results in either direction.",
+      },
     ],
     example: {
-      question:
-        "A coin lands heads on all five tosses. Test for a bias toward heads using a 5% significance level.",
+      title: "Count results at least as extreme",
+      question: "A coin gives two heads in three independent tosses. For a test looking for extra heads, what is the p-value under a fair-coin model?",
+      steps: [
+        "List the sequences with exactly two heads. They are HHT, HTH and THH.",
+        "Include HHH because three heads is more extreme in the chosen direction.",
+        "Four of eight equally likely sequences qualify, so the p-value is $4/8=0.5$. This result is common under the fair-coin model.",
+      ],
+    },
+    moreExamples: [{
+      title: "Test a run of five heads",
+      question: "A coin lands heads on all five tosses. Test for a bias toward heads using a 5% significance level.",
       steps: [
         "Assume independent tosses and set the null to $p=0.5$ against $p>0.5$.",
         "Five heads is the most extreme count possible. Its null probability is $(1/2)^5=0.03125$.",
         "Since this is below 0.05, reject the fair-coin hypothesis at the chosen level.",
       ],
+    }],
+    pitfall: "A p-value describes outcomes under the null model. It does not give the probability that the null hypothesis is true.",
+    lesson: {
+      quick: {
+        question: "In three tosses, which result is more extreme than two heads when testing for extra heads?",
+        choices: [
+          { text: "One head", feedback: "One head goes in the other direction." },
+          { text: "Three heads", correct: true, feedback: "All three tosses landing heads goes farther in the chosen direction." },
+          { text: "No heads", feedback: "This is extreme in the opposite direction." },
+          { text: "Two heads", feedback: "This equals the observation." },
+        ],
+      },
+      review: [
+        {
+          question: "What chance of heads does a fair-coin null model use?",
+          choices: [
+            { text: "$0$", feedback: "A fair coin can show heads." },
+            { text: "$1/4$", feedback: "The two faces are equally likely." },
+            { text: "$1/2$", correct: true, feedback: "Heads and tails each have half the probability." },
+            { text: "$1$", feedback: "A fair coin can also show tails." },
+          ],
+        },
+        {
+          question: "Assuming the null model, which probability is the p-value?",
+          choices: [
+            { text: "This result or more extreme", correct: true, feedback: "It measures how unusual the data would be under the null in the specified test." },
+            { text: "The null is true", feedback: "The calculation assumes the null model while evaluating the data." },
+            { text: "Only the exact result", feedback: "Include results that are more extreme too." },
+            { text: "Only less extreme results", feedback: "Count the observed result and outcomes farther in the direction being tested." },
+          ],
+        },
+        {
+          question: "With a 5% significance level, which p-value leads to rejection?",
+          choices: [
+            { text: "$0.50$", feedback: "50% is above the cutoff." },
+            { text: "$0.20$", feedback: "20% exceeds the cutoff." },
+            { text: "$0.10$", feedback: "10% is still above 5%." },
+            { text: "$0.03$", correct: true, feedback: "3% is smaller than the chosen 5% threshold." },
+          ],
+        },
+      ],
+      takeaways: [
+        "State the null model and the direction of the test in advance.",
+        "Include the observed result and outcomes more extreme in the chosen direction.",
+        "A small p-value gives evidence against the null model. A large one leaves the question open.",
+      ],
     },
-    pitfall:
-      "A p-value describes outcomes under the null model. It does not give the probability that the null hypothesis is true.",
     check: {
-      question:
-        "For the same five tosses, what changes if the alternative was a bias in either direction?",
-      solution:
-        "All tails is equally extreme. The two-sided p-value is $2/32=0.0625$, above 0.05.",
+      question: "A coin lands heads on all five independent tosses. At a 5% significance level, what changes if you test for bias in either direction?",
+      solution: "All tails is equally extreme. The two-sided p-value is $2/32=0.0625$, above 0.05.",
     },
   },
 ];

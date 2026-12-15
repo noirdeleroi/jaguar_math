@@ -1,5 +1,6 @@
 import { chapterHref } from "../lib/textbook-path.ts";
-import { linearEquations, percentages, rightTriangles } from "./sat-textbook-illustrated.ts";
+import { linearEquations, rightTriangles } from "./sat-textbook-illustrated.ts";
+import { dataReadings } from "./sat-textbook-data.ts";
 import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
 import { foundationReadings, extraAlgebra, extraAdvanced, extraData, extraGeometry } from "./sat-textbook-skill-lessons.ts";
@@ -22,7 +23,11 @@ export type Diagram =
   | "allowedInputs" | "factorGroups" | "divisionPieces" | "missingPoint"
   | "likeTerms" | "rootTiles" | "exponentSteps" | "isolateRoot"
   | "polynomialBox" | "remainderTest" | "sharedUnits" | "peakAndZeros"
-  | "moveVertex" | "machineOrder" | "crossOrTurn" | "growthBars";
+  | "moveVertex" | "machineOrder" | "crossOrTurn" | "growthBars"
+  | "mixRatio" | "equalShares" | "scatterTrend" | "dieCondition"
+  | "surveyInterval" | "studyGroups" | "conditionTable" | "signedGap"
+  | "normalAreas" | "overlapCount" | "teamPairs" | "prizeShares"
+  | "coinEvidence" | "feeGraph" | "unitGrid";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -76,88 +81,7 @@ export const textbook: Unit[] = [
   },
   {
     code: "PROBLEM_SOLVING_DATA_ANALYSIS", title: "Problem-Solving and Data Analysis", chapters: [
-      {
-        slug: "ratios-rates-and-units", skill: "Ratios, rates, proportional relationships, and units", title: "Ratios, rates, and units",
-        skillCode: "NUM.RATIOS_RATES",
-        relatedVideoSkills: ["NUM.PROPORTIONS", "NUM.UNITS"],
-        intro: "Ratios compare quantities. A rate compares quantities with different units. Write the units beside the numbers so you can see what should cancel.",
-        sections: [
-          { title: "Find the unit rate", text: String.raw`In a proportional relationship $y=kx$, the factor $k$ stays constant and the graph passes through the origin. Find $k=y/x$ using a nonzero $x$. A fixed starting fee creates a linear relationship that is usually not proportional.` },
-          { title: "Convert by multiplying by one", text: String.raw`Choose a conversion fraction equal to one and orient it so the old unit cancels. For example, convert hours in a denominator using $\frac{1\,\text{hour}}{60\,\text{minutes}}$. For a full trip, average speed is total distance divided by total time.` },
-        ],
-        example: { question: String.raw`A printer produces $84$ labels in $6$ minutes at a steady rate. How many can it print in $1.5$ hours?`, steps: [String.raw`Divide $84$ labels by $6$ minutes to get $14$ labels per minute.`, String.raw`Convert $1.5$ hours to $90$ minutes.`, String.raw`Multiply $14$ by $90$ to get $1{,}260$ labels.`] },
-        pitfall: String.raw`A part-to-part ratio of $2:5$ gives a part-to-whole fraction of $2/7$ for the first part.`,
-        check: { question: String.raw`A $3:8$ mixture contains $24$ cups of the second ingredient. How many cups of the first ingredient are needed?`, solution: String.raw`The second ingredient is scaled by $24/8=3$, so the first is $3(3)=9$ cups.` },
-      },
-      percentages,
-      {
-        slug: "one-variable-data", skill: "One-variable data: Distributions and measures of center and spread", title: "Mean, median, and mode in one-variable data",
-        skillCode: "STAT.CENTER",
-        relatedVideoSkills: ["STAT.VARIABILITY", "STAT.DISTRIBUTIONS"],
-        intro: "Center tells you where values cluster. Spread tells you how much they vary. A data display encodes both through value and frequency.",
-        sections: [
-          { title: "Measure the center", text: "The mean is the sum divided by the number of observations. The median is the middle of the sorted list, or the average of the two middle values if the count is even. The mode is a most frequent value. In a frequency table, count the frequency of each value when calculating the mean or locating the median." },
-          { title: "Compare spread and shifts", text: "Range is maximum minus minimum. Interquartile range measures the width of the middle half. Standard deviation describes typical variation around the mean. Adding the same constant shifts center without changing spread. Multiplying by a positive factor scales the center and spread by that factor." },
-        ],
-        example: { question: String.raw`Compare the mean and median of $2,4,4,6,14$. What happens if the last value changes to $24$?`, steps: [String.raw`The sum is $30$, so the mean is $6$. The middle value is $4$.`, String.raw`Replacing $14$ with $24$ raises the sum by $10$. The mean rises by $10/5=2$ to $8$.`, String.raw`The middle value is still $4$, so the median stays the same.`] },
-        pitfall: "On a histogram, bar height gives frequency, while the horizontal axis gives value intervals. A tall bar is not a large data value.",
-        check: { question: "Every value in a data set rises by 7. What happens to the median and range?", solution: "The median rises by 7. The range stays the same because both endpoints rise by 7." },
-      },
-      {
-        slug: "two-variable-data", skill: "Two-variable data: Models and scatterplots", title: "Two-variable data and scatterplots",
-        skillCode: "STAT.SCATTERPLOTS",
-        relatedVideoSkills: ["STAT.REGRESSION"],
-        intro: "A scatterplot shows pairs of measurements. A model summarizes the pattern and provides predictions, while individual observations can sit above or below the model.",
-        sections: [
-          { title: "Read the relationship", text: String.raw`Look for the direction, shape, and strength of the pattern. In a fitted line $\hat y=mx+b$, $m$ is the change in the predicted outcome for a one-unit increase in $x$. State the units of both variables. Check whether the intercept has a practical meaning in context.` },
-          { title: "Check a prediction", text: String.raw`The residual is observed minus predicted, $y-\hat y$. A positive residual lies above the model. Predicting inside the observed input range is interpolation. Predicting far outside it is extrapolation and carries more uncertainty.` },
-        ],
-        example: { question: String.raw`A model predicts $\hat y=3x+7$. An observed point is $(5,26)$. Find its residual and interpret the sign.`, steps: [String.raw`Substitute $x=5$ to predict $\hat y=22$.`, String.raw`Compute $26-22=4$.`, "The observed value is 4 units higher than the prediction."] },
-        pitfall: "A strong association does not establish causation. It also does not mean every point follows the fitted equation exactly.",
-        check: { question: "A model was built from inputs between 10 and 25. Which prediction is interpolation, the one at 18 or the one at 35?", solution: "The prediction at 18 is interpolation because 18 falls inside the observed input range." },
-      },
-      {
-        slug: "probability", skill: "Probability and conditional probability", title: "Probability and conditional probability",
-        skillCode: "PROB.BASIC",
-        relatedVideoSkills: ["PROB.COMPOUND", "PROB.INDEPENDENCE"],
-        intro: "The denominator is the group of possible outcomes. A condition changes that group, so find it before counting favorable outcomes.",
-        sections: [
-          { title: "List equally likely outcomes", text: "A fair coin flipped twice gives four equally likely sequences. Two of them have exactly one head. Listing only the counts 0, 1, and 2 hides the two ways to get one head. Always check that the outcomes you count have equal chances." },
-          { title: "Read the condition", text: String.raw`With equally likely outcomes, divide favorable by possible outcomes. In $P(A\mid B)$, restrict to $B$ first, then count outcomes that also belong to $A$. In a table, the denominator is the total for the row or column that matches the condition.` },
-          { title: "Combine events", text: String.raw`For sequential events, multiply $P(A)$ by $P(B\mid A)$. Without replacement, update the counts after the first draw. To find the probability of at least one success, calculate $1-P(\text{no successes})$ when the complement is simpler.` },
-        ],
-        example: { question: "Two fair coins are flipped independently. What is the probability of at least one head?", steps: ["The four equally likely sequences are HH, HT, TH, and TT. Only TT has no heads.", "Three of the four sequences qualify, so the probability is $3/4$. The complement gives the same answer, $1-1/4$."] },
-        moreExamples: [{ title: "Narrow the group", question: "In a survey of 50 students, 20 are in the music club. Of those 20, 8 also play a sport. Given that a randomly chosen student is in the music club, what is the probability they play a sport?", steps: ["The condition limits the possible outcomes to the 20 music club members.", "Eight of those students play a sport, so the probability is $8/20=2/5$."] }],
-        moreChecks: [{ question: "A fair spinner has eight equal sections numbered 1 to 8. What is the chance of a prime number?", solution: "The prime labels are 2, 3, 5, and 7. Four of eight sections qualify, giving $1/2$." }],
-        pitfall: String.raw`$P(A\mid B)$ and $P(B\mid A)$ usually have different denominators, even though they share the same intersection.`,
-        check: { question: "A jar contains 3 black and 7 white beads. Two are drawn without replacement. What is the probability that both are black?", solution: String.raw`The two factors are $3/10$ and $2/9$. Their product is $1/15$.` },
-      },
-      {
-        slug: "sample-inference", skill: "Inference from sample statistics and margin of error", title: "Samples, inference, and margin of error",
-        skillCode: "STAT.MARGIN_ERROR",
-        relatedVideoSkills: ["STAT.SAMPLING"],
-        intro: "A sample statistic describes the people or items observed. It can estimate a population value when the sample design gives a sound basis for generalizing.",
-        sections: [
-          { title: "Identify what the sample can represent", text: "Start by naming the population and asking who could have been selected. Random sampling from a well-defined population supports generalization to that population. Convenience samples can miss entire groups, and a large biased sample can still be misleading." },
-          { title: "Interpret the interval", text: String.raw`Compute the endpoints by subtracting and adding the margin of error to the estimate. For $54\%$ with a margin of $3$ percentage points, the interval is $51\%$ to $57\%$. Other things equal, larger random samples generally reduce sampling error.` },
-        ],
-        example: { question: String.raw`A random survey estimates that $52\%$ of city residents support a plan, with a margin of error of $4$ percentage points. Does the interval rule out $50\%$ support?`, steps: [String.raw`Compute the lower endpoint, $52-4=48$, and the upper endpoint, $52+4=56$.`, String.raw`The interval includes $50\%$. It does not establish that support is above half.`] },
-        pitfall: "A margin of error measures sampling uncertainty under the model. It does not fix biased selection, misleading wording, or nonresponse.",
-        check: { question: String.raw`An estimate of $38\%$ has a margin of error of $2$ percentage points. What is the upper endpoint?`, solution: String.raw`Add two percentage points to get $40\%$.` },
-      },
-      {
-        slug: "study-design", skill: "Evaluating statistical claims: Observational studies and experiments", title: "Observational studies and experiments",
-        skillCode: "STAT.STUDY_DESIGN",
-        relatedVideoSkills: ["STAT.SAMPLING"],
-        intro: "Separate two questions about a study. Can it support a causal conclusion? And which people can the result represent? The design determines each answer.",
-        sections: [
-          { title: "Identify how groups formed", text: "An observational study measures what already happens. Differences between groups can arise from other factors, called confounders. In a randomized experiment, the researcher assigns participants to treatments by chance. Comparing the groups can support a causal claim under the study conditions." },
-          { title: "Distinguish sampling from assignment", text: "Random sampling concerns who enters the study and supports generalization to the sampled population. Random assignment concerns what treatment participants receive and supports a causal comparison. A study can use either, both, or neither." },
-        ],
-        example: { question: "Sixty volunteers from one school are randomly assigned to a new review method or their usual method. What can the comparison support?", steps: ["Random assignment makes a causal comparison between the review methods reasonable for the participants.", "The volunteers came from one school. That recruitment does not provide a random sample of students citywide."] },
-        pitfall: "The phrase ‘chosen at random’ is incomplete unless you know what was randomized. Look for selection into the study or assignment to a group.",
-        check: { question: "A survey finds that students who sleep more earn higher scores. Can it establish that extra sleep caused the gain?", solution: "No. It is an observational association. Study habits or other factors may differ between groups." },
-      },
+      ...dataReadings,
       ...dataLessons,
       ...extraData,
       ...statisticsLessons,

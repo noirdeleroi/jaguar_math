@@ -3,11 +3,17 @@ import type { Chapter } from "./sat-textbook";
 export const statisticsLessons: Chapter[] = [
   {
     slug: "proportional-relationships",
-    skillCode: "NUM.PROPORTIONS",
     title: "Solving proportions and spotting fixed fees",
-    intro:
-      "Two quantities are proportional when multiplying one by a fixed number always gives the other. A single matching pair cannot establish that pattern.",
+    skill: "Ratios, rates, proportional relationships, and units",
+    skillCode: "NUM.PROPORTIONS",
+    related: ["ratios-rates-and-units", "comparing-linear-models", "linear-functions"],
+    intro: "Use a table or graph to spot a proportional relationship and solve for a missing quantity.",
     sections: [
+      {
+        title: "Does doubling the time double the price?",
+        text: "A bike rental costs 3 dollars per hour. Going from one hour to two doubles the cost from 3 to 6 dollars. Add a one-time fee of 4 dollars and the same rentals cost 7 and 10 dollars. The hourly charge stays the same. The fixed fee changes the starting point and breaks the doubling pattern.",
+        diagram: "feeGraph",
+      },
       {
         title: "Look for an invariant ratio",
         text: "For $y=kx$, the quotient $y/x$ stays constant whenever $x$ is nonzero. A graph of the relationship is a line through the origin. A starting fee shifts that line away from the origin.",
@@ -18,33 +24,89 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "At constant speed a cyclist travels 18 km in 45 minutes. How far in 70 minutes?",
+      title: "Test two rental rules",
+      question: "Which cost is proportional to the number of hours $h$, $C=3h$ or $C=3h+4$?",
+      steps: [
+        "At zero hours the first rule gives zero and the second gives 4. Only the first line passes through the origin.",
+        "For one and two hours, the first rule gives $3/1=3$ and $6/2=3$ dollars per hour.",
+        "The second gives $7/1=7$ and $10/2=5$ dollars per hour. Only $C=3h$ has a constant cost per hour including fees.",
+      ],
+    },
+    moreExamples: [{
+      title: "Scale a trip by its unit rate",
+      question: "At constant speed a cyclist travels 18 km in 45 minutes. How far in 70 minutes?",
       steps: [
         "Divide distance by time to get $18/45=0.4$ km per minute.",
         "Multiply by 70 to get 28 km. The longer time gives a proportionally longer distance.",
       ],
+    }],
+    pitfall: "Keep both ratios in the same order. Comparing kilometers per minute to minutes per kilometer reverses one side.",
+    lesson: {
+      quick: {
+        question: "Which rule gives a cost proportional to hours $h$?",
+        choices: [
+          { text: "$C=5h$", correct: true, feedback: "Each hour costs 5 and the cost starts at zero." },
+          { text: "$C=5h+2$", feedback: "This includes a starting fee of 2." },
+          { text: "$C=h+5$", feedback: "This starts at 5 before counting hours." },
+          { text: "$C=5$", feedback: "A flat cost of 5 does not double with the hours." },
+        ],
+      },
+      review: [
+        {
+          question: "At a constant price per pen, 3 pens cost 6 dollars. How much do 6 pens cost?",
+          choices: [
+            { text: "3 dollars", feedback: "More pens should cost more here." },
+            { text: "6 dollars", feedback: "This buys 3 pens." },
+            { text: "9 dollars", feedback: "Doubling the number of pens doubles the total." },
+            { text: "12 dollars", correct: true, feedback: "Twice as many pens cost twice as much." },
+          ],
+        },
+        {
+          question: "A straight line represents a proportional rule. Which point must be on it?",
+          choices: [
+            { text: "$(0,4)$", feedback: "A nonzero starting value rules out proportionality." },
+            { text: "$(0,0)$", correct: true, feedback: "Multiplying zero by the constant gives zero." },
+            { text: "$(1,1)$", feedback: "This would require a constant of 1." },
+            { text: "$(2,0)$", feedback: "The output at 2 depends on the rate." },
+          ],
+        },
+        {
+          question: "A rental costs 4 dollars plus 3 per hour. How much for 2 hours?",
+          choices: [
+            { text: "6 dollars", feedback: "Include the starting fee." },
+            { text: "14 dollars", feedback: "Charge the fee once." },
+            { text: "10 dollars", correct: true, feedback: "The fee plus two hours gives $4+3(2)=10$." },
+            { text: "8 dollars", feedback: "Multiply the hourly rate by 2, then add 4." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A proportional rule has the form $y=kx$.",
+        "Check whether the ratio $y/x$ stays the same for nonzero inputs.",
+        "A nonzero fixed fee moves the line away from the origin.",
+      ],
     },
-    pitfall:
-      "Keep both ratios in the same order. Comparing kilometers per minute to minutes per kilometer reverses one side.",
     check: {
-      question:
-        "A taxi costs 4 dollars plus 2 per kilometer. Is the fare proportional to distance?",
-      solution:
-        "At zero kilometers the fare is already 4 dollars. The fixed fee prevents proportionality.",
+      question: "A taxi costs 4 dollars plus 2 per kilometer. Is the fare proportional to distance?",
+      solution: "At zero kilometers the fare is already 4 dollars. The fixed fee prevents proportionality.",
     },
-    skill: "Ratios, rates, proportional relationships, and units",
   },
   {
     slug: "unit-conversions",
-    skillCode: "NUM.UNITS",
     title: "Converting units by cancellation",
-    intro:
-      "A conversion factor is a fraction equal to one. Multiplying by it changes the units used to describe a quantity while preserving the quantity itself.",
+    skill: "Ratios, rates, proportional relationships, and units",
+    skillCode: "NUM.UNITS",
+    related: ["ratios-rates-and-units", "proportional-relationships", "area-and-volume"],
+    intro: "Choose a conversion factor by canceling units and count how many dimensions change.",
     sections: [
       {
+        title: "Why does area need two conversions?",
+        text: "A square mat measures 1 meter on each side. Along one edge, ten 10-centimeter tiles fit. Covering the mat takes ten rows of ten tiles. The same idea works with 1-centimeter tiles. There are 100 across and 100 down, giving $100\\cdot100=10{,}000$ square centimeters in one square meter.",
+        diagram: "unitGrid",
+      },
+      {
         title: "Put the unwanted unit opposite itself",
-        text: "To change hours in a denominator to minutes, use hours in the numerator of the factor. Cancel the labels first. The remaining units should spell out the requested rate.",
+        text: "To convert 3 meters to centimeters, multiply by $\\frac{100\\,\\text{cm}}{1\\,\\text{m}}$. The meters cancel and leave 300 centimeters. For hours in the denominator of a rate, put hours in the numerator of the conversion factor. Read the units left after cancellation to check your setup.",
       },
       {
         title: "Convert every dimension",
@@ -52,20 +114,72 @@ export const statisticsLessons: Chapter[] = [
       },
     ],
     example: {
+      title: "Use the length factor twice",
+      question: "A rectangle measures 2 meters by 3 meters. What is its area in square centimeters?",
+      steps: [
+        "Convert each side using $1\\,\\text{m}=100\\,\\text{cm}$. The sides are 200 cm and 300 cm.",
+        "Multiply the lengths. The area is $200\\cdot300=60{,}000$ square centimeters.",
+        "Check by starting from 6 square meters. Each square meter contains 10,000 square centimeters, so the total agrees.",
+      ],
+    },
+    moreExamples: [{
+      title: "Change both units in a speed",
       question: "Convert 72 kilometers per hour to meters per second.",
       steps: [
         "Each kilometer contains 1,000 meters, so the rate is 72,000 meters per hour.",
         "One hour has 3,600 seconds. Divide to obtain $72000/3600=20$ meters per second.",
       ],
+    }],
+    pitfall: "A conversion factor in the denominator has the opposite effect from the same factor in the numerator.",
+    lesson: {
+      quick: {
+        question: "Ten equal tiles fit along each edge of a square. How many tiles cover it?",
+        choices: [
+          { text: "$10$", feedback: "That covers one row." },
+          { text: "$20$", feedback: "Multiply the number of rows by the tiles per row." },
+          { text: "$100$", correct: true, feedback: "Ten rows of ten tiles give 100 tiles." },
+          { text: "$40$", feedback: "Count the whole surface, including the interior." },
+        ],
+      },
+      review: [
+        {
+          question: "Which factor converts a length in meters to centimeters?",
+          choices: [
+            { text: "$1\\text{ m}/100\\text{ cm}$", feedback: "This converts centimeters to meters." },
+            { text: "$100\\text{ cm}/1\\text{ m}$", correct: true, feedback: "Meters cancel and each meter contributes 100 centimeters." },
+            { text: "$1\\text{ cm}/1\\text{ m}$", feedback: "One centimeter and one meter have different lengths." },
+            { text: "$100\\text{ m}/1\\text{ cm}$", feedback: "You need meters in the denominator." },
+          ],
+        },
+        {
+          question: "How many square centimeters are in 1 square meter?",
+          choices: [
+            { text: "$100$", feedback: "That converts a single length." },
+            { text: "$200$", feedback: "Multiply the two lengths instead of adding." },
+            { text: "$1{,}000$", feedback: "Each of the 100 rows contains 100 squares." },
+            { text: "$10{,}000$", correct: true, feedback: "The sides are each 100 cm, giving $100^2$ square centimeters." },
+          ],
+        },
+        {
+          question: "A car travels 60 kilometers in an hour at a steady speed. How far does it go in one minute?",
+          choices: [
+            { text: "1 km", correct: true, feedback: "Divide 60 kilometers by 60 minutes." },
+            { text: "60 km", feedback: "This is the distance in an hour." },
+            { text: "120 km", feedback: "One minute is shorter than one hour." },
+            { text: "3,600 km", feedback: "Divide by the number of minutes in an hour." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A conversion fraction equals 1 when its top and bottom describe the same amount.",
+        "Place the old unit on opposite sides of the fraction bar so it cancels.",
+        "Use the length factor twice for area and three times for volume.",
+      ],
     },
-    pitfall:
-      "A conversion factor in the denominator has the opposite effect from the same factor in the numerator.",
     check: {
       question: "How many square centimeters are in $0.25$ square meters?",
-      solution:
-        "Scale by $100^2$ to get $0.25(10000)=2500$ square centimeters.",
+      solution: "Scale by $100^2$ to get $0.25(10000)=2500$ square centimeters.",
     },
-    skill: "Ratios, rates, proportional relationships, and units",
   },
   {
     slug: "reading-data-displays",
