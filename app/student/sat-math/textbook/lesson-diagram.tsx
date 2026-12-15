@@ -5,6 +5,7 @@ import type { Diagram } from "@/data/sat-textbook";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
 import { coordinateDiagrams } from "./coordinate-diagrams";
+import { derivativeDiagrams } from "./derivative-diagrams";
 import { distributionDiagrams } from "./distribution-diagrams";
 import { eventDiagrams } from "./event-diagrams";
 import { expressionDiagrams } from "./expression-diagrams";
@@ -12,6 +13,8 @@ import { foundationDiagrams } from "./foundation-diagrams";
 import { functionDiagrams } from "./function-diagrams";
 import { geometryDiagrams } from "./geometry-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
+import { integralDiagrams } from "./integral-diagrams";
+import { limitDiagrams } from "./limit-diagrams";
 import { measurementDiagrams } from "./measurement-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
@@ -24,12 +27,17 @@ import { sequenceDiagrams } from "./sequence-diagrams";
 import { statisticsDiagrams } from "./statistics-diagrams";
 import { triangleDiagrams } from "./triangle-diagrams";
 import { trigDiagrams } from "./trig-diagrams";
+import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
   ...areaDiagrams,
   ...chanceDiagrams,
   ...coordinateDiagrams,
+  ...derivativeDiagrams,
+  ...integralDiagrams,
+  ...limitDiagrams,
+  ...vectorDiagrams,
   ...sequenceDiagrams,
   ...trigDiagrams,
   ...distributionDiagrams,
