@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Press_Start_2P } from "next/font/google";
 import { createClient } from "@/lib/supabase/client";
+import { useStudentFrame } from "./cafe-header";
 import { Gift, Pixel } from "./streak/art";
 import { useStreak } from "./streak/provider";
 import { daysLabel } from "./streak/rewards";
@@ -140,9 +141,17 @@ export function usePracticeTotals(resultId?: string) {
 
 export function PracticeProgress({ children, resultId }: { children: ReactNode; resultId?: string }) {
   const { streak } = useStreak();
+  const { readiness: { refresh: refreshReadiness } } = useStudentFrame();
   const { totals, failed, gain, refresh } = usePracticeTotals(resultId);
+  useEffect(() => {
+    if (resultId) void refreshReadiness();
+  }, [resultId, refreshReadiness]);
+  const onGrade = useCallback((correct: boolean) => {
+    void refresh(correct);
+    void refreshReadiness();
+  }, [refresh, refreshReadiness]);
   return (
-    <Progress.Provider value={refresh}>
+    <Progress.Provider value={onGrade}>
       <aside aria-label="Practice progress" className={s.bar}>
         <div className={s.questions}>
           <span className={s.stat}><b>{totals?.today ?? "–"}</b><span><span>Questions </span>today</span></span>

@@ -218,5 +218,5 @@
 @media print { .bar { display: none; } }
 
 @media (max-height: 430px) {
-  .bar { top: 4px; }
+  .bar { position: static; }
 }

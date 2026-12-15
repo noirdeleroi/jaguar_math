@@ -13,6 +13,7 @@ import NotificationCenter from "./notification-center";
 import { Pixel } from "./streak/art";
 import { useStreak } from "./streak/provider";
 import { useDashboardDetails } from "./use-dashboard-data";
+import { useReadiness } from "./use-readiness";
 import { isPracticeId, practicePath } from "./sat-math/practice/practice-data";
 import s from "./cafe-header.module.css";
 
@@ -43,6 +44,7 @@ type Frame = {
   studentId: string;
   name: string;
   details: ReturnType<typeof useDashboardDetails>;
+  readiness: ReturnType<typeof useReadiness>;
   cafeReturn: string | null;
   setCafeReturn: (href: string | null) => void;
 };
@@ -60,9 +62,10 @@ export function StudentFrame({ children, studentId, name }: { children: ReactNod
   // Unchecked bank answers stay in this signed-in tab when students visit the café.
   const [bankDrafts, setBankDrafts] = useState<BankDrafts | null>(null);
   const [cafeReturn, setCafeReturn] = useState<string | null>(null);
+  const readiness = useReadiness(studentId, path);
   const details = useDashboardDetails(studentId, path === "/student" || path === "/student/records" ? path : "");
   return (
-    <Context.Provider value={{ studentId, name, details, cafeReturn, setCafeReturn, bankDrafts, setBankDrafts }}>
+    <Context.Provider value={{ studentId, name, details, readiness, cafeReturn, setCafeReturn, bankDrafts, setBankDrafts }}>
       {/* Assignment pages decide whether it is safe to show navigation during a test. */}
       {!path.startsWith("/student/assignments/") && <StudentHeader />}
       {children}
@@ -161,6 +164,30 @@ function SectionLinks({ path, section }: { path: string; section: string }) {
   );
 }
 
+function ReadinessLink() {
+  const { readiness: { stats, failed, gain, refresh } } = useStudentFrame();
+  const path = usePathname();
+  useEffect(() => {
+    // Secure assessments remount the header only after the attempt ends.
+    if (path.startsWith("/student/assignments/")) void refresh();
+  }, [path, refresh]);
+  const value = stats?.readiness;
+  const label = value === undefined ? (failed ? "Unavailable" : "Loading") : value + "%";
+  return (
+    <Link href="/student/progress" prefetch={false} className={s.readiness} aria-label={"SAT readiness " + label}>
+      <span>SAT readiness</span>
+      <span className={s.track} aria-hidden="true">
+        <i key={value === undefined ? "loading" : "loaded"} style={{ width: (value ?? 0) + "%" }} />
+        {gain && <b key={gain.id} />}
+      </span>
+      <strong>{value === undefined ? (failed ? "↻" : "…") : label}</strong>
+      <span className={s.gain} role="status">
+        {gain && <span key={gain.id}>+{gain.amount} pts</span>}
+      </span>
+    </Link>
+  );
+}
+
 export function StudentHeader() {
   const path = usePathname();
   const query = useSearchParams();
@@ -195,6 +222,7 @@ export function StudentHeader() {
               </Link>
             ))}
           </nav>
+          <ReadinessLink />
           <div className={s.tools}>
             <div className={s.bell}>
               {details.data && <NotificationCenter studentId={studentId} onVisitCafe={rememberPractice}
