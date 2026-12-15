@@ -49,7 +49,8 @@ export type Diagram =
   | "sharedRegion" | "solutionCount" | "fareClock" | "expressionBoxes"
   | "commonBase" | "growthClock" | "matchCurve"
   | "reciprocalShift" | "targetOutput" | "systemIntersections"
-  | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea";
+  | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea"
+  | "triangleTests" | "circleTangent";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];

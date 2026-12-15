@@ -180,8 +180,11 @@ export const percentages: Chapter = {
 
 export const rightTriangles: Chapter = {
   slug: "right-triangles-and-trigonometry", skill: "Right triangles and trigonometry", title: "Right triangles and trigonometry",
+  practiceTopic: "Complementary angles and trig ratios",
+  leadVideo: { title: "Trigonometric ratios of complementary angles | Khan Academy India", url: "https://www.youtube.com/watch?v=zA1CwXUKZl0" },
   skillCode: "TRIG.RIGHT_TRIANGLE",
   relatedVideoSkills: ["GEO.PYTHAGOREAN", "TRIG.SPECIAL_TRIANGLES"],
+  related: ["pythagorean-distance", "special-right-triangles", "similarity-and-scale", "proving-triangle-congruence"],
   intro: "Label the sides of a right triangle from either acute angle, then use those labels to find sine, cosine and tangent.",
   sections: [
     {
@@ -206,6 +209,18 @@ export const rightTriangles: Chapter = {
       title: "Two special triangles",
       text: "The acute angles add to $90^\\circ$. If both are $45^\\circ$, the legs are equal and the side lengths follow $1:1:\\sqrt{2}$. For angles of $30^\\circ$, $60^\\circ$ and $90^\\circ$, the sides opposite those angles follow $1:\\sqrt{3}:2$. The short leg is half the hypotenuse.",
     },
+    {
+      title: "Trade sine for cosine",
+      text: "The two acute angles A and B add to $90^\\circ$ because the right angle already uses half of the triangle’s $180^\\circ$. The leg opposite A touches B. Divide that same length by the same hypotenuse and you get $\\sin A=\\cos B$. The other leg gives $\\cos A=\\sin B$. Try the comparison view on the triangle above.",
+    },
+    {
+      title: "Solve for a missing angle",
+      text: "For acute angles, if $\\sin A=\\cos B$, then $A+B=90^\\circ$. To see why, replace $\\cos B$ with $\\sin(90^\\circ-B)$. Each acute angle has a different sine, so $A=90^\\circ-B$. When the problem gives expressions for the angles, add the full expressions before solving.",
+    },
+    {
+      title: "Watch what happens to tangent",
+      text: "Tangent compares one leg with the other. Switching the acute angle reverses this ratio, so $\\tan A$ and $\\tan B$ are reciprocals. In the diagram they are $3/4$ and $4/3$. The hypotenuse stays out of both fractions.",
+    },
   ],
   example: {
     title: "Read the three ratios",
@@ -224,52 +239,99 @@ export const rightTriangles: Chapter = {
       "Call the distance along the ground $b$. Then $b^2=13^2-12^2=25$, so $b=5$ feet.",
       "Use the height for sine and the ground distance for cosine. This gives $\\sin\\theta=12/13$ and $\\cos\\theta=5/13$.",
     ],
+  }, {
+    title: "Match ratios without a calculator",
+    question: "If $\\sin 32^\\circ=0.53$ to two decimal places, what is $\\cos 58^\\circ$ to two decimal places?",
+    steps: [
+      "The angles add to $90^\\circ$. They could be the acute angles of one right triangle.",
+      "Their sine and cosine use the same leg and hypotenuse. Therefore $\\cos 58^\\circ=\\sin 32^\\circ\\approx0.53$.",
+    ],
+  }, {
+    title: "Compare triangles of different sizes",
+    question: "Triangle ABC has a right angle at C and sides $BC=5$, $AC=12$ and $AB=13$. Triangle DEF is a doubled copy in matching order. Find $\\cos E$.",
+    steps: [
+      "Angle E corresponds to B. Its adjacent leg EF has length 10 and the hypotenuse DE has length 26.",
+      "So $\\cos E=10/26=5/13$. This is also $\\sin A$, since BC is opposite A in the original triangle.",
+    ],
+  }, {
+    title: "Solve an equation in degrees",
+    question: "The angles are acute and $\\sin(2x+10)^\\circ=\\cos(x+5)^\\circ$. Find $x$.",
+    steps: [
+      "The two angle measures add to 90, so $(2x+10)+(x+5)=90$.",
+      "Subtract 15 and divide by 3 to get $x=25$. Check the angles. They are $60^\\circ$ and $30^\\circ$, both acute.",
+    ],
   }],
   pitfall: "Two sides touch the angle you choose. Cross out the hypotenuse before you label the adjacent leg. Otherwise you might accidentally put the hypotenuse in the denominator of tangent.",
   lesson: {
     quick: {
-      question: "At angle $A$, the opposite leg is $3$, the adjacent leg is $4$ and the hypotenuse is $5$. Which fraction gives $\\sin A$?",
+      question: "A and B are the acute angles of a right triangle. The leg opposite A is which side for B?",
       choices: [
-        { text: "$4/5$", feedback: "That uses the adjacent leg on top, which gives cosine. For sine, look across from $A$." },
-        { text: "$3/4$", feedback: "This compares the two legs, which gives tangent. Sine uses the hypotenuse below the fraction bar." },
-        { text: "$5/3$", feedback: "You found the right two sides. Put the longest side in the denominator." },
-        { text: "$3/5$", correct: true, feedback: "Sine is opposite over hypotenuse. The side across from $A$ measures 3 and the longest side measures 5." },
+        { text: "The hypotenuse", feedback: "The hypotenuse faces the right angle." },
+        { text: "The opposite leg", feedback: "The other leg lies across from B." },
+        { text: "The adjacent leg", correct: true, feedback: "It touches B and is a leg." },
+        { text: "Neither leg", feedback: "Changing the viewpoint keeps both legs in the triangle." },
       ],
     },
     review: [
       {
-        question: "Which side is always the hypotenuse?",
+        question: "Which angle complements $28^\\circ$?",
         choices: [
-          { text: "The shortest side", feedback: "The shortest side faces the smallest angle. Look for the largest angle instead." },
-          { text: "The side across from the right angle", correct: true, feedback: "The $90^\\circ$ angle is the largest, and the side opposite it is the longest." },
-          { text: "The side along the bottom", feedback: "Rotating the drawing changes which side is at the bottom. Find the right-angle marker." },
-          { text: "A side touching the right angle", feedback: "The two sides that form the square corner are the legs. Look across from that corner." },
+          { text: "$62^\\circ$", correct: true, feedback: "Subtract 28 from 90." },
+          { text: "$28^\\circ$", feedback: "Two angles of 28 degrees add to 56 degrees." },
+          { text: "$72^\\circ$", feedback: "The sum would be 100 degrees." },
+          { text: "$152^\\circ$", feedback: "That makes a straight angle of 180 degrees." },
         ],
       },
       {
-        question: "A ramp rises 3 meters over a horizontal run of 4 meters. What is the tangent of its angle with the ground?",
+        question: "Which expression equals $\\sin 35^\\circ$?",
         choices: [
-          { text: "$4/3$", feedback: "That is run over rise. Start with the vertical distance across from the ground angle." },
-          { text: "$3/5$", feedback: "Five is the ramp length. Tangent uses only the two legs." },
-          { text: "$3/4$", correct: true, feedback: "The rise is opposite the angle and the run is adjacent. Tangent is rise divided by run." },
-          { text: "$4/5$", feedback: "That is adjacent over hypotenuse, the cosine. For tangent, compare the two legs." },
+          { text: "$\\cos 35^\\circ$", feedback: "At 35 degrees the legs have different lengths." },
+          { text: "$\\sin 55^\\circ$", feedback: "That uses the other leg as numerator." },
+          { text: "$\\tan 35^\\circ$", feedback: "Tangent has a leg in its denominator." },
+          { text: "$\\cos 55^\\circ$", correct: true, feedback: "The angles add to 90 degrees, so the ratios agree." },
         ],
       },
       {
-        question: "You switch from one acute angle to the other in the same right triangle. What happens?",
+        question: "A and B are complementary acute angles. If $\\tan A=3/4$, what is $\\tan B$?",
         choices: [
-          { text: "The legs swap roles", correct: true, feedback: "The leg that was across from you now touches your angle. The hypotenuse still faces the right angle." },
-          { text: "The hypotenuse changes", feedback: "The right angle has stayed in place, so its opposite side stays the same." },
-          { text: "All the labels stay the same", feedback: "Look at the leg touching your first angle. Does it touch the other acute angle?" },
-          { text: "The side lengths change", feedback: "You are looking at the same triangle from another corner. The measurements stay fixed." },
+          { text: "$3/4$", feedback: "The numerator and denominator swap." },
+          { text: "$4/3$", correct: true, feedback: "The legs exchange roles. Their ratio becomes the reciprocal." },
+          { text: "$3/5$", feedback: "That is the sine of A." },
+          { text: "$4/5$", feedback: "That is the cosine of A." },
         ],
       },
     ],
     takeaways: [
-      "The hypotenuse faces the right angle. Label the legs from the acute angle you are using.",
-      "Remember SOH CAH TOA. Sine uses opposite over hypotenuse, cosine uses adjacent over hypotenuse and tangent uses opposite over adjacent.",
+      "Label opposite and adjacent from the chosen acute angle.",
+      "The sine of one acute angle equals the cosine of its complement.",
+      "Switching acute angles reverses the tangent ratio.",
       "Use $a^2+b^2=c^2$ for a missing side, with $c$ as the hypotenuse.",
     ],
   },
-  check: { question: "A $30^\\circ$–$60^\\circ$–$90^\\circ$ triangle has hypotenuse $18$. Find the leg opposite $60^\\circ$.", solution: "The hypotenuse is twice the short leg, so the short leg is $9$. The side opposite $60^\\circ$ is $\\sqrt{3}$ times as long, or $9\\sqrt{3}$." },
+  moreChecks: [
+    {
+      question: "At angle $A$, the opposite leg is $3$, the adjacent leg is $4$ and the hypotenuse is $5$. Which fraction gives $\\sin A$?",
+      solution: "$3/5$. Sine is opposite over hypotenuse. The side across from $A$ measures 3 and the longest side measures 5.",
+    },
+    {
+      question: "How do you identify the hypotenuse?",
+      solution: "The side across from the right angle. The $90^\\circ$ angle is the largest, and the side opposite it is the longest.",
+    },
+    {
+      question: "A ramp rises 3 meters over a horizontal run of 4 meters. What is the tangent of its angle with the ground?",
+      solution: "$3/4$. The rise is opposite the angle and the run is adjacent. Tangent is rise divided by run.",
+    },
+    {
+      question: "How do the side labels change when you switch to the other acute angle?",
+      solution: "The legs swap roles. The leg that was across from you now touches your angle. The hypotenuse still faces the right angle.",
+    },
+    {
+      question: "A $30^\\circ$–$60^\\circ$–$90^\\circ$ triangle has hypotenuse $18$. Find the leg opposite $60^\\circ$.",
+      solution: "The hypotenuse is twice the short leg, so the short leg is $9$. The side opposite $60^\\circ$ is $\\sqrt{3}$ times as long, or $9\\sqrt{3}$.",
+    },
+  ],
+  check: {
+    question: "For acute angles, $\\sin(3x-6)^\\circ=\\cos(2x+1)^\\circ$. What are the two angles?",
+    solution: "Add the measures to get $5x-5=90$, so $x=19$. The angles are $51^\\circ$ and $39^\\circ$. Their sum is $90^\\circ$.",
+  },
 };

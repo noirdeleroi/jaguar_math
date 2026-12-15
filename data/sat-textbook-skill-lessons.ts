@@ -1509,6 +1509,8 @@ export const extraGeometry: Chapter[] = [
     slug: "proving-triangle-congruence",
     title: "Triangle congruence and polygon proofs",
     skill: "Lines, angles, and triangles",
+    practiceTopic: "Which triangle facts are sufficient?",
+    leadVideo: { title: "Triangle congruence on the SAT | EPIC Prep", url: "https://www.youtube.com/watch?v=aqpQkVytdEQ" },
     skillCode: "GEO.CONGRUENCE",
     relatedVideoSkills: ["GEO.POLYGONS", "GEO.GEOMETRIC_REASONING"],
     related: ["writing-geometry-proofs", "polygon-angle-sums", "similarity-and-scale"],
@@ -1527,6 +1529,34 @@ export const extraGeometry: Chapter[] = [
         title: "Use the shared side",
         text: "A diagonal belongs to both triangles it forms. Mark that side equal to itself, then look for two other pairs supplied by the problem. Use the resulting congruence to justify a new equality.",
       },
+      {
+        title: "Which measurements lock the shape?",
+        text: "Picture a frame with a hinge at A. Try each set of facts below. With two angles fixed, you can enlarge the frame. With two sides and the angle between them fixed, the third side has to connect two fixed endpoints. With a different angle fixed, a second endpoint may still work.",
+        diagram: "triangleTests",
+      },
+      {
+        title: "Look for the included part",
+        text: "An included angle sits between the two named sides. An included side joins the two named angles. Start by marking exactly what you know. You can turn or reflect either drawing to line up the matching parts.",
+        table: {
+          headers: ["Facts", "What is fixed?", "Conclusion"],
+          rows: [
+            ["AA", "Two angles", "Similar"],
+            ["SSS", "Three sides", "Congruent"],
+            ["SAS", "Two sides and their included angle", "Congruent"],
+            ["ASA", "Two angles and their included side", "Congruent"],
+            ["AAS", "Two angles and a different side", "Congruent"],
+          ],
+          caption: "Each row assumes the indicated parts match in both triangles.",
+        },
+      },
+      {
+        title: "Why two angles and one side work",
+        text: "The angle sum fixes the third angle, so AA gives the same shape. A pair of equal corresponding sides then forces the scale factor to be 1. This explains both ASA and AAS. Equal sides in unrelated positions cannot establish that scale factor.",
+      },
+      {
+        title: "When two sides leave a choice",
+        text: "With SSA the given angle is opposite one of the known sides. The free endpoint of that side can sometimes reach two places on the same ray. One counterexample is enough to rule out SSA as a general test. A useful exception is a pair of right triangles with matching hypotenuses and one matching leg. The Pythagorean theorem fixes the remaining leg.",
+      },
     ],
     example: {
       title: "Match corners by their neighbors",
@@ -1544,56 +1574,87 @@ export const extraGeometry: Chapter[] = [
         "Compare triangles $ABC$ and $ADC$. Two side pairs are given and $AC$ is shared.",
         "SSS proves congruence. The corresponding angles $BAC$ and $CAD$ are equal, so $AC$ bisects the angle.",
       ],
+    }, {
+      title: "Distinguish ASA from AAS",
+      question: "Angles A and B match D and E. Would $AC=DF$ be enough to prove triangles ABC and DEF congruent?",
+      steps: [
+        "The included sides are AB and DE. The given equal sides AC and DF each touch only one of the named angles.",
+        "This is AAS. The third angles match because each triangle totals $180^\\circ$. The equal corresponding sides fix the scale at 1.",
+      ],
+    }, {
+      title: "Build two triangles from the same facts",
+      question: "Let $A=(0,0)$ and $C=(6,4)$. Point B is on the positive horizontal axis and $BC=5$. Does this determine AB?",
+      steps: [
+        "The foot of the perpendicular from C is $(6,0)$. The vertical distance is 4, so the horizontal distance from the foot to B is $\\sqrt{5^2-4^2}=3$.",
+        "B can lie at $x=6-3=3$ or $x=6+3=9$. Both give the same AC, BC and angle A.",
+        "The third side AB can measure 3 or 9. These triangles cannot be congruent.",
+      ],
     }],
     pitfall: "Three equal angle pairs establish similarity. To prove congruence you also need information that fixes the size.",
     lesson: {
       quick: {
-        question: "Triangles $ABC$ and $DEF$ are congruent in that order. Which vertex matches $B$?",
+        question: "Two triangles have the same three angles. What must be true?",
         choices: [
-          { text: "$D$", feedback: "The first letters pair $A$ with $D$." },
-          { text: "$E$", correct: true, feedback: "Both letters are second in their triangle names." },
-          { text: "$F$", feedback: "The last letters pair $C$ with $F$." },
-          { text: "$A$", feedback: "Look in the second triangle for the matching corner." },
+          { text: "They have equal areas", feedback: "Scaling the sides changes the area." },
+          { text: "They are similar", correct: true, feedback: "Two matching angles already fix the shape." },
+          { text: "Their perimeters match", feedback: "A larger copy has a longer perimeter." },
+          { text: "They are congruent", feedback: "The side lengths can still change." },
         ],
       },
       review: [
         {
-          question: "Which test uses three equal pairs of sides?",
+          question: "The sides AB and AC are marked. Which angle would complete SAS?",
           choices: [
-            { text: "SAS", feedback: "SAS includes an angle." },
-            { text: "AAA", feedback: "Angles alone leave the size undetermined." },
-            { text: "Two sides alone", feedback: "Two sides can open to different angles." },
-            { text: "SSS", correct: true, feedback: "Each S represents one matching side pair." },
+            { text: "Angle B", feedback: "AC does not touch B." },
+            { text: "Angle C", feedback: "AB does not touch C." },
+            { text: "Any angle", feedback: "Only the included angle completes SAS." },
+            { text: "Angle A", correct: true, feedback: "Both named sides meet at A." },
           ],
         },
         {
-          question: "Which angle lies between $AB$ and $BC$?",
+          question: "Angles A and B match angles D and E, and $AB=DE$. Which test uses these facts directly?",
           choices: [
-            { text: "Angle $B$", correct: true, feedback: "The two sides meet at $B$." },
-            { text: "Angle $A$", feedback: "Side $BC$ does not reach $A$." },
-            { text: "Angle $C$", feedback: "Side $AB$ does not reach $C$." },
-            { text: "All three angles", feedback: "The two sides have one shared endpoint." },
+            { text: "ASA", correct: true, feedback: "The equal sides connect the two marked angles." },
+            { text: "AAS", feedback: "The given side lies between the two marked angles." },
+            { text: "SSS", feedback: "Only one matching side pair is given." },
+            { text: "SAS", feedback: "SAS needs a second matching side pair." },
           ],
         },
         {
-          question: "Two triangles share a diagonal $AC$. What length equality can you use immediately?",
+          question: "Two triangles are similar. Which extra fact guarantees congruence?",
           choices: [
-            { text: "$AB=BC$", feedback: "Adjacent sides need not match." },
-            { text: "$AC=AB$", feedback: "A diagonal need not match a side." },
-            { text: "$AC=AC$", correct: true, feedback: "Both triangles use the very same segment." },
-            { text: "$AB=CD$", feedback: "That would require more information." },
+            { text: "A third angle matches", feedback: "Similarity already gives all three angle pairs." },
+            { text: "Both have an acute angle", feedback: "That holds for every triangle." },
+            { text: "A corresponding side pair is equal", correct: true, feedback: "This makes the scale factor 1." },
+            { text: "Both have a longest side", feedback: "That gives no comparison of their sizes." },
           ],
         },
       ],
       takeaways: [
-        "Match sides by their lengths or markings, even when the figure is flipped.",
-        "For SAS the equal angle must lie between the two matched sides.",
-        "After proving congruence, use the vertex order to identify equal angles and lengths.",
+        "Match vertices in order before comparing sides.",
+        "For SAS, check where the two given sides meet.",
+        "AA fixes the shape. One equal corresponding length fixes the size.",
       ],
     },
+    moreChecks: [
+      {
+        question: "Triangles $ABC$ and $DEF$ are congruent in that order. Which vertex matches $B$?",
+        solution: "$E$. Both letters are second in their triangle names.",
+      },
+      { question: "Name the test that uses three matching pairs of sides.", solution: "SSS. Each S represents one matching side pair." },
+      { question: "Which angle lies between $AB$ and $BC$?", solution: "Angle $B$. The two sides meet at $B$." },
+      {
+        question: "Two triangles share a diagonal $AC$. What length equality can you use immediately?",
+        solution: "$AC=AC$. Both triangles use the very same segment.",
+      },
+      {
+        question: "How does triangulating a convex pentagon from one vertex give its interior angle sum?",
+        solution: "Two diagonals split it into three triangles. Their angles fill the pentagon, giving $3(180^\\circ)=540^\\circ$.",
+      },
+    ],
     check: {
-      question: "How does triangulating a convex pentagon from one vertex give its interior angle sum?",
-      solution: "Two diagonals split it into three triangles. Their angles fill the pentagon, giving $3(180^\\circ)=540^\\circ$.",
+      question: "Triangles ABC and DEF are similar in that order. Suppose $AB=DF=8$. Must they be congruent?",
+      solution: "No. AB corresponds to DE. For example, take AB, BC and AC to be 8, 6 and 4. Double them to get DE, EF and DF of 16, 12 and 8. The given equality holds even though the scale factor is 2.",
     },
   },
 ];
