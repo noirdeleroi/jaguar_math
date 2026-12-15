@@ -6,6 +6,7 @@ import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
+import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection } from "../data/sat-expansion/parallel-lines.mjs";
 
@@ -17,8 +18,8 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
   assert.equal(articleBySkill.get("ALG.LINEAR_EQ_2VAR"), chapterHref("linear-equations-two-variables"));
 });
 
-test("each Algebra expansion has a unique practice link and a focused video", () => {
-  for (const { collection } of algebraBatches()) {
+test("each Algebra and Advanced Math expansion has a unique practice link and a focused video", () => {
+  for (const { collection } of [...algebraBatches(), ...advancedBatches()]) {
     const matches = textbookChapters.filter(c => c.skill === collection);
     assert.equal(matches.length, 1, collection);
     const [chapter] = matches;
@@ -26,6 +27,8 @@ test("each Algebra expansion has a unique practice link and a focused video", ()
     assert.ok(chapterVideos(chapter).length >= 2);
     assert.equal(chapterVideos(chapter)[0].url, chapter.leadVideo.url);
   }
+  assert.equal(articleBySkill.get("ALG.QUADRATIC_DISCRIMINANT"), chapterHref("quadratic-formula"));
+  assert.equal(articleBySkill.get("FUNC.EXPONENTIAL_MODELING"), chapterHref("exponential-growth-and-decay"));
   assert.equal(articleBySkill.get("FUNC.LINEAR_MODELING"), chapterHref("building-linear-models"));
 });
 

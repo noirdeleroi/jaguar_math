@@ -1,3 +1,4 @@
+import { objectiveBatches } from "./objective-batches.mjs";
 import { question } from "./question.mjs";
 
 const skills = {
@@ -10,10 +11,6 @@ const inequalities = "ALG.LINEAR_INEQUALITIES";
 const single = "ALG.LINEAR_EQ_1VAR";
 const system = "ALG.SYSTEMS_LINEAR";
 const model = "FUNC.LINEAR_MODELING";
-
-// Each slot is an original design or the family ID of a published design.
-// Keep the final variant for mock modules, as in the first lesson.
-const variants = ["01", "02", "09"];
 
 function regions(n) {
   const strict = n !== 3;
@@ -130,31 +127,10 @@ function expressions(n) {
 }
 
 export function algebraBatches() {
-  return [
-    ["Systems of inequalities", regions],
-    ["Unknown coefficients and solution counts", counts],
-    ["Interpreting constants and units", units],
-    ["Solving for a whole expression", expressions],
-  ].map(([collection, designs], index) => {
-    const code = "B" + (index + 2);
-    const entries = [];
-    const reused = [];
-    variants.forEach((variant, i) => {
-      designs(i+2).forEach((q, j) => {
-        if (typeof q === "string") {
-          reused.push(`JMSAT-${q}-${variant}`);
-          return;
-        }
-        const choices = [...q.distractors];
-        const position = (index + j + 3*i) % 4;
-        choices.splice(position, 0, q.answer);
-        entries.push({
-          itemCode: `JMSAT-20261215-${code}-${j+1}-${variant}`,
-          row: ["ALGEBRA", skills[q.skill], [2,2,3,3,4][j],
-            [q.skill, q.topic, "equation_in_text", q.prompt, "ABCD"[position], q.explanation, choices]],
-        });
-      });
-    });
-    return { batchCode: "sat-math-20261215-" + code.toLowerCase(), collection, entries, reused };
-  });
+  return objectiveBatches("ALGEBRA", skills, [
+    ["B2", "Systems of inequalities", regions],
+    ["B3", "Unknown coefficients and solution counts", counts],
+    ["B4", "Interpreting constants and units", units],
+    ["B5", "Solving for a whole expression", expressions],
+  ]);
 }

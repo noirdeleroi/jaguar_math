@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { algebraDiagrams } from "./algebra-diagrams";
+import { advancedDiagrams } from "./advanced-diagrams";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
 import { coordinateDiagrams } from "./coordinate-diagrams";
@@ -33,6 +34,7 @@ import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  ...advancedDiagrams,
   ...algebraDiagrams,
   lineDirections,
   ...areaDiagrams,

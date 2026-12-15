@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
+import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection, lineReuse, parallelLinesBatch } from "../data/sat-expansion/parallel-lines.mjs";
 
@@ -179,14 +180,14 @@ test("all line variants have unique choices and independently checked solutions"
   }
 });
 
-test("every Algebra objective has two disjoint sets with one question per design and five reserved variants", () => {
+test("each Algebra and Advanced Math objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of algebraBatches()) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
-      ...entries.map(({ itemCode, row }) => ({
+      ...entries.map(({ itemCode, row, graphExpressions }) => ({
         id: itemCode, code: itemCode, domain: row[0], skill: row[1], difficulty: row[2],
-        type: "multiple_choice", graph: false,
+        type: row[3][6] ? "multiple_choice" : "numeric", graph: !!graphExpressions,
       })),
     ].map(q => ({ ...q, collections: [collection] }));
     assert.equal(bank.length, 15, collection);
@@ -205,10 +206,10 @@ test("every Algebra objective has two disjoint sets with one question per design
       const levels = rows.map(q => q.difficulty);
       assert.deepEqual(set === reserved ? levels.sort() : levels, [2, 2, 3, 3, 4]);
       assert.equal(rows.filter(q => q.type === "numeric").length, 1);
-      assert.equal(rows.filter(q => q.graph).length, collection === "Systems of inequalities" ? 1 : 0);
+      assert.equal(rows.filter(q => q.graph).length, collection === "Systems of inequalities" ? 1 : collection.startsWith("Matching nonlinear") ? 2 : 0);
     }
   }
-  assert.equal(codes.size, 60);
+  assert.equal(codes.size, 120);
 });
 
 test("solve all 60 Algebra objective variants independently of the stored keys", () => {
@@ -278,4 +279,68 @@ test("solve all 60 Algebra objective variants independently of the stored keys",
       } else assert.ok(matches(key), itemCode);
     }
   }
+});
+
+
+test("independently solve every Advanced Math objective variant", () => {
+  const published = expansionBatches("20261213").flatMap(b => b.entries);
+  let count = 0;
+  const numbers = text => (text.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  for (const { entries, reused } of advancedBatches()) {
+    for (const { itemCode, row, graphExpressions } of [...entries, ...published.filter(e => reused.includes(e.itemCode))]) {
+      count++;
+      const [, topic, , prompt, answer, , choices] = row[3];
+      const [a,b,c,d,e,f] = numbers(prompt);
+      function valid(value) {
+        const [x,y,z] = numbers(value);
+        switch (topic) {
+          case "Count factors of a common base": return a**x === b;
+          case "Solve for a reciprocal exponent": return a**(-x) === c;
+          case "Write a root as a fractional power": return x*b === c*(y ?? 1);
+          case "Match expressions in exponents": return a**(x+b) === c**(x+d);
+          case "Find elapsed time from a target amount": return a*b**(x/c) === d;
+          case "Read a growth factor from the exponent": return x === b**(d/c);
+          case "Compound a monthly factor over a year": {
+            let factor = 1;
+            for (let month=0; month<12; month++) factor *= 1+a/100;
+            const proposed = value.includes("^") ? x**(y/(z ?? 1)) : x*(y ?? 1);
+            return Math.abs(factor-proposed) < 1e-10;
+          }
+          case "Determine a shorter growth period": return (x/c)**(b/d) === a;
+          case "Express decay in different time units": {
+            const exponent = value.includes("t/") ? b/z : (z ?? 1)*b;
+            return x === c && Math.abs(x*y**exponent - c*a/100) < 1e-8;
+          }
+          case "Reverse decay across multiple periods": return x*(100-a)**(c/b) === d*100**(c/b);
+          case "Choose a constant for a repeated root": return (b/2)**2 === x;
+          case "Choose a shift with no real roots": return x > 0;
+          case "Determine a range for two real roots":
+            return value.includes("<") && b*b === 4*x;
+          case "Recover a linear coefficient from both roots":
+            return [e,f].every(root => a*root**2 + x*root + c === 0);
+          case "First integer with no real solutions":
+            return c*c - 4*a*x < 0 && c*c - 4*a*(x-1) >= 0;
+          case "Match a parabola to three points": {
+            assert.deepEqual(graphExpressions, ["("+a+","+b+")", "("+c+","+d+")", "("+e+","+f+")"]);
+            const sign = value.startsWith("$y=-") ? -1 : 1;
+            return [[a,b],[c,d],[e,f]].every(([t,h]) => sign*(t+x)**y + z === h);
+          }
+          case "Recognize exponential change in a table":
+            return [d,e,f].every((h,t) => (value.includes("^") ? x*y**t : x+y*t) === h);
+          case "Find a missing zero from a graph feature": return a*b*(-x) === d;
+          case "Identify both asymptotes of a rational graph":
+            assert.deepEqual(graphExpressions, ["y=1/(x"+b+")+"+c]);
+            return x+b === 0 && y === c;
+          case "Distinguish cubics with the same intercepts":
+            return value.startsWith("$y=x^2(") && y === -b;
+          default: assert.fail(topic);
+        }
+      }
+      if (choices) {
+        assert.equal(new Set(choices).size, 4);
+        assert.deepEqual(choices.filter(valid), [choices["ABCD".indexOf(answer)]], itemCode);
+      } else assert.ok(valid(answer), itemCode);
+    }
+  }
+  assert.equal(count, 60);
 });

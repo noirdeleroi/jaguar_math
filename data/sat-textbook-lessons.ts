@@ -1,3 +1,4 @@
+import { commonBase, nonlinearMatches } from "./sat-textbook-advanced.ts";
 import type { Chapter } from "./sat-textbook";
 import { inequalitySystems, solutionCounts, wholeExpression } from "./sat-textbook-algebra.ts";
 
@@ -673,7 +674,7 @@ export const advancedLessons: Chapter[] = [
     skill: "Nonlinear equations in one variable and systems of equations in two variables",
     skillCode: null,
     relatedVideoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
-    related: ["quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
+    related: ["exponential-equations-common-base", "quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
     intro: "Solve for possible answers, then check which ones work in the original equation or in both equations of a system.",
     sections: [
       {
@@ -759,13 +760,14 @@ export const advancedLessons: Chapter[] = [
       solution: "Squaring gives $(x-2)(x+1)=0$. The candidate $-1$ fails in the original equation, and $2$ works.",
     },
   },
+  commonBase,
   {
     slug: "nonlinear-functions",
     title: "Nonlinear functions",
     skill: "Nonlinear functions",
     skillCode: null,
     relatedVideoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
-    related: ["quadratics", "quadratic-forms", "exponential-growth-and-decay"],
+    related: ["matching-nonlinear-graphs", "quadratics", "quadratic-forms", "exponential-growth-and-decay"],
     intro: "Recognize nonlinear patterns in a table and choose a rule that makes the feature you need easy to see.",
     sections: [
       {
@@ -854,11 +856,15 @@ export const advancedLessons: Chapter[] = [
   {
     slug: "exponential-growth-and-decay",
     title: "Exponential growth, decay, and time units",
-    skill: "Nonlinear functions",
+    skill: "Growth rates across time intervals",
+    leadVideo: {
+      title: "Interpreting change in exponential models and changing units | Khan Academy",
+      url: "https://www.youtube.com/watch?v=SM6XZj5dPQQ",
+    },
     skillCode: "FUNC.EXPONENTIAL_MODELING",
     relatedVideoSkills: ["FUNC.EXPONENTIAL"],
-    related: ["percentages", "nonlinear-functions", "scientific-notation"],
-    intro: "Turn a percent change into a multiplier and count how many times that multiplier applies.",
+    related: ["exponential-equations-common-base", "percentages", "nonlinear-functions", "scientific-notation"],
+    intro: "If a balance grows by 10% a year, why does it grow by 21% over two years? Follow the same balance on two different clocks.",
     sections: [
       {
         title: "What changes after the first period?",
@@ -872,6 +878,15 @@ export const advancedLessons: Chapter[] = [
       {
         title: "Count the number of periods",
         text: "If a quantity doubles every 3 hours, then $t$ hours contain $t/3$ doubling periods. The model becomes $A(t)=A(0)2^{t/3}$. Check the exponent by substituting one entire period. At $t=3$ the exponent should be 1.",
+      },
+      {
+        title: "Change the interval, keep the curve",
+        text: "An account starts with 100 dollars and grows by 10% each year. One year multiplies the balance by 1.10. Two years multiply it by $1.10^2=1.21$. Switch to two-year steps. The same points lie on the same curve, but each step now covers two years.",
+        diagram: "growthClock",
+      },
+      {
+        title: "Convert factors before percentages",
+        text: "If a positive factor $b$ applies every $p$ months, the factor for $q$ months is $b^{q/p}$. From monthly to yearly, raise the monthly factor to power 12. From yearly to monthly, take the positive twelfth root. For growth, subtract 1 from the new factor to get the rate. For decay, subtract the factor from 1.",
       },
       {
         title: "Work backward from a later value",
@@ -895,58 +910,74 @@ export const advancedLessons: Chapter[] = [
         "From hour 12 to hour 20 there are two more half-lives. The sample falls to $18/2^2=4.5$ grams.",
         "The single model $M(t)=144(1/2)^{t/4}$ gives both values.",
       ],
+    }, {
+      title: "Recover the yearly loss",
+      question: "A camera retains 64% of its value over two years. Assuming constant exponential decay, what percentage does it lose per year?",
+      steps: [
+        "Let $b$ be the fraction kept each year. Two annual steps give $b^2=0.64$.",
+        "Use the positive root $b=0.8$. Keeping 80% means losing 20% each year.",
+        "Check with 100 dollars. The values are 100, 80 and 64. The second loss is smaller in dollars.",
+      ],
     }],
     pitfall: "A 20% decrease each year compounds on the remaining amount. Two years leave $0.8^2=0.64$ of the original.",
     lesson: {
       quick: {
-        question: "Which factor represents a 20 percent decrease?",
+        question: "A score grows by 20% each round. Which multiplier takes it forward two rounds?",
         choices: [
-          { text: "$0.2$", feedback: "This gives the amount removed. Find the share left." },
-          { text: "$0.8$", correct: true, feedback: "Removing 20 percent leaves 80 percent, or 0.8 times the starting value." },
-          { text: "$1.2$", feedback: "This factor increases the amount." },
-          { text: "$0.02$", feedback: "This leaves only 2 percent." },
+          { text: "$1.40$", feedback: "This adds two percentages of the original score and misses growth on the first gain." },
+          { text: "$1.20$", feedback: "That covers one round." },
+          { text: "$1.44$", correct: true, feedback: "Multiply 1.2 by 1.2 because each round uses the current score." },
+          { text: "$0.04$", feedback: "This squares the rate. Square the full growth factor." },
         ],
       },
       review: [
         {
-          question: "A quantity doubles every 3 hours. How many doubling periods pass in 9 hours?",
+          question: "A monthly growth factor is 1.02. Which factor covers a year?",
           choices: [
-            { text: "$9$", feedback: "Nine counts hours. Each period lasts three hours." },
-            { text: "$6$", feedback: "Subtracting 3 gives the hours after the first period." },
-            { text: "$3$", correct: true, feedback: "Divide the elapsed time by the period length. $9/3=3$." },
-            { text: "$27$", feedback: "The period length belongs in the denominator." },
+            { text: "$1.02^{12}$", correct: true, feedback: "There are 12 monthly multiplications." },
+            { text: "$12(1.02)$", feedback: "Successive factors multiply each other." },
+            { text: "$1.02^{1/12}$", feedback: "A twelfth root splits one period into smaller steps." },
+            { text: "$1.24$", feedback: "Simple addition misses growth on earlier gains." },
           ],
         },
         {
-          question: "A value of 80 halves once. What is left?",
+          question: "A quantity quadruples every two hours. What is its hourly exponential factor?",
           choices: [
-            { text: "$40$", correct: true, feedback: "Multiplying 80 by one half gives 40." },
-            { text: "$160$", feedback: "That reverses a halving." },
-            { text: "$79$", feedback: "One period does not mean subtracting one unit." },
-            { text: "$20$", feedback: "That would be the value after two halvings." },
+            { text: "$4$", feedback: "That covers both hours together." },
+            { text: "$8$", feedback: "A shorter interval needs a smaller growth factor." },
+            { text: "$1/2$", feedback: "This would cause decay." },
+            { text: "$2$", correct: true, feedback: "Two hourly factors of 2 multiply to 4." },
           ],
         },
         {
-          question: "After one doubling a score is 30. What was the earlier score?",
+          question: "A value keeps 90% each year. What fraction of the original remains after two years?",
           choices: [
-            { text: "$60$", feedback: "Doubling again would move forward another round." },
-            { text: "$28$", feedback: "A doubling is multiplication by 2." },
-            { text: "$10$", feedback: "Ten would require a tripling to reach 30." },
-            { text: "$15$", correct: true, feedback: "Undo multiplication by 2 with division. $30/2=15$." },
+            { text: "$0.80$", feedback: "The second loss is 10% of the reduced value." },
+            { text: "$0.81$", correct: true, feedback: "Multiplying 0.9 by 0.9 leaves 0.81 of the original." },
+            { text: "$0.19$", feedback: "That is the fraction lost over both years." },
+            { text: "$0.90$", feedback: "This stops after one year." },
           ],
         },
       ],
       takeaways: [
+        "Raise a factor to a power for longer intervals and take a positive root for shorter intervals.",
         "Use $1+r$ for growth and $1-r$ for decay, with $r$ written as a decimal.",
         "Divide elapsed time by the length of one period to find the exponent.",
         "Multiply to move forward one period. Divide by the same nonzero factor to move back.",
       ],
     },
+    moreChecks: [
+      { question: "Which factor represents a 20 percent decrease?", solution: "$0.8$. Removing 20 percent leaves 80 percent, or 0.8 times the starting value." },
+      { question: "A quantity doubles every 3 hours. How many doubling periods pass in 9 hours?", solution: "$3$. Divide the elapsed time by the period length. $9/3=3$." },
+      { question: "A value of 80 halves once. What is left?", solution: "$40$. Multiplying 80 by one half gives 40." },
+      { question: "After one doubling a score is 30. What was the earlier score?", solution: "$15$. Undo multiplication by 2 with division. $30/2=15$." },
+    ],
     check: {
       question: "A population grows by a factor of 1.21 every two years. What positive annual growth factor produces the same change?",
       solution: "The annual factor $b$ must satisfy $b^2=1.21$. Thus $b=1.1$, corresponding to 10% per year.",
     },
   },
+  nonlinearMatches,
   {
     slug: "rational-and-radical-equations",
     title: "Rational equations and extraneous roots",

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { renderToString } from 'katex';
 import { pilot, extras } from '../data/sat-bank-pilot.mjs';
 import { expansionBatches } from '../data/sat-expansion/bank.mjs';
+import { advancedBatches } from '../data/sat-expansion/advanced-objectives.mjs';
 import { algebraBatches } from '../data/sat-expansion/algebra-objectives.mjs';
 import { lineCollection, lineReuse, parallelLinesBatch } from '../data/sat-expansion/parallel-lines.mjs';
 
@@ -72,7 +73,7 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra'];
+const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra', '--advanced'];
 if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
   throw new Error(`Select at most one of ${editions.join(', ')}, with optional --apply`);
 }
@@ -90,14 +91,13 @@ function prepareEdition(date, edition = date.replaceAll('-', '')) {
   }));
 }
 
-const graphing = args.includes('--graphing');
-const algebra = args.includes('--algebra');
-const lines = args.includes('--lines');
+const edition = editions.find(flag => args.includes(flag));
+const through = flag => editions.indexOf(edition) >= editions.indexOf(flag);
 const history = [[pilotBatch]];
-if (args.some(arg => editions.includes(arg))) history.push(prepareEdition('2026-12-09'));
-if (algebra || lines || graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
-if (algebra || lines || graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
-if (algebra || lines) {
+if (through('--expansion')) history.push(prepareEdition('2026-12-09'));
+if (through('--practice')) history.push(prepareEdition('2026-12-13'));
+if (through('--graphing')) history.push(prepareEdition('2026-12-13', '20261213G'));
+if (through('--lines')) {
   const { batchCode, entries } = parallelLinesBatch();
   history.push([{
     batchCode,
@@ -106,10 +106,11 @@ if (algebra || lines) {
     collectionCodes: [...entries.map(entry => entry.itemCode), ...lineReuse],
   }]);
 }
-if (algebra) {
-  history.push(algebraBatches().map(({ batchCode, entries, collection, reused }) => ({
+for (const [flag, build] of [['--algebra', algebraBatches], ['--advanced', advancedBatches]]) {
+  if (!through(flag)) continue;
+  history.push(build().map(({ batchCode, entries, collection, reused }) => ({
     batchCode,
-    items: entries.map(({ row, itemCode }, i) => prepare(row, i, itemCode, '2026-12-15')),
+    items: entries.map(({ row, itemCode, graphExpressions }, i) => prepare(row, i, itemCode, '2026-12-15', graphExpressions)),
     collection,
     collectionCodes: [...entries.map(entry => entry.itemCode), ...reused],
   })));
@@ -119,16 +120,23 @@ const batches = history.at(-1);
 const items = batches.flatMap(batch => batch.items);
 const all = history.flat().flatMap(batch => batch.items);
 const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
-const expectedSize = lines ? 12 : history.length >= 3 ? 30 : 60;
-const invalidSize = algebra
-  ? items.length !== 45 || batches.length !== 4 || batches.some(b => new Set(b.collectionCodes).size !== 15)
+const plan = {
+  '--lines': { size: 12, coverage: 2, label: 'parallelLines' },
+  '--algebra': { size: 45, coverage: 8, label: 'algebra' },
+  '--advanced': { size: 54, coverage: 7, label: 'advanced' },
+}[edition];
+const expectedSize = through('--practice') ? 30 : 60;
+const expectedCoverage = plan?.coverage ?? (edition === '--graphing' ? 30 : 57);
+const invalidSize = plan
+  ? items.length !== plan.size || batches.length !== (edition === '--lines' ? 1 : 4) ||
+    batches.some(b => b.collectionCodes.length !== 15 || new Set(b.collectionCodes).size !== 15)
   : batches.some(b => b.items.length !== expectedSize);
-if (coverage.size !== (algebra ? 8 : lines ? 2 : graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
+if (coverage.size !== expectedCoverage || new Set(all.map(item => item.contentHash)).size !== all.length ||
     new Set(all.map(item => item.itemCode)).size !== all.length || invalidSize) {
   throw new Error('Expected distinct items in complete batches covering each planned skill and difficulty');
 }
 console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length,
-  [algebra ? 'algebra' : lines ? 'parallelLines' : 'quadratics']: batches.reduce((sum, batch) => sum + batch.collectionCodes.length, 0) }));
+  [plan?.label ?? 'quadratics']: batches.reduce((sum, batch) => sum + batch.collectionCodes.length, 0) }));
 if (!args.includes('--apply')) process.exit(0);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -141,12 +149,21 @@ for (const { batchCode, items, collection, collectionCodes } of batches) {
   if (collectionCodes.length) {
     // Re-running a partial import finishes tagging its items and preserves existing collection memberships.
     const bank = () => client.from('sat_bank_items');
-    const { error: tagError } = await bank().update({ practice_collections: [collection] })
-      .in('item_code', collectionCodes).eq('state', 'published').eq('practice_collections', '{}');
-    if (tagError) throw new Error(tagError.message);
-    const { count, error: countError } = await bank().select('item_code', { count: 'exact', head: true })
-      .in('item_code', collectionCodes).eq('state', 'published').contains('practice_collections', [collection]);
-    if (countError || count !== collectionCodes.length) throw new Error(countError?.message ?? `Incomplete collection: ${batchCode}`);
+    // The most specific collection goes first so Quick lesson opens the right chapter.
+    // Only replace a known membership list. Unexpected tags are left intact and fail verification.
+    const focused = collection === 'Quadratics with unknown parameters';
+    const memberships = focused ? [collection, 'Quadratics'] : [collection];
+    for (const prior of focused ? ['{}', '{Quadratics}'] : ['{}']) {
+      const { error: tagError } = await bank().update({ practice_collections: memberships })
+        .in('item_code', collectionCodes).eq('state', 'published').eq('practice_collections', prior);
+      if (tagError) throw new Error(tagError.message);
+    }
+    // Check returned arrays directly. A comma in a lesson title is part of the label.
+    const { data: tagged, error: readError } = await bank().select('item_code,practice_collections')
+      .in('item_code', collectionCodes).eq('state', 'published');
+    if (readError) throw new Error(readError.message);
+    const complete = tagged.filter(row => memberships.every(label => row.practice_collections.includes(label)));
+    if (complete.length !== collectionCodes.length) throw new Error(`Incomplete collection: ${batchCode}`);
   }
   console.log(JSON.stringify({ batchCode, inserted: data, unchanged: items.length - data }));
 }

@@ -481,8 +481,12 @@ export const quadraticsChapters: Chapter[] = [
     slug: "quadratic-formula",
     skillCode: "ALG.QUADRATIC_DISCRIMINANT",
     title: "The quadratic formula and discriminant",
+    leadVideo: {
+      title: "SAT quadratic solution sets | SAT Prep Askerra",
+      url: "https://www.youtube.com/watch?v=NeLsDUFgN4A",
+    },
     related: ["factoring-quadratics", "completing-the-square", "lines-and-parabolas"],
-    intro: "Predict how many real roots a quadratic has before using the formula to find their values.",
+    intro: "How far can you lift a parabola before it loses its last real root? Use the discriminant to find a missing coefficient or an entire range of possible values.",
     sections: [
       {
         title: "What can the graph tell you before you solve?",
@@ -496,6 +500,14 @@ export const quadraticsChapters: Chapter[] = [
       {
         title: "Count real roots before solving",
         text: "The discriminant is $D=b^2-4ac$. A positive $D$ gives two distinct real roots, zero gives one repeated real root, and a negative $D$ gives no real roots. On the graph of the quadratic these cases correspond to crossing the horizontal axis twice, touching it once, or missing it.",
+      },
+      {
+        title: "Find the boundary between cases",
+        text: "A parameter is a number held fixed while you solve for $x$. In $x^2-4x+k=0$, the discriminant is $16-4k$. It vanishes at $k=4$, where the graph just touches the axis. Below 4 there are two roots and above 4 there are none. If a parameter multiplies $x^2$, first check whether it can be zero. In that case the equation is no longer quadratic.",
+      },
+      {
+        title: "Recover a coefficient from two roots",
+        text: "Roots $r$ and $s$ give the factored form $a(x-r)(x-s)$. Expanding gives $ax^2-a(r+s)x+ars$. The linear coefficient is $-a(r+s)$ and the constant is $ars$. Keep the leading factor even when both roots are known.",
       },
       {
         title: "Keep the whole numerator together",
@@ -530,49 +542,67 @@ export const quadraticsChapters: Chapter[] = [
           "Substituting gives $2(x+2)^2=0$. The single solution is $-2$.",
         ],
       },
+      {
+        title: "Find the first integer beyond a threshold",
+        question: "What is the least integer $k$ for which $x^2+6x+k=0$ has no real roots?",
+        steps: [
+          "Require $D=36-4k<0$. Subtract 36 and divide by negative 4, reversing the inequality to get $k>9$.",
+          "The least integer is 10. At 9 the equation is $(x+3)^2=0$, which still has one real root.",
+          "At 10 the left side is $(x+3)^2+1$, always positive. That confirms the answer.",
+        ],
+      },
+      {
+        title: "Use the sum of the roots",
+        question: "A quadratic $2x^2+bx-12$ has zeros 3 and $-2$. Find $b$.",
+        steps: [
+          "Write $2(x-3)(x+2)$. The leading factor keeps the coefficient of $x^2$ equal to 2.",
+          "Expand to get $2x^2-2x-12$. The missing coefficient is $-2$.",
+        ],
+      },
     ],
     pitfall:
       "The symbol $\\pm$ produces two candidates when the radical is positive. Keep the radical exact if the problem asks for an exact value.",
     lesson: {
       quick: {
-        question: "If $D=16$, how many distinct real roots are there?",
+        question: "Which value of $c$ makes $x^2+c=0$ have exactly one real solution?",
         choices: [
-          { text: "Two", correct: true, feedback: "The square root is nonzero, so the plus and minus choices differ." },
-          { text: "One", feedback: "A single repeated root requires $D=0$." },
-          { text: "None", feedback: "A negative discriminant would rule out real roots." },
-          { text: "Sixteen", feedback: "The sign of 16 determines the count." },
+          { text: "$-1$", feedback: "Both 1 and negative 1 would work." },
+          { text: "$0$", correct: true, feedback: "Only zero squares to zero. The graph touches the axis once." },
+          { text: "$1$", feedback: "A square plus 1 is always positive." },
+          { text: "$4$", feedback: "A real square cannot equal negative 4." },
         ],
       },
       review: [
         {
-          question: "What is $b$ in $2x^2-5x+3=0$?",
+          question: "For $x^2-4x+k=0$, the discriminant is $16-4k$. Which $k$ gives no real roots?",
           choices: [
-            { text: "$2$", feedback: "Two multiplies the squared term." },
-            { text: "$5$", feedback: "Include the minus sign on the linear term." },
-            { text: "$-5$", correct: true, feedback: "The coefficient of $x$ is negative 5." },
-            { text: "$3$", feedback: "Three is the constant term." },
+            { text: "$0$", feedback: "The discriminant stays positive at 16." },
+            { text: "$3$", feedback: "This gives 4, so there are two real roots." },
+            { text: "$4$", feedback: "This makes the discriminant zero, giving one root." },
+            { text: "$5$", correct: true, feedback: "The discriminant becomes negative 4, ruling out real roots." },
           ],
         },
         {
-          question: "Which value of $D$ means the graph touches the horizontal axis once?",
+          question: "If $D=20-4k$, when does the quadratic have two distinct real roots?",
           choices: [
-            { text: "$-4$", feedback: "A negative discriminant means the graph misses the axis." },
-            { text: "$1$", feedback: "A positive discriminant gives two crossings." },
-            { text: "$4$", feedback: "Any positive value gives two distinct roots." },
-            { text: "$0$", correct: true, feedback: "The radical vanishes, so both formula branches give the same root." },
+            { text: "$k<5$", correct: true, feedback: "Below 5 the discriminant is positive." },
+            { text: "$k=5$", feedback: "Equality makes the roots coincide." },
+            { text: "$k>5$", feedback: "Above 5 the discriminant is negative." },
+            { text: "$k\\le5$", feedback: "The endpoint gives only one distinct root." },
           ],
         },
         {
-          question: "If $a=3$, what is the denominator in the quadratic formula?",
+          question: "The roots of $x^2+bx+6=0$ are 2 and 3. What is $b$?",
           choices: [
-            { text: "$3$", feedback: "The denominator doubles the leading coefficient." },
-            { text: "$6$", correct: true, feedback: "Use $2a=2(3)=6$." },
-            { text: "$9$", feedback: "The formula uses twice the coefficient, not its square." },
-            { text: "$12$", feedback: "The factor 4 appears inside the discriminant." },
+            { text: "$5$", feedback: "The sum is 5. The linear coefficient is its opposite here." },
+            { text: "$6$", feedback: "Six is the product of the roots and the constant term." },
+            { text: "$-5$", correct: true, feedback: "Expanding the two factors gives x squared minus 5x plus 6." },
+            { text: "$-6$", feedback: "Use the sum for the linear coefficient." },
           ],
         },
       ],
       takeaways: [
+        "Find the repeated-root boundary, then test which side gives the required sign. Check any value that removes the squared term.",
         "Put the equation in standard form and include each coefficient’s sign.",
         "Positive, zero and negative discriminants give two, one and zero distinct real roots, respectively.",
         "Use $x=\\frac{-b\\pm\\sqrt{D}}{2a}$ to find the roots. Divide the whole numerator by $2a$.",
@@ -583,13 +613,17 @@ export const quadraticsChapters: Chapter[] = [
       solution: "$D=2^2-4(5)(1)=-16$, so there are no real solutions.",
     },
     moreChecks: [
+      { question: "If $D=16$, how many distinct real roots are there?", solution: "Two. The square root is nonzero, so the plus and minus choices differ." },
+      { question: "What is $b$ in $2x^2-5x+3=0$?", solution: "$-5$. The coefficient of $x$ is negative 5." },
+      { question: "Which value of $D$ means the graph touches the horizontal axis once?", solution: "$0$. The radical vanishes, so both formula branches give the same root." },
+      { question: "If $a=3$, what is the denominator in the quadratic formula?", solution: "$6$. Use $2a=2(3)=6$." },
       {
         question:
           "For which $c$ does $x^2-6x+c=0$ have two distinct real roots?",
         solution: "Require $36-4c>0$. Dividing by 4 gives $c<9$.",
       },
     ],
-    skill: "Quadratics",
+    skill: "Quadratics with unknown parameters",
   },
   {
     slug: "building-a-quadratic",
