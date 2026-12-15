@@ -15,6 +15,7 @@ import type { Streak } from "../streak/rewards";
 import { TeacherPowers } from "../../teacher/cafe/powers";
 import { PrizeArt } from "./prize-art";
 import { FlowingHearts, SpellArt } from "./spell-art";
+import { Music } from "./music";
 import { Scenery } from "./scenery";
 import { GildedDesk, Laurels } from "./table-art";
 import type { CafePeriod } from "./time";
@@ -22,43 +23,6 @@ import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
 import magic from "./spells.module.css";
 import { spells, seating, teacherPrizes, type Student, type CafeRoom } from "./room";
 import s from "./cafe.module.css";
-
-function Music() {
-  const audio = useRef<HTMLAudioElement>(null);
-  const [playing, setPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function toggle() {
-    const track = audio.current;
-    if (!track) return;
-    if (!track.paused) {
-      track.muted = true;
-      track.pause();
-      return;
-    }
-    setFailed(false);
-    track.muted = false;
-    track.volume = 0.5;
-    try {
-      await track.play();
-    } catch {
-      if (track.error) setFailed(true);
-    }
-  }
-
-  return (
-    <div>
-      <audio ref={audio} loop muted={!playing} preload="none" src="/cafe/valle.mp3"
-        onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} />
-      <button type="button" onClick={toggle} aria-pressed={playing} aria-label="Café music">
-        <svg aria-hidden="true" width="21" height="21" viewBox="0 0 20 20" fill="currentColor">
-          <path d="M6 3h5V2h6v13h-1v1h-4v-1h-1v-3h1v-1h3V6h-4v1H8v10H7v1H3v-1H2v-3h1v-1h3Z" />
-        </svg>
-        <span>Music</span> {failed ? "Retry" : playing ? "On" : "Off"}
-      </button>
-    </div>
-  );
-}
 
 function Portrait({ student }: { student: Student }) {
   const avatar = isAvatar(student.avatar) ? student.avatar : starter;

@@ -1,0 +1,33 @@
+.toggle, .floating {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  cursor: pointer;
+  color: #ffdf89;
+  background: #4e303c;
+  border: 1px solid #744957;
+  border-radius: 10px;
+  box-shadow: 0 2px #190f19;
+}
+.toggle[aria-pressed=true], .floating[aria-pressed=true] {
+  color: #91ffcf;
+  background: #164a43;
+  border-color: #35876f;
+}
+.toggle:hover, .floating:hover { border-color: currentColor; }
+/* Keep a transport control on focused pages that omit student navigation. */
+.floating {
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  z-index: 40;
+}
+:global(body):has(.toggle) .floating { display: none; }
+@media (max-width: 735px) {
+  .toggle { width: 38px; }
+}
+@media (max-width: 345px) {
+  .toggle { width: 33px; height: 38px; }
+}
