@@ -4,7 +4,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import MathText from "@/app/components/math-text";
 import { textbook, textbookChapters, type WorkedExample } from "@/data/sat-textbook";
-import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
+import { chapterVideos } from "@/lib/chapter-videos";
 import { chapterHref } from "@/lib/textbook-path";
 import { skillDisplayName } from "@/lib/skill-display-names";
 import { Start } from "../../study/study-home";
@@ -56,10 +56,7 @@ export default function TextbookReader(selection: Selection) {
     chapter.related?.includes(entry.slug) ||
     (entry.skillCode && chapter.relatedVideoSkills?.includes(entry.skillCode))
   );
-  const videos = Array.from(new Map(chapter.videoSkills.map(skill => {
-    const { youtube_link: url, youtube_video_title: title } = videoMap[skill];
-    return [url, { title, url }] as const;
-  })).values());
+  const videos = chapterVideos(chapter);
 
   return <main className={styles.page}>
     <ChapterContents units={units} current={chapter.slug} />

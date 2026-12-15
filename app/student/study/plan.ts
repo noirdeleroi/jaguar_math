@@ -201,6 +201,16 @@ export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, no
         matches.filter((q) => q.skill === topic || q.collections.includes(topic)),
       );
       if (groups.some((g) => !g.length)) return { ids: [] };
+      // A chapter should test different decisions, even after some variants have been seen.
+      if (mode === "learn" && groups.length === 1) {
+        const distinct = new Map<string, Item>();
+        for (const q of groups[0]) {
+          const key = family(q.code);
+          if (!distinct.has(key)) distinct.set(key, q);
+          if (distinct.size === count) break;
+        }
+        return { ids: ids([...distinct.values()].sort((a, b) => a.difficulty - b.difficulty)) };
+      }
       selected = Array.from({ length: Math.max(...groups.map((g) => g.length)) }, (_, i) =>
         groups.flatMap((g) => (g[i] ? [g[i]] : [])),
       ).flat();

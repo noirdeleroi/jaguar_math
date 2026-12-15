@@ -7,7 +7,7 @@ export const algebraLessons: Chapter[] = [
     skill: "Linear equations in two variables",
     skillCode: "ALG.LINEAR_EQ_2VAR",
     relatedVideoSkills: ["FUNC.MULTIPLE_REPRESENTATIONS"],
-    related: ["linear-functions", "linear-systems", "matching-tables-and-graphs"],
+    related: ["linear-functions", "linear-systems", "matching-tables-and-graphs", "parallel-and-perpendicular-lines"],
     intro: "Test an ordered pair, locate both intercepts and see why a single equation can describe a whole line.",
     sections: [
       {
@@ -91,6 +91,106 @@ export const algebraLessons: Chapter[] = [
     check: {
       question: "Does $(2,5)$ lie on $4x-y=3$?",
       solution: "Yes. Substitution gives $4(2)-5=3$.",
+    },
+  },
+  {
+    slug: "parallel-and-perpendicular-lines",
+    title: "Parallel and perpendicular lines",
+    skill: "Parallel and perpendicular lines",
+    skillCode: null,
+    leadVideo: {
+      title: "Equations of parallel and perpendicular lines | Khan Academy",
+      url: "https://www.youtube.com/watch?v=9hryH94KFJA",
+    },
+    relatedVideoSkills: ["ALG.LINEAR_EQ_2VAR"],
+    related: ["linear-functions", "linear-systems", "circles"],
+    intro: "Draw a new path through a gate. Should it run beside an existing path or cross it at a right angle? Use slope to choose the direction, then use the gate’s coordinates to place the line.",
+    sections: [
+      {
+        title: "What changes when you turn the path?",
+        text: "The dashed line rises 1 square for every 2 squares to the right. Its slope is rise divided by run, $1/2$. The green line passes through $(1,2)$. In the parallel view, it takes the same steps as the dashed line. Switch to perpendicular. A quarter-turn clockwise changes the step to 1 right and 2 down, so the new slope is $-2$.",
+        diagram: "lineDirections",
+      },
+      {
+        title: "Compare the slopes",
+        text: "In $y=mx+b$, the slope $m$ fixes the direction and $b$ gives the height where the line crosses the vertical axis. Equal slopes and different intercepts give parallel lines. Matching both gives the very same line. If the equation is written as $Ax+By=C$ with $B\\ne0$, solve for $y$ to read the slope $-A/B$.",
+      },
+      {
+        title: "Turn through a right angle",
+        text: "For a nonzero slope, flip the fraction and change its sign. The result is the negative reciprocal. For example, $-3/4$ becomes $4/3$. Check by multiplying the two slopes. The product must be $-1$.",
+      },
+      {
+        title: "Handle a vertical line",
+        text: "The horizontal line $y=-1$ has slope zero. Its perpendicular through $(1,2)$ must run straight up and down. Every point on that line has $x=1$, so its equation is $x=1$. Vertical lines have undefined slope because the horizontal change is zero.",
+      },
+    ],
+    example: {
+      title: "Keep the direction",
+      question: "Find the line through $(1,2)$ parallel to $y=\\tfrac12 x-1$.",
+      steps: [
+        "Keep the slope $1/2$. Write the new equation as $y=\\tfrac12 x+b$.",
+        "Use the point to get $2=\\tfrac12(1)+b$, so $b=3/2$.",
+        "The new line is $y=\\tfrac12 x+\\tfrac32$. Both lines rise at the same rate and cross the vertical axis at different heights.",
+      ],
+    },
+    moreExamples: [{
+      title: "Build a perpendicular from standard form",
+      question: "Find the line through $(1,2)$ perpendicular to $x-2y=2$.",
+      steps: [
+        "Solve for $y$ to get $y=\\tfrac12 x-1$. The slope is $1/2$.",
+        "Its negative reciprocal is $-2$. Write $y=-2x+b$ and substitute $(1,2)$ to get $2=-2+b$.",
+        "The answer is $y=-2x+4$. Check that the line gives $y=2$ when $x=1$ and that $(1/2)(-2)=-1$.",
+      ],
+    }],
+    pitfall: "Changing the sign alone turns $1/2$ into $-1/2$. Their product is $-1/4$, so the lines would not meet at a right angle. Flip the fraction too.",
+    lesson: {
+      quick: {
+        question: "Which slope makes a second line parallel to $y=3x+5$?",
+        choices: [
+          { text: "$5$", feedback: "Five is the y-intercept. Look at the coefficient of x." },
+          { text: "$3$", correct: true, feedback: "The slope stays 3, and a different intercept gives a distinct parallel line." },
+          { text: "$-3$", feedback: "The sign must stay the same for parallel lines." },
+          { text: "$-1/3$", feedback: "That would form a right angle." },
+        ],
+      },
+      review: [
+        {
+          question: "A line has slope $1/2$. What slope would make a right angle with it?",
+          choices: [
+            { text: "$2$", feedback: "The reciprocal needs the opposite sign." },
+            { text: "$-1/2$", feedback: "Flip the fraction as well as changing its sign." },
+            { text: "$1/2$", feedback: "This keeps the original direction." },
+            { text: "$-2$", correct: true, feedback: "The product ½ × (−2) is −1." },
+          ],
+        },
+        {
+          question: "Which line passes through $(3,4)$ and is perpendicular to $y=7$?",
+          choices: [
+            { text: "$x = 3$", correct: true, feedback: "The line must be vertical, with x fixed at 3." },
+            { text: "$y = 4$", feedback: "This is a parallel horizontal line." },
+            { text: "$x = 4$", feedback: "A vertical line fixes the first coordinate of the point." },
+            { text: "$y = 3$", feedback: "This is horizontal and misses the point." },
+          ],
+        },
+        {
+          question: "The line $y=2x+b$ passes through $(1,5)$. What is $b$?",
+          choices: [
+            { text: "$2$", feedback: "Two is the slope." },
+            { text: "$5$", feedback: "The point has x = 1, so its height is not the intercept." },
+            { text: "$3$", correct: true, feedback: "Substituting gives 5 = 2 + b, so b = 3." },
+            { text: "$7$", feedback: "Subtract 2 from the height to isolate b." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Parallel lines share a slope or are both vertical.",
+        "For perpendicular lines with finite slopes, the product of the slopes is $-1$. A horizontal line and a vertical line are also perpendicular.",
+        "After choosing the slope, use the given point to find the intercept.",
+      ],
+    },
+    check: {
+      question: "A line through $(-1,2)$ is perpendicular to $2x-3y=6$. Find its $y$-intercept.",
+      solution: "The given slope is $2/3$, so the new slope is $-3/2$. Substitution gives $2=(-3/2)(-1)+b$, hence $b=1/2$.",
     },
   },
   {

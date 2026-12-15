@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { renderToString } from 'katex';
 import { pilot, extras } from '../data/sat-bank-pilot.mjs';
 import { expansionBatches } from '../data/sat-expansion/bank.mjs';
+import { lineCollection, lineReuse, parallelLinesBatch } from '../data/sat-expansion/parallel-lines.mjs';
 
 const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
 const taxonomy = readJson('../data/sat_taxonomy.json');
@@ -70,56 +71,69 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-const editions = ['--expansion', '--practice', '--graphing'];
+const editions = ['--expansion', '--practice', '--graphing', '--lines'];
 if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
-  throw new Error('Select at most one of --expansion, --practice or --graphing, with optional --apply');
+  throw new Error(`Select at most one of ${editions.join(', ')}, with optional --apply`);
 }
 const pilotBatch = {
   batchCode: 'sat-math-pilot-20261207',
   items: rows.map((row, i) => prepare(row, i, `JMSAT-20261207-${String(i + 1).padStart(3, '0')}`, '2026-12-07')),
-  quadratics: [],
+  collectionCodes: [],
 };
 function prepareEdition(date, edition = date.replaceAll('-', '')) {
   return expansionBatches(edition).map(({ batchCode, entries }) => ({
     batchCode,
     items: entries.map(({ row, itemCode, graphExpressions }, i) => prepare(row, i, itemCode, date, graphExpressions)),
-    quadratics: entries.filter(entry => entry.collection === 'Quadratics').map(entry => entry.itemCode),
+    collection: 'Quadratics',
+    collectionCodes: entries.filter(entry => entry.collection === 'Quadratics').map(entry => entry.itemCode),
   }));
 }
 
 const graphing = args.includes('--graphing');
+const lines = args.includes('--lines');
 const history = [[pilotBatch]];
 if (args.some(arg => editions.includes(arg))) history.push(prepareEdition('2026-12-09'));
-if (graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
-if (graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
+if (lines || graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
+if (lines || graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
+if (lines) {
+  const { batchCode, entries } = parallelLinesBatch();
+  history.push([{
+    batchCode,
+    items: entries.map(({ row, itemCode, graphExpressions }, i) => prepare(row, i, itemCode, '2026-12-15', graphExpressions)),
+    collection: lineCollection,
+    collectionCodes: [...entries.map(entry => entry.itemCode), ...lineReuse],
+  }]);
+}
 const batches = history.at(-1);
 
 const items = batches.flatMap(batch => batch.items);
 const all = history.flat().flatMap(batch => batch.items);
 const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
-if (coverage.size !== (graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
-    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== (history.length >= 3 ? 30 : 60))) {
+const expectedSize = lines ? 12 : history.length >= 3 ? 30 : 60;
+if (coverage.size !== (lines ? 2 : graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
+    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== expectedSize)) {
   throw new Error('Expected distinct items in complete batches covering each planned skill and difficulty');
 }
-console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length, quadratics: batches.reduce((sum, batch) => sum + batch.quadratics.length, 0) }));
+console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length,
+  [lines ? 'parallelLines' : 'quadratics']: batches.reduce((sum, batch) => sum + batch.collectionCodes.length, 0) }));
 if (!args.includes('--apply')) process.exit(0);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SECRET_KEY;
 if (!url || !key) throw new Error('Run with --env-file=.env.local or provide the configured Supabase environment');
 const client = createClient(url, key, { auth: { autoRefreshToken: false, persistSession: false } });
-for (const { batchCode, items, quadratics } of batches) {
+for (const { batchCode, items, collection, collectionCodes } of batches) {
   const { data, error } = await client.rpc('import_sat_bank_batch', { p_batch_code: batchCode, p_items: items });
   if (error) throw new Error(`${batchCode}: ${error.message}`);
-  if (quadratics.length) {
+  if (collectionCodes.length) {
     // Re-running a partial import finishes tagging its items and preserves existing collection memberships.
     const bank = () => client.from('sat_bank_items');
-    const { error: tagError } = await bank().update({ practice_collections: ['Quadratics'] })
-      .eq('batch_code', batchCode).in('item_code', quadratics).eq('practice_collections', '{}');
+    const { error: tagError } = await bank().update({ practice_collections: [collection] })
+      .in('item_code', collectionCodes).eq('state', 'published').eq('practice_collections', '{}');
     if (tagError) throw new Error(tagError.message);
     const { count, error: countError } = await bank().select('item_code', { count: 'exact', head: true })
-      .eq('batch_code', batchCode).in('item_code', quadratics).contains('practice_collections', ['Quadratics']);
-    if (countError || count !== quadratics.length) throw new Error(countError?.message ?? `Incomplete collection: ${batchCode}`);
+      .in('item_code', collectionCodes).eq('state', 'published').contains('practice_collections', [collection]);
+    if (countError || count !== collectionCodes.length) throw new Error(countError?.message ?? `Incomplete collection: ${batchCode}`);
   }
   console.log(JSON.stringify({ batchCode, inserted: data, unchanged: items.length - data }));
 }
