@@ -42,7 +42,7 @@ try {
     if (process.env.BATTLE_SHOTS) await page.screenshot({ fullPage: true, path: process.env.BATTLE_SHOTS + "/" + name + ".png" });
   };
   const visit = async () => {
-    const response = await page.goto(base + "/student/math-battle");
+    const response = await page.goto(base + "/student/math-battle?preview=1");
     assert.equal(response.status(), 200);
     await page.getByRole("img", { name: "Your Rabbit avatar" }).waitFor();
     await page.locator('main [aria-label="Computer capybara"]').waitFor();
@@ -94,8 +94,70 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll('main [role="img"] span')].some(
     el => el.style.backgroundPosition.startsWith("88.88") && el.style.backgroundPosition.endsWith("75%")));
   await shot("gear");
+  await page.goto(base + "/student");
+  await page.getByRole("link", { name: "Math Battle" }).click();
+  await button("Play 5 rounds · Level 2").waitFor();
+  await shot("lobby");
+  await level(5).click();
+  await page.getByRole("button", { name: /Jade Dragon/ }).click();
+  await page.getByRole("checkbox", { name: /Add a timer/ }).check();
+  await button("Play 5 rounds · Level 5").click();
+  await button("Pause").click();
+  await button("Resume battle").waitFor();
+  await page.reload();
+  await button("Resume battle").click();
+  await page.getByRole("timer").waitFor();
+  await page.getByRole("button", { name: /Grapher/ }).waitFor();
+  await shot("active");
+  const active = async () => checked(await admin.from("math_battles").select("game,revision")
+    .eq("student_id", user.id).is("finished_at", null).single());
+  assert.ok((await student.from("math_battles").select("id")).error);
+  const second = await context.newPage();
+  await second.goto(base + "/student/math-battle");
+  const before = await active();
+  await button("Hint").click();
+  await button("Show solution & skip").waitFor();
+  await second.getByRole("button", { name: "Pause", exact: true }).click();
+  await second.getByRole("button", { name: "Show solution & skip" }).waitFor();
+  assert.equal((await active()).revision, before.revision + 1);
+  await second.close();
+  await button("Show solution & skip").click();
+  await button("Next round →").click();
+  const ids = new Set(before.game.rounds.map(r => r.family));
+  for (let i = 1; i <= 5; i++) {
+    await lock.waitFor();
+    const { game } = await active();
+    assert.equal(game.index, i % 5);
+    const item = game.rounds[game.index];
+    if (i === 5) assert.ok(game.rounds.every(r => !ids.has(r.family)));
+    if (item.choices) {
+      await page.locator('main [aria-labelledby="battle-prompt"] button').nth(item.choices.indexOf(item.answer)).click();
+    } else {
+      await page.getByRole("textbox").fill(item.answer);
+    }
+    await lock.click();
+    if (i === 4) {
+      await page.getByText("Draw · 4/5 correct", { exact: true }).waitFor();
+      await page.getByText("Review all five rounds").click();
+      await shot("review");
+      await page.setViewportSize({ width: 1366, height: 850 });
+      await button("Rematch · New questions").click();
+    } else if (i < 4) {
+      await button("Next round →").click();
+    }
+  }
+  await button("Next round →").waitFor();
+  await shot("result");
+  await button("Next round →").click();
+  await button("Pause").click();
+  await page.getByText("Leave this battle", { exact: true }).click();
+  await button("Discard match & return to lobby").click();
+  await page.getByText("Recent battles", { exact: true }).click();
+  assert.equal(checked(await admin.from("math_battles").select("id").eq("student_id", user.id)).length, 1);
+  await page.goto(base + "/student/cafe");
+  await page.getByRole("link", { name: "Math Battle" }).waitFor();
   assert.deepEqual(errors, []);
-  console.log("PASS", base, "saved avatar, simulated crown and gifts, five levels, four HP outcomes, desktop and mobile");
+  console.log("PASS", base, "saved avatar, simulated crown and gifts, preview, private match, stale tab, pause, review, rematch and both entrances");
 } finally {
   try { await browser?.close(); } finally { checked(await admin.auth.admin.deleteUser(user.id)); }
 }

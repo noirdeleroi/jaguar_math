@@ -81,6 +81,12 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
           </Link>
         ))}
       </nav>
+      <Link href="/student/math-battle" prefetch={false} className={styles.battle}>
+        <span aria-hidden="true"><Pixel tile={18} /></span>
+        <strong>Math Battle</strong>
+        <span aria-hidden="true"><Pixel tile={19} /></span>
+        <b aria-hidden="true">→</b>
+      </Link>
       <DailyCrown standings={standings} />
     </main>
   );
