@@ -1,0 +1,38 @@
+.host, .projector { display:grid; gap:16px; margin:auto; max-width:920px; color:#342440; font-size:16px; line-height:1.5; }
+.host a { color:#5a3489; font-weight:750; }
+.toolbar, .bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
+.bar { justify-content:flex-end; }
+.banner { color:#fff6e0; padding:30px 16px; text-align:center; border:4px solid #291d3c; border-radius:19px;
+  background:linear-gradient(#211738a8,#201636de),url("/cafe/hills.png") center 68% / cover,linear-gradient(#583780,#e68472); }
+.banner h1 { font:400 clamp(20px,4vw,34px)/1.5 var(--arcade),monospace; color:#ffdf87; text-shadow:0 4px #a13e47; margin:8px auto; }
+.banner h2 { font:800 1.55em/1.35 var(--font-sans), sans-serif; margin-top:14px; letter-spacing:normal; }
+.banner progress { width:min(420px,90%); accent-color:#6af3c7; height:18px; }
+.banner [role=timer] { color:#ffdf87; font-size:inherit; background:#291d3c; padding:4px 9px; }
+.card { background:white; padding:clamp(16px,3vw,28px); border:1px solid #e3dbdb; border-radius:16px; display:grid; gap:15px; }
+.card h2 { font:800 22px/1.35 var(--font-sans), sans-serif; letter-spacing:normal; }
+.card p { color:#65566a; }
+.card aside { padding:16px; border-left:4px solid #8350ae; background:#f6f1fb; border-radius:6px; }
+.card details { border-top:1px solid #ddd4e1; padding-top:12px; }
+.card summary { cursor:pointer; font-weight:750; }
+.host button, .host select { background:white; border:1px solid #b7a8be; border-radius:9px; padding:10px; min-height:44px; font:inherit; color:inherit; cursor:pointer; max-width:100%; }
+.host button { font-weight:750; }
+.host button:enabled:hover, .host select:enabled:hover { border-color:#7030aa; box-shadow:0 2px 0 #a57cc9; }
+.host button:disabled { opacity:.55; cursor:default; }
+.host .primary { color:#fff; background:#5f3494; border-color:#492271; padding:12px 24px; }
+.fields, .seat { display:grid; gap:10px; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:center; }
+.fields label { display:grid; gap:6px; font-weight:750; min-width:0; }
+.seat strong { overflow-wrap:anywhere; }
+.seat[data-first=true] { padding-top:14px; border-top:2px dashed #e3dbdb; }
+.scores { display:flex; flex-wrap:wrap; gap:9px; }
+.scores div { flex:1 1 110px; text-align:center; border-radius:12px; border:1px solid #d3bbdf; background:#f6f1fb; padding:12px 6px; }
+.scores strong { display:block; font-size:1.6em; }
+.projector { position:fixed; z-index:9999; overflow:auto; inset:0; max-width:none; align-content:center; padding:4vw; background:#201932; font-size:clamp(20px,2.2vw,44px); }
+.projector .banner { border:none; }
+.projector .scores div { background:#352745; border-color:#65448c; color:white; }
+.projector strong { color:#74f6ca; }
+@media(max-width:680px) {
+  .fields,.seat { grid-template-columns:minmax(0,1fr); gap:8px; }
+  .toolbar label { display:grid; width:100%; }
+  .host { min-width:0; grid-template-columns:minmax(0,1fr); }
+  .projector { align-content:start; }
+}

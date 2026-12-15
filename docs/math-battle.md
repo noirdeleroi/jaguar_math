@@ -1,4 +1,4 @@
-# Math Battle · Computer and classmates
+# Math Battle · Computer, classmates and classroom
 
 Open [Math Battle](https://jaguar-math.vercel.app/student/math-battle) from the dashboard or Café Jaguar. A student can still [try one unscored example per level](https://jaguar-math.vercel.app/student/math-battle?preview=1) and use the [classroom trial script](math-battle-phase-0.md).
 
@@ -22,6 +22,18 @@ Open [Classmates](https://jaguar-math.vercel.app/student/math-battle?live=1) on 
 
 Keep the tab visible during play. Reloading reopens the current duel. After ten seconds of inactivity during a round or review, each student gets one 30-second reconnect window per match. Leaving early or failing to reconnect ends the duel without recording a result.
 
+## Teacher-led class battle
+
+1. On the [teacher dashboard](https://jaguar-math.vercel.app/teacher), select **Host Math Battle**. Choose a class, a starting level and three or five rounds. Choose a timer or teacher pacing. Open the lobby when ready.
+2. Share the separate **Projector view** window. Keep the host controls on the teacher's device. Students sign in and open [Math Battle → Class battle](https://jaguar-math.vercel.app/student/math-battle/class), choose their class if needed, then select **Join class battle**. They can leave before the start. Enrollment and exam restrictions apply.
+3. Check the number joined. Adjust levels privately, then shuffle or select partners. Students pair within a level. Each unpaired student faces Luna, who solves two of three or three of five. Check the final roster before selecting **Start battle**. Late arrivals wait for the next lobby.
+4. All students at the same level receive the same questions with individually shuffled options. A shared timer uses the longest time limit among the assigned levels. The round ends when everyone locks in, time runs out or the teacher selects **End round & reveal**. Unanswered questions count as misses. Reloading restores the session and locked answers. The clock continues during a disconnection.
+5. Discuss the explanation, then start the next round. The projector shows participation and class accuracy by round. Accuracy is hidden below three participants. The teacher's review breaks results down by level, hides scores for groups under three and highlights a low-accuracy question to revisit. Only students see their own submitted answers.
+
+For a short warm-up, try three Level 3 questions. Allow one minute for joining, up to 90 seconds per question and a few minutes for discussion. The teacher controls the breaks between rounds. This pilot covers linear equations.
+
+One current session is stored per class. The final review remains available until the teacher opens another lobby. Ending a session early clears the session. Inactive unfinished sessions expire after three hours. Class battles are separate from individual match history, level suggestions, rewards and grades.
+
 ## Private progress
 
 Students can review their eight most recent completed matches. Suggestions use the most recent level played and look back over up to 50 completed matches in 30 days. Require ten distinct independent responses across at least two matches and five families. Skip hints, reveals, expired rounds and incomplete matches. Suggest one level higher at eight or more correct, one lower at four or fewer, or staying at the same level otherwise. Keep suggestions between 1 and 5. The rival's score never enters the calculation.
@@ -33,3 +45,5 @@ Computer matches and classmate duels share a private history. Battle data stays 
 Run the unit suite with `npm test`. The browser test described in [Phase 0](math-battle-phase-0.md) now also checks both entry points, a timed five-round match, access restrictions, stale tabs, resume after reload, review, rematching and discarding a paused match. Use a temporary account only. The service-side table contains unrevealed questions, so browser clients must never read it directly.
 
 For duels, start the production build at `http://127.0.0.1:3817`. Set `RUN_DUEL_E2E=1` and `PLAYWRIGHT_MODULE` to the absolute path to Playwright's index.mjs. Run `node --env-file=.env.local tests/math-duel.e2e.mjs` with Chrome installed. The test uses the configured Supabase project and creates a temporary class and three temporary accounts. It verifies class isolation, level negotiation, private answers, reloading, simultaneous submissions, history and a mutual rematch, then removes its fixtures.
+
+For classroom verification, use the same local server and Playwright path, set `RUN_CLASS_E2E=1` and run `node --env-file=.env.local tests/class-battle.e2e.mjs`. The test creates a temporary teacher, three students and a class. It checks enrollment, role restrictions, level changes, pairing, Luna, private responses, reloading, projector totals, review and a second lobby before removing the fixtures.

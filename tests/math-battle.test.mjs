@@ -4,6 +4,80 @@ import { samples, checkAnswer, roundResult } from "../app/student/math-battle/sa
 import { assess, newGame, play, view, recommendation } from "../app/student/math-battle/engine.ts";
 import { questions } from "../app/student/math-battle/questions.ts";
 import { invitation, publicDuel, transition, personalMatch } from "../app/student/math-battle/duel-engine.ts";
+import { openClass, editClass, readyToReveal, gradeClass, classStudent, classTeacher } from "../app/student/math-battle/class-engine.ts";
+
+function classroom(count = 3) {
+  let room = openClass({action:"open",level:2,count,timed:true});
+  for (const [position,id] of ["a","b","c","d","e"].entries()) {
+    room.players[id] = {player:{name:"Alias "+id},teacherName:"Private "+id,position,level:2,answers:{}};
+  }
+  const edit = (action,extra={}) => {
+    room = editClass(room,{token:room.token,index:room.index,action,...extra},10000+room.index*50000);
+    return room;
+  };
+  return {room,edit};
+}
+
+test("teacher pairs stay within levels, including moving the odd player and assigning CPU rivals",()=>{
+  const {edit} = classroom();
+  edit("level",{student:"d",level:5});
+  assert.throws(()=>edit("pair",{student:"a",partner:"d"}));
+  edit("level",{student:"c",level:5});
+  edit("pair",{student:"e",partner:"b"});
+  const s = edit("start");
+  assert.equal(s.players.e.peer,"b");
+  assert.equal(s.players.b.peer,"e");
+  assert.equal(s.players.c.peer,"d");
+  assert.deepEqual(s.players.a.cpu.sort(),[false,true,true]);
+  assert.equal(s.deadline-s.starts,150000);
+  assert.equal(classStudent(s,"a",s.starts).peer.name,"Luna · CPU");
+  assert.throws(()=>edit("shuffle"));
+});
+
+test("class locks, reveals, answer keys and teacher names stay scoped to their audience",()=>{
+  const {edit,room} = classroom();
+  assert.deepEqual(classTeacher(room,0,true).roster,[]);
+  const s = edit("start");
+  const q = s.decks[2][0];
+  const cmd = {action:"answer",index:0,token:s.token,input:q.answer};
+  assert.equal(gradeClass(s,"a",cmd,s.starts-1),null);
+  assert.equal(gradeClass(s,"a",cmd,s.deadline),null);
+  assert.equal(gradeClass(s,"a",{...cmd,index:1},s.starts),null);
+  assert.equal(gradeClass(s,"outsider",cmd,s.starts),null);
+  s.players.a.answers[0] = gradeClass(s,"a",cmd,s.starts);
+  assert.equal(gradeClass(s,"a",cmd,s.starts),null);
+  assert.equal(classStudent(s,"a",s.starts).question,null);
+  const waiting = classStudent(s,"b",s.starts);
+  assert.equal(waiting.question.prompt,q.prompt);
+  assert.ok(!JSON.stringify(waiting).includes("Private"));
+  assert.ok(!JSON.stringify(waiting).includes(q.explanation));
+  assert.ok(!JSON.stringify(waiting).includes(s.decks[2][1].prompt));
+  assert.deepEqual(waiting.review,[]);
+  assert.equal(readyToReveal(s,s.deadline-1),false);
+  assert.equal(readyToReveal(s,s.deadline),true);
+  const revealed = editClass(s,{action:"reveal",token:s.token,index:0},s.deadline);
+  assert.equal(classStudent(revealed,"b",s.deadline).myHP,80);
+  assert.equal(classStudent(revealed,"b",s.deadline).review[0].input,"");
+  assert.deepEqual(classTeacher(revealed,s.deadline,true).results,[{correct:1,answered:1}]);
+  assert.deepEqual(classTeacher(revealed,s.deadline,true).review,[]);
+});
+
+test("five class rounds allow no skip, suppress tiny groups and give a private review",()=>{
+  const {edit,room} = classroom(5);
+  for (const id of ["c","d","e"]) delete room.players[id];
+  let s = edit("start");
+  for (let i=0;i<5;i++) {
+    for (const id of ["a","b"]) s.players[id].answers[i]={correct:true,input:s.decks[2][i].answer};
+    assert.ok(readyToReveal(s,s.starts));
+    s = editClass(s,{action:"reveal",token:s.token,index:i},s.starts+1);
+    if (i<4) s = editClass(s,{action:"next",token:s.token,index:i},s.starts+2);
+  }
+  assert.equal(s.stage,"finished");
+  assert.equal(classStudent(s,"a",s.starts).myScore,5);
+  assert.equal(classTeacher(s,s.starts).review[0].correct,null);
+  assert.equal(classTeacher(s,s.starts,true).results[0].correct,null);
+  assert.throws(()=>editClass(s,{action:"next",token:s.token,index:4},s.starts));
+});
 
 test("the five sample levels have one valid answer each", () => {
   assert.deepEqual(samples.map(q => q.answer), [
