@@ -6,6 +6,7 @@ import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
+import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection } from "../data/sat-expansion/parallel-lines.mjs";
 
 test("parallel lines have targeted practice and a focused lesson video", () => {
@@ -14,6 +15,18 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
   assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=9hryH94KFJA");
   assert.equal(chapter.sections[0].diagram, "lineDirections");
   assert.equal(articleBySkill.get("ALG.LINEAR_EQ_2VAR"), chapterHref("linear-equations-two-variables"));
+});
+
+test("each Algebra expansion has a unique practice link and a focused video", () => {
+  for (const { collection } of algebraBatches()) {
+    const matches = textbookChapters.filter(c => c.skill === collection);
+    assert.equal(matches.length, 1, collection);
+    const [chapter] = matches;
+    assert.equal(chapter.lesson.review.length, 3);
+    assert.ok(chapterVideos(chapter).length >= 2);
+    assert.equal(chapterVideos(chapter)[0].url, chapter.leadVideo.url);
+  }
+  assert.equal(articleBySkill.get("FUNC.LINEAR_MODELING"), chapterHref("building-linear-models"));
 });
 
 test("illustrated lessons include worked examples, clear choices and valid math", () => {

@@ -1,4 +1,5 @@
 import type { Chapter } from "./sat-textbook";
+import { inequalitySystems, solutionCounts, wholeExpression } from "./sat-textbook-algebra.ts";
 
 export const algebraLessons: Chapter[] = [
   {
@@ -290,7 +291,7 @@ export const algebraLessons: Chapter[] = [
     title: "Systems of linear equations",
     skill: "Systems of two linear equations in two variables",
     skillCode: "ALG.SYSTEMS_LINEAR",
-    related: ["linear-equations-two-variables", "comparing-linear-models"],
+    related: ["unknown-coefficients-and-solution-counts", "solving-for-a-whole-expression", "linear-equations-two-variables", "comparing-linear-models"],
     intro: "Find a pair that satisfies two equations at once and recognize when two lines have one, no or infinitely many points in common.",
     sections: [
       {
@@ -376,13 +377,15 @@ export const algebraLessons: Chapter[] = [
       solution: "None. Doubling the first equation gives a right side of $14$, so the lines are distinct and parallel.",
     },
   },
+  solutionCounts,
+  wholeExpression,
   {
     slug: "linear-inequalities",
     title: "Linear inequalities",
     skill: "Linear inequalities in one or two variables",
     skillCode: "ALG.LINEAR_INEQUALITIES",
     relatedVideoSkills: ["ALG.COMPOUND_INEQUALITIES"],
-    related: ["compound-inequalities", "absolute-value-distance"],
+    related: ["systems-of-inequalities", "compound-inequalities", "absolute-value-distance"],
     intro: "Show a set of solutions on a number line, decide whether the endpoint counts and extend the same idea to a shaded region.",
     sections: [
       {
@@ -472,6 +475,7 @@ export const algebraLessons: Chapter[] = [
       solution: "No. It gives $3>3$, which is false. The strict inequality excludes the boundary.",
     },
   },
+  inequalitySystems,
   {
     slug: "comparing-linear-models",
     title: "Comparing rates and break-even points",

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { renderToString } from 'katex';
 import { pilot, extras } from '../data/sat-bank-pilot.mjs';
 import { expansionBatches } from '../data/sat-expansion/bank.mjs';
+import { algebraBatches } from '../data/sat-expansion/algebra-objectives.mjs';
 import { lineCollection, lineReuse, parallelLinesBatch } from '../data/sat-expansion/parallel-lines.mjs';
 
 const readJson = (file) => JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8'));
@@ -71,7 +72,7 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-const editions = ['--expansion', '--practice', '--graphing', '--lines'];
+const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra'];
 if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
   throw new Error(`Select at most one of ${editions.join(', ')}, with optional --apply`);
 }
@@ -90,12 +91,13 @@ function prepareEdition(date, edition = date.replaceAll('-', '')) {
 }
 
 const graphing = args.includes('--graphing');
+const algebra = args.includes('--algebra');
 const lines = args.includes('--lines');
 const history = [[pilotBatch]];
 if (args.some(arg => editions.includes(arg))) history.push(prepareEdition('2026-12-09'));
-if (lines || graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
-if (lines || graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
-if (lines) {
+if (algebra || lines || graphing || args.includes('--practice')) history.push(prepareEdition('2026-12-13'));
+if (algebra || lines || graphing) history.push(prepareEdition('2026-12-13', '20261213G'));
+if (algebra || lines) {
   const { batchCode, entries } = parallelLinesBatch();
   history.push([{
     batchCode,
@@ -104,18 +106,29 @@ if (lines) {
     collectionCodes: [...entries.map(entry => entry.itemCode), ...lineReuse],
   }]);
 }
+if (algebra) {
+  history.push(algebraBatches().map(({ batchCode, entries, collection, reused }) => ({
+    batchCode,
+    items: entries.map(({ row, itemCode }, i) => prepare(row, i, itemCode, '2026-12-15')),
+    collection,
+    collectionCodes: [...entries.map(entry => entry.itemCode), ...reused],
+  })));
+}
 const batches = history.at(-1);
 
 const items = batches.flatMap(batch => batch.items);
 const all = history.flat().flatMap(batch => batch.items);
 const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
 const expectedSize = lines ? 12 : history.length >= 3 ? 30 : 60;
-if (coverage.size !== (lines ? 2 : graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
-    new Set(all.map(item => item.itemCode)).size !== all.length || batches.some(batch => batch.items.length !== expectedSize)) {
+const invalidSize = algebra
+  ? items.length !== 45 || batches.length !== 4 || batches.some(b => new Set(b.collectionCodes).size !== 15)
+  : batches.some(b => b.items.length !== expectedSize);
+if (coverage.size !== (algebra ? 8 : lines ? 2 : graphing ? 30 : 57) || new Set(all.map(item => item.contentHash)).size !== all.length ||
+    new Set(all.map(item => item.itemCode)).size !== all.length || invalidSize) {
   throw new Error('Expected distinct items in complete batches covering each planned skill and difficulty');
 }
 console.log(JSON.stringify({ batches: batches.length, questions: items.length, coverage: coverage.size, multipleChoice: items.filter(item => item.options).length,
-  [lines ? 'parallelLines' : 'quadratics']: batches.reduce((sum, batch) => sum + batch.collectionCodes.length, 0) }));
+  [algebra ? 'algebra' : lines ? 'parallelLines' : 'quadratics']: batches.reduce((sum, batch) => sum + batch.collectionCodes.length, 0) }));
 if (!args.includes('--apply')) process.exit(0);
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
