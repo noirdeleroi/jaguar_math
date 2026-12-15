@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
+import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection, lineReuse, parallelLinesBatch } from "../data/sat-expansion/parallel-lines.mjs";
@@ -182,7 +183,7 @@ test("all line variants have unique choices and independently checked solutions"
 
 test("each Algebra and Advanced Math objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches()]) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
       ...entries.map(({ itemCode, row, graphExpressions }) => ({
@@ -206,10 +207,55 @@ test("each Algebra and Advanced Math objective has two disjoint sets with one qu
       const levels = rows.map(q => q.difficulty);
       assert.deepEqual(set === reserved ? levels.sort() : levels, [2, 2, 3, 3, 4]);
       assert.equal(rows.filter(q => q.type === "numeric").length, 1);
-      assert.equal(rows.filter(q => q.graph).length, collection === "Systems of inequalities" ? 1 : collection.startsWith("Matching nonlinear") ? 2 : 0);
+      const graphs = {
+        "Systems of inequalities": 1,
+        "Matching nonlinear graphs, equations and tables": 2,
+        "Transforming rational functions": 1,
+        "Systems beyond lines and parabolas": 1,
+      };
+      assert.equal(rows.filter(q => q.graph).length, graphs[collection] ?? 0, collection);
     }
   }
-  assert.equal(codes.size, 120);
+  assert.equal(codes.size, 165);
+});
+
+test("solve every nonlinear collection item and check each distractor against the prompt", () => {
+  const published = expansionBatches("20261213G").flatMap(b => b.entries);
+  const numbers = text => (text.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  let count = 0;
+  for (const { entries, reused } of nonlinearBatches()) {
+    for (const { itemCode, row, graphExpressions } of [...entries, ...published.filter(e => reused.includes(e.itemCode))]) {
+      const [, topic, , prompt, key, , choices] = row[3];
+      const [a, b, c, d, e] = numbers(prompt);
+      function valid(value) {
+        const [x, y] = numbers(value);
+        switch (topic) {
+          case "Locate a vertical asymptote": return value.includes("x=") && x+b === 0;
+          case "Read a horizontal shift": return value.endsWith("left") && x === c;
+          case "Read a vertical shift from a graph": return graphExpressions[0] === "y=1/x" + x;
+          case "Recover a reciprocal scale factor": return x/(c+a)+b === d;
+          case "Keep both excluded inputs after cancellation": return x !== y && x**b+c === 0 && y**b+c === 0;
+          case "Find both inputs for a square": return x !== y && (x+a)**b === c && (y+a)**b === c;
+          case "Find an exponential input": return a**x === b;
+          case "Check the range before squaring": return value === "No real input" ? b < 0 : Math.sqrt(x+a) === b;
+          case "Find a permitted rational input": return x+b !== 0 && (x+a)/(x+b) === c;
+          case "Count a repeated input once": return d === e && x === -a-c;
+          case "Intersect a line with a circle": return x > 0 && x**b+a**c === d;
+          case "Match two quadratic outputs": return x >= 0 && b-x === x;
+          case "Two intersections of a V and a line":
+            assert.deepEqual(graphExpressions, ["y=abs(x-1)", "y=" + b]);
+            return x === (1+b)-(1-b);
+          case "Find the upper tangent to a circle": return x > -b && (x+b)**c === d;
+          case "Reject an intersection introduced by squaring": return y === x && Math.sqrt(x+a) === y;
+          default: assert.fail(topic);
+        }
+      }
+      if (choices) assert.deepEqual(choices.filter(valid), [choices["ABCD".indexOf(key)]], itemCode);
+      else assert.ok(valid(key), itemCode);
+      count++;
+    }
+  }
+  assert.equal(count, 45);
 });
 
 test("solve all 60 Algebra objective variants independently of the stored keys", () => {

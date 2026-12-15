@@ -18,8 +18,11 @@ export { overview, type Overview } from "./plan";
 export function lessons(skills: string[]) {
   const result: Lessons = {};
   for (const chapter of textbookChapters) {
-    if (!chapter.skill || (skills.length && !skills.includes(chapter.skill)) || result[chapter.skill]) continue;
-    result[chapter.skill] = {
+    const topics = [chapter.skill, chapter.practiceTopic].filter(
+      (topic): topic is string => !!topic && (!skills.length || skills.includes(topic)) && !result[topic],
+    );
+    if (!topics.length) continue;
+    const lesson = {
       title: chapter.title,
       href: chapterHref(chapter.slug),
       intro: chapter.intro,
@@ -27,6 +30,7 @@ export function lessons(skills: string[]) {
       example: chapter.example,
       videos: chapterVideos(chapter),
     };
+    for (const topic of new Set(topics)) result[topic] = lesson;
   }
   return result;
 }

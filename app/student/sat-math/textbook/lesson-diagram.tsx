@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { algebraDiagrams } from "./algebra-diagrams";
 import { advancedDiagrams } from "./advanced-diagrams";
+import { HorizontalSlice, reciprocalShift } from "./nonlinear-diagrams";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
 import { coordinateDiagrams } from "./coordinate-diagrams";
@@ -34,6 +35,7 @@ import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  reciprocalShift,
   ...advancedDiagrams,
   ...algebraDiagrams,
   lineDirections,
@@ -94,6 +96,9 @@ const slopeViews = [0, 3, 1];
 
 export default function LessonDiagram({ kind }: { kind: Diagram }) {
   const [index, setIndex] = useState(0);
+  if (kind === "targetOutput" || kind === "systemIntersections") {
+    return <HorizontalSlice key={kind} systems={kind === "systemIntersections"} />;
+  }
   const { labels, captions, Drawing } = illustrations[kind];
   const slope = kind === "solutionCount" && slopeViews.includes(index) ? slopeViews.indexOf(index) - 1 : null;
   const selected = slope === 0 ? 0 : index;

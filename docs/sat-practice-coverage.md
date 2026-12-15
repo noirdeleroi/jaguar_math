@@ -1,5 +1,19 @@
 # SAT Math practice coverage
 
+## Batch 4 • Nonlinear functions and systems
+
+The library now has 137 chapters. Each of the three lessons below includes an interactive graph, worked examples, four multiple-choice checks with feedback and a lead video. The two expanded chapters retain their previous review questions. A chapter can select a focused practice collection while keeping its broader SAT skill for progress reports.
+
+| Chapter and lead video | Explore | Five practice designs |
+|---|---|---|
+| [Rational functions](https://jaguar-math.vercel.app/student/study?view=learn&chapter=rational-functions) · [Brian McLogan](https://www.youtube.com/watch?v=tPbEARadcmE) | Follow a point and both asymptotes as a reciprocal graph moves | Vertical asymptote, horizontal shift, vertical shift from a graph, scale factor, exclusions after cancellation |
+| [Finding inputs from outputs](https://jaguar-math.vercel.app/student/study?view=learn&chapter=finding-inputs-from-outputs) · [Euler’s Academy](https://www.youtube.com/watch?v=oNiMN3E9Q8E) | Move a horizontal line past a vertex and read off all the inputs | Two inputs, exponential input, radical range, rational equation, repeated polynomial root |
+| [Nonlinear equations and systems](https://jaguar-math.vercel.app/student/study?view=learn&chapter=nonlinear-equations-and-systems) · [The Organic Chemistry Tutor](https://www.youtube.com/watch?v=JPdLEaxlnZQ) | Compare a line crossing a circle with a line crossing a V-shaped graph | Circle and line, two parabolas, distance between intersections, tangency, extraneous solution |
+
+Run `node scripts/import-sat-bank.mjs --nonlinear` to validate 42 new items across 14 families. The systems collection also uses three existing items from 20261213G-M2-2. Each lesson has two distinct sets of five questions plus five mock variants. Each set has four multiple-choice items and one typed response.
+
+The published bank has **2,223 items in 312 families**. New primary tags for FUNC.TRANSFORMATIONS and ALG.RATIONAL_EQUATIONS bring coverage to **61 of 66** active skills marked as direct SAT matches. The five remaining tags are ALG.EXPRESSIONS, ALG.EQUIVALENT_EXPRESSIONS, GEO.PYTHAGOREAN, STAT.DISTRIBUTIONS and PROB.INDEPENDENCE. The count measures the presence of a primary tag. A topic can also appear within a question that has a different primary tag.
+
 ## Batch 3 • Advanced Math
 
 The two new chapters and two expanded chapters bring the library to 136. Each has a diagram, worked examples, four easy checks with individual feedback, a challenge and a lead video. The growth and quadratic chapters retain their earlier checks as additional review and their original videos as supplementary material.

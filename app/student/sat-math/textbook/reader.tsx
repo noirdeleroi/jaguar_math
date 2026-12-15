@@ -18,10 +18,10 @@ import styles from "./textbook.module.css";
 const numbers = new Map(textbookChapters.map(({ slug }, index) => [slug, index + 1]));
 const units = textbook.map(({ code, title, chapters }) => ({
   code, title,
-  chapters: chapters.map(({ slug, title, skill, skillCode, relatedVideoSkills }) => ({
+  chapters: chapters.map(({ slug, title, skill, practiceTopic, skillCode, relatedVideoSkills }) => ({
     slug, title, number: numbers.get(slug)!,
     keywords: [
-      skill, skillCode, skillCode && skillDisplayName(skillCode),
+      skill, practiceTopic, skillCode, skillCode && skillDisplayName(skillCode),
       ...(relatedVideoSkills ?? []).map(code => code.split(".")[1].replaceAll("_", " ")),
     ].join(" "),
   })),
@@ -31,7 +31,7 @@ type Selection = { chapter?: string; skill?: string };
 
 export function findChapter({ chapter, skill }: Selection) {
   if (chapter) return textbookChapters.find(entry => entry.slug === chapter);
-  if (skill) return textbookChapters.find(entry => entry.skill === skill || entry.skillCode === skill);
+  if (skill) return textbookChapters.find(entry => entry.skill === skill || entry.practiceTopic === skill || entry.skillCode === skill);
   return textbookChapters[0];
 }
 
@@ -47,7 +47,7 @@ function Example({ example, number }: { example: WorkedExample; number?: number 
 export default function TextbookReader(selection: Selection) {
   const chapter = findChapter(selection);
   if (!chapter) notFound();
-  const { lesson } = chapter;
+  const { lesson, practiceTopic } = chapter;
   const examples = lesson ? chapter.moreExamples ?? [] : [chapter.example, ...(chapter.moreExamples ?? [])];
   const index = textbookChapters.indexOf(chapter);
   const previous = textbookChapters[index - 1];
@@ -117,14 +117,14 @@ export default function TextbookReader(selection: Selection) {
             </div>)}
           </section>
         </div>
-        {chapter.skill && <aside className={styles.practice}>
+        {practiceTopic && <aside className={styles.practice}>
           <div>
             <h2>Practice this topic</h2>
-            <p>{chapter.skill} · 5 questions with feedback</p>
+            <p>{practiceTopic} · 5 questions with feedback</p>
           </div>
           <div className={styles.actions}>
-            <Start settings={{ mode: "learn", count: 5, topics: [chapter.skill] }}>Start practice</Start>
-            <Link href={studyPath + "?view=build&skill=" + encodeURIComponent(chapter.skill)}>Customize practice</Link>
+            <Start settings={{ mode: "learn", count: 5, topics: [practiceTopic] }}>Start practice</Start>
+            <Link href={studyPath + "?view=build&skill=" + encodeURIComponent(practiceTopic)}>Customize practice</Link>
           </div>
         </aside>}
       </article>

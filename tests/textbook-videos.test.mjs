@@ -6,6 +6,7 @@ import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
+import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection } from "../data/sat-expansion/parallel-lines.mjs";
@@ -19,14 +20,15 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
 });
 
 test("each Algebra and Advanced Math expansion has a unique practice link and a focused video", () => {
-  for (const { collection } of [...algebraBatches(), ...advancedBatches()]) {
-    const matches = textbookChapters.filter(c => c.skill === collection);
+  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches()]) {
+    const matches = textbookChapters.filter(c => c.practiceTopic === collection);
     assert.equal(matches.length, 1, collection);
     const [chapter] = matches;
     assert.equal(chapter.lesson.review.length, 3);
     assert.ok(chapterVideos(chapter).length >= 2);
     assert.equal(chapterVideos(chapter)[0].url, chapter.leadVideo.url);
   }
+  assert.equal(articleBySkill.get("FUNC.RATIONAL"), chapterHref("rational-functions"));
   assert.equal(articleBySkill.get("ALG.QUADRATIC_DISCRIMINANT"), chapterHref("quadratic-formula"));
   assert.equal(articleBySkill.get("FUNC.EXPONENTIAL_MODELING"), chapterHref("exponential-growth-and-decay"));
   assert.equal(articleBySkill.get("FUNC.LINEAR_MODELING"), chapterHref("building-linear-models"));
@@ -49,7 +51,7 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "lines-and-parabolas", "quadratic-models", "equivalent-expressions",
     "nonlinear-equations-and-systems", "nonlinear-functions", "exponential-growth-and-decay",
     "rational-and-radical-equations", "powers-and-roots", "polynomial-division",
-    "rational-functions", "evaluating-expressions", "simplifying-radicals",
+    "finding-inputs-from-outputs", "rational-functions", "evaluating-expressions", "simplifying-radicals",
     "rational-exponents", "solving-radical-equations", "polynomial-operations",
     "factor-and-remainder-theorems", "rational-expression-operations", "reading-graph-features",
     "function-transformations", "composing-functions",

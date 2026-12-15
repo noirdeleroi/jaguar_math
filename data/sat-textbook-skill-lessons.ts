@@ -833,16 +833,30 @@ export const extraAdvanced: Chapter[] = [
   {
     slug: "rational-functions",
     title: "Rational functions, holes, and asymptotes",
-    skill: "Equivalent expressions",
+    skill: "Nonlinear functions",
+    practiceTopic: "Transforming rational functions",
+    leadVideo: {
+      title: "Graphing a rational function with asymptotes | Brian McLogan",
+      url: "https://www.youtube.com/watch?v=tPbEARadcmE",
+    },
     skillCode: "FUNC.RATIONAL",
     relatedVideoSkills: ["ALG.RATIONAL_EXPRESSIONS"],
-    related: ["rational-and-radical-equations", "rational-expression-operations", "reading-graph-features"],
-    intro: "Decide whether a missing input leaves a hole or a vertical asymptote.",
+    related: ["function-transformations", "finding-inputs-from-outputs", "rational-and-radical-equations", "rational-expression-operations", "reading-graph-features"],
+    intro: "How do you move both branches of a reciprocal graph together? Track its two asymptotes and a point on the curve, then check for holes left by canceled factors.",
     sections: [
       {
         title: "Look just beside the missing input",
         text: "Both graphs exclude $x=1$. The first rule, $(x-1)/(x-1)$, gives 1 everywhere else. Its missing point has a clear height. For $1/(x-1)$, moving from $x=1.1$ to $1.01$ sends the output from 10 to 100. The closer you get from the right, the higher it climbs.",
         diagram: "missingPoint",
+      },
+      {
+        title: "Move the two guide lines",
+        text: "The graph of $y=1/x$ approaches $x=0$ and $y=0$. Replace $x$ with $x-2$ to shift it two units right. Now add 1 outside the fraction to lift the curve one unit. Follow the marked point from $(1,1)$ to $(3,2)$ as the two asymptotes move.",
+        diagram: "reciprocalShift",
+      },
+      {
+        title: "Read all three parameters",
+        text: "In $y=a/(x-h)+k$ with $a\\ne0$, the vertical asymptote is $x=h$ and the horizontal one is $y=k$. At $x=h+1$, the denominator is 1, so the height is $k+a$. A larger $|a|$ increases the vertical distance from $y=k$ at each fixed input. A negative $a$ reflects the positive version across that line.",
       },
       {
         title: "Keep the original domain",
@@ -870,53 +884,68 @@ export const extraAdvanced: Chapter[] = [
         "Substituting 1 into the simplified rule gives $2/3$, so the hole is at $(1,2/3)$. At $x=-2$ there is a vertical asymptote.",
         "The leading coefficients have ratio 1, giving the horizontal asymptote $y=1$.",
       ],
+    }, {
+      title: "Rebuild a rule from the graph",
+      question: "A curve of the form $y=a/(x-h)+k$ has asymptotes $x=2$ and $y=1$. It passes through $(4,-2)$. Find its rule.",
+      steps: [
+        "Use the asymptotes to write $y=a/(x-2)+1$.",
+        "Substitute the point. From $-2=a/2+1$ we get $-3=a/2$, so $a=-6$.",
+        "The rule is $y=-6/(x-2)+1$. To the right of $x=2$, its outputs lie below 1, just as the point does.",
+      ],
     }],
     pitfall: "A canceled input remains excluded even if the simplified formula produces a finite output there.",
     lesson: {
       quick: {
-        question: "What is missing from the graph of $y=x/x$?",
+        question: "What happens at $x=1$ on the graph of $y=1/(x-1)$?",
         choices: [
-          { text: "$(1,0)$", feedback: "At 1 the rule gives 1." },
-          { text: "$(0,1)$", correct: true, feedback: "The height is always 1 where defined, but zero is excluded." },
-          { text: "$(0,0)$", feedback: "Nearby outputs equal 1." },
-          { text: "$(1,1)$", feedback: "At 1 the graph includes this point." },
+          { text: "A zero", feedback: "The numerator is always 1, so the output cannot be zero." },
+          { text: "A hole at height 1", feedback: "Nearby outputs grow in magnitude instead of approaching 1." },
+          { text: "A vertical asymptote", correct: true, feedback: "The denominator approaches zero while the numerator stays 1." },
+          { text: "A point at height 1", feedback: "That would divide 1 by zero at this input." },
         ],
       },
       review: [
         {
-          question: "Where is the vertical asymptote of $1/(x+3)$?",
+          question: "How does $y=1/(x-4)$ move the graph of $y=1/x$?",
           choices: [
-            { text: "$x=3$", feedback: "At 3 the denominator is 6." },
-            { text: "$y=0$", feedback: "This line is horizontal." },
-            { text: "$x=-3$", correct: true, feedback: "As $x$ approaches $-3$, the denominator approaches zero." },
-            { text: "$x=0$", feedback: "At zero the output is $1/3$." },
+            { text: "Right 4", correct: true, feedback: "The denominator becomes zero at 4, moving the vertical guide right." },
+            { text: "Left 4", feedback: "A shift left would use x plus 4 inside the denominator." },
+            { text: "Up 4", feedback: "A vertical shift adds 4 outside the fraction." },
+            { text: "Down 4", feedback: "The subtraction is inside the denominator, so the movement is horizontal." },
           ],
         },
         {
-          question: "Which rule agrees with $(x^2-1)/(x-1)$ everywhere it is defined?",
+          question: "What is the horizontal asymptote of $y=2/(x+1)-3$?",
           choices: [
-            { text: "$x-1$", feedback: "That is the factor that cancels." },
-            { text: "$1$", feedback: "A factor remains in the numerator." },
-            { text: "$x^2$", feedback: "Factor the difference of squares first." },
-            { text: "$x+1$", correct: true, feedback: "Cancel $x-1$ from $(x-1)(x+1)$ for $x\\ne1$." },
+            { text: "$x=-1$", feedback: "This gives the vertical asymptote." },
+            { text: "$y=2$", feedback: "Two controls the scale. The fraction tends to zero far away." },
+            { text: "$y=3$", feedback: "Keep the sign of the constant outside the fraction." },
+            { text: "$y=-3$", correct: true, feedback: "As the fraction approaches zero the remaining height is negative 3." },
           ],
         },
         {
-          question: "As $x$ grows very large, which height does $2x/(x+1)$ approach?",
+          question: "The curve $y=a/(x-2)+1$ passes through $(3,5)$. What is $a$?",
           choices: [
-            { text: "$2$", correct: true, feedback: "Dividing top and bottom by $x$ gives $2/(1+1/x)$, which approaches 2." },
-            { text: "$0$", feedback: "The numerator grows just as fast as the denominator." },
-            { text: "$1$", feedback: "Compare both leading coefficients." },
-            { text: "$-1$", feedback: "That is the excluded input." },
+            { text: "$1$", feedback: "One is the denominator at this input." },
+            { text: "$4$", correct: true, feedback: "The denominator is 1. Subtract 1 from the height 5 to get 4." },
+            { text: "$5$", feedback: "The height includes the upward shift." },
+            { text: "$6$", feedback: "Undo the vertical shift by subtraction." },
           ],
         },
       ],
       takeaways: [
+        "In $a/(x-h)+k$, track the guides $x=h$ and $y=k$, then use a point to recover the scale.",
         "List the original denominator’s zeros before simplifying.",
         "A finite value in the reduced rule gives the height of a hole at an excluded input.",
         "A zero denominator with a nonzero numerator in the reduced rule signals a vertical asymptote.",
       ],
     },
+    moreChecks: [
+      { question: "What is missing from the graph of $y=x/x$?", solution: "$(0,1)$. The height is always 1 where defined, but zero is excluded." },
+      { question: "Where is the vertical asymptote of $1/(x+3)$?", solution: "$x=-3$. As $x$ approaches $-3$, the denominator approaches zero." },
+      { question: "Which rule agrees with $(x^2-1)/(x-1)$ everywhere it is defined?", solution: "$x+1$. Cancel $x-1$ from $(x-1)(x+1)$ for $x\\ne1$." },
+      { question: "As $x$ grows very large, which height does $2x/(x+1)$ approach?", solution: "$2$. Dividing top and bottom by $x$ gives $2/(1+1/x)$, which approaches 2." },
+    ],
     check: {
       question: "Where is the hole in $(x^2-9)/(x-3)$?",
       solution: "The simplified rule is $x+3$ with $x=3$ excluded, so the hole is at $(3,6)$.",
