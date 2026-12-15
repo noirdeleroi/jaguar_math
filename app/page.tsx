@@ -2,13 +2,14 @@ import Link from "next/link";
 import { arcade } from "./student/arcade";
 import { ItemPreview } from "./student/avatar/character";
 import { MenuIcon } from "./student/menu-icon";
+import { ReadingSoon } from "./student/sat-sections";
 import { LandingJaguar } from "./landing-jaguar";
 import styles from "./landing.module.css";
 
 const destinations = [
-  ["practice", "Daily practice", "Topics and daily mixes", "/student/practice"],
+  ["practice", "Daily practice", "Math topics and daily mixes", "/student/practice"],
   ["assessments", "Classwork", "Homework and tests", "/student/assessments?filter=all"],
-  ["progress", "SAT progress", "Skills and readiness", "/student/progress"],
+  ["progress", "SAT progress", "Math skills and readiness", "/student/progress"],
 ] as const;
 
 function Trophy() {
@@ -46,16 +47,17 @@ function Chalkboard() {
         </span>
         Grades 11 &amp; 12
       </p>
-      <h1>Level up <span>your math.</span></h1>
+      <h1>SAT prep, <span>your way.</span></h1>
       <p className={styles.description}>
-        Keep up with classwork and get ready for SAT Math with guided lessons, daily practice, and timed mock tests.
+        Keep up with classwork and build your SAT Math skills with lessons, daily practice, and timed tests.
       </p>
-      <Link className={styles.start} href="/student/study" prefetch={false}>
+      <Link className={styles.start} href="/student/practice" prefetch={false}>
         <svg aria-hidden="true" viewBox="0 0 12 14" fill="currentColor">
           <path d="M0 0h3v2h3v2h3v2h3v2H9v2H6v2H3v2H0z"/>
         </svg>
-        Start SAT self-study
+        Start SAT Math
       </Link>
+      <ReadingSoon variant="board" />
       <span className={styles.chalk} aria-hidden="true" />
     </div>
   );

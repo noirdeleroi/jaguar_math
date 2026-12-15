@@ -29,7 +29,7 @@ const titles = {
   daily: "Daily mix",
   build: "Topic practice",
   review: "Review mistakes",
-  test: "SAT mock",
+  test: "SAT Math mock",
   history: "Practice history",
 };
 
@@ -102,10 +102,10 @@ export default async function StudyPage({ searchParams }: Props) {
         </PracticeProgress>
         {!params.session && (
           <nav className={s.footer} aria-label="Learning library">
-            <Link href={textbookPath}>SAT textbook</Link>
+            <Link href={textbookPath}>SAT Math textbook</Link>
             <Link href="/student/videos">Video lessons</Link>
             <Link href="/student/sat-math/practice">Continuous practice</Link>
-            <Link href="/student/sat-math">SAT guide</Link>
+            <Link href="/student/sat-math">SAT Math guide</Link>
           </nav>
         )}
       </div>

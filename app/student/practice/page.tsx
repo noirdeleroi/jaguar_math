@@ -19,7 +19,7 @@ export default async function PracticePage() {
         [quadraticsPath, "Quadratics", "Recommended by your teacher"],
         [studyPath + "?view=daily", "Daily mix", "Try 5 to 30 questions based on your recent answers."],
         [studyPath + "?view=build", "Topic practice", "Choose one or more SAT Math topics."],
-        [studyPath + "?view=test", "SAT mock", "Take a timed mini mock, one module or the full Math test."],
+        [studyPath + "?view=test", "SAT Math mock", "Take a timed mini mock, one module or the full Math section."],
         [studyPath + "?view=review", "Review mistakes", info.reviews.length
           ? info.reviews.length + " to revisit · " + info.due + " due" : "Retry missed or guessed questions."],
         [graphingPath, "Graphing", "Solve problems with the graphing calculator."],

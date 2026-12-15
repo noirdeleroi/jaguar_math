@@ -159,6 +159,15 @@
   text-anchor: middle;
 }
 .diagram figcaption { color: #39594d; font-size: .98rem; line-height: 1.5; }
+.slope {
+  display: grid;
+  grid-template-columns: 4em minmax(0, 1fr);
+  align-items: center;
+  max-width: 340px;
+  margin: 0 auto 8px;
+  font-weight: 700;
+}
+.slope input { accent-color: var(--forest); min-height: 40px; }
 .switcher {
   display: flex;
   width: fit-content;

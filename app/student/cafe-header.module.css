@@ -47,7 +47,7 @@
 }
 .tabs a {
   gap: 7px;
-  padding: 0 clamp(8px, 1vw, 18px);
+  padding: 0 clamp(8px, .8vw, 12px);
   white-space: nowrap;
 }
 .tabs a > :is(span, svg) { width: 28px; flex-shrink: 0; }
@@ -201,28 +201,30 @@
     100% { transform: translateY(-3px); opacity: 0; }
   }
 }
-@media (max-width: 1330px) {
+@media (max-width: 1450px) {
   .student { display: none; }
+}
+@media (max-width: 1330px) {
   .tabs a { padding: 0 8px; font-size: 14px; }
   .tabs a > :is(span,svg) { width: 24px; }
 }
-@media (max-width: 1150px) {
+@media (max-width: 1210px) {
   .brand strong { display: none; }
   .inner { padding-inline: 14px; gap: 6px; }
   .tabs { gap: 2px; }
   .tabs a { gap: 4px; }
 }
-@media (max-width: 960px) {
+@media (max-width: 990px) {
   .tabs a:nth-child(n+4) { display: none; }
   .panel .compact { display: flex; }
   .more { display: block; }
   .account:is([data-section="records"],[data-section="assessments"],[data-section="avatar"]) summary { background: #63404a; }
   .brand strong { display: block; }
 }
-@media (max-width: 875px) {
+@media (max-width: 900px) {
   .brand strong { display: none; }
 }
-@media (max-width: 735px) {
+@media (max-width: 755px) {
   :global(html):has(.header) { --student-nav: 90px; }
   .inner { gap: 3px; padding: 0 8px 31px; position: relative; }
   .readiness {

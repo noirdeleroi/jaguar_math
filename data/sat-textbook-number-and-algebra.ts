@@ -1006,10 +1006,14 @@ export const linearLessons: Chapter[] = [
   {
     slug: "building-linear-models",
     title: "Building a linear model from measurements",
-    skill: "Linear functions",
+    skill: "Interpreting constants and units",
+    leadVideo: {
+      title: "Interpreting linear functions | Khan Academy SAT",
+      url: "https://www.youtube.com/watch?v=vWREa4y_4OU",
+    },
     skillCode: "FUNC.LINEAR_MODELING",
-    related: ["average-rate-of-change", "comparing-functions", "linear-word-problems"],
-    intro: "Turn two measurements into a linear equation, make a prediction and decide when the prediction stops making sense.",
+    related: ["linear-functions", "average-rate-of-change", "comparing-functions", "linear-word-problems"],
+    intro: "What does a starting value mean if you start the clock late? Build a rule from two readings, attach units to each number and test where the rule makes sense.",
     sections: [
       {
         title: "Can you fill in a missing reading?",
@@ -1023,6 +1027,15 @@ export const linearLessons: Chapter[] = [
       {
         title: "Interpret the intercept",
         text: "Substitute a known pair into $y=mx+b$ to recover the starting value. Check whether the input zero is meaningful and whether the model predicts impossible outputs beyond the measured interval.",
+      },
+      {
+        title: "Move the clock, keep the ride",
+        text: "A taxi charges 4 dollars to start and 2 dollars per minute. In $F=4+2t$, the point $(3,10)$ means that after 3 minutes the fare is 10 dollars. Reset the clock at that instant. With $u$ minutes since the reset, the same instant is now $(0,10)$. The fare still rises by 2 dollars each minute.",
+        diagram: "fareClock",
+      },
+      {
+        title: "Read the units in a coefficient",
+        text: "Slope carries output units per input unit. Here dollars per minute times minutes gives dollars, so the constant must also be in dollars. To express the rate per hour, multiply by 60. To express it per second, divide by 60. Changing the time unit changes the number used for the rate. Shifting time zero only changes the intercept.",
       },
     ],
     example: {
@@ -1041,53 +1054,67 @@ export const linearLessons: Chapter[] = [
         "The slope is $(11-17)/(5-2)=-2$ cm per hour. Use $17=-2(2)+b$ to get $b=21$.",
         "The model is $h=21-2t$. It predicts zero height at 10.5 hours, so predictions beyond that point lose physical meaning.",
       ],
+    }, {
+      title: "Read a meter after a reset",
+      question: "The taxi clock resets 3 minutes into the trip. Write the fare in terms of seconds since that reset and predict the fare 90 seconds later.",
+      steps: [
+        "At the reset, the fare is $4+2(3)=10$ dollars. That is the new constant.",
+        "The rate is $2/60=1/30$ dollar per second. For $s$ seconds since the reset, the fare is $10+s/30$ dollars.",
+        "At 90 seconds the fare is $10+90/30=13$ dollars. On the original clock, $4+2(4.5)$ gives the same amount.",
+      ],
     }],
-    pitfall: "A steady decrease needs a negative slope even when both measured heights are positive.",
+    pitfall: "A positive height can have a negative rate. A positive intercept can also be a reading partway through a trip. Check the direction of change and what time zero represents.",
     lesson: {
       quick: {
-        question: "A tank holds 3 liters at minute 1 and 7 liters at minute 3. At a steady rate, how many liters are in it at minute 2?",
+        question: "In $V=1+2t$, volume is in liters and time is in minutes. What does the 2 mean?",
         choices: [
-          { text: "$4$", feedback: "Four is the total gain over both minutes." },
-          { text: "$5$", correct: true, feedback: "Minute 2 is halfway in time, so take the height halfway between 3 and 7." },
-          { text: "$6$", feedback: "That would add 3 liters and then only 1." },
-          { text: "$7$", feedback: "Seven is the reading at minute 3." },
+          { text: "2 liters at the start", feedback: "Set the time to zero. The starting volume is 1 liter." },
+          { text: "2 liters added per minute", correct: true, feedback: "Each extra minute increases the volume by 2 liters." },
+          { text: "2 minutes per liter", feedback: "That reverses the units. Each liter takes half a minute." },
+          { text: "2 liters lost per minute", feedback: "The positive sign means the volume increases." },
         ],
       },
       review: [
         {
-          question: "A candle loses 2 cm per hour. What is the slope of height versus time?",
+          question: "A trip costs $4+2t$ dollars after $t$ minutes. What does $(3,10)$ mean?",
           choices: [
-            { text: "$2$", feedback: "The height falls, so the slope must be negative." },
-            { text: "$0$", feedback: "Zero slope would mean no change." },
-            { text: "$-2$", correct: true, feedback: "Every hour the height changes by negative 2 cm." },
-            { text: "$-1$", feedback: "One is the time step. The change in height is two centimeters downward." },
+            { text: "3 dollars after 10 minutes", feedback: "Time comes first and fare comes second." },
+            { text: "10 dollars per minute", feedback: "Ten is a total at one time. The rate is 2." },
+            { text: "A 3-dollar starting fee", feedback: "The starting fee is the value at time zero." },
+            { text: "10 dollars after 3 minutes", correct: true, feedback: "Three minutes add 6 dollars to the 4-dollar fee." },
           ],
         },
         {
-          question: "A line has slope 2 and passes through $(1,5)$. What is its vertical intercept value?",
+          question: "The clock resets when the fare reaches 10 dollars. The rate stays 2 dollars per minute. Which rule uses minutes $u$ since the reset?",
           choices: [
-            { text: "$5$", feedback: "Five is the reading at input 1." },
-            { text: "$2$", feedback: "Two is the slope." },
-            { text: "$7$", feedback: "That steps forward to input 2." },
-            { text: "$3$", correct: true, feedback: "Step back one input unit and subtract 2 from 5." },
+            { text: "$10+2u$", correct: true, feedback: "At zero new minutes the meter reads 10, then gains 2 each minute." },
+            { text: "$4+2u$", feedback: "Four was the reading at the original start." },
+            { text: "$2+10u$", feedback: "This swaps the rate and starting reading." },
+            { text: "$10u$", feedback: "This would erase the fare when the new clock reads zero." },
           ],
         },
         {
-          question: "A candle model predicts a height of $-1$ cm. What is the best conclusion?",
+          question: "A pump moves 3 liters per minute. How many liters does it move per hour?",
           choices: [
-            { text: "The model has gone past its useful time range", correct: true, feedback: "A candle cannot have negative height. Stop the model when the height reaches zero." },
-            { text: "The candle is growing", feedback: "A negative prediction alone gives no evidence of growth." },
-            { text: "Its height is exactly 1 cm", feedback: "Taking the absolute value would invent a new prediction." },
-            { text: "Every earlier reading was wrong", feedback: "A model can fit earlier data and still fail later." },
+            { text: "$0.05$", feedback: "Dividing by 60 gives liters per second." },
+            { text: "$60$", feedback: "An hour has 60 minutes. Each contributes 3 liters." },
+            { text: "$180$", correct: true, feedback: "Multiply 3 liters per minute by 60 minutes." },
+            { text: "$20$", feedback: "Dividing time by the rate does not give a volume." },
           ],
         },
       ],
       takeaways: [
-        "Use two different input values to find the slope.",
+        "Slope uses output units per input unit. The intercept is the output when the chosen input is zero.",
         "Substitute one measured pair into $y=mx+b$ to solve for $b$. Check the other pair.",
         "A prediction beyond the measurements depends on the rate staying steady and the situation allowing the result.",
       ],
     },
+    moreChecks: [
+      { question: "A tank holds 3 liters at minute 1 and 7 liters at minute 3. At a steady rate, how many liters are in it at minute 2?", solution: "$5$. Minute 2 is halfway in time, so take the height halfway between 3 and 7." },
+      { question: "A candle loses 2 cm per hour. What is the slope of height versus time?", solution: "$-2$. Every hour the height changes by negative 2 cm." },
+      { question: "A line has slope 2 and passes through $(1,5)$. What is its vertical intercept value?", solution: "$3$. Step back one input unit and subtract 2 from 5." },
+      { question: "A candle model predicts a height of $-1$ cm. What is the best conclusion?", solution: "The model has gone past its useful time range. A candle cannot have negative height. Stop the model when the height reaches zero." },
+    ],
     check: {
       question: "The candle model is $h=21-2t$, with time in hours and height in centimeters. When will it reach 8 cm?",
       solution: "Solve $8=21-2t$ to get $t=6.5$ hours. This lies inside the model’s physical range.",

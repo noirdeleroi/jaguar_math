@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { family, plan, progress } from "../app/student/study/plan.ts";
+import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
+import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
 import { lineCollection, lineReuse, parallelLinesBatch } from "../data/sat-expansion/parallel-lines.mjs";
 
 const items = ["20261209", "20261213", "20261213G"].flatMap((edition) =>
@@ -31,6 +32,51 @@ test("the first daily diagnostic spans all domains and reserves mock variants", 
     questions.some((q) => /-(09|10)$/.test(q.code)),
     false,
   );
+});
+
+test("daily practice varies difficulty and avoids repeats across all four lengths", () => {
+  for (const count of [5, 10, 20, 30]) {
+    const first = lookup(select({ mode: "daily", count }).ids);
+    const second = select({ mode: "daily", count }, first.map(q => event(q, 0))).ids;
+    assert.equal(new Set([...first.map(q => q.id), ...second]).size, count * 2);
+    assert.equal(new Set(second.map(family)).size, count);
+    assert.equal(first[0].difficulty, 2);
+    assert.deepEqual(new Set(first.map(q => q.difficulty)), new Set([2, 3, 4]));
+    assert.equal(progress(first.map(q => event(q, 0)), now).focus.length, 0);
+  }
+});
+
+test("a pattern of misses outweighs an isolated slip, and recent improvement clears focus", () => {
+  const one = items[0];
+  const other = items.find(q => q.skill !== one.skill);
+  const events = [event(one, 0, false), ...Array.from({ length: 3 }, () => event(other, 0, false))];
+  const { focus } = progress(events, now);
+  assert.deepEqual(focus.map(row => row.skill), [other.skill, one.skill]);
+  assert.deepEqual(dailyTargets(30, 0, focus).topics, [other.skill, one.skill, other.skill, other.skill]);
+  const fresh = lookup(select({ mode: "daily", count: 5 }, events).ids);
+  assert.equal(fresh[0].skill, other.skill);
+  assert.equal(fresh[0].difficulty, 2);
+  assert.ok(fresh.every(q => ![one, other].some(prior => family(prior.code) === family(q.code))));
+  const improved = progress([...events, ...Array.from({ length: 8 }, () => event(other, 0))], now);
+  assert.deepEqual(improved.focus.map(row => row.skill), [one.skill]);
+  assert.equal(improved.levels.get(other.skill), 4);
+});
+
+test("daily reviews use fresh variants, leave room for mixed skills and protect mock items", () => {
+  const due = items[0];
+  const missed = items.find(q => q.skill !== due.skill);
+  const events = [event(due, -2, false), { ...event(missed, -1), reason: "Used help" }];
+  const questions = lookup(select({ mode: "daily", count: 10 }, events).ids);
+  assert.equal(family(questions[0].code), family(due.code));
+  assert.equal(family(questions[2].code), family(missed.code));
+  assert.equal(new Set(questions.map(q => family(q.code))).size, 10);
+  assert.ok(questions.every(q => q.id !== due.id && q.id !== missed.id));
+  assert.ok(dailyTargets(5, 10, progress(events, now).focus).mixed >= 2);
+  const exhausted = items.slice(0, 10);
+  const result = plan(exhausted, exhausted.map(q => ({ ...event(q, -2), saved: true })),
+    { mode: "daily", history: "saved", count: 8 }, now);
+  assert.equal(new Set(result.ids).size, 8);
+  assert.ok(result.ids.every(code => !/-(09|10)$/.test(code)));
 });
 
 test("multi-topic sets interleave chosen skills and enforce filters", () => {
@@ -130,5 +176,106 @@ test("all line variants have unique choices and independently checked solutions"
     });
     assert.equal(valid.filter(Boolean).length, 1, itemCode);
     assert.equal(valid["ABCD".indexOf(answer)], true, itemCode);
+  }
+});
+
+test("every Algebra objective has two disjoint sets with one question per design and five reserved variants", () => {
+  const codes = new Set();
+  for (const { collection, entries, reused } of algebraBatches()) {
+    const bank = [
+      ...items.filter(q => reused.includes(q.code)),
+      ...entries.map(({ itemCode, row }) => ({
+        id: itemCode, code: itemCode, domain: row[0], skill: row[1], difficulty: row[2],
+        type: "multiple_choice", graph: false,
+      })),
+    ].map(q => ({ ...q, collections: [collection] }));
+    assert.equal(bank.length, 15, collection);
+    const prefs = { mode: "learn", topics: [collection], count: 5 };
+    const first = plan(bank, [], prefs, now).ids;
+    const seen = bank.filter(q => first.includes(q.id)).map(q => event(q, -1));
+    const second = plan(bank, seen, prefs, now).ids;
+    const reserved = bank.filter(q => q.code.endsWith("-09")).map(q => q.id);
+    for (const set of [first, second, reserved]) {
+      for (const id of set) {
+        assert.ok(!codes.has(id), id);
+        codes.add(id);
+      }
+      const rows = set.map(id => bank.find(q => q.id === id));
+      assert.equal(new Set(set.map(family)).size, 5);
+      const levels = rows.map(q => q.difficulty);
+      assert.deepEqual(set === reserved ? levels.sort() : levels, [2, 2, 3, 3, 4]);
+      assert.equal(rows.filter(q => q.type === "numeric").length, 1);
+      assert.equal(rows.filter(q => q.graph).length, collection === "Systems of inequalities" ? 1 : 0);
+    }
+  }
+  assert.equal(codes.size, 60);
+});
+
+test("solve all 60 Algebra objective variants independently of the stored keys", () => {
+  const previous = ["20261209", "20261213G"].flatMap(d => expansionBatches(d).flatMap(b => b.entries));
+  for (const { entries, reused } of algebraBatches()) {
+    for (const { itemCode, row, graphExpressions } of [...entries, ...previous.filter(e => reused.includes(e.itemCode))]) {
+      const [, topic, , prompt, key, , choices] = row[3];
+      const nums = s => s.match(/-?\d+(?:\.\d+)?/g)?.map(Number) ?? [];
+      const [a,b,c,d,e] = nums(prompt);
+      const matches = value => {
+        const [x,y] = nums(value);
+        switch (topic) {
+          case "Choose the boundary style":
+            return y === b && value.startsWith(prompt.includes("<") ? "Dashed" : "Solid");
+          case "Select a half-plane":
+            return value === (prompt.includes("<") ? "Below the line" : "Above the line");
+          case "Check an ordered pair against two rules":
+            return y >= x+a && x+y < b;
+          case "Overlap of half-planes": {
+            const [low, high] = graphExpressions.map(expr => nums(expr)[0]);
+            assert.deepEqual(graphExpressions, ["y>=x"+(low >= 0 ? "+" : "")+low, "y<=-x+"+high]);
+            const valid = Array.from({ length: 41 }, (_, i) => i-20).filter(v => v >= 1+low && v <= high-1);
+            return x === valid.length;
+          }
+          case "Two simultaneous resource limits":
+            return x === Math.min(a-d, Math.floor((c-d)/b));
+          case "Recognize an identity":
+            return a === c && a*b === d && value === "Infinitely many";
+          case "Recognize a contradiction": {
+            const [p,q,r,s] = nums(value);
+            return p === r && q !== s;
+          }
+          case "Choose a slope for one intersection":
+            return value.includes("\\ne") && x === a && b !== c;
+          case "Match two equations for coincident lines":
+            return x*a === c*d && x*b === c*e;
+          case "Parallel constraints":
+            return x*b === a*d && c*d !== b*e;
+          case "Interpret a constant rate":
+            return a - 2*x === b;
+          case "Identify a starting amount":
+            return b > a && value.startsWith("The fixed charge");
+          case "Interpret a point with units":
+            return x === b && y === a && value.includes("after");
+          case "Reset the time origin":
+            return x === a+b*c && x+y === a+b*(c+1);
+          case "Convert a measured rate to hourly units":
+            return x === a && x*3600+y*c === b*3600;
+          case "Scale both sides to match a target":
+            return x*a === b*c;
+          case "Isolate a repeated group":
+            return a*x+d === e;
+          case "A combination of variables":
+            return x*(a+1) === b+d && a === c;
+          case "Subtract equations to recover a difference":
+            return x*(a-1) === b-d && a === c;
+          case "Build a weighted combination": {
+            const det = a*c-1;
+            return x*det === e*(b*c-d)+nums(prompt)[5]*(a*d-b);
+          }
+          default: assert.fail(topic);
+        }
+      };
+      if (choices) {
+        assert.equal(new Set(choices).size, 4, itemCode);
+        assert.deepEqual(choices.filter(matches), [choices["ABCD".indexOf(key)]], itemCode);
+      } else assert.ok(matches(key), itemCode);
+    }
   }
 });

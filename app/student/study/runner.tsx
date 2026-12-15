@@ -1,7 +1,8 @@
 "use client";
 
+import MathText from "@/app/components/math-text";
 import Link from "next/link";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { type Ref, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from "react";
 import QuestionReview from "@/app/components/question-review";
 import { PracticeAnswerFields } from "../sat-math/practice/practice-forms";
 import { ActionBar, AnswerJump } from "../practice/action-bar";
@@ -15,7 +16,7 @@ import type { Draft, Lessons, Session, StudyQuestion } from "./types";
 import s from "./study.module.css";
 
 function lessonTopic(question: StudyQuestion, lessons: Lessons) {
-  return question.collections?.find(topic => Object.hasOwn(lessons, topic)) ?? question.skill;
+  return question.collections?.find((topic) => Object.hasOwn(lessons, topic)) ?? question.skill;
 }
 
 function Support({
@@ -58,7 +59,9 @@ function Solution({ run, index, lessons }: { run: Session; index: number; lesson
         showPoints={false}
       />
       {(!r.isCorrect || r.reason) && (
-        <p className={s.notice}>Saved for review{r.reason ? " · " + r.reason : ""}. Try a new version tomorrow.</p>
+        <p className={s.notice}>
+          Saved for review{r.reason ? " · " + r.reason : ""}. Try a new version tomorrow.
+        </p>
       )}
       <Support question={q} lessons={lessons} />
     </div>
@@ -86,8 +89,8 @@ function Results({ run, lessons, parent }: { run: Session; lessons: Lessons; par
         </h1>
         {run.mode === "mock" && (
           <p>
-            Practice accuracy · {Math.round((correct / run.results.length) * 100)}%. This is a Jaguar mock with no
-            official SAT score.
+            Practice accuracy · {Math.round((correct / run.results.length) * 100)}%. This is a Jaguar mock
+            with no official SAT score.
           </p>
         )}
       </div>
@@ -135,6 +138,47 @@ function Results({ run, lessons, parent }: { run: Session; lessons: Lessons; par
   );
 }
 
+function DailyFeedback({
+  result,
+  question,
+  ref,
+}: {
+  ref: Ref<HTMLDivElement>;
+  result: Session["results"][number];
+  question: StudyQuestion;
+}) {
+  const correct = question.options?.findIndex((option) => option.id === result.correctAnswer) ?? -1;
+  return (
+    <div
+      ref={ref}
+      className={s.feedback}
+      data-correct={result.isCorrect}
+      tabIndex={-1}
+      role="region"
+      aria-label="Answer feedback"
+    >
+      <h2>{result.isCorrect ? "✓ Correct" : "Not quite"}</h2>
+      {!result.isCorrect && (
+        <p>
+          Correct answer{" "}
+          <strong>
+            {correct >= 0 ? String.fromCharCode(65 + correct) : <MathText>{result.correctAnswer}</MathText>}
+          </strong>
+        </p>
+      )}
+      {result.explanation && (
+        <details open={!result.isCorrect}>
+          <summary>Explanation</summary>
+          <MathText>{result.explanation}</MathText>
+        </details>
+      )}
+      {(!result.isCorrect || result.reason) && (
+        <p>Saved for review{result.reason ? " · " + result.reason : ""}. Try a new version tomorrow.</p>
+      )}
+    </div>
+  );
+}
+
 function Reference() {
   return (
     <details className={s.help}>
@@ -147,7 +191,8 @@ function Reference() {
           <b>Rectangle</b> · A = ℓw &nbsp; <b>Triangle</b> · A = bh/2 &nbsp; Angle sum = 180°
         </p>
         <p>
-          <b>Right triangle</b> · a² + b² = c² &nbsp; 45°–45°–90° sides 1, 1, √2 &nbsp; 30°–60°–90° sides 1, √3, 2
+          <b>Right triangle</b> · a² + b² = c² &nbsp; 45°–45°–90° sides 1, 1, √2 &nbsp; 30°–60°–90° sides 1,
+          √3, 2
         </p>
         <p>
           <b>Volumes</b> · Box ℓwh · Cylinder πr²h · Cone πr²h/3 · Sphere 4πr³/3 · Pyramid ℓwh/3
@@ -167,6 +212,7 @@ export default function Runner({
   parent?: string;
 }) {
   const heading = useRef<HTMLDivElement>(null);
+  const feedbackPanel = useRef<HTMLDivElement>(null);
   function showQuestion() {
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -175,6 +221,7 @@ export default function Runner({
   }
   const [run, setRun] = useState(initial);
   const refreshProgress = usePracticeProgress();
+  const daily = run.mode === "daily";
   const batch = run.mode === "mock" || run.mode === "quiz";
   const [index, setIndex] = useState(batch || run.done ? 0 : run.results.length);
   const [drafts, setDrafts] = useState(run.drafts);
@@ -194,6 +241,13 @@ export default function Runner({
   const endFirst = run.full && !run.offset;
   const answered = run.questions.filter((q) => drafts[q.id]?.answer?.trim()).length;
 
+  useLayoutEffect(() => {
+    if (!daily || !feedback) return;
+    const panel = feedbackPanel.current;
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: panel.offsetHeight > window.innerHeight / 2 ? "start" : "center" });
+  }, [daily, feedback]);
+
   function change(patch: Draft) {
     dirty.current = true;
     setDrafts((previous) => ({ ...previous, [current.id]: { ...previous[current.id], ...patch } }));
@@ -206,7 +260,7 @@ export default function Runner({
     showQuestion();
   }
   async function submit() {
-    if (sending.current) return;
+    if (sending.current || (!batch && index !== position)) return;
     sending.current = true;
     setBusy(true);
     setError("");
@@ -215,7 +269,7 @@ export default function Runner({
       if (!result || result === true) throw new Error();
       dirty.current = false;
       if (!batch || result.done) {
-        refreshProgress(result.results.slice(run.results.length).some(r => r.isCorrect));
+        refreshProgress(result.results.slice(run.results.length).some((r) => r.isCorrect));
       }
       setRun(result);
       setDrafts(result.drafts);
@@ -224,7 +278,7 @@ export default function Runner({
       if (batch) move(0);
       else {
         setFeedback(true);
-        showQuestion();
+        if (!daily) showQuestion();
       }
     } catch {
       setError("Couldn’t confirm submission. Retry or refresh to check your saved progress.");
@@ -272,41 +326,83 @@ export default function Runner({
     };
   }, [drafts, run.id, position, busy, run.done, expired]);
 
-  if (run.done && !feedback) return (
-    <div className={controls.scope} ref={heading} tabIndex={-1}>
-      <Results run={run} lessons={lessons} parent={parent} />
-    </div>
-  );
-  const last = index === total - 1;
-  return (
-    <section className={`${s.stack} ${controls.scope}`}>
-      <div className={s.heading} ref={heading} tabIndex={-1}>
-        <div className={s.row}>
-          <p className={s.label}>{run.full ? "Module " + (run.offset ? 2 : 1) + " of 2" : modes[run.mode]}</p>
-          {seconds !== null && (
-            <strong className={seconds < 120 ? s.error : s.timer} role="timer">
-              {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} left
-            </strong>
-          )}
-        </div>
-        <h1>
-          {confirm ? "Review your answers" : batch ? "Question " + (index + 1) + " of " + total : lessonTopic(current, lessons)}
-        </h1>
-        <div className={s.row}>
-          <span>
-            {batch
-              ? answered + " of " + total + " answered"
-              : "Question " +
-                (index + 1) +
-                " of " +
-                total +
-                " · " +
-                ["", "", "Foundation", "Standard", "Advanced"][current.difficulty]}
-          </span>
-          <small role="status">{status}</small>
-        </div>
-        <progress value={batch ? answered : run.results.length} max={total} aria-label="Questions answered" />
+  if (run.done && !feedback)
+    return (
+      <div className={controls.scope} ref={heading} tabIndex={-1}>
+        <Results run={run} lessons={lessons} parent={parent} />
       </div>
+    );
+  const last = index === total - 1;
+  const previous = daily && !run.done && index > 0 && (
+    <button disabled={busy} onClick={() => move(index - 1)} aria-label="Previous question">
+      ←<span className={controls.wide}> Previous</span>
+    </button>
+  );
+  const nextActions = (
+    <ActionBar>
+      {previous}
+      <Start settings={{ mode: "similar", source: current.id, count: 1, parent: parent ?? run.id }}>
+        {daily ? "Try similar" : "Try a similar one"}
+      </Start>
+      <button onClick={() => move(last ? 0 : index + 1)}>{last ? "See results" : "Next question"} →</button>
+    </ActionBar>
+  );
+  const result = daily ? run.results[index] : undefined;
+  const difficulty = ["", "", "Foundation", "Standard", "Advanced"][current.difficulty];
+  return (
+    <section className={`${s.stack} ${controls.scope} ${daily ? s.dailyRun : ""}`}>
+      {daily ? (
+        <div className={s.dailyHeader} ref={heading} tabIndex={-1}>
+          <div className={s.row}>
+            <strong>
+              Question {index + 1} of {total}
+            </strong>
+            <span>{difficulty}</span>
+            <small role="status">
+              {status || run.results.filter((r) => r.isCorrect).length + " correct"}
+            </small>
+          </div>
+          <div className={s.steps} aria-hidden>
+            {run.questions.map((q, i) => (
+              <span key={q.id} data-correct={run.results[i]?.isCorrect} data-current={i === index} />
+            ))}
+          </div>
+          <h1>{lessonTopic(current, lessons)}</h1>
+        </div>
+      ) : (
+        <div className={s.heading} ref={heading} tabIndex={-1}>
+          <div className={s.row}>
+            <p className={s.label}>
+              {run.full ? "Module " + (run.offset ? 2 : 1) + " of 2" : modes[run.mode]}
+            </p>
+            {seconds !== null && (
+              <strong className={seconds < 120 ? s.error : s.timer} role="timer">
+                {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")} left
+              </strong>
+            )}
+          </div>
+          <h1>
+            {confirm
+              ? "Review your answers"
+              : batch
+                ? "Question " + (index + 1) + " of " + total
+                : lessonTopic(current, lessons)}
+          </h1>
+          <div className={s.row}>
+            <span>
+              {batch
+                ? answered + " of " + total + " answered"
+                : "Question " + (index + 1) + " of " + total + " · " + difficulty}
+            </span>
+            <small role="status">{status}</small>
+          </div>
+          <progress
+            value={batch ? answered : run.results.length}
+            max={total}
+            aria-label="Questions answered"
+          />
+        </div>
+      )}
       {error && (
         <p role="alert" className={s.error}>
           {error}{" "}
@@ -315,23 +411,18 @@ export default function Runner({
           </button>
         </p>
       )}
-      {feedback ? (
+      {feedback && !daily ? (
         <>
           <Solution key={current.id} run={run} index={index} lessons={lessons} />
-          <ActionBar>
-            <Start settings={{ mode: "similar", source: current.id, count: 1, parent: parent ?? run.id }}>
-              Try a similar one
-            </Start>
-            <button onClick={() => move(last ? 0 : index + 1)}>
-              {last ? "See results" : "Next question"} →
-            </button>
-          </ActionBar>
+          {nextActions}
         </>
       ) : (
         <>
           {batch && (
             <details className={s.help} key={index + String(confirm)} open={confirm}>
-              <summary>All questions · {run.questions.filter((q) => drafts[q.id]?.flag).length} flagged</summary>
+              <summary>
+                All questions · {run.questions.filter((q) => drafts[q.id]?.flag).length} flagged
+              </summary>
               <nav className={s.numbers} aria-label="Question navigator">
                 {run.questions.map((q, i) => (
                   <button
@@ -357,7 +448,8 @@ export default function Runner({
           {confirm ? (
             <div className={s.panel}>
               <h2>
-                {total - answered} unanswered · {run.questions.filter((q) => drafts[q.id]?.flag).length} flagged
+                {total - answered} unanswered · {run.questions.filter((q) => drafts[q.id]?.flag).length}{" "}
+                flagged
               </h2>
               <p>
                 {endFirst
@@ -376,51 +468,57 @@ export default function Runner({
           ) : (
             <>
               {batch && <Reference />}
-              <fieldset className={s.unset} disabled={busy || expired}>
+              <fieldset className={daily ? s.dailyCard : s.unset} disabled={busy || expired}>
                 <PracticeAnswerFields
                   key={current.id}
                   question={current}
                   position={index + 1}
                   name={current.id}
-                  answer={draft.answer ?? ""}
+                  daily={daily}
+                  result={result}
+                  answer={result?.answer ?? draft.answer ?? ""}
                   onAnswer={(answer) => change({ answer })}
-                  onCheck={batch ? undefined : submit}
+                  onCheck={batch || result ? undefined : submit}
                 />
-                <div className={s.line}>
-                  {batch && (
+                {result ? (
+                  <DailyFeedback ref={feedbackPanel} question={current} result={result} />
+                ) : (
+                  <div className={daily ? s.tools : s.line}>
+                    {batch && (
+                      <button
+                        className={s.ghost}
+                        aria-pressed={!!draft.flag}
+                        onClick={() => change({ flag: !draft.flag })}
+                      >
+                        ⚑ {draft.flag ? "Flagged" : "Flag"}
+                      </button>
+                    )}
                     <button
                       className={s.ghost}
-                      aria-pressed={!!draft.flag}
-                      onClick={() => change({ flag: !draft.flag })}
+                      aria-pressed={!!draft.saved}
+                      onClick={() => change({ saved: !draft.saved })}
                     >
-                      ⚑ {draft.flag ? "Flagged" : "Flag"}
+                      {draft.saved ? "★ Bookmarked" : "☆ Bookmark"}
                     </button>
-                  )}
-                  <button
-                    className={s.ghost}
-                    aria-pressed={!!draft.saved}
-                    onClick={() => change({ saved: !draft.saved })}
-                  >
-                    {draft.saved ? "★ Bookmarked" : "☆ Bookmark"}
-                  </button>
-                  <select
-                    value={draft.reason ?? ""}
-                    aria-label="Mark for review"
-                    onChange={(e) => change({ reason: e.target.value })}
-                  >
-                    <option value="">Mark for review…</option>
-                    {[
-                      "I guessed",
-                      "Concept gap",
-                      "Calculation slip",
-                      "Misread question",
-                      "Time pressure",
-                      "Used help",
-                    ].map((t) => (
-                      <option key={t}>{t}</option>
-                    ))}
-                  </select>
-                </div>
+                    <select
+                      value={draft.reason ?? ""}
+                      aria-label="Mark for review"
+                      onChange={(e) => change({ reason: e.target.value })}
+                    >
+                      <option value="">Mark for review…</option>
+                      {[
+                        "I guessed",
+                        "Concept gap",
+                        "Calculation slip",
+                        "Misread question",
+                        "Time pressure",
+                        "Used help",
+                      ].map((t) => (
+                        <option key={t}>{t}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </fieldset>
               {!batch && (
                 <Support
@@ -428,48 +526,58 @@ export default function Runner({
                   question={current}
                   lessons={lessons}
                   onHelp={() => {
-                    if (!draft.reason) change({ reason: "Used help" });
+                    if (!result && !busy && !draft.reason) change({ reason: "Used help" });
                   }}
                 />
               )}
-              <ActionBar>
-                <AnswerJump target={`fields-${current.id}`} disabled={busy || expired} />
-                {batch && (
-                  <button className={s.ghost} disabled={!index || busy} onClick={() => move(index - 1)}>
-                    ← Back
-                  </button>
-                )}
-                {batch && !last && (
-                  <button
-                    className={s.ghost}
-                    disabled={busy}
-                    onClick={() => {
-                      setConfirm(true);
-                      showQuestion();
-                    }}
-                  >
-                    Review
-                  </button>
-                )}
-                {batch ? (
-                  <button
-                    className={s.primary}
-                    disabled={busy || expired}
-                    onClick={() => {
-                      if (last) {
+              {result ? (
+                nextActions
+              ) : (
+                <ActionBar>
+                  {previous}
+                  {daily && current.graphExpressions?.length ? (
+                    <button onClick={() => showQuestion()} aria-label="Back to question" disabled={busy}>
+                      ↑ <span className={controls.wide}>Question</span>
+                    </button>
+                  ) : null}
+                  <AnswerJump target={`fields-${current.id}`} disabled={busy || expired} />
+                  {batch && (
+                    <button className={s.ghost} disabled={!index || busy} onClick={() => move(index - 1)}>
+                      ← Back
+                    </button>
+                  )}
+                  {batch && !last && (
+                    <button
+                      className={s.ghost}
+                      disabled={busy}
+                      onClick={() => {
                         setConfirm(true);
                         showQuestion();
-                      } else move(index + 1);
-                    }}
-                  >
-                    {last ? "Review answers" : "Next"} →
-                  </button>
-                ) : (
-                  <button disabled={!draft.answer?.trim() || busy} onClick={submit}>
-                    {busy ? "Checking…" : "Check answer"}
-                  </button>
-                )}
-              </ActionBar>
+                      }}
+                    >
+                      Review
+                    </button>
+                  )}
+                  {batch ? (
+                    <button
+                      className={s.primary}
+                      disabled={busy || expired}
+                      onClick={() => {
+                        if (last) {
+                          setConfirm(true);
+                          showQuestion();
+                        } else move(index + 1);
+                      }}
+                    >
+                      {last ? "Review answers" : "Next"} →
+                    </button>
+                  ) : (
+                    <button disabled={!draft.answer?.trim() || busy} onClick={submit}>
+                      {busy ? "Checking…" : "Check answer"}
+                    </button>
+                  )}
+                </ActionBar>
+              )}
             </>
           )}
         </>

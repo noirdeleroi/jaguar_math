@@ -18,7 +18,24 @@ The study planner uses variants 01 and 02 for two five-question sets and reserve
 
 A student walkthrough verified the three diagram states, feedback for all 16 choices, keyboard access, widths from 320 to 1366 pixels, embedded playback and video switching. The five graded answers included an equivalent fraction. Readiness recorded five correct responses under the parent category and the next set used five different IDs.
 
-## Primary skill audit
+## Batch 2 • Algebra
+
+The library now has 134 chapters. The new objectives use practice collections under the existing Algebra categories. The measurements chapter keeps its URL, original examples, tank graph and skill video. Its original four checks are available as additional review.
+
+| Chapter and lead video | Interactive example | Five practice designs in difficulty order |
+|---|---|---|
+| [Systems of inequalities](https://jaguar-math.vercel.app/student/study?view=learn&chapter=systems-of-inequalities) · [Khan Academy](https://www.youtube.com/watch?v=YjT3QYfoy4Q) | Compare two half-planes and their overlap. Test two points on a solid edge. | Boundary style, shading direction, ordered pair, integer heights in an overlap, maximum within two limits |
+| [Unknown coefficients and solution counts](https://jaguar-math.vercel.app/student/study?view=learn&chapter=unknown-coefficients-and-solution-counts) · [Mr. T Chung’s Math Prep](https://www.youtube.com/watch?v=D6pR9h5xDFw) | Change a slope and compare crossing, parallel and coincident lines. | Identity, contradiction, unique intersection, coincident lines, inconsistent system |
+| [Building a linear model from measurements](https://jaguar-math.vercel.app/student/study?view=learn&chapter=building-linear-models) · [Khan Academy SAT](https://www.youtube.com/watch?v=vWREa4y_4OU) | Reset a fare clock and compare rates and initial values. | Constant rate, fixed amount, point in context, shifted time origin, rate conversion |
+| [Solving for a whole expression](https://jaguar-math.vercel.app/student/study?view=learn&chapter=solving-for-a-whole-expression) · [Easy-way Maths](https://www.youtube.com/watch?v=ITDUYm-8PR4) | Treat a repeated expression as one box and isolate it. | Scaling, isolating a group, adding rows, subtracting rows, weighted combination |
+
+Each article has at least two worked examples, four multiple-choice checks with feedback for every choice, a challenge and supplementary videos from the linked skills. Each five-question set has two foundation, two standard and one advanced question. Four are multiple choice and one takes a typed answer.
+
+Validate with `node scripts/import-sat-bank.mjs --algebra`. The four collections reuse 15 published items across five families and add 45 across 15 families. The study planner uses variants 01 and 02 for regular practice and reserves variant 09 for mocks. The tests solve all 60 variants, check the keys and confirm that the first two sets have no common question IDs. The student walkthrough also checks each lesson’s help panel and readiness attribution.
+
+The bank now has **2,127 published items in 280 families**. The primary skill codes used here already had coverage, so the 14 primary-tag gaps below remain open.
+
+## Primary skill audit after Batch 1
 
 The published bank grew from **2,070 items in 261 families** to **2,082 items in 265 families**. Both snapshots have primary coverage for **52 of 66** active app skills mapped as direct SAT matches. This pilot adds depth under an existing primary skill. The 14 gaps below remain open. No existing primary tags changed.
 

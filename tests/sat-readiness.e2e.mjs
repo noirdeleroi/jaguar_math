@@ -67,7 +67,7 @@ try {
     page.setDefaultTimeout(18000);
     await page.context().addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: base })));
     await page.goto(base + "/student/progress");
-    const bar = page.getByRole("banner").getByRole("link", { name: /SAT readiness/ });
+    const bar = page.getByRole("banner").getByRole("link", { name: /SAT Math readiness/ });
     await bar.getByText(scored.readiness + "%", { exact: true }).waitFor();
     await page.getByRole("heading", { name: "SAT Math readiness" }).waitFor();
     await page.getByText("32 / 44", { exact: true }).waitFor();

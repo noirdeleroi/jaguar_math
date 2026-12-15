@@ -8,6 +8,7 @@ import { Character } from "../avatar/character";
 import { isAvatar, starter } from "../avatar/catalog";
 import { Pixel } from "../streak/art";
 import { arcade } from "../arcade";
+import { SatSections } from "../sat-sections";
 import s from "./progress.module.css";
 
 const percent = (n: number | null) => n === null ? "—" : roundedReadiness(n) + "%";
@@ -169,6 +170,7 @@ export default function Dashboard({ children }: { children: ReactNode }) {
   return (
     <main className={s.page + " " + arcade.variable}>
       <div className={s.wrap}>
+        <SatSections />
         {failed && <p role="alert">Couldn’t refresh your stats. <button className={s.action} onClick={refresh}>Try again</button></p>}
         {!stats && !failed && <p role="status">Loading SAT Math progress…</p>}
         {stats && <>

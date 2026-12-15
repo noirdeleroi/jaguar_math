@@ -17,7 +17,7 @@ const display = Fraunces({
 
 export const metadata: Metadata = {
   title: "Jaguar Math",
-  description: "Mathematics practice and progress tracking for Grade 11 and Grade 12 students.",
+  description: "SAT Math lessons, practice, and progress tracking for Grades 11 and 12. SAT Reading and Writing is coming soon.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

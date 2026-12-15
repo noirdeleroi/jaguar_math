@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
+import { algebraDiagrams } from "./algebra-diagrams";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
 import { coordinateDiagrams } from "./coordinate-diagrams";
@@ -32,6 +33,7 @@ import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  ...algebraDiagrams,
   lineDirections,
   ...areaDiagrams,
   ...chanceDiagrams,
@@ -85,15 +87,25 @@ const illustrations = {
   },
 };
 
+// With intercept 3 the slider visits the falling, horizontal and parallel views.
+const slopeViews = [0, 3, 1];
+
 export default function LessonDiagram({ kind }: { kind: Diagram }) {
   const [index, setIndex] = useState(0);
   const { labels, captions, Drawing } = illustrations[kind];
+  const slope = kind === "solutionCount" && slopeViews.includes(index) ? slopeViews.indexOf(index) - 1 : null;
+  const selected = slope === 0 ? 0 : index;
   return <figure className={styles.diagram}>
     <div className={styles.switcher}>
-      {labels.map((label, i) => <button key={label} type="button" aria-pressed={i === index}
+      {labels.map((label, i) => <button key={label} type="button" aria-pressed={i === selected}
         onClick={() => setIndex(i)}>{label}</button>)}
     </div>
     <Drawing alternate={index === 1} index={index} />
+    {slope !== null && <label className={styles.slope}>
+      k = {slope}
+      <input aria-label="Slope of the second line" type="range" min="-1" max="1" step="1"
+        value={slope} onChange={event => setIndex(slopeViews[event.target.valueAsNumber + 1])} />
+    </label>}
     <figcaption aria-live="polite">{captions[index]}</figcaption>
   </figure>;
 }

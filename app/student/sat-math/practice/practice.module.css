@@ -463,3 +463,19 @@
   .numbers { grid-template-columns: repeat(auto-fill, minmax(41px, 1fr)); }
   .card > header strong { font-size: .73rem; padding: 5px 8px; }
 }
+
+.daily {
+  --success: #166248;
+  --danger: #923a27;
+  min-width: 0;
+}
+.daily .prompt { font-size: clamp(1.06rem, 2vw, 1.23rem); line-height: 1.6; }
+.daily .calculator > button { font-size: .84rem; padding: 8px 12px; min-height: 40px; }
+.daily .choices { margin-bottom: 0; }
+.daily .choices label:not(:has(:disabled)) { cursor: pointer; }
+.daily .choices label:not(:has(:disabled)):hover { border-color: var(--green); }
+.daily .choices label > small { flex: none; font-size: .8rem; }
+.daily .choices label > span { overflow-x: auto; padding-block: 3px; }
+.daily .numeric { max-width: 400px; }
+.daily .numeric input { min-height: 50px; }
+.daily :global(.katex-display) { overflow-x: auto; overflow-y: hidden; }

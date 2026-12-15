@@ -46,8 +46,8 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
   const menu = [
     ["records", "Class Records", "Topics and grades"],
     ["assessments", "Assessments", pending ? pending + " pending" : "Work and results"],
-    ["practice", "Practice", "Choose a mode"],
-    ["learn", "Learn", "Lessons and videos"],
+    ["practice", "Practice", "SAT Math drills and tests"],
+    ["learn", "Learn", "SAT Math lessons"],
   ] as const;
 
   return (
