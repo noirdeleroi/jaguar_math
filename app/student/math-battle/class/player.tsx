@@ -65,7 +65,7 @@ function Player({group,avatar}:{group:SchoolClass;avatar:Avatar}) {
             </div>
             {r.stage === "finished" ? <>
               <h2 className={s.result}>{r.myScore === r.theirScore ? "Draw" : r.myScore > r.theirScore ? "Victory!" : r.peer?.name+" wins"} · {r.myScore}/{r.count} correct</h2>
-              <details className={s.log}><summary>Review your answers</summary><ReviewList rounds={r.review} timeoutLabel="No answer locked"/></details>
+              <details className={s.log}><summary>Review your answers</summary><ReviewList match={r.token} group={group.id} rounds={r.review} timeoutLabel="No answer locked"/></details>
             </> : <p>Waiting for your teacher to start the next round.</p>}
           </>}
         </>}

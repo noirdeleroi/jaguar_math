@@ -147,7 +147,7 @@ function SectionLinks({ path, section }: { path: string; section: string }) {
   const filter = query.get("filter");
   const list = filter === "todo" || filter === "in-progress" || filter === "completed" ? filter : "all";
   const [back, href] = path.startsWith("/student/assignments/") ? ["Assessments", "/student/assessments?filter=" + list]
-    : path === "/student/math-battle/class" ? ["Math Battle", "/student/math-battle"]
+    : path.startsWith("/student/math-battle/") ? ["Math Battle", "/student/math-battle"]
     : path === "/student/" + section ? ["Dashboard", "/student"]
     : section === "learn" ? ["Learn", "/student/learn"]
     : ["Practice options", "/student/practice"];

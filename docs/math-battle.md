@@ -47,6 +47,22 @@ For a short warm-up, try three Level 3 questions. Allow one minute for joining, 
 
 One current session is stored per class. The final review remains available until the teacher opens another lobby. Ending a session early clears the session. Inactive unfinished sessions expire after three hours. Class battles are separate from individual match history, level suggestions, rewards and grades.
 
+## Comebacks and personal badges
+
+Choose **Comebacks & badges** in the computer lobby or open [Comebacks](https://jaguar-math.vercel.app/student/math-battle/comeback) to practice unfinished skills from your 50 most recent completed computer matches and duels. You can also choose **Practice round** beside a missed, skipped or timed-out question in any completed review. For classroom practice, use the class review before the teacher opens another lobby.
+
+Each untimed retry keeps the original skill and level, including the specific skill from a Mixed SAT round. Expand the original solution or open the related textbook lesson. After an incorrect response, review the worked solution and try another version. Each family rotates through six reserved practice variants. They stay out of live games and sample previews.
+
+Your record counts each solved comeback once per original round. Changing tabs, reloading or solving the same round again cannot change the original match. The service stores the source match, round, student, number of attempts and completion time. It does not store retry inputs. Class retries count toward the comeback total. Only completed computer matches and classmate duels count toward the personal best.
+
+| Private badge | How to earn it |
+| --- | --- |
+| First Duel | Finish a classmate duel, regardless of outcome. |
+| Five Clean Solves | Solve all five rounds in one computer match or classmate duel without hints, reveals or timeouts. |
+| Comeback | Solve a new version of a previously missed round. |
+
+Badges are cosmetic. Comebacks leave grades, Aura, streak rewards, match results and difficulty suggestions unchanged.
+
 ## Private progress
 
 Students can review their eight most recent completed matches. Suggestions use the most recent level played within the selected topic and look back over up to 50 completed matches in 30 days. Mixed SAT has its own suggestion. Older matches without a saved topic count as linear equations. Require ten distinct independent responses across at least two matches and five families. Skip hints, reveals, expired rounds and incomplete matches. Suggest one level higher at eight or more correct, one lower at four or fewer, or staying at the same level otherwise. Keep suggestions between 1 and 5. The rival's score never enters the calculation.

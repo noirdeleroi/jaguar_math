@@ -8,6 +8,8 @@ import { topics, domains, isTopic } from "../app/student/math-battle/topics.ts";
 import { questions } from "../app/student/math-battle/questions.ts";
 import { invitation, publicDuel, transition, personalMatch } from "../app/student/math-battle/duel-engine.ts";
 import { openClass, editClass, readyToReveal, gradeClass, classStudent, classTeacher } from "../app/student/math-battle/class-engine.ts";
+import { challenge, classMisses, grade, lesson, personalMisses, queue } from "../app/student/math-battle/comeback/practice.ts";
+import { textbookChapters } from "../data/sat-textbook.ts";
 
 function classroom(count = 3) {
   let room = openClass({action:"open",level:2,count,timed:true});
@@ -144,6 +146,70 @@ test("500 distinct prompts have unique choices, numeric keys and worked solution
 });
 
 const now = Date.parse("2026-12-15T12:00:00Z");
+
+test("comebacks cover all 350 families using six reserved variants and published lessons",()=>{
+  const chapters = new Set(textbookChapters.map(c=>c.slug));
+  for (const [skill,bank] of Object.entries(banks)) for(let level=1;level<=5;level++) {
+    const seen = new Set(Array.from({length:11},(_,i)=>bank(level,i+3)).flat().map(q=>q.prompt));
+    const versions = Array.from({length:6},(_,i)=>bank(level,i+14));
+    for (let family=0;family<10;family++) {
+      const item = {skill,level,family,match:"00000000-0000-4000-8000-000000000000",round:0};
+      assert.ok(chapters.has(lesson(item)),lesson(item));
+      for(let i=0;i<6;i++){
+        const q = challenge(item,i);
+        const source = versions[i][family];
+        assert.equal(q.prompt,source.prompt);
+        assert.ok(!seen.has(q.prompt),source.id);
+        seen.add(q.prompt);
+        assert.deepEqual(Object.keys(q).sort(),["attempts","choices","prompt"]);
+        assert.equal(grade(item,i,source.answer).correct,true);
+        assert.equal(grade(item,i,""),null);
+        if(q.choices) {
+          assert.equal(new Set(q.choices).size,4);
+          assert.equal(q.choices.filter(v=>grade(item,i,v).correct).length,1);
+        } else {
+          assert.equal(grade(item,i,"999999").correct,false);
+          assert.equal(grade(item,i,source.answer+"/1").correct,true);
+        }
+        if(level>1 && skill!=="linear") assert.equal(Number(source.answer),keys(i+14)[skill][level-2][family]);
+      }
+    }
+  }
+});
+
+test("comeback queue uses only completed misses and a mixed question's real family",()=>{
+  const game = newGame({topic:"mixed",level:4,timed:false,rival:1},[],now);
+  const m = {game,id:crypto.randomUUID(),level:4,finished_at:null};
+  game.rounds.forEach((q,i)=>q.response={correct:i===3,reason:["timeout","reveal","solve","solve","solve"][i],input:""});
+  assert.deepEqual(personalMisses([m]),[]);
+  m.finished_at = new Date(now).toISOString();
+  const before = structuredClone(m);
+  const misses = personalMisses([m]);
+  assert.deepEqual(misses.map(r=>r.round),[0,1,2,4]);
+  for (const row of misses) {
+    const source = game.rounds[row.round];
+    assert.ok(source.id.startsWith(row.skill+"-4-"+row.family+"-"));
+  }
+  const progress = [{match_id:m.id,round_index:0,attempts:2,solved_at:m.finished_at}];
+  assert.equal(queue(misses,progress).pending,3);
+  assert.equal(queue(misses,progress).current.item.round,1);
+  assert.equal(queue(misses,progress,misses[0]).current.solved,true);
+  assert.equal(queue(misses,progress,{match:m.id,round:3}).current,undefined);
+  assert.deepEqual(m,before);
+});
+
+test("class comebacks only expose the student's missed rounds once the class finishes",()=>{
+  const {edit} = classroom();
+  const s = edit("start");
+  assert.deepEqual(classMisses(s,"a","group"),[]);
+  s.stage="finished";
+  s.players.a.answers[0]={correct:true,input:"own"};
+  s.players.b.answers[1]={correct:false,input:"private"};
+  const misses = classMisses(s,"a","group");
+  assert.deepEqual(misses.map(q=>q.round),[1,2]);
+  assert.ok(!JSON.stringify(misses).includes("private"));
+  assert.deepEqual(classMisses(s,"other","group"),[]);
+});
 
 // Reference solutions by family, independently of the question generator.
 const keys = n => ({

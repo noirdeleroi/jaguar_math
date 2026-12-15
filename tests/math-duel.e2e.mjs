@@ -135,7 +135,16 @@ try {
   await b.page.getByText(/Duel ended early/).waitFor();
   await b.page.goto(base+"/student/math-battle");
   await b.page.getByText("Recent battles",{exact:true}).click();
-  await b.page.getByText(/Sol · 4–5/).waitFor();
+  await b.page.getByText(/Sol · 4–5/).click();
+  await b.page.getByRole("link",{name:"Practice round 1 →"}).click();
+  await b.page.locator("#retry-prompt").waitFor();
+  await b.page.getByText("First Duel",{exact:true}).waitFor();
+  const comebackURL = b.page.url();
+  await a.page.goto(comebackURL);
+  await a.page.getByText("Round unavailable").waitFor();
+  await a.page.getByText("Earned",{exact:true}).nth(1).waitFor();
+  await c.page.goto(comebackURL);
+  await c.page.getByText("Round unavailable").waitFor();
   await Promise.all([open(a),open(b)]);
   await a.page.getByRole("button",{name:/^Level 1 ·/}).click();
   await a.page.getByLabel(/Add a timer/).check();
