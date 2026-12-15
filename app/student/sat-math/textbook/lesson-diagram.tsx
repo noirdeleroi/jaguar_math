@@ -16,6 +16,7 @@ import { expressionDiagrams } from "./expression-diagrams";
 import { foundationDiagrams } from "./foundation-diagrams";
 import { algebraBasicsDiagrams } from "./algebra-basics-diagrams";
 import { gridDiagrams } from "./coordinate-grid";
+import { languageDiagrams } from "./math-language-diagrams";
 import { arithmeticDiagrams } from "./arithmetic-diagrams";
 import { functionDiagrams } from "./function-diagrams";
 import { geometryDiagrams } from "./geometry-diagrams";
@@ -45,6 +46,7 @@ const illustrations = {
   ...arithmeticDiagrams,
   ...algebraBasicsDiagrams,
   ...gridDiagrams,
+  ...languageDiagrams,
   triangleTests,
   reciprocalShift,
   ...advancedDiagrams,

@@ -298,6 +298,8 @@
 .drills p { line-height: 1.5; }
 .drills .actions, .drillForm, .drills details, .calculatorLink { margin-top: 14px; }
 .drills summary { cursor: pointer; font-weight: 700; }
+.entryLimit { flex-basis: 100%; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.entryLimit[data-over="true"] { color: #9b341d; font-weight: 700; }
 .drillForm input {
   background: white; font: inherit; color: var(--forest); min-width: 0; width: 100%;
   padding: 10px; border: 1px solid #86a398; border-radius: 7px; flex: 1 1 170px;

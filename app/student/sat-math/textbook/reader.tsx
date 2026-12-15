@@ -73,6 +73,7 @@ export default function TextbookReader(selection: Selection) {
           </div>}
           {chapter.foundationSets && <div className={styles.guideLinks}>
             <a className={styles.calculatorLink} href="#foundation-practice">Practice · 3 sets of 5 ↓</a>
+            {chapter.reference && <a href={chapter.reference.url} target="_blank" rel="noopener noreferrer">{chapter.reference.title} ↗</a>}
           </div>}
         </header>
         <LessonVideos videos={videos} />

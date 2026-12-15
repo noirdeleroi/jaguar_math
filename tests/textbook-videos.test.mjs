@@ -5,6 +5,7 @@ import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
+import { checkSatEntry, entryLimit } from "../lib/sat-answer-entry.ts";
 import { matchesCalculatorAnswer } from "../lib/calculator-answer.ts";
 import { youtubeEmbedUrl } from "../lib/youtube-embed.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
@@ -379,4 +380,70 @@ test("graph foundations cover signed points, slope and independent axis scales",
     }
   }
   assert.equal(prompts.size, 45);
+});
+
+test("math language foundations include 12 checks and 45 unique practice prompts", () => {
+  const topics = ["translating-words-into-math","reading-math-notation","sat-answer-entry"];
+  const keys = ["BDAC","CADB","DCBA"];
+  const videos = ["IEKU6tubTEw","0hgrUP0qwSw","wUVxI6Lw7KI"];
+  const diagrams = ["wordGroups", "boundaryMarks", "responseBoxes"];
+  const answers = [
+    [["$p-7$",15,"$20+3m$",28,"$a\\ge12$"],
+      ["$18-k$",11,"$5(k+2)$",15,"$w<8$"],
+      ["$24/n$",20,"$d/3$",4,"$b+3\\le10$"]],
+    [["$y\\ge9$",6,"$-3$",7,"$(x+6)/3$"],
+      ["$x<4$",-2,"Filled circle at 5, arrow left",5,"$2/3\\approx0.67$"],
+      ["$\\ne$",4,"$2<x<6$",5,"$\\sqrt{36}=6$"]],
+    [["9/2",3.5,"2450",2/3,"13"],
+      ["-7/4",-1/3,"8",15,"-4"],
+      ["0.625",-2.25,"-0.667",1/6,"150"]],
+  ];
+  const seen = new Set();
+  for (const [i,slug] of topics.entries()) {
+    const chapter = textbookChapters.find(c => c.slug === slug);
+    assert.equal(chapter.domain, "FOUNDATIONS");
+    assert.equal(chapter.practiceTopic, undefined);
+    assert.equal(chapterVideos(chapter).length, 2);
+    assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=" + videos[i]);
+    const checks = [chapter.lesson.quick, ...chapter.lesson.review];
+    assert.equal(checks.map(q => "ABCD"[q.choices.findIndex(c => c.correct)]).join(""), keys[i]);
+    assert.equal(chapter.sections[0].diagram, diagrams[i]);
+    assert.equal(textbookChapters.filter(c => c.sections.some(s => s.diagram === diagrams[i])).length, 1);
+    assert.deepEqual(chapter.foundationSets.map(set => set.map(q => q.answer)), answers[i], slug);
+    for (const q of chapter.foundationSets.flat()) {
+      assert.ok(q.hint.trim() && q.solution.trim());
+      assert.ok(!seen.has(q.question), q.question);
+      seen.add(q.question);
+      assert.equal(Boolean(q.satEntry), i === 2 && typeof q.answer === "number");
+      if (q.choices) {
+        assert.equal(q.choices.length, 4);
+        assert.equal(new Set(q.choices).size, 4);
+        assert.ok(q.choices.includes(q.answer));
+      } else if (!q.satEntry) {
+        assert.ok(matchesCalculatorAnswer(2*q.answer + "/2",q.answer));
+      }
+    }
+  }
+  assert.equal(seen.size,45);
+});
+
+test("SAT entry drills distinguish exact values, full-length decimal approximations and format errors", () => {
+  // College Board Bluebook test directions, p. 7, plus examples from each set.
+  for (const [answer, good, bad] of [
+    [3.5, ["3.5","3.50","7/2","14/4"], ["31/2","3 1/2","3.5000","3,5","7/0"]],
+    [2/3, ["2/3","4/6",".6666",".6667","0.666","0.667"], [".66",".67","0.66","0.67",".666","0.6667",".6668","-.6667"]],
+    [-1/3, ["-1/3","-.3333","-0.333","−1/3"], ["-.33","-0.33","-0.3333","-.3334",".3333","1/-3"]],
+    [15, ["15","15.0","30/2"], ["15%","0.15","1,5","15 m","015.00","15+0"]],
+    [-2.25, ["-2.25","-9/4","-2.250"], ["-2 1/4","-2.2500","2.25"]],
+    [1/6, ["1/6","0.166","0.167",".1666",".1667"], [".17","0.16","0.168","1 / 6"]],
+  ]) {
+    for (const value of good) assert.ok(checkSatEntry(value,answer).correct,value);
+    for (const value of [...bad,"","1/0","3//4","--1","0/0"]) assert.ok(!checkSatEntry(value,answer).correct,value);
+  }
+  assert.match(checkSatEntry(".67",2/3).message,/more digits/);
+  assert.match(checkSatEntry("125/200",0.625).message,/too long/);
+  assert.ok(matchesCalculatorAnswer("125/200",0.625));
+  assert.ok(!matchesCalculatorAnswer("0.667",2/3));
+  assert.equal(entryLimit("−"),6);
+  assert.equal(entryLimit(""),5);
 });

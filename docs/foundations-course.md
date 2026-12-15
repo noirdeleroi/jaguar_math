@@ -47,3 +47,15 @@ These three lessons add 12 understanding checks and 45 practice questions. Thirt
 | [Plotting points](https://jaguar-math.vercel.app/student/study?view=learn&chapter=plotting-points) | Read and swap ordered pairs, identify quadrants and axes, follow a move and work backward to a starting point. |
 | [Understanding slope](https://jaguar-math.vercel.app/student/study?view=learn&chapter=understanding-slope) | Read rise and run, preserve signs, distinguish horizontal and vertical lines, extend a line and interpret rates. |
 | [Reading graph scales](https://jaguar-math.vercel.app/student/study?view=learn&chapter=reading-graph-scales) | Compare independent scales, count gaps, handle a nonzero starting label, find a change and compute a rate from the labels. |
+
+## Batch 4
+
+These three lessons complete the 15 new Foundations articles. Across Batches 1–4 there are 60 understanding checks and 225 practice questions. Batch 5 will add dedicated practice to the 11 earlier lessons.
+
+| Lesson | What students practice |
+|---|---|
+| [Translating words into math](https://jaguar-math.vercel.app/student/study?view=learn&chapter=translating-words-into-math) | Track word order, group repeated amounts, interpret rates, model a story and test a boundary. |
+| [Reading mathematical notation](https://jaguar-math.vercel.app/student/study?view=learn&chapter=reading-math-notation) | Interpret symbols and endpoints, test chained comparisons, evaluate grouped expressions and read function notation. |
+| [Entering answers on SAT Math](https://jaguar-math.vercel.app/student/study?view=learn&chapter=sat-answer-entry) | Convert mixed numbers, enter a single value, omit labels, handle long decimals and answer in the requested units. |
+
+The six typed SAT entry exercises follow the [College Board Bluebook test directions, page 7](https://satsuite.collegeboard.org/media/pdf/english-sat-test-directions-bb.pdf#page=7). They count characters, flag invalid formats and accept exact fractions and appropriate rounded or truncated decimals. Students can type past the limit to see why a response fails. These rules apply only to the marked exercises. Standard Foundations practice and Desmos drills still compare exact values. SAT practice, mocks and readiness scoring are unchanged.
