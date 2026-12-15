@@ -15,6 +15,7 @@ import { geometryDiagrams } from "./geometry-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
 import { integralDiagrams } from "./integral-diagrams";
 import { limitDiagrams } from "./limit-diagrams";
+import { lineDirections } from "./line-directions";
 import { measurementDiagrams } from "./measurement-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
@@ -31,6 +32,7 @@ import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  lineDirections,
   ...areaDiagrams,
   ...chanceDiagrams,
   ...coordinateDiagrams,

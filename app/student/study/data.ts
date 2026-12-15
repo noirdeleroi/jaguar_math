@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { textbookChapters } from "@/data/sat-textbook";
 import { chapterHref } from "@/lib/textbook-path";
-import videos from "@/data/jaguar_math_skill_youtube_map.json";
+import { chapterVideos } from "@/lib/chapter-videos";
 import type { History } from "./plan";
 import type { Lessons } from "./types";
 
@@ -25,10 +25,7 @@ export function lessons(skills: string[]) {
       intro: chapter.intro,
       pitfall: chapter.pitfall,
       example: chapter.example,
-      videos: chapter.videoSkills.map((key) => ({
-        title: videos[key].youtube_video_title,
-        url: videos[key].youtube_link,
-      })),
+      videos: chapterVideos(chapter),
     };
   }
   return result;
