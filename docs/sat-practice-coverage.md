@@ -1,5 +1,21 @@
 # SAT Math practice coverage
 
+## Batch 5 • Problem-Solving and Data Analysis
+
+Two new lessons and three expanded lessons bring Learn to 139 chapters. Each of the five includes a new interactive diagram, worked examples, four checks with feedback and a lead video. The three expanded lessons retain the earlier questions as additional review.
+
+| Lesson and video | Interactive example | Practice designs |
+|---|---|---|
+| [Scatterplot models](https://jaguar-math.vercel.app/student/study?view=learn&chapter=choosing-a-scatterplot-model) · [Math Rescue](https://www.youtube.com/watch?v=x08fgxixyCY) | Compare a line, a quadratic and an exponential curve on the same observations | Direction, linear fit, curvature, growth factor, residual errors |
+| [Comparing distributions](https://jaguar-math.vercel.app/student/study?view=learn&chapter=comparing-distributions) · [Settele Tutoring](https://www.youtube.com/watch?v=Bxa0ooW-F2Q) | Switch between dots, a histogram and a box plot for eight trips | Medians, standard deviations, bin boundaries, quartiles, upper outliers |
+| [Weighted and combined means](https://jaguar-math.vercel.app/student/study?view=learn&chapter=weighted-and-combined-means) · [Magical Whiteboard Educational Channel](https://www.youtube.com/watch?v=06uvz4uWoDI) | Recover the two totals and redistribute the points | Weighted grade, unequal groups, frequencies, missing mean, subgroup removal |
+| [Sample inference](https://jaguar-math.vercel.app/student/study?view=learn&chapter=sample-inference) · [Khan Academy](https://www.youtube.com/watch?v=SpCYrTAzhjc) | Scale an observed proportion and convert a margin to counts | Mean, population count, complementary percentage, sampling frame, uncertainty interval |
+| [Conditional probability](https://jaguar-math.vercel.app/student/study?view=learn&chapter=conditional-probability) · [thatmathmagician](https://www.youtube.com/watch?v=-TXCZb00xbA) | Resize the bus group and compare the highlighted areas with table counts | Single event, joint rate, conditional rate, missing cell, independence |
+
+Run `node scripts/import-sat-bank.mjs --analysis` to validate the 54 new items. The collections also use 21 published variants from 20261213-D4-1 and 20261209 families D3-4, D3-6, D5-1, D5-3, D6-2 and D6-4. Each lesson provides two distinct sets of five practice questions and five reserved mock variants. Each set contains four multiple-choice items and one numeric response.
+
+The live bank has **2,277 questions in 330 families**. Distribution and independence items bring primary tags to **63 of 66** active skills marked as direct SAT matches. ALG.EXPRESSIONS, ALG.EQUIVALENT_EXPRESSIONS and GEO.PYTHAGOREAN still lack primary tags. This count tracks question classification. Mastery depends on student performance.
+
 ## Batch 4 • Nonlinear functions and systems
 
 The library now has 137 chapters. Each of the three lessons below includes an interactive graph, worked examples, four multiple-choice checks with feedback and a lead video. The two expanded chapters retain their previous review questions. A chapter can select a focused practice collection while keeping its broader SAT skill for progress reports.

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
+import { analysisDiagrams, ConditionalArea } from "./analysis-diagrams";
 import { algebraDiagrams } from "./algebra-diagrams";
 import { advancedDiagrams } from "./advanced-diagrams";
 import { HorizontalSlice, reciprocalShift } from "./nonlinear-diagrams";
@@ -37,6 +38,7 @@ import styles from "./textbook.module.css";
 const illustrations = {
   reciprocalShift,
   ...advancedDiagrams,
+  ...analysisDiagrams,
   ...algebraDiagrams,
   lineDirections,
   ...areaDiagrams,
@@ -96,6 +98,7 @@ const slopeViews = [0, 3, 1];
 
 export default function LessonDiagram({ kind }: { kind: Diagram }) {
   const [index, setIndex] = useState(0);
+  if (kind === "conditionalArea") return <ConditionalArea />;
   if (kind === "targetOutput" || kind === "systemIntersections") {
     return <HorizontalSlice key={kind} systems={kind === "systemIntersections"} />;
   }
