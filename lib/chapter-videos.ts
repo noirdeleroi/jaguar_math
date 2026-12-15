@@ -7,5 +7,6 @@ export function chapterVideos(chapter: typeof textbookChapters[number]) {
     url: videos[key].youtube_link,
   }));
   if (chapter.leadVideo) list.unshift(chapter.leadVideo);
+  if (chapter.supplementaryVideos) list.push(...chapter.supplementaryVideos);
   return list.filter((video, i) => list.findIndex(other => other.url === video.url) === i);
 }

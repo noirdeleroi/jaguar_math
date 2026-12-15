@@ -1,4 +1,5 @@
 import { calculatorGuides } from "./sat-textbook-desmos.ts";
+import { arithmeticLessons } from "./sat-textbook-arithmetic.ts";
 import { chapterHref } from "../lib/textbook-path.ts";
 import { linearEquations } from "./sat-textbook-illustrated.ts";
 import { geometryReadings } from "./sat-textbook-geometry.ts";
@@ -52,23 +53,26 @@ export type Diagram =
   | "reciprocalShift" | "targetOutput" | "systemIntersections"
   | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea"
   | "triangleTests" | "circleTangent"
-  | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains";
+  | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains"
+  | "factorRows" | "commonGroups" | "fractionGroups" | "squareAndCube";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
 };
 type Check = { question: string; solution: string };
-export type CalculatorDrill = { question: string; hint: string; solution: string } & (
+export type PracticeQuestion = { question: string; hint: string; solution: string } & (
   | { answer: number; choices?: never }
   | { answer: string; choices: string[] }
 );
 export type Chapter = {
-  drills?: CalculatorDrill[];
+  drills?: PracticeQuestion[];
+  foundationSets?: PracticeQuestion[][];
   slug: string;
   skill?: string;
   practiceTopic?: string;
   skillCode: SkillCode | null;
   leadVideo?: { title: string; url: string };
+  supplementaryVideos?: { title: string; url: string }[];
   relatedVideoSkills?: SkillCode[];
   related?: string[];
   title: string;
@@ -130,7 +134,7 @@ export const textbook: Unit[] = [
     ],
   },
   { code: "DESMOS", title: "Desmos calculator guides", chapters: calculatorGuides },
-  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...foundationReadings, ...numberLessons] },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...foundationReadings, ...numberLessons] },
   { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
   { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },
 ];
