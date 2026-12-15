@@ -1,15 +1,6 @@
-import type { Chapter, ConceptQuestion } from "./sat-textbook.ts";
+import type { Chapter } from "./sat-textbook.ts";
+import { check } from "./foundation-questions.ts";
 import { arithmeticSets } from "./foundation-practice.ts";
-
-type Option = [text: string, feedback: string];
-function check(question: string, key: "A" | "B" | "C" | "D", ...options: [Option, Option, Option, Option]): ConceptQuestion {
-  return {
-    question,
-    choices: options.map(([text, feedback], i) => ({
-      text, feedback, ...("ABCD"[i] === key ? { correct: true as const } : {}),
-    })),
-  };
-}
 
 const factorsVideo = { title: "Factors vs. multiples · Math with Mr. J", url: "https://www.youtube.com/watch?v=N_S_wrN8ue8" };
 const primeVideo = { title: "Prime factorization · Math with Mr. J", url: "https://www.youtube.com/watch?v=EXU4ai9aViE" };

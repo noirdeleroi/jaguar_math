@@ -1,16 +1,4 @@
-import type { PracticeQuestion } from "./sat-textbook.ts";
-
-// Three sets per lesson. Keep each set's five decisions in the same order.
-function choice(slot: number, question: string, options: [string, string, string, string],
-  hint: string, solution: string): PracticeQuestion {
-  const [answer, ...choices] = options;
-  choices.splice(slot % 4, 0, answer);
-  return { question, choices, answer, hint, solution };
-}
-
-function numeric(question: string, answer: number, hint: string, solution: string): PracticeQuestion {
-  return { question, answer, hint, solution };
-}
+import { choice, numeric } from "./foundation-questions.ts";
 
 const fraction = (a: number, b: number) => `$${a}/${b}$`;
 

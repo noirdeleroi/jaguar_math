@@ -25,3 +25,15 @@ Each lesson starts with a concrete example. Include an interactive illustration,
 | [Perfect squares and cubes](https://jaguar-math.vercel.app/student/study?view=learn&chapter=perfect-squares-and-cubes) | Recognize a square, evaluate a cube, recover a side, locate a square root, recover a cube edge |
 
 Practice is available inside Learn. Answers stay while the lesson is open. Each set can be revisited or retried independently. The sets do not add items to the SAT bank, change readiness, or enter mocks. Persistent mastery is scheduled for Batch 7.
+
+## Batch 2
+
+These lessons build from reading expressions to changing their form and solving equations. Each has four checks, three sets of five questions and two videos. The five lessons add 20 checks and 75 practice questions, bringing the first two batches to 36 checks and 135 practice questions.
+
+| Lesson | What students practice |
+|---|---|
+| [Variables, terms and coefficients](https://jaguar-math.vercel.app/student/study?view=learn&chapter=variables-and-terms) | Identify parts, read signed coefficients, count terms, substitute values and interpret costs or rates. |
+| [The distributive property](https://jaguar-math.vercel.app/student/study?view=learn&chapter=distributive-property) | Expand sums, track negative signs, factor out a number, spot a missing product and model area. |
+| [Combining like terms](https://jaguar-math.vercel.app/student/study?view=learn&chapter=combining-like-terms) | Match variable parts, collect coefficients, cancel opposites, keep powers separate and test a proposed identity. |
+| [Solving equations with fractions](https://jaguar-math.vercel.app/student/study?view=learn&chapter=equations-with-fractions) | Choose a common multiple, clear denominators, protect grouped numerators, solve for a length and identify excluded values. |
+| [Zero and negative exponents](https://jaguar-math.vercel.app/student/study?view=learn&chapter=zero-and-negative-exponents) | Use the zero power, evaluate reciprocals, read parentheses, recover an exponent and recognize undefined values. |

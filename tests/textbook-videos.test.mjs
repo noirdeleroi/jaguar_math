@@ -273,3 +273,52 @@ test("video timestamps preserve ordinary and autoplay embeds", () => {
   assert.equal(youtubeEmbedUrl("https://www.youtube.com/watch?v=abc&start=5"),"https://www.youtube-nocookie.com/embed/abc?rel=0&start=5");
   assert.doesNotMatch(youtubeEmbedUrl("https://youtu.be/abc?t=-3"),/start=/);
 });
+
+test("algebra basics have four checks and three mixed practice sets with independent keys", () => {
+  const topics = ["variables-and-terms","distributive-property","combining-like-terms","equations-with-fractions","zero-and-negative-exponents"];
+  const videos = ["ZXTZY-SzIK8","Jkb1-ekHTg4","CLWpkv6ccpA","K3mwDRYrVW0","9gFJyIrzDMc"];
+  const checkKeys = ["BCDA","CADB","DBAC","ACBD","BDAC"];
+  const answers = [
+    [["$w$", -7, "$4a, 2b, -9$", 19, "A fixed fee"],
+      ["$-4$", -1, "3", 10, "It loses 3 liters each minute"],
+      ["$2q+6$", -8, "$5ab$", -7, "$6b+4$"]],
+    [["$5x+15$", -12, "$-m-7$", 5, "$4p+8$"],
+      ["$8a-10$", -12, "$-2x+16$", 5, "Replace 2 on the right with 12"],
+      ["$3x+6y-3$", -5, "$12-2a$", -3, "$5x-10$"]],
+    [["$-3r$", 5, "$6m+5$", 5, "$5x$"],
+      ["$2ba$", -5, "$-2y-5$", -7, "$4x^2+2x$"],
+      ["$2p^2, -p^2$", -2, "$a+4b$", -5, "0"]],
+    [["10", 24, "$x+6=15$", 14, "3"],
+      ["12", 15, "$a-1=6$", 12, "$-2$"],
+      ["24", 12, "$3m-6=2m$", 15, "$-1$"]],
+    [["1", 1/8, "$1/x^4$", -2, "$-2^{-2}$"],
+      ["1", 1/100, "$4/a^2$", -3, "$0^{-2}$"],
+      ["9", 9/4, "$1/(9t^2)$", -4, "$(-2)^{-3}$"]],
+  ];
+  const prompts = new Set();
+  for (const [i,slug] of topics.entries()) {
+    const chapter = textbookChapters.find(c => c.slug === slug);
+    assert.equal(chapter.domain, "FOUNDATIONS");
+    assert.equal(chapter.practiceTopic, undefined);
+    assert.equal(chapterVideos(chapter).length, 2);
+    assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=" + videos[i]);
+    const checks = [chapter.lesson.quick, ...chapter.lesson.review];
+    assert.equal(checks.map(q => "ABCD"[q.choices.findIndex(c => c.correct)]).join(""), checkKeys[i]);
+    assert.deepEqual(chapter.foundationSets.map(set => set.map(q => q.answer)), answers[i], slug);
+    for (const q of chapter.foundationSets.flat()) {
+      assert.ok(q.hint.trim() && q.solution.trim(), q.question);
+      assert.ok(!prompts.has(q.question), q.question);
+      prompts.add(q.question);
+      if (typeof q.answer === "string") {
+        assert.equal(q.choices.length, 4);
+        assert.equal(new Set(q.choices).size, 4);
+        assert.ok(q.choices.includes(q.answer));
+      } else {
+        assert.equal(q.choices, undefined);
+        assert.ok(matchesCalculatorAnswer(800*q.answer + "/800", q.answer));
+        assert.ok(!matchesCalculatorAnswer(String(q.answer+1), q.answer));
+      }
+    }
+  }
+  assert.equal(prompts.size, 75);
+});

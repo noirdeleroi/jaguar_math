@@ -1,3 +1,4 @@
+import { algebraBasics } from "./sat-textbook-algebra-basics.ts";
 import { calculatorGuides } from "./sat-textbook-desmos.ts";
 import { arithmeticLessons } from "./sat-textbook-arithmetic.ts";
 import { chapterHref } from "../lib/textbook-path.ts";
@@ -54,7 +55,8 @@ export type Diagram =
   | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea"
   | "triangleTests" | "circleTangent"
   | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains"
-  | "factorRows" | "commonGroups" | "fractionGroups" | "squareAndCube";
+  | "factorRows" | "commonGroups" | "fractionGroups" | "squareAndCube"
+  | "termParts" | "packTiles" | "groupTokens" | "clearThirds" | "powerSteps";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -134,7 +136,7 @@ export const textbook: Unit[] = [
     ],
   },
   { code: "DESMOS", title: "Desmos calculator guides", chapters: calculatorGuides },
-  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...foundationReadings, ...numberLessons] },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...algebraBasics, ...foundationReadings, ...numberLessons] },
   { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
   { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },
 ];
