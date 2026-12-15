@@ -322,3 +322,61 @@ test("algebra basics have four checks and three mixed practice sets with indepen
   }
   assert.equal(prompts.size, 75);
 });
+
+test("graph foundations cover signed points, slope and independent axis scales", () => {
+  const topics = ["plotting-points","understanding-slope","reading-graph-scales"];
+  const videos = ["pl9nSVzRWvA","EgPpaT8Tb5I","dNb7lMBKYuU"];
+  const keys = ["CBAD","BDCA","DACB"];
+  const diagrams = ["plotPoints", "riseAndRunGrid", "axisScales"];
+  const answers = [
+    [["$(-2,3)$", -2, "III", 2, "$(0,-4)$"],
+      ["Right 1, down 3", -4, "II", -4, "$(0,0)$"],
+      ["$(3,2)$", 3, "Quadrant IV", 2, "$(-5,0)$"]],
+    [["$1/2$", 3, "Its slope is zero", 4, "$1/4$ meter"],
+      ["Rise −5, run 4", -1/2, "The run is zero", 4, "−2 liters per minute"],
+      ["$(2-(-2))/(2-(-1))$", -2, "$(-3,4),(2,4)$", 2, "3"]],
+    [["$(8,15)$", 5, "70", 10, "5 liters per minute"],
+      ["$(15,4)$", 4, "15", -6, "$-5/2$"],
+      ["6 km after 2 hours", 2.5, "94", 12, "$2/5$"]],
+  ];
+  const prompts = new Set();
+  for (const [i,slug] of topics.entries()) {
+    const chapter = textbookChapters.find(c => c.slug === slug);
+    assert.equal(chapter.domain, "FOUNDATIONS");
+    assert.equal(chapter.practiceTopic, undefined);
+    assert.equal(chapterVideos(chapter).length, 2);
+    assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=" + videos[i]);
+    const checks = [chapter.lesson.quick, ...chapter.lesson.review];
+    assert.equal(chapter.sections[0].diagram, diagrams[i]);
+    assert.equal(textbookChapters.filter(c => c.sections.some(s => s.diagram === diagrams[i])).length, 1);
+    assert.equal(checks.map(q => "ABCD"[q.choices.findIndex(c => c.correct)]).join(""), keys[i]);
+    assert.deepEqual(chapter.foundationSets.map(set => set.map(q => q.answer)), answers[i], slug);
+    for (const set of chapter.foundationSets) {
+      assert.equal(set.filter(q => q.graph).length, i === 2 ? 4 : 3);
+      for (const q of set) {
+        assert.ok(q.hint.trim() && q.solution.trim(), q.question);
+        assert.ok(!prompts.has(q.question), q.question);
+        prompts.add(q.question);
+        if (typeof q.answer === "string") {
+          assert.equal(q.choices.length, 4);
+          assert.equal(new Set(q.choices).size, 4);
+          assert.ok(q.choices.includes(q.answer));
+        } else {
+          assert.equal(q.choices, undefined);
+          assert.ok(matchesCalculatorAnswer(2*q.answer + "/2", q.answer));
+        }
+        if (!q.graph) continue;
+        const { points, scale } = q.graph;
+        assert.equal(Boolean(scale), i === 2);
+        if (points.length === 2) assert.notDeepEqual(points[0], points[1]);
+        for (const [x,y] of points) {
+          const col = scale ? x/scale.xStep : x+4;
+          const row = scale ? (y-(scale.yStart ?? 0))/scale.yStep : y+3;
+          assert.ok(Number.isInteger(col) && col>=0 && col<=(scale ? 6 : 8), q.question);
+          assert.ok(Number.isInteger(row) && row>=0 && row<=(scale ? 4 : 6), q.question);
+        }
+      }
+    }
+  }
+  assert.equal(prompts.size, 45);
+});

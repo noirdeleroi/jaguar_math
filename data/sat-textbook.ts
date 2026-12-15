@@ -1,4 +1,5 @@
 import { algebraBasics } from "./sat-textbook-algebra-basics.ts";
+import { graphBasics } from "./sat-textbook-graph-basics.ts";
 import { calculatorGuides } from "./sat-textbook-desmos.ts";
 import { arithmeticLessons } from "./sat-textbook-arithmetic.ts";
 import { chapterHref } from "../lib/textbook-path.ts";
@@ -56,13 +57,19 @@ export type Diagram =
   | "triangleTests" | "circleTangent"
   | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains"
   | "factorRows" | "commonGroups" | "fractionGroups" | "squareAndCube"
-  | "termParts" | "packTiles" | "groupTokens" | "clearThirds" | "powerSteps";
+  | "termParts" | "packTiles" | "groupTokens" | "clearThirds" | "powerSteps"
+  | "plotPoints" | "riseAndRunGrid" | "axisScales";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
 };
 type Check = { question: string; solution: string };
-export type PracticeQuestion = { question: string; hint: string; solution: string } & (
+type Point = [number, number];
+export type CoordinateGrid = {
+  points: [Point] | [Point, Point];
+  scale?: { xStep: number; yStep: number; yStart?: number };
+};
+export type PracticeQuestion = { question: string; hint: string; solution: string; graph?: CoordinateGrid } & (
   | { answer: number; choices?: never }
   | { answer: string; choices: string[] }
 );
@@ -136,7 +143,7 @@ export const textbook: Unit[] = [
     ],
   },
   { code: "DESMOS", title: "Desmos calculator guides", chapters: calculatorGuides },
-  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...algebraBasics, ...foundationReadings, ...numberLessons] },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...algebraBasics, ...graphBasics, ...foundationReadings, ...numberLessons] },
   { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
   { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },
 ];
