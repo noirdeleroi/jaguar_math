@@ -41,16 +41,16 @@
   white-space: nowrap;
 }
 .badge svg { width: 10px; }
-.strip, .login {
+.login {
   width: 100%;
   background: #f9eacb;
   padding: 5px 10px;
   font-size: 14px;
   flex-wrap: wrap;
   gap: 4px 8px;
+  border-radius: 8px;
+  margin-top: 20px;
 }
-.strip { border-bottom: 1px solid #d7bb90; }
-.login { border-radius: 8px; margin-top: 20px; }
 .board:disabled {
   color: #fff5d9;
   margin-top: 21px;
@@ -73,6 +73,4 @@
 @media (max-width: 380px) {
   .math { flex-direction: column; }
   .section { padding-inline: 5px; font-size: 13px; }
-  .strip { font-size: 13px; gap: 5px; padding-inline: 4px; }
-  .strip > svg { width: 22px; }
 }
