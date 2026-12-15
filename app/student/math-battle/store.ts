@@ -20,14 +20,9 @@ export async function recentMatches(db: ReturnType<typeof createAdminClient>, id
 export async function battleStore() {
   const { id } = await requireStudent();
   const db = createAdminClient();
-  const now = new Date().toISOString();
-  const { data, error } = await db.from("attempts")
-    .select("id, assignments!inner(exam_mode,status)")
-    .eq("student_id", id).eq("status", "in_progress")
-    .eq("assignments.exam_mode", true).eq("assignments.status", "published")
-    .or(`expires_at.is.null,expires_at.gt.${now}`).limit(1);
+  const { data: eligible, error } = await db.rpc("math_battle_eligible", { p_student: id });
   if (error) throw new Error("Could not check exam status");
-  if (data.length) return null;
+  if (!eligible) return null;
   const table = () => db.from("math_battles");
   const owned = () => table().select("id, revision, level, rival, game, finished_at").eq("student_id", id);
   async function history() {

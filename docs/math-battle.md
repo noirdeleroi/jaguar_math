@@ -2,6 +2,10 @@
 
 Open [Math Battle](https://jaguar-math.vercel.app/student/math-battle) from the dashboard or Café Jaguar. A student can still [try one unscored example per level](https://jaguar-math.vercel.app/student/math-battle?preview=1) and use the [classroom trial script](math-battle-phase-0.md).
 
+## Exam access
+
+Solo play, comebacks, duels and class battles use the same server check. Online exams respect the effective deadline, including teacher adjustments. Paper tests block play during writing, pauses and answer entry. When the teacher has not released answers, the waiting room and the gap after writing stay protected through the school day in Bogotá. An old unpaused session without a release no longer blocks future days. This check never submits, grades or edits an attempt.
+
 ## Topic pilot
 
 Choose a topic in the computer lobby, classmate lobby or teacher setup. All five levels remain open, from math vocabulary and basics to SAT-style problems. Choose **Try a sample** in the computer lobby to practice without recording a match. The original prompts are written for Jaguar Math. They are not official SAT items.
