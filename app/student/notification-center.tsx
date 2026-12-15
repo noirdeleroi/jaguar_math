@@ -12,6 +12,7 @@ import s from "./notification-center.module.css";
 const iconByKind: Record<StudentNotificationKind, React.ReactNode> = {
   daily_crown: <span className={s.crown} />,
   cafe_spell: <SpellArt kind="wand" />,
+  teacher_gift: <span className={s.prize}><PrizeIcon tile={15} /></span>,
   streak_prize: <span className={s.prize}><PrizeIcon tile={28} /></span>,
   assessment_new: "＋",
   assessment_score_released: "%",
@@ -77,7 +78,7 @@ export default function NotificationCenter({ initialNotifications, initialUnread
     const channel = supabase.channel(`student-notifications:${studentId}`)
       .on("postgres_changes", { ...filter, event: "INSERT" }, ({ new: row }) => {
         sync();
-        if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell")) {
+        if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell" || row.kind === "teacher_gift")) {
           setPreview({ id: row.id, kind: row.kind, title: row.title, body: row.body,
             href: row.href, createdAt: row.created_at, readAt: null });
         }

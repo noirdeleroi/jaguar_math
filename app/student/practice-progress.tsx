@@ -54,7 +54,7 @@ export function Achievements({ totals, retry, failed, children, className }: {
           <button type="button" className={s.close} aria-label="Close achievements" onClick={() => dialog.current?.close()}>×</button>
           <h2 id="practice-achievements"><span className={arcade.className}>Achievements</span></h2>
           <strong className={s.balance}><Crystal /> {totals?.aura ?? "–"} Aura earned</strong>
-          <p>Each question counts once a day. Solve it to earn 1 Aura point. Fixing a mistake counts too!</p>
+          <p>Each question counts once a day. Solve it to earn 1 Aura point. Fixing a mistake counts too! Teachers can also give you Aura in the café.</p>
           <p>Spend Aura in Avatar Studio or the café spell shop. Badges use your total earned, so spending never costs you a badge.</p>
           {totals && <ul className={s.badges}>
             {badges.map(([tile, name, target]) => {

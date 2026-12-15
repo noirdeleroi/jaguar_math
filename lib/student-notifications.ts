@@ -1,6 +1,7 @@
 export type StudentNotificationKind =
   | "daily_crown"
   | "cafe_spell"
+  | "teacher_gift"
   | "streak_prize"
   | "assessment_new"
   | "assessment_score_released"

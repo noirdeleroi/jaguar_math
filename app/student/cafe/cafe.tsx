@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useStudentFrame } from "../cafe-header";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
@@ -10,13 +11,16 @@ import { isAvatar, starter } from "../avatar/catalog";
 import { Pixel, PrizeIcon } from "../streak/art";
 import { cafePrizes, collection, daysLabel } from "../streak/rewards";
 import { useStreak } from "../streak/provider";
+import type { Streak } from "../streak/rewards";
+import { TeacherPowers } from "../../teacher/cafe/powers";
+import { PrizeArt } from "./prize-art";
 import { FlowingHearts, SpellArt } from "./spell-art";
 import { Scenery } from "./scenery";
 import { GildedDesk, Laurels } from "./table-art";
 import type { CafePeriod } from "./time";
 import { ShopBar, SpellShop, TableMagic } from "./spell-shop";
 import magic from "./spells.module.css";
-import { spells, seating, type Student, type CafeRoom } from "./room";
+import { spells, seating, teacherPrizes, type Student, type CafeRoom } from "./room";
 import s from "./cafe.module.css";
 
 function Music() {
@@ -72,8 +76,10 @@ function Portrait({ student }: { student: Student }) {
 function Table({ student, place, open }: { student: Student; place: number; open: () => void }) {
   const { name, online, me, crowned } = student;
   const { desk, pet, shelf } = cafePrizes(student, crowned);
+  const prize = student.prizes[0]?.kind;
   const title = [name, me && "You", online ? "Online" : "Offline", crowned && "Daily crown",
     student.magic?.active && spells[student.magic.active.kind].name,
+    prize && teacherPrizes[prize].name,
     `${student.streak}-day streak`, `${student.today} solved today`].filter(Boolean).join(" · ");
   return (
     <button className={s.table} type="button" aria-label={title} title={title}
@@ -81,6 +87,7 @@ function Table({ student, place, open }: { student: Student; place: number; open
       {place === 1 && <Laurels />}
       <span className={s.chair} />
       <Portrait student={student} />
+      {prize && <span className={s.award} title={teacherPrizes[prize].name}><PrizeArt kind={prize} /></span>}
       <span className={s.desk}>
         {place <= 4 && <GildedDesk />}
         {desk.map(item => (
@@ -100,7 +107,10 @@ function Table({ student, place, open }: { student: Student; place: number; open
   );
 }
 
-function Profile({ student, seats, close, shop }: { student: Student; seats: Student[]; close: () => void; shop: () => void }) {
+function Profile({ student, seats, close, shop, teacherRoom, refresh }: {
+  student: Student; seats: Student[]; close: () => void; shop: () => void;
+  teacherRoom?: string; refresh: (updated?: CafeRoom) => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { name, gifts, streak, crowned, online } = student;
   useEffect(() => {
@@ -122,7 +132,20 @@ function Profile({ student, seats, close, shop }: { student: Student; seats: Stu
             <i className={s.dot} data-online={online} />{online ? "Online" : "Offline"}
             {crowned && <strong>Daily crown</strong>}
           </div>
-          <TableMagic student={student} open={shop} />
+          {teacherRoom
+            ? <TeacherPowers room={teacherRoom} student={student} refresh={refresh} />
+            : <TableMagic student={student} open={shop} />}
+          {student.prizes.length > 0 && <div className={s.collection}>
+            <h3>Teacher prizes</h3>
+            <ul>
+              {student.prizes.map(({ kind, count }) => (
+                <li key={kind} title={teacherPrizes[kind].note}>
+                  <span><PrizeArt kind={kind} /></span>
+                  {teacherPrizes[kind].name}{count > 1 && " ×" + count}
+                </li>
+              ))}
+            </ul>
+          </div>}
           <div className={s.streak}>
             <span><Pixel tile={14} /></span> Visit streak <strong>{daysLabel(streak)}</strong>
           </div>
@@ -154,10 +177,20 @@ function Profile({ student, seats, close, shop }: { student: Student; seats: Stu
   );
 }
 
-export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
-  titleFont: string; initialPeriod: CafePeriod; initialRoom: string | null; showMyTable: boolean;
-}) {
+type RoomProps = {
+  titleFont: string; initialPeriod: CafePeriod; initialRoom: string | null; showMyTable?: boolean;
+};
+
+export function Cafe(props: RoomProps) {
   const { streak } = useStreak();
+  const { cafeReturn } = useStudentFrame();
+  return <CafeRoomView {...props} streak={streak} cafeReturn={cafeReturn} />;
+}
+
+export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTable = false, teacher = false, streak, cafeReturn }: RoomProps & {
+  teacher?: boolean; streak?: Streak | null; cafeReturn?: string | null;
+}) {
+  const router = useRouter();
   const [room, setRoom] = useState<CafeRoom | null>(null);
   const [request, setRequest] = useState({ id: initialRoom });
   const openOnArrival = useRef(showMyTable);
@@ -186,7 +219,7 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
       try {
         const { data, error } = await createClient().rpc("my_cafe_shop", { p_class_id: request.id })
           .abortSignal(AbortSignal.timeout(12000));
-        if (active && request.id && error?.code === "42501") {
+        if (!teacher && active && request.id && error?.code === "42501") {
           // A stored notification can outlive membership of its classroom.
           openOnArrival.current = false;
           enter(null);
@@ -222,7 +255,7 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
       document.removeEventListener("visibilitychange", load);
       window.removeEventListener("online", load);
     };
-  }, [request]);
+  }, [request, teacher]);
 
   function enter(id: string | null) {
     setSelected(null);
@@ -252,12 +285,11 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
   const tables = seating(seats).map((student, index) => (
     <Table key={student.seat} student={student} place={index + 1} open={() => setSelected(student.seat)} />
   ));
-  const { cafeReturn } = useStudentFrame();
   const guest = seats.find(student => student.seat === selected);
   return (
     <main className={s.cafe}>
       <header className={s.header}>
-        <Link href={cafeReturn ?? "/student"} prefetch={false} data-session={!!cafeReturn} aria-label={cafeReturn ? "Back to practice session" : "Dashboard"}>
+        <Link href={teacher ? "/teacher" : cafeReturn ?? "/student"} prefetch={false} data-session={!!cafeReturn} aria-label={cafeReturn ? "Back to practice session" : "Dashboard"}>
           <b>←</b><span>{cafeReturn ? "Session" : "Dashboard"}</span>
         </Link>
         <h1 className={titleFont}><span><Pixel tile={0} /></span>Café Jaguar</h1>
@@ -268,7 +300,8 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
         <div className={s.sign}>
           {room?.room ? <>
             {room.rooms.length > 1 ? (
-              <select aria-label="Class" value={room.room} onChange={event => enter(event.target.value)}>
+              <select aria-label="Class" value={room.room} onChange={event => teacher
+                ? router.push("/teacher/cafe?class=" + event.target.value) : enter(event.target.value)}>
                 {room.rooms.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
             ) : <strong>{room.rooms[0].name}</strong>}
@@ -277,6 +310,11 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
         </div>
       </div>
       <div className={magic.bar}>
+        {teacher ? <div className={s.guide}>
+          <SpellArt kind="wand" />
+          <div><strong>Teacher powers</strong>
+            <span>Pick a table to give Aura, cast spells or award prizes.</span></div>
+        </div> : <>
         <Link href="/student/practice" prefetch={false} className={magic.practice}>
           <MenuIcon name="practice" /> Practice
           <svg aria-hidden="true" viewBox="0 0 10 10" width="15" fill="currentColor">
@@ -284,10 +322,12 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
           </svg>
         </Link>
         {room?.room && <ShopBar room={room} me={seats.find(student => student.me)} open={openShop} />}
+        </>}
       </div>
-      {failed && <button className={s.retry} type="button" onClick={() => enter(null)}>Try again</button>}
+      {failed && <button className={s.retry} type="button" onClick={() => enter(teacher ? request.id : null)}>Try again</button>}
+      {teacher && room && !tables.length && <p className={s.hint}>{room.room ? "No students in this class yet." : "Create a class to open a café."}</p>}
       {room && !room.room ? (
-        <p className={s.hint}>Your table will be ready when you join a class.</p>
+        !teacher && <p className={s.hint}>Your table will be ready when you join a class.</p>
       ) : room && (
         <div className={s.floor}>
           <div className={s.featured}>{tables[0]}</div>
@@ -296,8 +336,9 @@ export function Cafe({ titleFont, initialPeriod, initialRoom, showMyTable }: {
         </div>
       )}
       {guest && <Profile student={guest}
+        teacherRoom={teacher ? room?.room ?? undefined : undefined} refresh={refresh}
         seats={seats} close={() => setSelected(null)} shop={() => openShop(guest.seat)} />}
-      {room?.room && shop !== null && <SpellShop room={room} seats={seats} initial={shop}
+      {!teacher && room?.room && shop !== null && <SpellShop room={room} seats={seats} initial={shop}
         font={titleFont} close={() => setShop(null)} refresh={refresh} />}
     </main>
   );

@@ -199,6 +199,29 @@
   .featured .desk::after { animation-delay: -1.3s; }
 }
 .pet { position: absolute; right: 0; bottom: 15%; width: 31%; filter: drop-shadow(0 4px #3d1e3280); }
+.award {
+  position: absolute;
+  top: 26%;
+  left: 0;
+  width: 32%;
+  filter: drop-shadow(0 3px #3d1e32aa) drop-shadow(0 0 6px #fff49b);
+  animation: float 2.5s ease-in-out infinite;
+}
+.collection { margin-bottom: 14px; }
+.guide {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background: #392452;
+  color: #ffdf86;
+  border: 2px solid #ffce79;
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px #2a1527, 0 6px #411e2799;
+  margin-inline: 10px;
+}
+.guide svg { width: 38px; flex: none; }
+.guide span { display: block; font-size: 13px; color: var(--cream); }
 .shelf {
   position: absolute;
   left: 9%;
