@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
 import type { PracticeQuestion } from "@/data/sat-textbook";
 import { matchesCalculatorAnswer } from "@/lib/calculator-answer";
+import { checkSatEntry, entryLimit } from "@/lib/sat-answer-entry";
 import { Grid } from "./coordinate-grid";
 import styles from "./textbook.module.css";
 
@@ -32,10 +33,12 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
   const { value: current = "", checked = false } = responses[set][index] ?? {};
   const results = sets.map((questions,s) => questions.map((q,i) => {
     const response = responses[s][i];
-    return response?.checked && (typeof q.answer === "number"
-      ? matchesCalculatorAnswer(response.value,q.answer) : response.value === q.answer);
+    if (!response?.checked) return false;
+    if (q.satEntry) return checkSatEntry(response.value,q.answer).correct;
+    return typeof q.answer === "number" ? matchesCalculatorAnswer(response.value,q.answer) : response.value === q.answer;
   }));
   const correct = results[set];
+  const entry = item.satEntry && checked ? checkSatEntry(current,item.answer) : undefined;
   const count = correct.filter(Boolean).length;
   const done = count === drills.length;
   const nextSet = results.findIndex(row => !row.every(Boolean));
@@ -91,14 +94,17 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
         event.preventDefault();
         respond(current,true);
       }}>
-        <input aria-label="Your numeric answer" autoComplete="off" maxLength={36} type="text"
+        {item.satEntry && <small id="entry-limit" className={styles.entryLimit} data-over={current.length > entryLimit(current)}>
+          {current.length} / {entryLimit(current)} characters · 5 digits or symbols, plus a minus sign if needed
+        </small>}
+        <input aria-label="Your numeric answer" aria-describedby={item.satEntry ? "entry-limit" : undefined} autoComplete="off" maxLength={36} type="text"
           placeholder="Number or fraction" value={current} onChange={event => respond(event.target.value,false)} />
         <button type="submit" disabled={!current.trim()}>Check answer</button>
       </form>}
       <div role="status">
         {checked && <p className={styles.feedback} data-correct={correct[index]}>
           <strong>{correct[index] ? "Correct! " : "Try again. "}</strong>
-          <MathText>{correct[index] ? item.solution : item.hint}</MathText>
+          <MathText>{correct[index] ? item.solution : entry?.message ?? item.hint}</MathText>
         </p>}
         {done && <p><strong>{calculator ? "All five drills correct." :
           nextSet < 0 ? "All 15 questions correct!" : "All five questions correct!"}</strong></p>}

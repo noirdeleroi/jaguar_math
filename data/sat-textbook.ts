@@ -1,5 +1,6 @@
 import { algebraBasics } from "./sat-textbook-algebra-basics.ts";
 import { graphBasics } from "./sat-textbook-graph-basics.ts";
+import { mathLanguage } from "./sat-textbook-math-language.ts";
 import { calculatorGuides } from "./sat-textbook-desmos.ts";
 import { arithmeticLessons } from "./sat-textbook-arithmetic.ts";
 import { chapterHref } from "../lib/textbook-path.ts";
@@ -58,7 +59,8 @@ export type Diagram =
   | "solveIntersection" | "graphSystem" | "readVertex" | "varyConstant" | "fitModel" | "compareDomains"
   | "factorRows" | "commonGroups" | "fractionGroups" | "squareAndCube"
   | "termParts" | "packTiles" | "groupTokens" | "clearThirds" | "powerSteps"
-  | "plotPoints" | "riseAndRunGrid" | "axisScales";
+  | "plotPoints" | "riseAndRunGrid" | "axisScales"
+  | "wordGroups" | "boundaryMarks" | "responseBoxes";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -70,8 +72,8 @@ export type CoordinateGrid = {
   scale?: { xStep: number; yStep: number; yStart?: number };
 };
 export type PracticeQuestion = { question: string; hint: string; solution: string; graph?: CoordinateGrid } & (
-  | { answer: number; choices?: never }
-  | { answer: string; choices: string[] }
+  | { answer: number; choices?: never; satEntry?: true }
+  | { answer: string; choices: string[]; satEntry?: never }
 );
 export type Chapter = {
   drills?: PracticeQuestion[];
@@ -81,6 +83,7 @@ export type Chapter = {
   practiceTopic?: string;
   skillCode: SkillCode | null;
   leadVideo?: { title: string; url: string };
+  reference?: { title: string; url: string };
   supplementaryVideos?: { title: string; url: string }[];
   relatedVideoSkills?: SkillCode[];
   related?: string[];
@@ -143,7 +146,7 @@ export const textbook: Unit[] = [
     ],
   },
   { code: "DESMOS", title: "Desmos calculator guides", chapters: calculatorGuides },
-  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...algebraBasics, ...graphBasics, ...foundationReadings, ...numberLessons] },
+  { code: "FOUNDATIONS", title: "Math foundations", chapters: [...arithmeticLessons, ...algebraBasics, ...graphBasics, ...mathLanguage, ...foundationReadings, ...numberLessons] },
   { code: "PRECALCULUS", title: "Precalculus extensions", chapters: [...precalcReadings, ...trigLessons, ...precalculusLessons] },
   { code: "CALCULUS", title: "Calculus extensions", chapters: [...calculusReadings, ...derivativeLessons] },
 ];
