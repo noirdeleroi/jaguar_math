@@ -581,6 +581,8 @@ export const advancedLessons: Chapter[] = [
     title: "Equivalent expressions",
     skill: "Equivalent expressions",
     skillCode: "ALG.EQUIVALENT_EXPRESSIONS",
+    practiceTopic: "Rewrite expressions to reveal structure",
+    leadVideo: { title: "Equivalent expressions on the SAT · Prepitus", url: "https://www.youtube.com/watch?v=TQHmhYSYors" },
     relatedVideoSkills: ["ALG.EXPRESSIONS", "ALG.POLYNOMIAL_OPS"],
     related: ["factoring-quadratics", "completing-the-square", "evaluating-expressions"],
     intro: "Rewrite an expression without changing its value and keep track of inputs that were excluded at the start.",

@@ -9,6 +9,7 @@ import { matchesCalculatorAnswer } from "../lib/calculator-answer.ts";
 import { youtubeEmbedUrl } from "../lib/youtube-embed.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
 import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
+import { expressionBatches } from "../data/sat-expansion/expression-objectives.mjs";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
@@ -24,7 +25,7 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
 });
 
 test("each focused SAT expansion has a unique practice link and a focused video", () => {
-  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches()]) {
+  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches(), ...expressionBatches()]) {
     const matches = textbookChapters.filter(c => c.practiceTopic === collection);
     assert.equal(matches.length, 1, collection);
     const [chapter] = matches;

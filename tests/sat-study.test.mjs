@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
 import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
+import { expressionBatches } from "../data/sat-expansion/expression-objectives.mjs";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
@@ -112,17 +113,79 @@ test("guesses schedule fresh variants, immediate retries cannot clear the review
   assert.equal(progress(attempts, Date.parse(date(24))).reviews.length, 0);
 });
 
-test("both mock routes have 22 distinct items and avoid the first module's families", () => {
-  const { ids, standard, challenge } = select({ mode: "mock", count: 44 });
-  const first = new Set(ids.map(family));
-  for (const route of [standard, challenge]) {
-    assert.equal(new Set([...ids, ...route]).size, 44);
-    assert.ok(route.every((id) => !first.has(family(id))));
-    assert.equal(lookup(route).filter((q) => q.domain === "ALGEBRA").length, 8);
+test("mock modules balance response types, domains and difficulty under uneven exposure", () => {
+  const pool = items.filter(q => /-(09|10)$/.test(q.code));
+  const histories = [[], pool, ...[2,3,4].map(level => pool.filter(q => q.difficulty !== level))];
+  for (const history of histories) {
+    const events = history.map(q => event(q, -1));
+    const { ids, standard, challenge } = select({ mode: "mock", count: 44 }, events);
+    const sums = [standard, ids, challenge].map(module => {
+      assert.equal(module.length, 22);
+      const levels = lookup(module).map(q => q.difficulty);
+      assert.deepEqual(levels, levels.toSorted());
+      return levels.reduce((a,b) => a+b, 0);
+    });
+    assert.ok(sums[0] < sums[1] && sums[1] < sums[2], sums.join(","));
+    for (const route of [standard, challenge]) {
+      const full = lookup([...ids, ...route]);
+      assert.ok(full.every(q => /-(09|10)$/.test(q.code)));
+      assert.equal(new Set(full.map(q => family(q.code))).size, 44);
+      assert.equal(full.filter(q => q.type === "numeric").length, 11);
+      for (const domain of ["ALGEBRA", "ADVANCED_MATH", "PROBLEM_SOLVING_DATA_ANALYSIS", "GEOMETRY_TRIGONOMETRY"]) {
+        assert.equal(full.filter(q => q.domain === domain).length, domain.endsWith("MATH") || domain === "ALGEBRA" ? 15 : 7);
+      }
+    }
   }
-  const sum = (arr) => lookup(arr).reduce((n, item) => n + item.difficulty, 0);
-  assert.ok(sum(standard) < sum(challenge));
-  assert.equal(select({ mode: "mock", count: 11 }).ids.length, 11);
+  for (const count of [11, 22]) {
+    const { ids, standard, challenge } = select({mode:"mock", count});
+    assert.equal(ids.length, count);
+    assert.equal(lookup(ids).filter(q => q.type === "numeric").length, count === 11 ? 3 : 5);
+    assert.equal(standard, null);
+    assert.equal(challenge, null);
+  }
+});
+
+test("mock shortages leave slots empty and never consume ordinary practice", () => {
+  const pool = items.filter(q => q.type === "numeric" || !/-(09|10)$/.test(q.code));
+  const form = plan(pool, [], { mode: "mock", count: 44 }, now);
+  assert.deepEqual([form.ids.length, form.standard.length, form.challenge.length], [5, 6, 6]);
+});
+
+test("solve each expression design independently and check that exactly one choice works", () => {
+  const [evaluate, rewrite] = expressionBatches();
+  for (const batch of [evaluate, rewrite]) {
+    for (const { row, itemCode } of batch.entries) {
+      const [tag, , , , key, , choices] = row[3];
+      const [, design, variant] = itemCode.match(/-(\d)-(\d\d)$/);
+      const n = { "01": 2, "02": 3, "09": 4 }[variant];
+      const isValue = batch === evaluate;
+      assert.equal(tag, isValue ? "ALG.EXPRESSIONS" : "ALG.EQUIVALENT_EXPRESSIONS");
+      if (!choices) {
+        assert.equal(Number(key), isValue ? (-n)*(-n-2) : (1+n)*5-3*n-2);
+        continue;
+      }
+      const valid = choices.map(choice => {
+        const text = choice.replaceAll("$", "");
+        // Every candidate is at most quadratic. Three distinct inputs
+        // distinguish all polynomials here, including the distractors.
+        return [0,1,5].every(x => {
+          if (isValue && design === "2") return Number(text) === 2+n*(n+3);
+          if (isValue && design === "5") return Number(text) === n*n+9+3*n;
+          if (!isValue && design === "2") return text.endsWith("p") && Number(text.slice(0,-1))*100 === 100-5*n;
+          const linear = text.match(/^(\d+)x([+-]\d+)?$/);
+          const group = text.match(/^(\d+)\(x([+-]\d+)\)(\^2)?([+-]\d+)?$/);
+          const value = linear ? Number(linear[1])*x + Number(linear[2] ?? 0)
+            : Number(group[1])*(x+Number(group[2]))**(group[3] ? 2 : 1) + Number(group[4] ?? 0);
+          const expected = isValue
+            ? { 1: (n+4)*x+5-2*x, 4: 10*x-(n*x-7)+2 }
+            : { 1: n*x+3*n, 3: (n+4)*(x-2)-3*(x-2), 5: 2*x*x-4*(n+1)*x+2*(n+1)**2+5 };
+          return value === expected[design];
+        });
+      });
+      assert.equal(valid.filter(Boolean).length, 1, itemCode);
+      assert.equal(valid["ABCD".indexOf(key)], true, itemCode);
+    }
+  }
 });
 
 test("the lines lesson draws five distinct designs with fresh variants and no mock items", () => {
@@ -185,7 +248,7 @@ test("all line variants have unique choices and independently checked solutions"
 
 test("each focused SAT objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches()]) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches(), ...expressionBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
       ...entries.map(({ itemCode, row, graphExpressions }) => ({
@@ -219,7 +282,7 @@ test("each focused SAT objective has two disjoint sets with one question per des
       assert.equal(rows.filter(q => q.graph).length, graphs[collection] ?? 0, collection);
     }
   }
-  assert.equal(codes.size, 285);
+  assert.equal(codes.size, 315);
 });
 
 test("solve all geometry variants from their givens and reject every distractor", () => {

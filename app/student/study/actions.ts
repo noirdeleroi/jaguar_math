@@ -44,6 +44,9 @@ export async function startSession(prefs: Preferences) {
     selected.ids.length !== Math.min(count, mode === "mock" ? 22 : 30) ||
     (count === 44 && (selected.standard?.length !== 22 || selected.challenge?.length !== 22))
   ) {
+    if (mode === "mock") {
+      return "There aren’t enough distinct reserved questions for this mock. Try a shorter test or custom practice.";
+    }
     return selected.ids.length
       ? "Only " + selected.ids.length + " questions match. Reduce the length or broaden your filters."
       : "No matches for this selection. Try another topic or clear a filter.";

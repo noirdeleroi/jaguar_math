@@ -189,6 +189,7 @@ export function TestSetup() {
         </p>
         {count === 44 && (
           <p>
+            This practice test has 33 multiple-choice questions and 11 typed answers across two modules.
             Module two starts when you submit module one or time runs out. Its difficulty depends on your first
             module. You cannot go back.
           </p>
