@@ -43,6 +43,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "surface-area", "volume-of-solids", "partitioning-line-segments",
     "writing-geometry-proofs", "geometry-and-density", "special-right-triangles",
     "degrees-and-radians", "composition-and-inverses", "logarithmic-functions",
+    "sequences-and-series", "binomial-coefficients", "unit-circle-and-inverse-trig",
+    "trig-identities-and-solutions", "periodic-motion", "non-right-triangles",
+    "complex-numbers-in-polar-form", "vectors-and-parametric-paths", "matrix-row-operations",
+    "recognizing-conics", "exact-unit-circle-values", "sine-cosine-tangent-graphs",
+    "shifting-trig-graphs", "verifying-trig-identities", "geometric-series",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

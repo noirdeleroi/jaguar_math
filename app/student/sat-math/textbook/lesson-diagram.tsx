@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Diagram } from "@/data/sat-textbook";
 import { areaDiagrams } from "./area-diagrams";
 import { chanceDiagrams } from "./chance-diagrams";
+import { coordinateDiagrams } from "./coordinate-diagrams";
 import { distributionDiagrams } from "./distribution-diagrams";
 import { eventDiagrams } from "./event-diagrams";
 import { expressionDiagrams } from "./expression-diagrams";
@@ -19,13 +20,18 @@ import { patternDiagrams } from "./pattern-diagrams";
 import { polynomialDiagrams } from "./polynomial-diagrams";
 import { precalculusDiagrams } from "./precalculus-diagrams";
 import { rateDiagrams } from "./rate-diagrams";
+import { sequenceDiagrams } from "./sequence-diagrams";
 import { statisticsDiagrams } from "./statistics-diagrams";
 import { triangleDiagrams } from "./triangle-diagrams";
+import { trigDiagrams } from "./trig-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
   ...areaDiagrams,
   ...chanceDiagrams,
+  ...coordinateDiagrams,
+  ...sequenceDiagrams,
+  ...trigDiagrams,
   ...distributionDiagrams,
   ...eventDiagrams,
   ...geometryDiagrams,
