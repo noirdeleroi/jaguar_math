@@ -389,6 +389,8 @@ export const dataReadings: Chapter[] = [
     slug: "sample-inference",
     title: "Samples, inference, and margin of error",
     skill: "Inference from sample statistics and margin of error",
+    practiceTopic: "From a sample to a population",
+    leadVideo: { title: "Estimating a population count from a random sample | Khan Academy", url: "https://www.youtube.com/watch?v=SpCYrTAzhjc" },
     skillCode: "STAT.MARGIN_ERROR",
     relatedVideoSkills: ["STAT.SAMPLING"],
     related: ["study-design", "testing-a-claim", "sampling-and-bias"],
@@ -407,6 +409,15 @@ export const dataReadings: Chapter[] = [
         title: "Interpret the interval",
         text: "Compute the endpoints by subtracting and adding the margin of error to the estimate. For $54\\%$ with a margin of $3$ percentage points, the interval is $51\\%$ to $57\\%$. Other things equal, larger random samples generally reduce sampling error.",
       },
+      {
+        title: "Scale a proportion to a population",
+        text: "A random sample of 50 out of 500 students includes 30 who cycle to school. Switch from the sample to the school. Use the sample fraction as an estimate of the population fraction, then multiply by the size of the school. The count in the sample was observed. The schoolwide count is a prediction.",
+        diagram: "sampleScale",
+      },
+      {
+        title: "Keep the units of the estimate",
+        text: "To estimate an average commute, use the sample mean in minutes. To estimate the total minutes for everyone, multiply that mean by the population size. For a percentage, a margin of 5 percentage points around 60% gives 55% to 65%. Multiply both endpoints by the population size to express that interval as counts.",
+      },
     ],
     example: {
       title: "Compare an interval with a cutoff",
@@ -424,53 +435,82 @@ export const dataReadings: Chapter[] = [
         "Compute the lower endpoint, $52-4=48$, and the upper endpoint, $52+4=56$.",
         "The interval includes $50\\%$. It does not establish that support is above half.",
       ],
+    }, {
+      title: "Estimate a mean and a total",
+      question: "In a simple random sample of 20 out of 400 library users, total reading time yesterday was 700 minutes. Estimate the mean per user and the total for all users.",
+      steps: [
+        "Divide the sample total by the sample size. The sample mean is $700/20=35$ minutes per user.",
+        "Estimate the total with $400(35)=14{,}000$ minutes. The estimated mean remains 35 minutes.",
+      ],
+    }, {
+      title: "Match the estimate to the right population",
+      question: "Of 80 randomly selected ninth graders, 28 want a chess club. There are 600 ninth graders and 2,400 students in all. How many ninth graders would you estimate want the club?",
+      steps: [
+        "The observed share is $28/80=0.35$. The sample represents ninth graders.",
+        "Multiply $0.35(600)=210$. The other grades had no chance of selection, so applying this rate to all 2,400 students would need more evidence.",
+      ],
     }],
     pitfall: "A margin of error measures sampling uncertainty under the model. It does not fix biased selection, misleading wording, or nonresponse.",
     lesson: {
       quick: {
-        question: "Which interval goes with 60% and a margin of 4 percentage points?",
+        question: "Ten sampled riders spent 120 minutes traveling in total. What is their mean time?",
         choices: [
-          { text: "56% to 60%", feedback: "Include values above the estimate too." },
-          { text: "56% to 64%", correct: true, feedback: "Subtract 4 and add 4 to the estimate of 60." },
-          { text: "60% to 64%", feedback: "Include values below the estimate too." },
-          { text: "58% to 62%", feedback: "Use the full margin on each side." },
+          { text: "12 minutes", correct: true, feedback: "Divide 120 by the ten riders." },
+          { text: "10 minutes", feedback: "Ten counts the riders." },
+          { text: "120 minutes", feedback: "That is the group total." },
+          { text: "1,200 minutes", feedback: "Multiplication does not give the per-person time." },
         ],
       },
       review: [
         {
-          question: "A school randomly selects 80 of its 600 students for a survey. Who is the sample?",
+          question: "30 of 50 sampled students cycle. What proportion is that?",
           choices: [
-            { text: "The 80 selected", correct: true, feedback: "The selected students form the sample." },
-            { text: "All 600", feedback: "600 is the school population." },
-            { text: "The other 520", feedback: "These students were left out." },
-            { text: "All city students", feedback: "The selection came from one school." },
+            { text: "30%", feedback: "Thirty is a count out of 50." },
+            { text: "50%", feedback: "Half of 50 would be 25." },
+            { text: "60%", correct: true, feedback: "Divide 30 by 50 to get 0.60." },
+            { text: "80%", feedback: "That would require 40 cyclists." },
           ],
         },
         {
-          question: "Which interval lies entirely above 50%?",
+          question: "A school has 500 students. An estimated 60% cycle. About how many is that?",
           choices: [
-            { text: "47% to 53%", feedback: "This interval crosses 50%." },
-            { text: "50% to 55%", feedback: "Its lower endpoint equals 50%." },
-            { text: "42% to 48%", feedback: "This interval is below 50%." },
-            { text: "51% to 57%", correct: true, feedback: "Even the lower endpoint is greater than 50%." },
+            { text: "60", feedback: "That would be the count out of 100." },
+            { text: "300", correct: true, feedback: "Multiply $0.60(500)$." },
+            { text: "200", feedback: "That estimates how many do not cycle." },
+            { text: "500", feedback: "That counts every student." },
           ],
         },
         {
-          question: "With the same survey design and confidence level, what generally happens to the margin of error with a larger random sample?",
+          question: "The estimate is 60% with a margin of 5 percentage points. What is the lower endpoint?",
           choices: [
-            { text: "It doubles", feedback: "More observations generally give a more precise estimate." },
-            { text: "It becomes zero", feedback: "Sampling uncertainty can remain." },
-            { text: "It shrinks", correct: true, feedback: "Larger random samples generally vary less from sample to sample." },
-            { text: "It always grows", feedback: "More observations usually reduce sampling uncertainty." },
+            { text: "5%", feedback: "That is the margin alone." },
+            { text: "57%", feedback: "That subtracts 5% of 60 instead of 5 points." },
+            { text: "65%", feedback: "That is the upper endpoint." },
+            { text: "55%", correct: true, feedback: "Subtract 5 points from 60%." },
           ],
         },
       ],
       takeaways: [
-        "The population is the whole group of interest. The sample is the part observed.",
-        "Subtract and add the margin of error to get the endpoints.",
-        "Check whether the entire interval lies on the side of the cutoff needed for the claim.",
+        "Use a random sample from the group you want to describe.",
+        "Multiply a proportion by the population size to estimate a count.",
+        "Use the same units for the estimate and its margin.",
       ],
     },
+    moreChecks: [
+      {
+        question: "Which interval goes with 60% and a margin of 4 percentage points?",
+        solution: "56% to 64%. Subtract 4 and add 4 to the estimate of 60.",
+      },
+      {
+        question: "A school randomly selects 80 of its 600 students for a survey. Who is the sample?",
+        solution: "The 80 selected. The selected students form the sample.",
+      },
+      { question: "Which interval lies entirely above 50%, 48% to 54% or 51% to 57%?", solution: "51% to 57%. Even the lower endpoint is greater than 50%." },
+      {
+        question: "With the same survey design and confidence level, what generally happens to the margin of error with a larger random sample?",
+        solution: "It shrinks. Larger random samples generally vary less from sample to sample.",
+      },
+    ],
     check: {
       question: "An estimate of $38\\%$ has a margin of error of $2$ percentage points. What is the upper endpoint?",
       solution: "Add two percentage points to get $40\\%$.",

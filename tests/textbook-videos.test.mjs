@@ -6,6 +6,7 @@ import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
+import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
@@ -19,8 +20,8 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
   assert.equal(articleBySkill.get("ALG.LINEAR_EQ_2VAR"), chapterHref("linear-equations-two-variables"));
 });
 
-test("each Algebra and Advanced Math expansion has a unique practice link and a focused video", () => {
-  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches()]) {
+test("each focused SAT expansion has a unique practice link and a focused video", () => {
+  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches()]) {
     const matches = textbookChapters.filter(c => c.practiceTopic === collection);
     assert.equal(matches.length, 1, collection);
     const [chapter] = matches;
@@ -62,7 +63,7 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "sets-and-venn-diagrams", "permutations-and-combinations", "expected-value",
     "testing-a-claim", "proportional-relationships", "unit-conversions",
     "reading-data-displays", "measuring-spread", "percentile-rank",
-    "comparing-distributions", "compound-events", "conditional-probability",
+    "choosing-a-scatterplot-model", "weighted-and-combined-means", "comparing-distributions", "compound-events", "conditional-probability",
     "independent-events", "organized-counting", "sampling-and-bias",
     "area-and-volume", "lines-angles-and-triangles", "circles",
     "similarity-and-scale", "radians-and-arcs", "motions-on-the-coordinate-plane",

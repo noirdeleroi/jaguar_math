@@ -455,6 +455,8 @@ export const statisticsLessons: Chapter[] = [
     slug: "comparing-distributions",
     title: "Comparing shape, center, spread, and outliers",
     skill: "One-variable data: Distributions and measures of center and spread",
+    practiceTopic: "Comparing distributions visually",
+    leadVideo: { title: "Standard deviation on the SAT | Settele Tutoring", url: "https://www.youtube.com/watch?v=Bxa0ooW-F2Q" },
     skillCode: "STAT.DISTRIBUTIONS",
     related: ["measuring-spread", "percentile-rank", "one-variable-data"],
     intro: "Compare two groups on a common scale and decide whether a value is unusually far from the center.",
@@ -471,6 +473,15 @@ export const statisticsLessons: Chapter[] = [
       {
         title: "Assess unusual values",
         text: "The interquartile range is $IQR=Q_3-Q_1$. A common screening rule flags observations below $Q_1-1.5\\,IQR$ or above $Q_3+1.5\\,IQR$. A flagged observation deserves investigation because it could be a recording error or a meaningful extreme.",
+      },
+      {
+        title: "See what each display preserves",
+        text: "Use the same eight trip times in each view. In the dot plot one dot stands for one observation. The histogram groups times into two-minute intervals. A bar labeled 2 to under 4 counts 2 and 3 but excludes 4. A box plot summarizes the ordered values. Here the whiskers reach the extremes and the quartiles are medians of the two halves.",
+        diagram: "distributionViews",
+      },
+      {
+        title: "Compare distances from the mean",
+        text: "Standard deviation measures how far observations typically sit from their mean. If the center stays fixed while every observation moves farther away, standard deviation increases. Two groups can have identical means and different spreads. A histogram may hide the exact distances within each interval.",
       },
     ],
     example: {
@@ -489,53 +500,79 @@ export const statisticsLessons: Chapter[] = [
         "Their centers agree by the median. The middle half spans 6 units for A and 16 for B, so group A is more concentrated in the middle.",
         "Group A’s upper fence is $23+1.5(6)=32$. A value of 36 exceeds it and is flagged.",
       ],
+    }, {
+      title: "Same center, different consistency",
+      question: "Compare $4,4,6,6$ with $2,2,8,8$. Which set has greater standard deviation?",
+      steps: [
+        "Both sets total 20, so both means are 5.",
+        "Every value in the first set is 1 from 5. Every value in the second is 3 away. The second set has greater standard deviation.",
+      ],
+    }, {
+      title: "What a histogram hides",
+      question: "Three trips took at least 2 but less than 4 minutes. Can we tell how many took exactly 3 minutes?",
+      steps: [
+        "Three trips of 2 minutes would fit the bar. Three trips of 3 minutes would also fit.",
+        "The bar gives the count in the interval. The exact count at 3 could be anywhere from zero to three.",
+      ],
     }],
     pitfall: "A wider box on a box plot represents a wider range of values. Each box still contains roughly half the group.",
     lesson: {
       quick: {
-        question: "Two boxes have median marks at 20. What must be equal?",
+        question: "A dot plot has three dots at 6. What does this mean?",
         choices: [
-          { text: "The means", feedback: "Means can differ when the tails differ." },
-          { text: "The ranges", feedback: "The endpoints may differ." },
-          { text: "The group sizes", feedback: "The mark does not tell you the sample size." },
-          { text: "The medians", correct: true, feedback: "Both median marks identify the same middle value." },
+          { text: "Six observations", feedback: "The axis gives the value of each observation." },
+          { text: "The mean is 6", feedback: "The other dots also affect the mean." },
+          { text: "Three values equal 6", correct: true, feedback: "Count the dots above the value." },
+          { text: "The range is 3", feedback: "The range depends on both endpoints." },
         ],
       },
       review: [
         {
-          question: "What does a wider box show on the same scale?",
+          question: "Which bin contains a time of exactly 4?",
           choices: [
-            { text: "A larger IQR", correct: true, feedback: "The width measures $Q_3-Q_1$." },
-            { text: "More people", feedback: "Box width measures a span of values." },
-            { text: "A higher median", feedback: "The internal mark shows the median." },
-            { text: "Fewer observations", feedback: "A box alone does not give a head count." },
+            { text: "4 to under 6", correct: true, feedback: "The lower boundary is included." },
+            { text: "2 to under 4", feedback: "The upper boundary is excluded." },
+            { text: "Both bins", feedback: "These intervals never overlap." },
+            { text: "Neither bin", feedback: "There is no gap between the bins." },
           ],
         },
         {
-          question: "Which measure of center usually changes less when one large value becomes much larger?",
+          question: "The quartiles are 6 and 10. What is the IQR?",
           choices: [
-            { text: "Mean", feedback: "The large value changes the sum directly." },
-            { text: "Median", correct: true, feedback: "The median depends on middle positions." },
-            { text: "Range", feedback: "The range measures spread and uses the largest value." },
-            { text: "Maximum", feedback: "The maximum is the value being changed." },
+            { text: "16", feedback: "Adding the edges gives their sum." },
+            { text: "8", feedback: "That is the midpoint of the edges." },
+            { text: "10", feedback: "That is the upper edge." },
+            { text: "4", correct: true, feedback: "Subtract the lower edge from the upper edge." },
           ],
         },
         {
-          question: "An upper fence is 32. Which value exceeds it?",
+          question: "Which pair is more spread out around its mean of 5?",
           choices: [
-            { text: "$30$", feedback: "30 lies below the fence." },
-            { text: "$32$", feedback: "Equality does not exceed the fence." },
-            { text: "$36$", correct: true, feedback: "36 lies 4 units above 32." },
-            { text: "$25$", feedback: "25 is below 32." },
+            { text: "4 and 6", feedback: "Each is just one unit from 5." },
+            { text: "1 and 9", correct: true, feedback: "Each is four units from the shared mean." },
+            { text: "Both are equal", feedback: "Equal means can have different spreads." },
+            { text: "We need more data", feedback: "Both pairs give every distance we need." },
           ],
         },
       ],
       takeaways: [
         "Compare plots on the same numerical scale.",
-        "Use the median for center and the width of the box for the middle spread.",
-        "Investigate an outlier before deciding how to handle it.",
+        "Use the IQR for the middle half and standard deviation for distances from the mean.",
+        "Grouped bars can hide exact values.",
       ],
     },
+    moreChecks: [
+      {
+        question: "Two boxes have median marks at 20. What must be equal?",
+        solution: "The medians. Both median marks identify the same middle value.",
+      },
+      { question: "What does a wider box show on the same scale?", solution: "A larger IQR. The width measures $Q_3-Q_1$." },
+      {
+        question: "Which measure of center usually changes less when one large value becomes much larger?",
+        solution: "Median. The median depends on middle positions.",
+      },
+      { question: "An upper fence is 32. Which of 28, 32 and 36 exceeds it?", solution: "The value 36 lies 4 units above 32." },
+    ],
     check: {
       question: "Group B has quartiles 12 and 28. Would the upper-fence rule flag 36?",
       solution: "The upper fence is $28+1.5(16)=52$. A value of 36 is below it.",
@@ -635,6 +672,8 @@ export const statisticsLessons: Chapter[] = [
     slug: "conditional-probability",
     title: "Choosing the denominator in conditional probability",
     skill: "Probability and conditional probability",
+    practiceTopic: "Area models for probability",
+    leadVideo: { title: "Area model with probability | thatmathmagician", url: "https://www.youtube.com/watch?v=-TXCZb00xbA" },
     skillCode: "PROB.CONDITIONAL",
     related: ["probability", "two-way-tables", "independent-events"],
     intro: "Choose a denominator by first finding everyone or everything that meets the condition.",
@@ -651,6 +690,15 @@ export const statisticsLessons: Chapter[] = [
       {
         title: "Reverse the question carefully",
         text: "The same intersection appears in $P(B\\mid A)$, but the denominator changes. Drawing two overlapping groups can help you point to the group each question selects.",
+      },
+      {
+        title: "Read a rectangle as a two-way table",
+        text: "Of 100 students, 40 ride the bus. Half of the riders and a quarter of the others play music. Width shows the size of each group. The shaded fraction of each column shows the rate within that group. Compare the whole rectangle with the bus column. Move the divider to see which probabilities change.",
+        diagram: "conditionalArea",
+      },
+      {
+        title: "Test independence",
+        text: "If knowing that a student rides the bus leaves the probability of playing music unchanged, the two events are independent. Compare $P(M\\mid B)$ with $P(M)$ when $P(B)>0$. Equivalently, check whether $P(M\\cap B)=P(M)P(B)$. An overlap alone does not prove independence.",
       },
     ],
     example: {
@@ -669,53 +717,82 @@ export const statisticsLessons: Chapter[] = [
         "Restrict attention to the 24 athletes. Nine of those students also play an instrument.",
         "The conditional probability is $9/24=3/8$. Reversing the condition would give $9/18=1/2$.",
       ],
+    }, {
+      title: "Recover a missing cell",
+      question: "Of 100 students, 40 ride the bus. Half the riders play music, and 35 students play music in total. How many musicians do not ride the bus?",
+      steps: [
+        "The overlap is $40(0.50)=20$ students. It accounts for part of the music total.",
+        "Subtract from that total. The other $35-20=15$ musicians are among the 60 nonriders.",
+      ],
+    }, {
+      title: "Check the rate inside the group",
+      question: "In the same group, are bus riding and playing music independent?",
+      steps: [
+        "Among bus riders the music rate is $20/40=50\\%$. Among all students it is $35/100=35\\%$.",
+        "The rates differ. Knowing that a student rides the bus changes the probability of playing music. The data give no reason to say the bus ride causes this difference.",
+      ],
     }],
     pitfall: "When a student is chosen from a subgroup, use its size as the denominator. Dividing by the whole school would answer a different question.",
     lesson: {
       quick: {
-        question: "Given that a ticket from 1 through 8 is even, which denominator should you use?",
+        question: "20 of 100 students both ride the bus and play music. What fraction of all students do both?",
         choices: [
-          { text: "$8$", feedback: "Half the tickets have been ruled out." },
-          { text: "$2$", feedback: "2 counts the winners." },
-          { text: "$4$", correct: true, feedback: "Four tickets meet the condition." },
-          { text: "$6$", feedback: "6 is one possible ticket number." },
+          { text: "$20/40$", feedback: "That would use only the 40 riders." },
+          { text: "$20/100$", correct: true, feedback: "The overlap is 20 and the whole school group is 100." },
+          { text: "$40/100$", feedback: "That counts all bus riders." },
+          { text: "$35/100$", feedback: "That counts all musicians." },
         ],
       },
       review: [
         {
-          question: "In $P(A\\mid B)$, what is given?",
+          question: "Which group is the denominator in the chance of playing music given bus riding?",
           choices: [
-            { text: "$B$", correct: true, feedback: "The condition is the event after the bar." },
-            { text: "$A$", feedback: "$A$ is the event whose chance we want." },
-            { text: "Neither event", feedback: "The bar specifies a condition." },
-            { text: "Only outcomes outside $B$", feedback: "The allowed group is inside $B$." },
+            { text: "All students", feedback: "The condition removes nonriders." },
+            { text: "Musicians", feedback: "That reverses the given condition." },
+            { text: "Only musical riders", feedback: "That is the numerator." },
+            { text: "Bus riders", correct: true, feedback: "The given condition selects all riders." },
           ],
         },
         {
-          question: "Of 12 swimmers, 3 also run. A swimmer is chosen at random. What is the chance they run?",
+          question: "20 of 40 riders play music. What is the music rate among riders?",
           choices: [
-            { text: "$1/3$", feedback: "Divide 3 by the full swimmer count." },
-            { text: "$3/9$", feedback: "The nine nonrunners are only part of the group." },
-            { text: "$9/12$", feedback: "That counts swimmers who do not run." },
-            { text: "$1/4$", correct: true, feedback: "Three of the twelve swimmers run, so $3/12=1/4$." },
+            { text: "50%", correct: true, feedback: "Half of the 40 riders play music." },
+            { text: "20%", feedback: "That would divide by all 100 students." },
+            { text: "40%", feedback: "That is the share of students who ride." },
+            { text: "80%", feedback: "That would require 32 musicians among 40 riders." },
           ],
         },
         {
-          question: "Only tickets 6 and 8 win. Given that a ticket wins, what is the chance it is even?",
+          question: "The rate is 50% among riders and 35% overall. What follows?",
           choices: [
-            { text: "$1/2$", feedback: "Both winners are even." },
-            { text: "$1$", correct: true, feedback: "Two of the two possible winning tickets are even." },
-            { text: "$1/4$", feedback: "This is the original chance of winning among eight tickets." },
-            { text: "$0$", feedback: "Neither winning number is odd." },
+            { text: "The events are independent", feedback: "Independence requires equal rates here." },
+            { text: "No riders play music", feedback: "Half of them do." },
+            { text: "The events are dependent", correct: true, feedback: "The rate changes when we restrict to riders." },
+            { text: "Riding causes music study", feedback: "A difference in rates does not prove a cause." },
           ],
         },
       ],
       takeaways: [
-        "Read the condition after the vertical bar first.",
-        "Count successes within the allowed group.",
-        "Reversing the condition can change the denominator.",
+        "The full rectangle represents all outcomes.",
+        "Conditioning restricts the denominator to part of the rectangle.",
+        "For independent events, conditioning on one leaves the other rate unchanged.",
       ],
     },
+    moreChecks: [
+      {
+        question: "Given that a ticket from 1 through 8 is even, which denominator should you use?",
+        solution: "$4$. Four tickets meet the condition.",
+      },
+      { question: "In $P(A\\mid B)$, what is given?", solution: "$B$. The condition is the event after the bar." },
+      {
+        question: "Of 12 swimmers, 3 also run. A swimmer is chosen at random. What is the chance they run?",
+        solution: "$1/4$. Three of the twelve swimmers run, so $3/12=1/4$.",
+      },
+      {
+        question: "Only tickets 6 and 8 win. Given that a ticket wins, what is the chance it is even?",
+        solution: "$1$. Two of the two possible winning tickets are even.",
+      },
+    ],
     check: {
       question: "Of 18 musicians, 9 play a sport. Given that a randomly chosen student is a musician, what is the chance they do not play a sport?",
       solution: "Of the 18 musicians, 9 play no sport. The probability is $9/18=1/2$.",

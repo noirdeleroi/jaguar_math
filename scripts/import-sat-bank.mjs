@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js';
 import { renderToString } from 'katex';
 import { pilot, extras } from '../data/sat-bank-pilot.mjs';
 import { expansionBatches } from '../data/sat-expansion/bank.mjs';
+import { analysisBatches } from '../data/sat-expansion/analysis-objectives.mjs';
 import { nonlinearBatches } from '../data/sat-expansion/nonlinear-objectives.mjs';
 import { advancedBatches } from '../data/sat-expansion/advanced-objectives.mjs';
 import { algebraBatches } from '../data/sat-expansion/algebra-objectives.mjs';
@@ -74,7 +75,7 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra', '--advanced', '--nonlinear'];
+const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra', '--advanced', '--nonlinear', '--analysis'];
 if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
   throw new Error(`Select at most one of ${editions.join(', ')}, with optional --apply`);
 }
@@ -107,7 +108,7 @@ if (through('--lines')) {
     collectionCodes: [...entries.map(entry => entry.itemCode), ...lineReuse],
   }]);
 }
-for (const [flag, build] of [['--algebra', algebraBatches], ['--advanced', advancedBatches], ['--nonlinear', nonlinearBatches]]) {
+for (const [flag, build] of [['--algebra', algebraBatches], ['--advanced', advancedBatches], ['--nonlinear', nonlinearBatches], ['--analysis', analysisBatches]]) {
   if (!through(flag)) continue;
   history.push(build().map(({ batchCode, entries, collection, reused }) => ({
     batchCode,
@@ -126,6 +127,7 @@ const plan = {
   '--algebra': { batches: 4, size: 45, coverage: 8, label: 'algebra' },
   '--advanced': { batches: 4, size: 54, coverage: 7, label: 'advanced' },
   '--nonlinear': { batches: 3, size: 42, coverage: 6, label: 'nonlinear' },
+  '--analysis': { batches: 5, size: 54, coverage: 12, label: 'analysis' },
 }[edition];
 const expectedSize = through('--practice') ? 30 : 60;
 const expectedCoverage = plan?.coverage ?? (edition === '--graphing' ? 30 : 57);

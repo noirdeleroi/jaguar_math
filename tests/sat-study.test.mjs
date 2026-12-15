@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
+import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
 import { algebraBatches } from "../data/sat-expansion/algebra-objectives.mjs";
@@ -181,9 +182,9 @@ test("all line variants have unique choices and independently checked solutions"
   }
 });
 
-test("each Algebra and Advanced Math objective has two disjoint sets with one question per design and five reserved variants", () => {
+test("each focused SAT objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches()]) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
       ...entries.map(({ itemCode, row, graphExpressions }) => ({
@@ -208,6 +209,7 @@ test("each Algebra and Advanced Math objective has two disjoint sets with one qu
       assert.deepEqual(set === reserved ? levels.sort() : levels, [2, 2, 3, 3, 4]);
       assert.equal(rows.filter(q => q.type === "numeric").length, 1);
       const graphs = {
+        "Choosing a model for a scatterplot": 2,
         "Systems of inequalities": 1,
         "Matching nonlinear graphs, equations and tables": 2,
         "Transforming rational functions": 1,
@@ -216,7 +218,78 @@ test("each Algebra and Advanced Math objective has two disjoint sets with one qu
       assert.equal(rows.filter(q => q.graph).length, graphs[collection] ?? 0, collection);
     }
   }
-  assert.equal(codes.size, 165);
+  assert.equal(codes.size, 240);
+});
+
+test("recalculate the data analysis items from observations, counts and intervals", () => {
+  const published = ["20261209", "20261213"].flatMap(d => expansionBatches(d).flatMap(b => b.entries));
+  const numbers = text => (text.replace("2,000", "2000").match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number);
+  const sum = list => list.reduce((acc,n) => acc+n, 0);
+  const close = (x,y) => Math.abs(x-y) < 1e-8;
+  let count = 0;
+  for (const { entries, reused } of analysisBatches()) {
+    for (const { itemCode, row, graphExpressions } of [...entries, ...published.filter(e => reused.includes(e.itemCode))]) {
+      const [, topic, , prompt, key, , choices] = row[3];
+      const values = numbers(prompt);
+      const [a,b,c,d,e,f,g,h] = values;
+      function valid(value) {
+        const x = Number(value);
+        switch (topic) {
+          case "Direction in paired measurements":
+            return a<c && c<e && e<g && b>d && d>f && f>h && value === "A negative association";
+          case "Select a linear model for paired observations":
+          case "Choose a model for a U-shaped pattern": {
+            const points = graphExpressions.map(numbers);
+            assert.deepEqual(points.flat(), values);
+            const rule = value.match(/^\$y=(-?)(2x|x|x\^2|2\^x)([+-]\d+)\$$/);
+            assert.ok(rule, value);
+            return points.every(([t,v]) => {
+              const part = { "2x": 2*t, x: t, "x^2": t*t, "2^x": 2**t }[rule[2]];
+              return v === (rule[1] ? -part : part) + Number(rule[3]);
+            });
+          }
+          case "Extend a constant growth factor": return e*e === d*f && x*e === f*f;
+          case "Compare two lists of residuals":
+            return x === sum(values.slice(0,4).map(Math.abs)) - sum(values.slice(4).map(Math.abs));
+          case "Compare the medians of two dot plots": return x === e-b && a<b && b<c && d<e && e<f;
+          case "Compare spread with a fixed center": {
+            const deviation = set => Math.sqrt(sum(set.map(t => (t-sum(set)/set.length)**2))/set.length);
+            const ratio = value.startsWith("$1/") ? 1/numbers(value)[1] : x;
+            return close(deviation([a,b,c])*ratio, deviation([d,e,f]));
+          }
+          case "Count values within a histogram interval":
+            return x === values.slice(0,-2).filter(t => values.at(-2)<=t && t<values.at(-1)).length;
+          case "Read the middle spread on a box plot": return x === d-b;
+          case "Test a value against an upper fence":
+            return x > d+1.5*(d-b) && x-1 <= d+1.5*(d-b);
+          case "Compute a weighted score": return 100*x === a*b+c*d && b+d === 100;
+          case "Combine two unequal groups": return x*(a+c) === a*b+c*d;
+          case "Weighted mean from frequencies": return 8*x === 4*a+3*b+c;
+          case "Recover a group mean after a class grows": return a*b+c*x === d*e && a+c === d;
+          case "Remove a subgroup": return c*d+(a-c)*x === a*b;
+          case "Estimate a population mean from a sample total": return x*a === c;
+          case "Estimate a population count": return x*a === b*c;
+          case "Estimate a percentage from a complementary count": return x*a === 100*(a-b);
+          case "Match a sampling frame": return value.includes("complete membership roster");
+          case "Convert both uncertainty endpoints to counts": {
+            const [lo,hi] = numbers(value);
+            return (hi+lo)*50 === a*b && (hi-lo)*50 === c*b;
+          }
+          case "Probability as a percentage": return x*a === 100*b;
+          case "Find a joint probability from two group rates": return x*100 === a*b;
+          case "Restrict the denominator": return x*a === 100*b;
+          case "Reconstruct a missing two-way table cell":
+            return c-x >= 0 && x <= a-b && 100*(c-x) === b*d;
+          case "Choose the overlap that makes two events independent": return x*a === b*c;
+          default: assert.fail(topic);
+        }
+      }
+      if (choices) assert.deepEqual(choices.filter(valid), [choices["ABCD".indexOf(key)]], itemCode);
+      else assert.ok(valid(key), itemCode);
+      count++;
+    }
+  }
+  assert.equal(count, 75);
 });
 
 test("solve every nonlinear collection item and check each distractor against the prompt", () => {

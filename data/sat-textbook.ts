@@ -1,6 +1,7 @@
 import { chapterHref } from "../lib/textbook-path.ts";
 import { linearEquations } from "./sat-textbook-illustrated.ts";
 import { geometryReadings } from "./sat-textbook-geometry.ts";
+import { scatterplotModels, combinedMeans } from "./sat-textbook-analysis.ts";
 import { dataReadings } from "./sat-textbook-data.ts";
 import { quadraticsChapters } from "./sat-textbook-quadratics.ts";
 import { algebraLessons, advancedLessons, dataLessons, geometryLessons } from "./sat-textbook-lessons.ts";
@@ -47,7 +48,8 @@ export type Diagram =
   | "commonSlopes" | "bendSigns" | "constantFamily" | "lineDirections"
   | "sharedRegion" | "solutionCount" | "fareClock" | "expressionBoxes"
   | "commonBase" | "growthClock" | "matchCurve"
-  | "reciprocalShift" | "targetOutput" | "systemIntersections";
+  | "reciprocalShift" | "targetOutput" | "systemIntersections"
+  | "modelErrors" | "distributionViews" | "groupTotals" | "sampleScale" | "conditionalArea";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -104,6 +106,8 @@ export const textbook: Unit[] = [
   {
     code: "PROBLEM_SOLVING_DATA_ANALYSIS", title: "Problem-Solving and Data Analysis", chapters: [
       ...dataReadings,
+      scatterplotModels,
+      combinedMeans,
       ...dataLessons,
       ...extraData,
       ...statisticsLessons,
