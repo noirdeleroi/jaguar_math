@@ -1,0 +1,97 @@
+.dialog button:enabled { cursor: pointer; }
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(470px, 94vw);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 3px solid #a599ff;
+  border-radius: 18px;
+  background: #211d4a;
+  color: white;
+  box-shadow: 0 6px #100e30, 0 20px 70px #100e3055;
+  overscroll-behavior: contain;
+}
+.dialog::backdrop { background: #0c1126a6; }
+.panel {
+  padding: 26px clamp(14px, 4vw, 26px) 20px;
+  text-align: center;
+  background: linear-gradient(transparent, #211d4a 160px), url("/avatar/stars.png") center top / 420px auto;
+}
+.panel h2, .panel h3, .panel p { margin: 0; }
+.panel h2 { color: #ffdf67; font-size: clamp(15px, 5.2vw, 23px); line-height: 1.45; font-weight: 400; text-shadow: 0 3px #b55f2c; }
+.panel h3 { font-size: 21px; font-weight: 800; margin: 10px 0 2px; }
+.panel p { font-size: 14px; line-height: 1.45; color: #e0dcf7; }
+.panel .stats { font-weight: 700; margin: 5px 0 12px; }
+.panel button { min-height: 44px; font-weight: 800; border-radius: 10px; }
+.panel button:enabled:hover { filter: brightness(1.15); }
+.panel button:focus-visible { outline: 3px solid #66ffd7; outline-offset: 2px; }
+.close { position: absolute; top: 9px; right: 9px; font-size: 26px; width: 44px; color: #eeeaff; }
+
+.panel { overflow: hidden; }
+.panel h2 { padding: 0 20px; }
+.open, .open strong, .confirm, .another { display: block; width: 100%; }
+.open strong, .confirm {
+  margin: 16px auto 6px;
+  padding: 13px 6px;
+  border-radius: 9px;
+  color: #102e39;
+  background: #52efb6;
+  box-shadow: 0 4px #109779;
+}
+.panel .confirm:disabled { background: #474179; color: #d1caed; box-shadow: none; }
+.open strong { background: #ffda57; box-shadow: 0 4px #d37b37; color: #291946; }
+.preview, .burst, .reveal { display: block; width: 108px; margin: 12px auto; }
+.burst {
+  position: relative;
+  isolation: isolate;
+  width: min(42vw, 166px);
+  margin: 38px auto;
+}
+.burst::before, .burst::after {
+  content: "";
+  position: absolute;
+  inset: -32%;
+  z-index: -1;
+  background: repeating-conic-gradient(#ffd95991 0deg 9deg, transparent 9deg 24deg);
+  mask-image: radial-gradient(closest-side, black 18%, transparent 100%);
+}
+.burst::after {
+  inset: 50% auto auto 50%;
+  width: 7px;
+  height: 7px;
+  background: none;
+  mask-image: none;
+  box-shadow: -85px -48px #fff485, -65px 60px #72ffe3, 89px -15px #ff84ae, 90px 78px #fff485, 22px -88px #79ffef,
+    -55px -77px #ff84ae, -104px 17px #fff, 50px 82px #82eafa, 108px 30px #fffaab, 82px -69px #fff;
+}
+.reveal { width: 76px; }
+.grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin: 18px 0; }
+.grid button, .options button {
+  min-width: 0;
+  padding: 4px;
+  background: #37326c;
+  border: 2px solid #7067ae;
+}
+.options { display: flex; gap: 12px; justify-content: center; margin: 18px 0; }
+.options button { width: 47%; padding: 8px 2px 12px; font-size: 15px; }
+.options button > span { display: block; margin: 0 auto 4px; width: min(25vw, 100px); }
+.panel button[aria-pressed=true] { color: #ffdf67; border-color: currentColor; background: #544377; box-shadow: 0 0 0 2px; }
+.message { font-size: 14px; font-weight: 700; color: #ffdf67; margin-top: 14px; }
+.another { color: #76ffcb; }
+.panel .rules { border-top: 1px solid #514b83; padding-top: 12px; font-size: 13px; color: #cbc5ea; }
+@media (prefers-reduced-motion: no-preference) {
+  .burst::before { animation: spin 14s linear infinite; }
+  .burst::after { animation: confetti 1.4s ease-out infinite; }
+  .burst > span { animation: pop .54s cubic-bezier(.22,1.5,.5,1) both; }
+  .open .burst { animation: wiggle 2.25s .5s ease-in-out infinite; }
+  .reveal { animation: pop .35s both; }
+  .options button { animation: pop .42s .12s cubic-bezier(.2,1.6,.4,1) both; }
+  .options button + button { animation-delay: .23s; }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes confetti { from { opacity: 0; transform: scale(.4); } 35% { opacity: 1; } to { transform: scale(1.4) rotate(12deg); opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(28px) scale(.12) rotate(-12deg); } }
+@keyframes wiggle { 10%, 22% { transform: rotate(7deg); } 16%, 28% { transform: rotate(-6deg); } 34% { transform: translateY(-7px); } 40% { transform: none; } }

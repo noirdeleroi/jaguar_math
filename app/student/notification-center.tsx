@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { StudentNotification, StudentNotificationKind } from "@/lib/student-notifications";
 import { createClient } from "@/lib/supabase/client";
 import { markAllStudentNotificationsRead, markStudentNotificationRead } from "./actions";
+import { SpellArt } from "./cafe/spell-art";
+import { PrizeIcon } from "./streak/art";
+import s from "./notification-center.module.css";
 
-const iconByKind: Record<StudentNotificationKind, string> = {
+const iconByKind: Record<StudentNotificationKind, React.ReactNode> = {
+  daily_crown: <span className={s.crown} />,
+  cafe_spell: <SpellArt kind="wand" />,
+  streak_prize: <span className={s.prize}><PrizeIcon tile={28} /></span>,
   assessment_new: "＋",
   assessment_score_released: "%",
   assessment_review_released: "✓",
@@ -21,7 +27,7 @@ const iconByKind: Record<StudentNotificationKind, string> = {
 function relativeTime(value: string) {
   const seconds = Math.round((new Date(value).getTime() - Date.now()) / 1000);
   const formatter = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
-  if (Math.abs(seconds) < 60) return formatter.format(seconds, "second");
+  if (Math.abs(seconds) < 60) return "Just now";
   const minutes = Math.round(seconds / 60);
   if (Math.abs(minutes) < 60) return formatter.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
@@ -31,135 +37,196 @@ function relativeTime(value: string) {
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(value));
 }
 
-type RealtimeNotification = {
-  id: string;
-  kind: StudentNotificationKind;
-  title: string;
-  body: string;
-  href: string;
-  created_at: string;
-  read_at: string | null;
-};
-
-function fromRealtime(row: RealtimeNotification): StudentNotification {
-  return { id: row.id, kind: row.kind, title: row.title, body: row.body, href: row.href, createdAt: row.created_at, readAt: row.read_at };
+function Icon({ kind }: { kind: StudentNotificationKind }) {
+  return <span className={`notification-icon notification-icon-${kind} ${s.icon}`} aria-hidden="true">
+    {iconByKind[kind]}
+  </span>;
 }
 
-export default function NotificationCenter({ initialNotifications, initialUnreadCount, studentId }: { initialNotifications: StudentNotification[]; initialUnreadCount: number; studentId: string }) {
+type Inbox = { notifications: StudentNotification[]; unreadCount: number };
+type Props = {
+  initialNotifications: StudentNotification[];
+  initialUnreadCount: number;
+  studentId: string;
+  onVisitCafe: () => void;
+};
+
+const pageSize = 24;
+
+export default function NotificationCenter({ initialNotifications, initialUnreadCount, studentId, onVisitCafe }: Props) {
   const router = useRouter();
+  const path = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
-  const unreadIdsRef = useRef(new Set(initialNotifications.filter((notification) => !notification.readAt).map((notification) => notification.id)));
+  const bellRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [notifications, setNotifications] = useState(initialNotifications);
-  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [limit, setLimit] = useState(pageSize);
+  const [inbox, setInbox] = useState<Inbox>({ notifications: initialNotifications, unreadCount: initialUnreadCount });
+  const [preview, setPreview] = useState<StudentNotification | null>(null);
+  const [revision, refresh] = useState(0);
+  const [failed, setFailed] = useState(false);
+  const [readError, setReadError] = useState(false);
   const [isPending, startTransition] = useTransition();
 
+  // Reconcile the whole count after reconnects and multi-row "mark all" updates.
+  // The dashboard can load before the realtime subscription becomes active.
   useEffect(() => {
     const supabase = createClient();
-    const channel = supabase
-      .channel(`student-notifications:${studentId}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "student_notifications", filter: `student_id=eq.${studentId}` }, (payload) => {
-        const notification = fromRealtime(payload.new as RealtimeNotification);
-        setNotifications((current) => [notification, ...current.filter((item) => item.id !== notification.id)].slice(0, 24));
-        if (!notification.readAt && !unreadIdsRef.current.has(notification.id)) {
-          unreadIdsRef.current.add(notification.id);
-          setUnreadCount((current) => current + 1);
+    const sync = () => { if (!document.hidden) refresh(n => n + 1); };
+    const filter = { schema: "public", table: "student_notifications", filter: `student_id=eq.${studentId}` };
+    const channel = supabase.channel(`student-notifications:${studentId}`)
+      .on("postgres_changes", { ...filter, event: "INSERT" }, ({ new: row }) => {
+        sync();
+        if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell")) {
+          setPreview({ id: row.id, kind: row.kind, title: row.title, body: row.body,
+            href: row.href, createdAt: row.created_at, readAt: null });
         }
       })
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "student_notifications", filter: `student_id=eq.${studentId}` }, (payload) => {
-        const notification = fromRealtime(payload.new as RealtimeNotification);
-        setNotifications((current) => current.map((item) => item.id === notification.id ? notification : item));
-        if (notification.readAt && unreadIdsRef.current.delete(notification.id)) setUnreadCount((current) => Math.max(0, current - 1));
+      .on("postgres_changes", { ...filter, event: "UPDATE" }, ({ new: row }) => {
+        if (row.read_at) setPreview(current => current?.id === row.id ? null : current);
+        sync();
       })
-      .subscribe();
-    return () => { void supabase.removeChannel(channel); };
+      .subscribe(status => { if (status === "SUBSCRIBED") sync(); });
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("online", sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("online", sync);
+      void supabase.removeChannel(channel);
+    };
   }, [studentId]);
 
   useEffect(() => {
+    if (!open && revision === 0) return;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      const { data, error } = await createClient().rpc("student_notification_inbox", {
+        p_unread_only: unreadOnly, p_limit: limit,
+      }).abortSignal(AbortSignal.any([controller.signal, AbortSignal.timeout(8000)]));
+      if (controller.signal.aborted) return;
+      setFailed(Boolean(error || !data));
+      if (!error && data) setInbox(data);
+    }, 120);
+    return () => { clearTimeout(timer); controller.abort(); };
+  }, [revision, open, unreadOnly, limit]);
+
+  useEffect(() => {
+    if (!preview) return;
+    const timer = setTimeout(() => setPreview(null), 6500);
+    return () => clearTimeout(timer);
+  }, [preview]);
+
+  useEffect(() => {
     if (!open) return;
-    function closeOnOutsideClick(event: MouseEvent) {
+    function closeOnOutsideClick(event: Event) {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     }
     function closeOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        bellRef.current?.focus();
+      }
     }
-    document.addEventListener("mousedown", closeOnOutsideClick);
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("focusin", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
     return () => {
-      document.removeEventListener("mousedown", closeOnOutsideClick);
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("focusin", closeOnOutsideClick);
       document.removeEventListener("keydown", closeOnEscape);
     };
   }, [open]);
 
-  function openNotification(notification: StudentNotification) {
-    if (!notification.readAt) {
-      const readAt = new Date().toISOString();
-      setNotifications((current) => current.map((item) => item.id === notification.id ? { ...item, readAt } : item));
-      if (unreadIdsRef.current.delete(notification.id)) setUnreadCount((current) => Math.max(0, current - 1));
-    }
-    setOpen(false);
+  function markRead(notification?: StudentNotification) {
+    setReadError(false);
     startTransition(async () => {
-      if (!notification.readAt) await markStudentNotificationRead(notification.id);
-      router.push(notification.href);
-    });
-  }
-
-  function markAllRead() {
-    const previousNotifications = notifications;
-    const previousUnreadCount = unreadCount;
-    const previousUnreadIds = new Set(unreadIdsRef.current);
-    const readAt = new Date().toISOString();
-    setNotifications((current) => current.map((notification) => notification.readAt ? notification : { ...notification, readAt }));
-    unreadIdsRef.current.clear();
-    setUnreadCount(0);
-    startTransition(async () => {
-      const result = await markAllStudentNotificationsRead();
-      if ("error" in result) {
-        setNotifications(previousNotifications);
-        setUnreadCount(previousUnreadCount);
-        unreadIdsRef.current = previousUnreadIds;
+      try {
+        const result = notification ? await markStudentNotificationRead(notification.id) : await markAllStudentNotificationsRead();
+        if ("error" in result) setReadError(true);
+      } catch {
+        setReadError(true);
+      } finally {
+        refresh(n => n + 1);
       }
     });
   }
 
+  function visit(notification: StudentNotification) {
+    setOpen(false);
+    setPreview(null);
+    if (!notification.readAt) markRead(notification);
+    if (notification.href.startsWith("/student/cafe?")) onVisitCafe();
+    // Reopening the same alert should also reopen its dismissed dialog.
+    const target = new URL(notification.href, window.location.origin);
+    if (target.pathname === "/student/") target.pathname = "/student";
+    if (target.href === window.location.href) {
+      const key = target.searchParams.has("prizes") ? "prizes" : "notice";
+      if (target.searchParams.has(key)) target.searchParams.set(key, notification.id);
+    }
+    router.push(target.pathname + target.search + target.hash);
+  }
+
+  const { unreadCount } = inbox;
+  const notifications = unreadOnly ? inbox.notifications.filter(item => !item.readAt) : inbox.notifications;
+  const quiet = path === "/student/study" || path.includes("/practice") || path.startsWith("/student/assignments/");
   return (
     <div className="notification-center" ref={containerRef}>
-      <button
-        aria-expanded={open}
-        aria-haspopup="dialog"
+      <button ref={bellRef} aria-expanded={open} aria-haspopup="dialog"
         aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}
         className={`notification-bell ${open ? "is-open" : ""}`}
-        onClick={() => setOpen((current) => !current)}
-        type="button"
-      >
+        onClick={() => { setOpen(!open); setPreview(null); }} type="button">
         <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4" /></svg>
-        {unreadCount > 0 ? <span>{unreadCount > 99 ? "99+" : unreadCount}</span> : null}
+        {unreadCount > 0 && <span>{unreadCount > 99 ? "99+" : unreadCount}</span>}
       </button>
-      {open ? (
-        <section aria-label="Student notifications" className="notification-popover" role="dialog">
-          <header>
-            <div><p className="eyebrow">Your activity</p><h2>Notifications</h2></div>
-            {unreadCount ? <button disabled={isPending} onClick={markAllRead} type="button">Mark all read</button> : <span>All caught up</span>}
+      {preview && !quiet && !open && (
+        <div className={s.toast} role="status">
+          <button type="button" onClick={() => visit(preview)}>
+            <Icon kind={preview.kind} /><span><strong>{preview.title}</strong>{preview.body}</span>
+          </button>
+          <button type="button" aria-label="Dismiss notification" onClick={() => setPreview(null)}>×</button>
+        </div>
+      )}
+      {open && (
+        <section aria-label="Student notifications" className={`notification-popover ${s.panel}`} role="dialog">
+          <header role="presentation">
+            <h2>Notifications</h2>
+            {unreadCount > 0 && <button disabled={isPending} onClick={() => markRead()} type="button">Mark all read</button>}
           </header>
+          <div className={s.filters} role="group" aria-label="Filter notifications">
+            {[false, true].map(only => (
+              <button key={String(only)} aria-pressed={unreadOnly === only} type="button"
+                onClick={() => { setUnreadOnly(only); setLimit(pageSize); }}>
+                {only ? `Unread (${unreadCount})` : "All"}
+              </button>
+            ))}
+          </div>
+          {failed && <button className={s.retry} type="button" onClick={() => refresh(n => n + 1)}>Couldn’t refresh. Try again</button>}
+          {readError && <p role="alert" className={s.retry}>Couldn’t mark as read. Please try again.</p>}
           {notifications.length ? (
             <div className="notification-list">
-              {notifications.map((notification) => (
-                <button className={notification.readAt ? "" : "is-unread"} key={notification.id} onClick={() => openNotification(notification)} type="button">
-                  <span className={`notification-icon notification-icon-${notification.kind}`} aria-hidden="true">{iconByKind[notification.kind]}</span>
+              {notifications.map(item => (
+                <button className={item.readAt ? "" : "is-unread"} key={item.id} onClick={() => visit(item)} type="button">
+                  <Icon kind={item.kind} />
                   <span className="notification-copy">
-                    <strong>{notification.title}</strong>
-                    <small>{notification.body}</small>
-                    <time dateTime={notification.createdAt} suppressHydrationWarning>{relativeTime(notification.createdAt)}</time>
+                    <strong>{item.title}</strong>
+                    <small>{item.body}</small>
+                    <time dateTime={item.createdAt} title={new Date(item.createdAt).toLocaleString()}>{relativeTime(item.createdAt)}</time>
                   </span>
-                  {!notification.readAt ? <i aria-label="Unread" /> : null}
+                  {!item.readAt && <i aria-label="Unread" />}
                 </button>
               ))}
+              {notifications.length === limit && limit < 120 && (
+                <button type="button" className={s.more} onClick={() => setLimit(limit + pageSize)}>Show older notifications</button>
+              )}
             </div>
           ) : (
-            <div className="notification-empty"><span aria-hidden="true">✓</span><strong>You&apos;re all caught up.</strong><p>New assessments, results, Stars, and class records will appear here.</p></div>
+            <div className="notification-empty">
+              <span aria-hidden="true">✓</span><strong>You’re all caught up.</strong>
+              <p>{unreadOnly ? "No unread notifications." : "Your results, class updates, crowns, spells and streak rewards will appear here."}</p>
+            </div>
           )}
         </section>
-      ) : null}
+      )}
     </div>
   );
 }

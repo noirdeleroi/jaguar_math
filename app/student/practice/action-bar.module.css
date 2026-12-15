@@ -1,0 +1,92 @@
+.bar {
+  position: sticky;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  z-index: 12;
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 14px;
+  padding: 8px;
+  background: #fffdf5;
+  color: #184338;
+  border: 1px solid #b9c9bd;
+  border-radius: 15px;
+  box-shadow: 0 4px 0 #173c3421, 0 -4px 18px #173c3412;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.25;
+  container-type: inline-size;
+}
+.bar > :is(button, a), .bar > div > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  width: auto;
+  padding: 8px 14px;
+  margin: 0;
+  background: #edf2e9;
+  color: #1c483c;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.bar > :is(button, a):last-child, .bar > div:last-child > button {
+  background: #135747;
+  color: #fffefa;
+  padding-inline: 22px;
+  box-shadow: 0 2px #0a392f;
+}
+.bar > :last-child { margin-left: auto; }
+.bar > :is(button, a):hover, .bar > div > button:enabled:hover { filter: brightness(.94); }
+.bar > button:disabled, .bar > div > button:disabled {
+  background: #ecede6;
+  color: #707a73;
+  cursor: default;
+  opacity: 1;
+  box-shadow: none;
+}
+.bar > button:last-child:disabled { background: #dce6dc; color: #486156; }
+.bar :focus-visible { outline: 3px solid #2975c5; outline-offset: 2px; }
+.bar > span { padding-inline: 8px; overflow-wrap: anywhere; }
+.bar > .jump { color: #245b50; background: transparent; }
+.jump svg { width: 17px; flex: none; }
+.homework :global(.runner-header) { isolation: isolate; }
+@media (max-width: 540px) {
+  .homework:global(.runner) { padding: 12px; }
+}
+.homework [aria-live="polite"] { scroll-margin-block: 85px 104px; }
+.scope { min-width: 0; scroll-margin-block: 86px 96px; }
+.scope :is(input, label, select, summary, [tabindex="-1"], button) { scroll-margin-block: 88px 104px; }
+.scope :is(input, label, select, summary, [tabindex="-1"], button):focus-visible { outline-offset: 2px; }
+.scope :is(input:not([type="radio"]), select) { font-size: 16px; }
+.scope :global(.answer-options) label:has(:checked) { border-color: #246851; background: #e5f4eb; }
+.scope :global(.answer-options) label { min-height: 48px; }
+.scope :global(.answer-options) input { accent-color: #206553; }
+.scope :global(.answer-text) input { min-height: 46px; }
+@container (max-width: 510px) {
+  .bar > :is(button, a), .bar > div > button { padding-inline: 9px; font-size: 14px; min-height: 44px; gap: 4px; }
+  .bar > :is(button, a):last-child, .bar > div:last-child > button { padding-inline: 12px; }
+  .bar > span { padding-inline: 3px; font-size: 13px; }
+  .bar > .jump:not(:nth-last-child(2):first-child) span, .wide { display: none; }
+  .bar > .jump { min-width: 38px; }
+}
+@container (max-width: 340px) {
+  .bar > :is(button, a), .bar > div > button { font-size: 13px; padding-inline: 6px; min-width: 35px; }
+  .bar > :is(button, a):last-child, .bar > div:last-child > button { padding-inline: 8px; }
+  .bar > span { font-size: 12px; }
+}
+@media (max-width: 540px) {
+  .bar { padding: 6px; gap: 4px; }
+}
+@media (max-height: 430px) {
+  .bar { bottom: 0; padding-block: 4px; }
+}

@@ -1,0 +1,94 @@
+.scene {
+  container-type: size;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#39b4e3, #a3ebea 26%, #ffe898 51%);
+}
+.scene[data-period=dawn] { background: linear-gradient(#777bcc, #ffaf9e 28%, #ffeda0 46%); }
+.scene[data-period=sunset] { background: linear-gradient(#823d9c, #ff6469 22%, #ffb33f 41%, #fff185 50%); }
+.scene[data-period=evening] { background: linear-gradient(#202161, #784588 29%, #ff8775 52%); }
+.scene[data-period=night] { background: linear-gradient(#090d35, #222269 27%, #3876a6 50%); }
+
+/* Keep the center panes visible behind the counter on narrow screens. */
+.panorama, .hills, .interior, .clouds, .stars {
+  position: absolute;
+  inset: 0;
+}
+.panorama { width: max(100%, 565px); left: 50%; transform: translateX(-50%); }
+.orb {
+  position: absolute;
+  top: 13%;
+  left: 56%;
+  height: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fffdd2;
+  box-shadow: 0 0 0 4px #fffaba78, 0 0 38px 14px #ffe76f;
+}
+.scene[data-period=dawn] .orb { left: 29%; top: 26%; }
+.scene[data-period=sunset] .orb { top: 24%; box-shadow: 0 0 0 5px #ffdc5f75, 0 0 38px 16px #ffb62f; }
+.scene:is([data-period=night], [data-period=evening]) .orb {
+  height: 22%;
+  top: 14%;
+  background: #fffbe1;
+  box-shadow: 0 0 0 4px #a9caf44a, 0 0 30px 9px #b5dfff7a;
+}
+.stars {
+  bottom: 58%;
+  background:
+    radial-gradient(circle at 23% 35%, #ffeb9b 1px, transparent 2px) 0 0 / 11% 56%,
+    radial-gradient(circle at 76% 74%, #fff 1px, transparent 2px) 0 0 / 7% 85%,
+    radial-gradient(circle at 41% 65%, #f5feff 1px, transparent 1.5px) 0 0 / 4% 62%;
+}
+.clouds { width: 200%; height: 43%; background: url("/cafe/mist.png") repeat-x 0 0 / 50% 100%; opacity: .85; }
+.scene[data-period=sunset] .clouds { opacity: .5; mix-blend-mode: overlay; }
+.scene[data-period=evening] .clouds { opacity: .16; }
+.scene[data-period=night] .clouds { opacity: .07; }
+.birds { position: absolute; width: 7%; top: 15%; left: 29%; }
+
+/* The five landscapes share the same ridgeline and window frame. */
+.hills { background: url("/cafe/hills.png") center 25% / 100% 500% no-repeat; }
+.scene[data-period=dawn] .hills { background-position-y: 0; }
+.scene[data-period=sunset] .hills { background-position-y: 50%; }
+.scene[data-period=evening] .hills { background-position-y: 75%; }
+.scene[data-period=night] .hills { background-position-y: 100%; }
+.interior { background: url("/cafe/interior.png") center / 100% 100%; }
+.barista, .tabby {
+  position: absolute;
+  bottom: 0;
+  background-size: 100% 1600%;
+}
+.barista { left: 0; width: min(35%, 105cqh); aspect-ratio: 114 / 64; background-image: url("/cafe/barista.png"); }
+.tabby { right: 0; width: min(30%, 87cqh); aspect-ratio: 94 / 64; background-image: url("/cafe/tabby.png"); }
+.plant {
+  position: absolute;
+  bottom: min(8cqw, 14%);
+  right: -0.5%;
+  width: min(12%, 36cqh);
+  aspect-ratio: 46 / 54;
+  transform-origin: center bottom;
+  background: url("/cafe/hibiscus.png") center / 100% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .barista { animation: frames 3.6s steps(16) infinite; }
+  .tabby { animation: frames 5.6s steps(16) infinite; }
+  .plant { animation: rustle 4s steps(5) infinite alternate; }
+  .stars { animation: twinkle 2.5s steps(5) infinite alternate; }
+  .clouds { animation: drift 90s linear infinite; }
+  .birds { animation: fly 18s linear infinite; }
+  .birds path { transform-origin: center; transform-box: fill-box; animation: flap .7s steps(2) infinite alternate; }
+  .birds path:nth-child(2) { animation-delay: -.3s; }
+}
+/* With 16 stacked frames the distance from first to last is 15 steps. */
+@keyframes frames { to { background-position-y: calc(100% * 16 / 15); } }
+@keyframes rustle { from { transform: skewX(-3deg); } to { transform: skewX(5deg); } }
+@keyframes twinkle { to { opacity: .45; } }
+@keyframes drift { to { transform: translateX(-50%); } }
+@keyframes fly {
+  from { transform: translate(-400%, 20%); }
+  50% { transform: translate(300%, 70%); }
+  to { transform: translate(1020%, 0); }
+}
+@keyframes flap { to { transform: scaleY(-.7); } }

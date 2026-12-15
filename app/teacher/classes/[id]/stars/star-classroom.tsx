@@ -2,12 +2,16 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import BusinessPosterProjectDialog from "./business-poster-project";
+import ClassworkHistoryDialog from "./classwork-history-dialog";
 import { BUSINESS_POSTER_TITLE, projectColumnGrades, type BusinessPosterProject } from "@/lib/business-poster-project";
+import { withMissingGrades } from "@/lib/classroom-missing-grade";
 import { useRouter } from "next/navigation";
 import type { AvailableClassroomAssessment, ClassroomCwRecord, ClassroomFinalGradeOverride, ClassroomGrade, ClassroomGradeColumn, ClassroomHomeworkAssignment, ClassroomStarState, ClassroomSyncPayload, ClassroomWeek, ClassroomWorkItem, QueuedSkullEvent, QueuedStarEvent, TeacherClassOption, WorkKind, WorkStatus } from "@/lib/classroom-stars";
 import { calculateHomeworkCompletionPercentage, clampTopicGrade, evaluateTopicFinalGradeFormula, isPassingTopicGrade, topicGradeFormulaUsesVariable } from "@/lib/classroom-topic-grade";
 import { gradebookColumnClipboardText, workStatusGrade } from "@/lib/gradebook-column-export";
 import { ClassworkNoteDialog, FinalGradeCell, GradeColumnDialog, ManualGradeCell, NewTopicDialog, TopicSettingsDialog, WorkColumnDialog } from "./gradebook-controls";
+import { TrimesterCommentCell, TrimesterCommentEditor, TrimesterCommentHeader } from "./trimester-comments";
+import { trimesterCommentsClipboardText, type TrimesterComments } from "@/lib/trimester-comments";
 import gradebookStyles from "./class-gradebook.module.css";
 import styles from "./stars.module.css";
 
@@ -346,7 +350,7 @@ function AssignmentResultsPopup({ assignment, students, updatedAt, onClose }: { 
   </section></div>;
 }
 
-export default function StarClassroom({ initialState, currentWeekLabel, embedded = false, initialAssignments = [], initialGradeColumns = [], availableAssessments: initialAvailableAssessments = [], initialCwRecords = [], teacherClasses = [], initialProjects = [] }: { initialProjects?: BusinessPosterProject[]; initialState: ClassroomStarState; currentWeekLabel: string; embedded?: boolean; initialAssignments?: ClassroomHomeworkAssignment[]; initialGradeColumns?: ClassroomGradeColumn[]; availableAssessments?: AvailableClassroomAssessment[]; initialCwRecords?: ClassroomCwRecord[]; teacherClasses?: TeacherClassOption[] }) {
+export default function StarClassroom({ initialState, currentWeekLabel, embedded = false, initialAssignments = [], initialGradeColumns = [], availableAssessments: initialAvailableAssessments = [], initialCwRecords = [], teacherClasses = [], initialProjects = [], initialTrimesterComments = {} }: { initialTrimesterComments?: TrimesterComments; initialProjects?: BusinessPosterProject[]; initialState: ClassroomStarState; currentWeekLabel: string; embedded?: boolean; initialAssignments?: ClassroomHomeworkAssignment[]; initialGradeColumns?: ClassroomGradeColumn[]; availableAssessments?: AvailableClassroomAssessment[]; initialCwRecords?: ClassroomCwRecord[]; teacherClasses?: TeacherClassOption[] }) {
   const router = useRouter();
   const [data, setData] = useState(initialState);
   const [selectedWeek, setSelectedWeek] = useState(() => initialWeek(initialState, currentWeekLabel));
@@ -379,6 +383,8 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const [gradeColumnDialog, setGradeColumnDialog] = useState<ClassroomGradeColumn | "new" | null>(null);
   const [topicSettingsDialog, setTopicSettingsDialog] = useState<string | null>(null);
   const [newTopicOpen, setNewTopicOpen] = useState(false);
+  const [trimesterComments, setTrimesterComments] = useState(initialTrimesterComments);
+  const [commentEditorId, setCommentEditorId] = useState<string | null>(null);
   const [copiedColumnId, setCopiedColumnId] = useState<string | null>(null);
   const [sheetSelection, setSheetSelection] = useState<SheetSelection>(null);
   const [assignmentPopupId, setAssignmentPopupId] = useState<string | null>(null);
@@ -391,6 +397,9 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const [cwBusy, setCwBusy] = useState(false);
   const [workColumnDialog, setWorkColumnDialog] = useState<ClassroomWorkItem | null>(null);
   const [classworkNoteEditor, setClassworkNoteEditor] = useState<{ topicId: string; studentId: string } | null>(null);
+  const [classworkHistory, setClassworkHistory] = useState<{ topicId: string; studentId: string } | null>(null);
+  const [classworkSavingKeys, setClassworkSavingKeys] = useState<Set<string>>(() => new Set());
+  const classworkGradeQueues = useRef(new Map<string, { grade: number; pending: number[] }>());
   const [workbook, setWorkbook] = useState<File | null>(null);
   const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
   const [importMessage, setImportMessage] = useState("");
@@ -403,7 +412,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const sheetScrollerRef = useRef<HTMLDivElement>(null);
   const sheetTableRef = useRef<HTMLTableElement>(null);
   const frozenSheetHeaderRef = useRef<HTMLDivElement>(null);
-  const blockingOverlayOpen = Boolean(projectDialogId || utilityOverlay || workCreatorOpen || assignmentPopupId || cwPopup || classworkNoteEditor || gradeColumnDialog || topicSettingsDialog || newTopicOpen || workColumnDialog || rewardEffect?.kind === "death");
+  const blockingOverlayOpen = Boolean(commentEditorId || projectDialogId || utilityOverlay || workCreatorOpen || assignmentPopupId || cwPopup || classworkNoteEditor || classworkHistory || gradeColumnDialog || topicSettingsDialog || newTopicOpen || workColumnDialog || rewardEffect?.kind === "death");
 
   const flushQueue = useCallback(async (payload?: ClassroomSyncPayload) => {
     const pending = payload ?? readQueue(initialState.classroom.id);
@@ -627,7 +636,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
       frozenHeader.hidden = true;
       frozenHeader.replaceChildren();
     };
-  }, [assignments, data.weeks, data.workItems, embedded, expandedWeeks, gradeColumns, sheetSelection]);
+  }, [assignments, copiedColumnId, data.weeks, data.workItems, embedded, expandedWeeks, gradeColumns, sheetSelection, trimesterComments]);
 
   useEffect(() => {
     if (!timerRunning) return;
@@ -767,19 +776,39 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   }
 
   async function changeClassworkGrade(topic: ClassroomWeek, studentId: string, delta: number) {
-    const currentGrade = topic.classworkGrades[studentId] ?? topic.classworkDefaultGrade;
-    const nextGrade = Math.max(0, Math.min(100, Math.round((currentGrade + delta) * 100) / 100));
-    setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: nextGrade } } : week) }));
-    try {
-      const response = await fetch(`/api/classes/${data.classroom.id}/topics/${topic.id}/classwork-grades/${studentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ grade: nextGrade }) });
-      const result = await response.json() as { grade?: number; error?: string };
-      if (!response.ok || typeof result.grade !== "number") throw new Error(result.error || "The classwork grade could not be saved.");
+    const key = `${topic.id}:${studentId}`;
+    const existing = classworkGradeQueues.current.get(key);
+    const queue = existing ?? { grade: topic.classworkGrades[studentId] ?? topic.classworkDefaultGrade, pending: [] };
+    queue.pending.push(delta);
+    classworkGradeQueues.current.set(key, queue);
+    const showPendingGrade = () => {
+      const grade = queue.pending.reduce((value, change) => Math.max(0, Math.min(100, Math.round((value + change) * 100) / 100)), queue.grade);
+      setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: grade } } : week) }));
+    };
+    showPendingGrade();
+    if (existing) return;
+    setClassworkSavingKeys((current) => new Set(current).add(key));
+    setSaveState("syncing");
+    let failed = false;
+    while (queue.pending.length) {
+      try {
+        const response = await fetch(`/api/classes/${data.classroom.id}/topics/${topic.id}/classwork-grades/${studentId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ delta: queue.pending[0] }) });
+        const result = await response.json() as { grade?: number; error?: string };
+        if (!response.ok || typeof result.grade !== "number") throw new Error(result.error || "The classwork grade could not be saved.");
+        queue.grade = result.grade;
+      } catch (cause) {
+        failed = true;
+        setSaveState("error");
+        setSaveMessage(cause instanceof Error ? cause.message : "The classwork grade could not be saved.");
+      }
+      queue.pending.shift();
+      showPendingGrade();
+    }
+    classworkGradeQueues.current.delete(key);
+    setClassworkSavingKeys((current) => { const next = new Set(current); next.delete(key); return next; });
+    if (!failed) {
       setSaveState("saved");
-      setSaveMessage(`Classwork grade saved at ${result.grade}%.`);
-    } catch (cause) {
-      setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === topic.id ? { ...week, classworkGrades: { ...week.classworkGrades, [studentId]: currentGrade } } : week) }));
-      setSaveState("error");
-      setSaveMessage(cause instanceof Error ? cause.message : "The classwork grade could not be saved.");
+      setSaveMessage(`Classwork grade saved at ${queue.grade}%.`);
     }
   }
 
@@ -801,7 +830,15 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
 
   function saveProject(project: BusinessPosterProject) {
     setProjects((current) => current.map((item) => item.workItemId === project.workItemId ? project : item));
-    setGradeColumns((current) => current.map((column) => column.id === project.columnId ? { ...column, ...projectColumnGrades(project, new Set(data.students.map((student) => student.id))) } : column));
+    setGradeColumns((current) => current.map((column) => {
+      if (column.id !== project.columnId) return column;
+      const generated = projectColumnGrades(project, new Set(data.students.map((student) => student.id))).scores;
+      const entries = Object.entries(column.scores).flatMap(([student_id, grade]) => grade.isManual ? [{ student_id, score: grade.score }] : []);
+      const scores = withMissingGrades(generated, entries, column.maxScore);
+      const percentages = Object.values(scores).map((grade) => grade.percent);
+      return { ...column, scores, average: percentages.length ? Math.round(percentages.reduce((sum, grade) => sum + grade, 0) / percentages.length) : null };
+    }));
+    router.refresh();
   }
 
   function addWorkItem() {
@@ -910,6 +947,8 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   const cwPopupRecords = cwPopup ? cwRecords.filter((record) => record.studentId === cwPopup.studentId && record.weekLabel === cwPopup.weekLabel) : [];
   const classworkNoteTopic = classworkNoteEditor ? data.weeks.find((topic) => topic.id === classworkNoteEditor.topicId) ?? null : null;
   const classworkNoteStudent = classworkNoteEditor ? data.students.find((student) => student.id === classworkNoteEditor.studentId) ?? null : null;
+  const classworkHistoryTopic = classworkHistory ? data.weeks.find((topic) => topic.id === classworkHistory.topicId) ?? null : null;
+  const classworkHistoryStudent = classworkHistory ? data.students.find((student) => student.id === classworkHistory.studentId) ?? null : null;
 
   function toggleWeek(label: string) {
     if (openWeek === label) {
@@ -1050,7 +1089,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
         skulls: student.skulls[weekLabel]?.total ?? 0,
         HW: topicHomeworkCompletion(weekLabel, studentId),
       });
-      return Math.round(clampTopicGrade(result, topic.finalGradeMax) * 100) / 100;
+      return Math.round(clampTopicGrade(result, topic.finalGradeMax));
     } catch {
       return null;
     }
@@ -1059,7 +1098,8 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
   function topicFinalGrade(weekLabel: string, studentId: string) {
     const topic = data.weeks.find((week) => week.label === weekLabel);
     if (!topic?.finalGradeFormula) return null;
-    return data.finalGradeOverrides[weekLabel]?.[studentId]?.score ?? topicCalculatedGrade(weekLabel, studentId);
+    const override = data.finalGradeOverrides[weekLabel]?.[studentId];
+    return override ? Math.round(override.score) : topicCalculatedGrade(weekLabel, studentId);
   }
 
   function topicFinalGradeSummary(weekLabel: string) {
@@ -1160,18 +1200,66 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
     }
   }
 
-  async function copyFinalGradeColumn(weekLabel: string) {
+  async function copyTrimesterComments() {
+    const ids = data.gradebookRoster.length
+      ? [...data.gradebookRoster].sort((a, b) => a.sortOrder - b.sortOrder).map((row) => row.studentId ?? "")
+      : sortedStudents.map((student) => student.id);
+    try {
+      await navigator.clipboard.writeText(trimesterCommentsClipboardText(ids, trimesterComments));
+      setCopiedColumnId("trimester-comments");
+      setSaveMessage("Trimester comments copied in gradebook order.");
+    } catch { setSaveMessage("Open a comment to select and copy its text."); }
+  }
+
+  function trimesterCommentCell(student: ClassroomStarState["students"][number]) {
+    return <TrimesterCommentCell comment={trimesterComments[student.id]} name={student.fullName} onEdit={() => setCommentEditorId(student.id)} />;
+  }
+
+  function topicClassworkHomeworkGrade(topic: ClassroomWeek, studentId: string) {
+    return Math.round((topic.classworkGrades[studentId] ?? topic.classworkDefaultGrade) / 2);
+  }
+
+  async function copySummaryGradeColumn(weekLabel: string, kind: "final" | "classwork-homework") {
+    const topic = data.weeks.find((week) => week.label === weekLabel);
+    if (!topic) return;
     const enrolledStudentIds = new Set(data.students.map((student) => student.id));
-    const text = gradebookColumnClipboardText(data.gradebookRoster, enrolledStudentIds, (studentId) => topicFinalGrade(weekLabel, studentId));
+    const text = gradebookColumnClipboardText(data.gradebookRoster, enrolledStudentIds, (studentId) => kind === "final" ? topicFinalGrade(weekLabel, studentId) : topicClassworkHomeworkGrade(topic, studentId));
     if (!text) return;
+    const columnId = `${kind}:${weekLabel}`;
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedColumnId(`final:${weekLabel}`);
-      window.setTimeout(() => setCopiedColumnId((current) => current === `final:${weekLabel}` ? null : current), 1800);
+      setCopiedColumnId(columnId);
+      window.setTimeout(() => setCopiedColumnId((current) => current === columnId ? null : current), 1800);
     } catch {
       setSaveState("error");
-      setSaveMessage("The final-grade column could not be copied. Allow clipboard access, then try again.");
+      setSaveMessage(`The ${kind === "final" ? "final-grade" : "Classwork/Homework"} column could not be copied. Allow clipboard access, then try again.`);
     }
+  }
+
+  function classworkHomeworkHeader(week: ClassroomWeek, topicPaletteClass: string) {
+    if (week.gradingMode !== "classwork") return null;
+    const columnId = `${week.label}:classwork-homework`;
+    return <th className={`${gradebookStyles.finalGradeHead} ${gradebookStyles.classworkHomeworkHead} ${topicPaletteClass} ${selectedColumnClass(columnId)}`}>
+      <div>
+        <button aria-label={`Select ${week.label} Classwork/Homework column`} aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === columnId} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", columnId)} type="button">
+          <strong>Classwork/Homework / 50</strong>
+          <span>Classwork grade ÷ 2</span>
+          <small>Updates with the Classwork grade</small>
+        </button>
+        <div className={gradebookStyles.headerActions}>
+          <button aria-label={`Copy ${week.label} Classwork/Homework grades in official gradebook order`} className={gradebookStyles.copyColumnButton} disabled={!data.gradebookRoster.length} onClick={() => void copySummaryGradeColumn(week.label, "classwork-homework")} title={data.gradebookRoster.length ? "Copy one spreadsheet-ready value per official gradebook row" : "Official gradebook roster is not available"} type="button">{copiedColumnId === `classwork-homework:${week.label}` ? "✓ Copied" : "Copy grades"}</button>
+        </div>
+      </div>
+    </th>;
+  }
+
+  function classworkHomeworkCell(week: ClassroomWeek, student: ClassroomStarState["students"][number], topicPaletteClass: string) {
+    if (week.gradingMode !== "classwork") return null;
+    const grade = topicClassworkHomeworkGrade(week, student.id);
+    return <td aria-label={`${week.label} Classwork/Homework grade for ${student.fullName}: ${grade} / 50`} className={`${gradebookStyles.finalGradeCell} ${gradebookStyles.classworkHomeworkCell} ${topicPaletteClass} ${selectedColumnClass(`${week.label}:classwork-homework`)}`} title="Updates automatically from the Classwork grade ÷ 2">
+      <strong>{grade} / 50</strong>
+      <small>{isPassingTopicGrade(grade, 50) ? "Passed · 65%+" : "Below 65%"}</small>
+    </td>;
   }
 
   function toggleSheetSelection(kind: "row" | "column", id: string) {
@@ -1214,8 +1302,8 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
     }
     const { column } = sheetColumn;
     const score = column.scores[student.id];
+    if (column.source === "manual" || ((!score || score.isManual) && Number(column.maxScore) > 0)) return <ManualGradeCell classId={data.classroom.id} className={`${topicPaletteClass} ${selectionClass}`} column={column} key={sheetColumn.id} onSaved={(grade) => saveManualGrade(column.id, student.id, grade)} studentId={student.id} studentName={student.fullName} />;
     if (column.source === "project") return <td className={`${gradebookStyles.assessmentCell} ${topicPaletteClass} ${selectionClass}`} key={sheetColumn.id}><button aria-label={`${column.title} grade for ${student.fullName}`} onClick={() => { const project = projects.find((item) => item.columnId === column.id); if (project) setProjectDialogId(project.workItemId); }} type="button"><strong>{score ? `${score.score}/100` : "—"}</strong><span>{score ? `${score.percent}%` : "Ungraded"}</span></button></td>;
-    if (column.source === "manual") return <ManualGradeCell classId={data.classroom.id} className={`${topicPaletteClass} ${selectionClass}`} column={column} key={sheetColumn.id} onSaved={(grade) => saveManualGrade(column.id, student.id, grade)} studentId={student.id} studentName={student.fullName} />;
     return <td className={`${gradebookStyles.assessmentCell} ${topicPaletteClass} ${selectionClass}`} key={sheetColumn.id}>{score && column.assignmentId && score.attemptId ? <a href={`/teacher/assignments/${column.assignmentId}/attempts/${score.attemptId}`}><strong>{score.percent}%</strong><span>{score.score}/{score.maxScore}</span></a> : <strong title="Absent">—</strong>}</td>;
   }
 
@@ -1234,7 +1322,7 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
     if (week.gradingMode === "classwork") {
       const grade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade;
       const hasNote = Boolean(week.classworkNotes[student.id]);
-      return <td className={`${gradebookStyles.classworkGradeCell} ${topicPaletteClass} ${topicStartClass} ${selectedColumnClass(`${week.label}:classwork-grade`)}`}><strong>{grade}%</strong><div><button aria-label={`Decrease ${student.fullName}'s classwork grade by 1 percent`} disabled={grade <= 0} onClick={() => void changeClassworkGrade(week, student.id, -1)} type="button">−</button><button aria-label={`Open classwork note for ${student.fullName} in ${week.label}`} className={hasNote ? gradebookStyles.classworkNoteSaved : ""} onClick={() => setClassworkNoteEditor({ topicId: week.id, studentId: student.id })} title={hasNote ? "Edit saved note" : "Add note"} type="button">✎</button><button aria-label={`Increase ${student.fullName}'s classwork grade by 1 percent`} disabled={grade >= 100} onClick={() => void changeClassworkGrade(week, student.id, 1)} type="button">＋</button></div></td>;
+      return <td className={`${gradebookStyles.classworkGradeCell} ${topicPaletteClass} ${topicStartClass} ${selectedColumnClass(`${week.label}:classwork-grade`)}`}><button aria-label={`Open classwork grade history for ${student.fullName} in ${week.label}`} className={gradebookStyles.classworkHistoryTrigger} disabled={classworkSavingKeys.has(`${week.id}:${student.id}`)} onClick={() => setClassworkHistory({ topicId: week.id, studentId: student.id })} title="View grade history" type="button">{grade}%</button><div><button aria-label={`Decrease ${student.fullName}'s classwork grade by 1 percent`} disabled={grade <= 0} onClick={() => void changeClassworkGrade(week, student.id, -1)} type="button">−</button><button aria-label={`Open classwork note for ${student.fullName} in ${week.label}`} className={hasNote ? gradebookStyles.classworkNoteSaved : ""} onClick={() => setClassworkNoteEditor({ topicId: week.id, studentId: student.id })} title={hasNote ? "Edit saved note" : "Add note"} type="button">✎</button><button aria-label={`Increase ${student.fullName}'s classwork grade by 1 percent`} disabled={grade >= 100} onClick={() => void changeClassworkGrade(week, student.id, 1)} type="button">＋</button></div></td>;
     }
     const topicSkulls = student.skulls[week.label] ?? { today: 0, total: 0 };
     const missingCwCount = cwCounts.get(`${student.id}|${week.label}`) ?? 0;
@@ -1250,17 +1338,17 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
       <div className={styles.sheetHint}><span>Click a student name or column heading to highlight it</span><span><i /> Current topic</span>{selectedTopic?.gradingMode === "stars" ? <button className={gradebookStyles.resetButton} disabled={skullsTodayTotal === 0} onClick={() => clearAllSkullsToday(selectedWeek)} type="button">Reset today’s {selectedWeek} skulls</button> : <span>Use − / + to change classwork grades by 1%</span>}</div>
       <div className={`${styles.sheetScroller} ${gradebookStyles.pageScroller}`} ref={sheetScrollerRef}>
         <table className={styles.sheetTable} ref={sheetTableRef}>
-          <thead><tr><th className={`${styles.sheetStudentHead} ${selectedColumnClass("students")}`} rowSpan={2}><button aria-label="Select student names column" aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === "students"} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", "students")} type="button">Student</button></th>{data.weeks.map((week, topicIndex) => { const expanded = expandedWeeks.has(week.label); const columns = sheetColumnsForWeek(week.label); const baseColumns = week.gradingMode === "classwork" ? 2 : 4; const topicPaletteClass = topicPaletteClasses[topicIndex % topicPaletteClasses.length]; return <th className={`${styles.sheetWeekHead} ${topicPaletteClass} ${topicIndex > 0 ? styles.topicStart : ""} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentWeek : ""} ${expanded ? styles.sheetExpandedWeek : styles.sheetCollapsedTopic}`} colSpan={expanded ? baseColumns + columns.length : 1} key={week.id}><button aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} ${week.title || week.label}`} onClick={() => toggleSheetWeek(week.label)} title={`${expanded ? "Hide" : "Show"} ${week.title || week.label} columns`} type="button">{expanded ? <><strong>{week.title || week.label}</strong><span>{week.label} · {columns.length + baseColumns} columns shown</span>{week.label === effectiveCurrentWeekLabel ? <small>Current topic</small> : null}</> : <strong>{week.label}</strong>}</button></th>; })}<th aria-hidden="true" className={gradebookStyles.sheetTrailingSpace} rowSpan={2} /></tr>
-          <tr>{data.weeks.map((week, topicIndex) => { const expanded = expandedWeeks.has(week.label); const topicPaletteClass = topicPaletteClasses[topicIndex % topicPaletteClasses.length]; const topicStartClass = topicIndex > 0 ? styles.topicStart : ""; if (!expanded) { const columnId = `${week.label}:summary`; return <th className={`${styles.sheetSubhead} ${topicPaletteClass} ${topicStartClass} ${styles.sheetCollapsedTopic} ${selectedColumnClass(columnId)}`} key={week.id}><button aria-label={`Select ${week.label} grade column`} aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === columnId} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", columnId)} type="button">Grade</button></th>; } const summative = topicSummativeColumn(week.label); const finalSummary = topicFinalGradeSummary(week.label); const finalColumnId = `${week.label}:final`; const formulaUsesN = week.finalGradeFormula ? topicGradeFormulaUsesVariable(week.finalGradeFormula, "N") : false; return <Fragment key={week.id}>{topicModeHeaders(week, topicPaletteClass, topicStartClass)}{sheetColumnsForWeek(week.label).map((column) => sheetColumnHeader(column, topicPaletteClass))}<th className={`${gradebookStyles.finalGradeHead} ${topicPaletteClass} ${selectedColumnClass(finalColumnId)}`}><div><button aria-label={`Select ${week.label} final grade column`} aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === finalColumnId} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", finalColumnId)} type="button"><strong>{week.finalGradeFormula ? `Final grade / ${week.finalGradeMax}` : "Final grade not set"}</strong>{finalSummary ? <span className={gradebookStyles.finalGradeSummary}>{finalSummary.passRate === null ? "No grades yet" : `${finalSummary.passed} passed · ${finalSummary.failed} failed · ${finalSummary.passRate}% pass`}</span> : null}<span>{week.finalGradeFormula ? summative ? `N = ${summative.title}` : formulaUsesN ? "Choose summative test" : "No summative test needed" : "No grades calculated"}</span><small>{week.finalGradeFormula ? `${week.finalGradeFormula} · clamped 0–${week.finalGradeMax}` : "Configure when the topic is complete"}</small></button><div className={gradebookStyles.headerActions}><button onClick={() => setTopicSettingsDialog(week.id)} type="button">Edit final grade</button><button className={gradebookStyles.copyColumnButton} disabled={!week.finalGradeFormula || !data.gradebookRoster.length} onClick={() => void copyFinalGradeColumn(week.label)} type="button">{copiedColumnId === `final:${week.label}` ? "✓ Copied" : "Copy grades"}</button></div></div></th></Fragment>; })}</tr></thead>
+          <thead><tr><th className={`${styles.sheetStudentHead} ${selectedColumnClass("students")}`} rowSpan={2}><button aria-label="Select student names column" aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === "students"} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", "students")} type="button">Student</button></th>{data.weeks.map((week, topicIndex) => { const expanded = expandedWeeks.has(week.label); const columns = sheetColumnsForWeek(week.label); const baseColumns = week.gradingMode === "classwork" ? 3 : 4; const topicPaletteClass = topicPaletteClasses[topicIndex % topicPaletteClasses.length]; return <Fragment key={week.id}><th className={`${styles.sheetWeekHead} ${topicPaletteClass} ${topicIndex > 0 ? styles.topicStart : ""} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentWeek : ""} ${expanded ? styles.sheetExpandedWeek : styles.sheetCollapsedTopic}`} colSpan={expanded ? baseColumns + columns.length : 1} key={week.id}><button aria-expanded={expanded} aria-label={`${expanded ? "Collapse" : "Expand"} ${week.title || week.label}`} onClick={() => toggleSheetWeek(week.label)} title={`${expanded ? "Hide" : "Show"} ${week.title || week.label} columns`} type="button">{expanded ? <><strong>{week.title || week.label}</strong><span>{week.label} · {columns.length + baseColumns} columns shown</span>{week.label === effectiveCurrentWeekLabel ? <small>Current topic</small> : null}</> : <strong>{week.label}</strong>}</button></th>{week.label === "T3" ? <TrimesterCommentHeader copied={copiedColumnId === "trimester-comments"} disabled={!Object.keys(trimesterComments).length} onCopy={() => void copyTrimesterComments()} /> : null}</Fragment>; })}<th aria-hidden="true" className={gradebookStyles.sheetTrailingSpace} rowSpan={2} /></tr>
+          <tr>{data.weeks.map((week, topicIndex) => { const expanded = expandedWeeks.has(week.label); const topicPaletteClass = topicPaletteClasses[topicIndex % topicPaletteClasses.length]; const topicStartClass = topicIndex > 0 ? styles.topicStart : ""; if (!expanded) { const columnId = `${week.label}:summary`; return <th className={`${styles.sheetSubhead} ${topicPaletteClass} ${topicStartClass} ${styles.sheetCollapsedTopic} ${selectedColumnClass(columnId)}`} key={week.id}><button aria-label={`Select ${week.label} grade column`} aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === columnId} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", columnId)} type="button">Grade</button></th>; } const summative = topicSummativeColumn(week.label); const finalSummary = topicFinalGradeSummary(week.label); const finalColumnId = `${week.label}:final`; const formulaUsesN = week.finalGradeFormula ? topicGradeFormulaUsesVariable(week.finalGradeFormula, "N") : false; return <Fragment key={week.id}>{topicModeHeaders(week, topicPaletteClass, topicStartClass)}{sheetColumnsForWeek(week.label).map((column) => sheetColumnHeader(column, topicPaletteClass))}<th className={`${gradebookStyles.finalGradeHead} ${topicPaletteClass} ${selectedColumnClass(finalColumnId)}`}><div><button aria-label={`Select ${week.label} final grade column`} aria-pressed={sheetSelection?.kind === "column" && sheetSelection.id === finalColumnId} className={styles.sheetColumnSelect} onClick={() => toggleSheetSelection("column", finalColumnId)} type="button"><strong>{week.finalGradeFormula ? `Final grade / ${week.finalGradeMax}` : "Final grade not set"}</strong>{finalSummary ? <span className={gradebookStyles.finalGradeSummary}>{finalSummary.passRate === null ? "No grades yet" : `${finalSummary.passed} passed · ${finalSummary.failed} failed · ${finalSummary.passRate}% pass`}</span> : null}<span>{week.finalGradeFormula ? summative ? `N = ${summative.title}` : formulaUsesN ? "Choose summative test" : "No summative test needed" : "No grades calculated"}</span><small>{week.finalGradeFormula ? `${week.finalGradeFormula} · clamped 0–${week.finalGradeMax}` : "Configure when the topic is complete"}</small></button><div className={gradebookStyles.headerActions}><button onClick={() => setTopicSettingsDialog(week.id)} type="button">Edit final grade</button><button className={gradebookStyles.copyColumnButton} disabled={!week.finalGradeFormula || !data.gradebookRoster.length} onClick={() => void copySummaryGradeColumn(week.label, "final")} type="button">{copiedColumnId === `final:${week.label}` ? "✓ Copied" : "Copy grades"}</button></div></div></th>{classworkHomeworkHeader(week, topicPaletteClass)}</Fragment>; })}</tr></thead>
           <tbody>{sortedStudents.map((student) => <tr className={sheetSelection?.kind === "row" && sheetSelection.id === student.id ? styles.sheetSelectedRow : ""} key={student.id}><th className={`${styles.sheetStudentCell} ${selectedColumnClass("students")}`}><button aria-label={`Select ${student.fullName} row`} aria-pressed={sheetSelection?.kind === "row" && sheetSelection.id === student.id} className={styles.sheetStudentSelect} onClick={() => toggleSheetSelection("row", student.id)} type="button"><span className={styles.sheetAvatar}>{student.fullName.split(/\s+/).slice(0, 2).map((part) => part[0]).join("")}</span><span><strong>{student.fullName}</strong><small>{student.email || "Student"}</small></span></button><a aria-label={`Open ${student.fullName} profile`} className={styles.sheetStudentProfile} href={`/teacher/students/${student.id}`}>↗</a></th>{data.weeks.map((week, topicIndex) => {
              const topicPaletteClass = topicPaletteClasses[topicIndex % topicPaletteClasses.length];
              const topicStartClass = topicIndex > 0 ? styles.topicStart : "";
              const finalGradeOverride = data.finalGradeOverrides[week.label]?.[student.id] ?? null;
              const calculatedGrade = topicCalculatedGrade(week.label, student.id);
-             const finalGrade = week.finalGradeFormula ? finalGradeOverride?.score ?? calculatedGrade : null;
+             const finalGrade = week.finalGradeFormula && finalGradeOverride ? Math.round(finalGradeOverride.score) : calculatedGrade;
              const passing = finalGrade !== null && isPassingTopicGrade(finalGrade, week.finalGradeMax);
-              if (!expandedWeeks.has(week.label)) { const classworkGrade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade; const collapsedGrade = week.gradingMode === "classwork" ? `${classworkGrade}%` : finalGrade === null ? "—" : `${finalGrade}/${week.finalGradeMax}`; return <td aria-label={`${week.title || week.label} grade for ${student.fullName}: ${collapsedGrade}`} className={`${styles.sheetCollapsedCell} ${styles.sheetCollapsedTopic} ${topicPaletteClass} ${topicStartClass} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentCell : ""} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:summary`)}`} key={week.id} title={`${week.title || week.label} · ${collapsedGrade}`}><strong>{collapsedGrade}{finalGradeOverride && week.gradingMode === "stars" ? <sup title={finalGradeOverride.comment || "Manually changed grade (no comment)"}>*</sup> : null}</strong></td>; }
-              return <Fragment key={week.id}>{topicModeCells(week, student, topicPaletteClass, topicStartClass)}{sheetColumnsForWeek(week.label).map((column) => sheetColumnCell(column, student, topicPaletteClass))}<FinalGradeCell calculatedGrade={calculatedGrade} classId={data.classroom.id} className={`${topicPaletteClass} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:final`)}`} onSaved={(savedOverride) => saveFinalGradeOverride(week.label, student.id, savedOverride)} override={finalGradeOverride} studentId={student.id} studentName={student.fullName} topic={week} /></Fragment>;
+              if (!expandedWeeks.has(week.label)) { const classworkGrade = week.classworkGrades[student.id] ?? week.classworkDefaultGrade; const collapsedGrade = week.gradingMode === "classwork" ? `${classworkGrade}%` : finalGrade === null ? "—" : `${finalGrade}/${week.finalGradeMax}`; return <Fragment key={week.id}><td aria-label={`${week.title || week.label} grade for ${student.fullName}: ${collapsedGrade}`} className={`${styles.sheetCollapsedCell} ${styles.sheetCollapsedTopic} ${topicPaletteClass} ${topicStartClass} ${week.label === effectiveCurrentWeekLabel ? styles.sheetCurrentCell : ""} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:summary`)}`} key={week.id} title={`${week.title || week.label} · ${collapsedGrade}`}>{week.gradingMode === "classwork" ? <button aria-label={`Open classwork grade history for ${student.fullName} in ${week.label}`} className={gradebookStyles.classworkHistoryTrigger} disabled={classworkSavingKeys.has(`${week.id}:${student.id}`)} onClick={() => setClassworkHistory({ topicId: week.id, studentId: student.id })} title="View grade history" type="button">{collapsedGrade}</button> : <strong>{collapsedGrade}{finalGradeOverride && week.gradingMode === "stars" ? <sup title={finalGradeOverride.comment || "Manually changed grade (no comment)"}>*</sup> : null}</strong>}</td>{week.label === "T3" ? trimesterCommentCell(student) : null}</Fragment>; }
+              return <Fragment key={week.id}>{topicModeCells(week, student, topicPaletteClass, topicStartClass)}{sheetColumnsForWeek(week.label).map((column) => sheetColumnCell(column, student, topicPaletteClass))}<FinalGradeCell calculatedGrade={calculatedGrade} classId={data.classroom.id} className={`${topicPaletteClass} ${finalGrade === null ? "" : passing ? gradebookStyles.finalGradePassed : gradebookStyles.finalGradeFailed} ${selectedColumnClass(`${week.label}:final`)}`} onSaved={(savedOverride) => saveFinalGradeOverride(week.label, student.id, savedOverride)} override={finalGradeOverride} studentId={student.id} studentName={student.fullName} topic={week} />{classworkHomeworkCell(week, student, topicPaletteClass)}{week.label === "T3" ? trimesterCommentCell(student) : null}</Fragment>;
           })}<td aria-hidden="true" className={gradebookStyles.sheetTrailingSpace} /></tr>)}</tbody>
         </table>
       </div>
@@ -1315,10 +1403,12 @@ export default function StarClassroom({ initialState, currentWeekLabel, embedded
       {importMessage ? <p className={styles.importMessage} role="status">{importMessage}</p> : null}
       {importPreview ? <div className={styles.importReport}><div className={styles.reportStats}><article><span>Matched safely</span><strong>{importPreview.counts.matched}</strong></article><article><span>Needs review</span><strong>{importPreview.counts.ambiguous}</strong></article><article><span>Excel-only skipped</span><strong>{importPreview.counts.excelOnly}</strong></article><article><span>Jaguar-only</span><strong>{importPreview.counts.jaguarOnly}</strong></article></div><details open={importPreview.counts.ambiguous + importPreview.counts.excelOnly > 0}><summary>Matching report for {importPreview.sheetName}</summary><div className={styles.matchList}>{importPreview.matches.map((match) => <div className={styles[match.outcome]} key={match.excelName}><strong>{match.excelName}</strong><span>{match.outcome === "matched" ? `→ ${match.matchedStudentName} (${match.confidence}%)` : match.outcome === "ambiguous" ? `Needs review${match.suggestions?.length ? `: ${match.suggestions.join(" or ")}` : ""}` : "Not found in this Jaguar class — skipped"}</span><small>{match.reason}</small></div>)}{importPreview.missingFromWorkbook.map((student) => <div className={styles.jaguarOnly} key={student.studentName}><strong>{student.studentName}</strong><span>Existing Jaguar student, not found in Excel</span><small>Kept on the Stars page with no imported history.</small></div>)}</div></details></div> : null}
     </section>
+    {commentEditorId && data.students.find((student) => student.id === commentEditorId) ? <TrimesterCommentEditor classId={data.classroom.id} comment={trimesterComments[commentEditorId]} key={commentEditorId} name={data.students.find((student) => student.id === commentEditorId)!.fullName} onClose={() => setCommentEditorId(null)} onSaved={(comment) => setTrimesterComments((current) => ({ ...current, [commentEditorId]: comment }))} studentId={commentEditorId} /> : null}
     {gradeColumnDialog ? <GradeColumnDialog availableAssessments={availableAssessments} classId={data.classroom.id} column={gradeColumnDialog === "new" ? null : gradeColumnDialog} defaultWeek={selectedWeek || effectiveCurrentWeekLabel} onClose={() => setGradeColumnDialog(null)} onDeleted={deleteGradeColumn} onSaved={saveGradeColumn} weeks={data.weeks} /> : null}
     {newTopicOpen ? <NewTopicDialog classId={data.classroom.id} classes={teacherClasses.length ? teacherClasses : [{ id: data.classroom.id, name: data.classroom.name, gradeLevel: data.classroom.gradeLevel }]} onClose={() => setNewTopicOpen(false)} onCreated={topicCreated} /> : null}
     {topicSettingsDialog && data.weeks.find((week) => week.id === topicSettingsDialog) ? <TopicSettingsDialog classId={data.classroom.id} gradeColumns={gradeColumns.filter((column) => column.weekLabel === data.weeks.find((week) => week.id === topicSettingsDialog)!.label)} onClose={() => setTopicSettingsDialog(null)} onSaved={saveTopicSettings} topic={data.weeks.find((week) => week.id === topicSettingsDialog)!} /> : null}
     {workColumnDialog ? <WorkColumnDialog classId={data.classroom.id} item={workColumnDialog} onClose={() => setWorkColumnDialog(null)} onDeleted={deleteWorkColumn} onSaved={saveWorkColumn} /> : null}
+    {classworkHistory && classworkHistoryTopic && classworkHistoryStudent ? <ClassworkHistoryDialog classId={data.classroom.id} onClose={() => setClassworkHistory(null)} studentId={classworkHistoryStudent.id} studentName={classworkHistoryStudent.fullName} topicId={classworkHistoryTopic.id} topicLabel={classworkHistoryTopic.title || classworkHistoryTopic.label} /> : null}
     {classworkNoteEditor && classworkNoteTopic && classworkNoteStudent ? <ClassworkNoteDialog classId={data.classroom.id} note={classworkNoteTopic.classworkNotes[classworkNoteStudent.id] ?? ""} onClose={() => setClassworkNoteEditor(null)} onSaved={(note) => setData((current) => ({ ...current, weeks: current.weeks.map((week) => week.id === classworkNoteTopic.id ? { ...week, classworkNotes: note ? { ...week.classworkNotes, [classworkNoteStudent.id]: note } : Object.fromEntries(Object.entries(week.classworkNotes).filter(([studentId]) => studentId !== classworkNoteStudent.id)) } : week) }))} studentId={classworkNoteStudent.id} studentName={classworkNoteStudent.fullName} topic={classworkNoteTopic} /> : null}
     {assignmentPopupId && assignments.find((assignment) => assignment.id === assignmentPopupId) ? <AssignmentResultsPopup assignment={assignments.find((assignment) => assignment.id === assignmentPopupId)!} onClose={() => setAssignmentPopupId(null)} students={sortedStudents} updatedAt={assignmentsUpdatedAt} /> : null}
     {cwPopup && cwPopupStudent ? <div className={`${styles.popupBackdrop} ${styles.cwBackdrop}`} role="presentation"><section aria-label={`CW events for ${cwPopupStudent.fullName} in ${cwPopup.weekLabel}`} aria-modal="true" className={`${styles.classroomPopup} ${styles.cwPopup}`} role="dialog"><button aria-label="Close popup" className={styles.popupClose} onClick={() => setCwPopup(null)} type="button">×</button><header><p className={styles.popupEyebrow}>Topic {cwPopup.weekLabel} · CW</p><h2>{cwPopupStudent.fullName}</h2><p>Add each bad CW as a dated event with a short note. The table only shows how many CW events are missing for this topic.</p></header><form onSubmit={(event) => { event.preventDefault(); void addCwRecord(); }}><label><span>Date</span><input onChange={(event) => setCwRecordDate(event.target.value)} required type="date" value={cwRecordDate} /></label><label><span>Little note</span><textarea autoFocus maxLength={500} onChange={(event) => setCwReason(event.target.value)} placeholder="What was missing or incomplete?" required rows={3} value={cwReason} /></label><div><span className={styles.cwNotOkPill}>Bad CW</span><button disabled={cwBusy || !cwReason.trim()} type="submit">{cwBusy ? "Saving…" : "Add event"}</button></div></form>{cwMessage ? <p className={styles.cwMessage} role="status">{cwMessage}</p> : null}<section className={styles.cwRecordList}><div><strong>CW events</strong><span>{cwPopupRecords.length}</span></div>{cwPopupRecords.length ? cwPopupRecords.map((record) => <article key={record.id}><time dateTime={record.recordDate}>{record.recordDate}</time><p>{record.reason}</p><button aria-label={`Delete CW event from ${record.recordDate}`} disabled={cwBusy} onClick={() => void deleteCwRecord(record)} type="button">Delete</button></article>) : <p>No missing CW events for this student in this topic.</p>}</section></section></div> : null}

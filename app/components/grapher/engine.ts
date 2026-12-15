@@ -7,7 +7,8 @@ export const GRAPH_LIMITS = {
 } as const;
 
 export type GraphViewport = { xMin: number; xMax: number; yMin: number; yMax: number };
-export type GraphEnv = { x: number; y: number; constants: Record<string, number | undefined> };
+export type NamedFunctions = Record<string, { ast: ExprAst; restrictions: Restriction[] }>;
+export type GraphEnv = { degrees?: boolean; functions?: NamedFunctions; x: number; y: number; constants: Record<string, number | undefined> };
 export type GraphError = { message: string; index?: number };
 
 export type ExprAst =
@@ -22,7 +23,7 @@ export type Restriction = { left: ExprAst; operator: Exclude<ComparisonOperator,
 
 export type ParsedGraphExpression =
   | { kind: "empty" }
-  | { kind: "explicit"; ast: ExprAst; restrictions: Restriction[] }
+  | { kind: "explicit"; name?: string; ast: ExprAst; restrictions: Restriction[] }
   | { kind: "vertical"; ast: ExprAst; restrictions: Restriction[] }
   | { kind: "point"; x: ExprAst; y: ExprAst; restrictions: Restriction[] }
   | { kind: "implicit"; left: ExprAst; right: ExprAst; operator: ComparisonOperator; restrictions: Restriction[] }
@@ -34,7 +35,7 @@ type Token = { kind: TokenKind; value?: string; index: number };
 
 const FUNCTIONS = new Set([
   "sin", "cos", "tan", "csc", "sec", "cot", "asin", "acos", "atan",
-  "abs", "sqrt", "ln", "log", "exp", "floor", "ceil", "round", "min", "max",
+  "abs", "sqrt", "ln", "log", "exp", "floor", "ceil", "round", "min", "max", "mean", "median", "f", "g", "h",
 ]);
 
 const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
@@ -42,6 +43,10 @@ const CONSTANTS: Record<string, number> = { pi: Math.PI, e: Math.E };
 function normalizeInput(input: string) {
   return input
     .trim()
+    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, digits => "^" + Array.from(digits, digit => "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(digit)).join(""))
+    .replace(/\|([^|]+)\|/g, "abs($1)")
+    .replace(/√\s*(\d+(?:\.\d+)?|[a-z])/gi, "sqrt($1)")
+    .replace(/arc(sin|cos|tan)\(/gi, "$1(")
     .replace(/[−–—]/g, "-")
     .replace(/[×·]/g, "*")
     .replace(/÷/g, "/")
@@ -86,6 +91,8 @@ function tokenize(raw: string): { tokens?: Token[]; error?: GraphError } {
         }
         break;
       }
+      const exponent = /^E[+-]?\d+/.exec(input.slice(index))?.[0];
+      if (exponent) { value += exponent; index += exponent.length; }
       tokens.push({ kind: "number", value, index: start });
       continue;
     }
@@ -94,7 +101,11 @@ function tokenize(raw: string): { tokens?: Token[]; error?: GraphError } {
       const start = index;
       index += 1;
       while (index < input.length && (isAlpha(input[index]!) || isDigit(input[index]!))) index += 1;
-      tokens.push({ kind: "ident", value: input.slice(start, index).toLowerCase(), index: start });
+      const name = input.slice(start, index).toLowerCase();
+      // Adjacent letters in mx+b, xy, etc. mean multiplication.
+      if (/^[a-z]+$/.test(name) && !FUNCTIONS.has(name) && name !== "pi" && name !== "ans") {
+        for (const [offset, value] of Array.from(name).entries()) tokens.push({ kind: "ident", value, index: start + offset });
+      } else tokens.push({ kind: "ident", value: name, index: start });
       continue;
     }
 
@@ -205,6 +216,9 @@ class Parser {
       }
       if (this.peek().kind !== "rparen") this.fail("Missing closing parenthesis.");
       this.take();
+      if (!args.length || (!["max", "min", "mean", "median"].includes(name) && args.length > (name === "log" ? 2 : 1))) {
+        this.fail(`Check the arguments for ${name}.`, token.index);
+      }
       return { type: "call", name, args };
     }
     if (token.kind === "lparen") {
@@ -329,26 +343,31 @@ export function parseGraphExpression(raw: string): ParsedGraphExpression {
   const right = parseExpression(rightText);
   if (!left.ast || !right.ast) return { kind: "error", error: left.error ?? right.error ?? { message: "Invalid relation." } };
 
-  if (relation.operator === "=" && /^[a-zA-Z_]\w*$/.test(leftText) && !["x", "y", "pi", "e"].includes(leftText.toLowerCase())) {
+  const named = /^([fgh])\s*\(\s*x\s*\)$/i.exec(leftText);
+  if (relation.operator === "=" && named) return { kind: "explicit", name: named[1].toLowerCase(), ast: right.ast, restrictions };
+  if (relation.operator === "=" && left.ast.type === "var" && !["x", "y", "pi", "e"].includes(leftText.toLowerCase())) {
     return { kind: "definition", name: leftText.toLowerCase(), ast: right.ast };
   }
-  if (relation.operator === "=" && leftText.toLowerCase() === "y") return { kind: "explicit", ast: right.ast, restrictions };
-  if (relation.operator === "=" && rightText.toLowerCase() === "y") return { kind: "explicit", ast: left.ast, restrictions };
-  if (relation.operator === "=" && leftText.toLowerCase() === "x") return { kind: "vertical", ast: right.ast, restrictions };
-  if (relation.operator === "=" && rightText.toLowerCase() === "x") return { kind: "vertical", ast: left.ast, restrictions };
+  if (relation.operator === "=" && leftText.toLowerCase() === "y" && !extractVariables(right.ast).has("y")) return { kind: "explicit", ast: right.ast, restrictions };
+  if (relation.operator === "=" && rightText.toLowerCase() === "y" && !extractVariables(left.ast).has("y")) return { kind: "explicit", ast: left.ast, restrictions };
+  if (relation.operator === "=" && leftText.toLowerCase() === "x" && !extractVariables(right.ast).has("y") && !extractVariables(right.ast).has("x")) return { kind: "vertical", ast: right.ast, restrictions };
+  if (relation.operator === "=" && rightText.toLowerCase() === "x" && !extractVariables(left.ast).has("y") && !extractVariables(left.ast).has("x")) return { kind: "vertical", ast: left.ast, restrictions };
   return { kind: "implicit", left: left.ast, right: right.ast, operator: relation.operator, restrictions };
 }
 
 export function evaluateExpression(ast: ExprAst, env: GraphEnv, maxOperations = GRAPH_LIMITS.maxOperations) {
   let operations = 0;
+  let x = env.x, y = env.y;
+  const angle = env.degrees ? Math.PI / 180 : 1;
+  const calls = new Set<string>();
   const evaluate = (node: ExprAst): number => {
     operations += 1;
     if (operations > maxOperations) return Number.NaN;
     if (node.type === "number") return node.value;
     if (node.type === "var") {
-      if (node.name === "x") return env.x;
-      if (node.name === "y") return env.y;
-      if (node.name in CONSTANTS) return CONSTANTS[node.name]!;
+      if (node.name === "x") return x;
+      if (node.name === "y") return y;
+      if (Object.hasOwn(CONSTANTS, node.name)) return CONSTANTS[node.name]!;
       const value = env.constants[node.name];
       return typeof value === "number" && Number.isFinite(value) ? value : Number.NaN;
     }
@@ -359,6 +378,7 @@ export function evaluateExpression(ast: ExprAst, env: GraphEnv, maxOperations = 
     if (node.type === "binary") {
       const left = evaluate(node.left);
       const right = evaluate(node.right);
+      if (!Number.isFinite(left) || !Number.isFinite(right)) return NaN;
       if (node.op === "+") return left + right;
       if (node.op === "-") return left - right;
       if (node.op === "*") return left * right;
@@ -366,17 +386,32 @@ export function evaluateExpression(ast: ExprAst, env: GraphEnv, maxOperations = 
       return Math.pow(left, right);
     }
     const args = node.args.map(evaluate);
+    if (!args.every(Number.isFinite)) return NaN;
     const first = args[0] ?? Number.NaN;
+    if (env.functions && Object.hasOwn(env.functions, node.name)) {
+      if (calls.has(node.name)) return NaN;
+      calls.add(node.name);
+      const previousX = x, previousY = y;
+      const { ast, restrictions } = env.functions[node.name];
+      x = first;
+      y = NaN;
+      y = evaluate(ast);
+      const result = restrictions.every(r => compare(evaluate(r.left), r.operator, evaluate(r.right))) ? y : NaN;
+      x = previousX;
+      y = previousY;
+      calls.delete(node.name);
+      return result;
+    }
     switch (node.name) {
-      case "sin": return Math.sin(first);
-      case "cos": return Math.cos(first);
-      case "tan": return Math.tan(first);
-      case "csc": return 1 / Math.sin(first);
-      case "sec": return 1 / Math.cos(first);
-      case "cot": return 1 / Math.tan(first);
-      case "asin": return Math.asin(first);
-      case "acos": return Math.acos(first);
-      case "atan": return Math.atan(first);
+      case "sin": return Math.sin(first * angle);
+      case "cos": return Math.cos(first * angle);
+      case "tan": return Math.abs(Math.cos(first * angle)) < 1e-14 ? NaN : Math.tan(first * angle);
+      case "csc": return 1 / Math.sin(first * angle);
+      case "sec": return 1 / Math.cos(first * angle);
+      case "cot": return 1 / Math.tan(first * angle);
+      case "asin": return Math.asin(first) / angle;
+      case "acos": return Math.acos(first) / angle;
+      case "atan": return Math.atan(first) / angle;
       case "abs": return Math.abs(first);
       case "sqrt": return Math.sqrt(first);
       case "ln": return Math.log(first);
@@ -385,24 +420,30 @@ export function evaluateExpression(ast: ExprAst, env: GraphEnv, maxOperations = 
       case "floor": return Math.floor(first);
       case "ceil": return Math.ceil(first);
       case "round": return Math.round(first);
+      case "mean": return args.reduce((sum, value) => sum + value, 0) / args.length;
+      case "median": {
+        args.sort((a, b) => a - b);
+        return (args[Math.floor((args.length - 1) / 2)] + args[Math.floor(args.length / 2)]) / 2;
+      }
       case "min": return Math.min(...args);
       case "max": return Math.max(...args);
       default: return Number.NaN;
     }
   };
-  return evaluate(ast);
+  const value = evaluate(ast);
+  return Number.isFinite(value) ? value : NaN;
+}
+
+function compare(left: number, operator: Restriction["operator"], right: number) {
+  if (!Number.isFinite(left) || !Number.isFinite(right)) return false;
+  if (operator === "<") return left < right;
+  if (operator === "<=") return left <= right;
+  if (operator === ">") return left > right;
+  return left >= right;
 }
 
 export function evaluateRestrictions(restrictions: Restriction[], env: GraphEnv) {
-  return restrictions.every((restriction) => {
-    const left = evaluateExpression(restriction.left, env);
-    const right = evaluateExpression(restriction.right, env);
-    if (!Number.isFinite(left) || !Number.isFinite(right)) return false;
-    if (restriction.operator === "<") return left < right;
-    if (restriction.operator === "<=") return left <= right;
-    if (restriction.operator === ">") return left > right;
-    return left >= right;
-  });
+  return restrictions.every(r => compare(evaluateExpression(r.left, env), r.operator, evaluateExpression(r.right, env)));
 }
 
 export function extractVariables(ast: ExprAst, output = new Set<string>()) {

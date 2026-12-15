@@ -1,15 +1,17 @@
 /// <reference lib="webworker" />
 
+import { landmarks, type Landmark } from "./landmarks";
 import {
   evaluateExpression,
   evaluateRestrictions,
   parseGraphExpression,
   type GraphEnv,
+  type NamedFunctions,
   type GraphViewport,
   type ParsedGraphExpression,
 } from "./engine";
 
-export type PlotRowInput = { id: string; expression: string; color: string; visible: boolean };
+export type PlotRowInput = { id: string; expression: string; color: string; visible: boolean; data?: { x: number; y: number }[] };
 export type PlotRequest = {
   requestId: number;
   width: number;
@@ -17,11 +19,13 @@ export type PlotRequest = {
   viewport: GraphViewport;
   rows: PlotRowInput[];
   constants: Record<string, number>;
+  degrees: boolean;
+  functions: NamedFunctions;
 };
 
-export type PlotPath = { rowId: string; color: string; points: number[]; closed?: boolean };
+export type PlotPath = { rowId: string; color: string; points: number[]; dashed?: boolean };
 export type PlotFill = { rowId: string; color: string; rectangles: number[] };
-export type PlotPoint = { rowId: string; color: string; x: number; y: number; label?: string; kind: "point" | "root" | "intercept" | "intersection" };
+export type PlotPoint = (Landmark | { rowId: string; rowIds: string[]; color: string; x: number; y: number; kind: "point" }) & { label?: string };
 export type PlotResponse = { requestId: number; paths: PlotPath[]; fills: PlotFill[]; points: PlotPoint[]; errors: Record<string, string> };
 
 const workerScope = self as unknown as DedicatedWorkerGlobalScope;
@@ -50,7 +54,7 @@ function graphExplicit(
   request: PlotRequest,
 ) {
   const paths: PlotPath[] = [];
-  const roots: PlotPoint[] = [];
+
   const samples = Math.max(360, Math.min(1500, Math.round(request.width * 1.65)));
   const xRange = request.viewport.xMax - request.viewport.xMin;
   const yRange = request.viewport.yMax - request.viewport.yMin;
@@ -63,7 +67,7 @@ function graphExplicit(
   };
 
   const valueAt = (x: number) => {
-    const baseEnv: GraphEnv = { x, y: 0, constants: request.constants };
+    const baseEnv: GraphEnv = { x, y: 0, constants: request.constants, degrees: request.degrees, functions: request.functions };
     const y = evaluateExpression(parsed.ast, baseEnv);
     if (!evaluateRestrictions(parsed.restrictions, { ...baseEnv, y })) return Number.NaN;
     return y;
@@ -80,31 +84,46 @@ function graphExplicit(
     if (screen.y < -request.height * 4 || screen.y > request.height * 5) { flush(); previous = { x, y }; continue; }
     current.push(screen.x, screen.y);
 
-    if (previous && ((previous.y <= 0 && y >= 0) || (previous.y >= 0 && y <= 0)) && Math.abs(previous.y - y) < yRange) {
-      let left = previous.x;
-      let right = x;
-      let leftValue = previous.y;
-      for (let iteration = 0; iteration < 18; iteration += 1) {
-        const middle = (left + right) / 2;
-        const middleValue = valueAt(middle);
-        if (!finite(middleValue)) break;
-        if ((leftValue <= 0 && middleValue >= 0) || (leftValue >= 0 && middleValue <= 0)) right = middle;
-        else { left = middle; leftValue = middleValue; }
-      }
-      const rootX = (left + right) / 2;
-      if (!roots.some((root) => Math.abs(root.x - rootX) < xRange / 250)) roots.push({ rowId: row.id, color: row.color, x: rootX, y: 0, kind: "root" });
-    }
     previous = { x, y };
   }
   flush();
+  return paths;
+}
 
-  if (request.viewport.xMin <= 0 && request.viewport.xMax >= 0) {
-    const y = valueAt(0);
-    if (finite(y) && y >= request.viewport.yMin && y <= request.viewport.yMax && !roots.some((point) => Math.abs(point.y - y) < yRange / 250)) {
-      roots.push({ rowId: row.id, color: row.color, x: 0, y, kind: "intercept" });
+// Marching squares emits short, unordered edges. Stitch each contour before
+// drawing so dashes run continuously across grid cells.
+function stitch(paths: PlotPath[], dashed: boolean) {
+  const ends = new Map<string, number[]>();
+  const key = (x: number, y: number) => Math.round(x*10000) + "," + Math.round(y*10000);
+  const attach = (point: string, i: number) => {
+    if (!ends.has(point)) ends.set(point, []);
+    ends.get(point)!.push(i);
+  };
+  paths.forEach(({ points: [x,y,u,v] }, i) => { attach(key(x,y), i); attach(key(u,v), i); });
+  const used = new Set<number>();
+  function extend(x: number, y: number) {
+    const chain: number[] = [];
+    while (true) {
+      const end = key(x,y);
+      const i = ends.get(end)?.find(index => !used.has(index));
+      if (i === undefined) break;
+      used.add(i);
+      const [a,b,c,d] = paths[i].points;
+      [x,y] = key(a,b) === end ? [c,d] : [a,b];
+      chain.push(x,y);
     }
+    return chain;
   }
-  return { paths, points: roots, valueAt };
+  const result: PlotPath[] = [];
+  paths.forEach((path, i) => {
+    if (used.has(i)) return;
+    used.add(i);
+    const [x,y,u,v] = path.points;
+    const before = extend(x,y), points = [];
+    for (let j = before.length - 2; j >= 0; j -= 2) points.push(before[j], before[j+1]);
+    result.push({ ...path, dashed, points: points.concat(path.points, extend(u,v)) });
+  });
+  return result;
 }
 
 function contourAndFill(
@@ -121,7 +140,7 @@ function contourAndFill(
   for (let gridRow = 0; gridRow <= rows; gridRow += 1) {
     for (let column = 0; column <= columns; column += 1) {
       const math = fromGrid(column, gridRow, columns, rows, request.viewport);
-      const env = { ...math, constants: request.constants };
+      const env = { ...math, constants: request.constants, degrees: request.degrees, functions: request.functions };
       allowed[at(column, gridRow)] = evaluateRestrictions(parsed.restrictions, env) ? 1 : 0;
       values[at(column, gridRow)] = evaluateExpression(parsed.left, env) - evaluateExpression(parsed.right, env);
     }
@@ -182,92 +201,61 @@ function contourAndFill(
   return { paths, fill: rectangles.length ? { rowId: row.id, color: row.color, rectangles } : null };
 }
 
-function findIntersections(
-  explicit: { row: PlotRowInput; valueAt: (x: number) => number }[],
-  request: PlotRequest,
-) {
-  const points: PlotPoint[] = [];
-  const xRange = request.viewport.xMax - request.viewport.xMin;
-  const yRange = request.viewport.yMax - request.viewport.yMin;
-  const samples = Math.max(180, Math.min(700, Math.round(request.width)));
-  for (let first = 0; first < explicit.length; first += 1) {
-    for (let second = first + 1; second < explicit.length; second += 1) {
-      const a = explicit[first]!;
-      const b = explicit[second]!;
-      let previousX = request.viewport.xMin;
-      let previousDifference = a.valueAt(previousX) - b.valueAt(previousX);
-      for (let index = 1; index <= samples; index += 1) {
-        const x = request.viewport.xMin + (index / samples) * xRange;
-        const difference = a.valueAt(x) - b.valueAt(x);
-        if (finite(previousDifference) && finite(difference) && ((previousDifference <= 0 && difference >= 0) || (previousDifference >= 0 && difference <= 0))) {
-          let left = previousX;
-          let right = x;
-          let leftDifference = previousDifference;
-          for (let iteration = 0; iteration < 16; iteration += 1) {
-            const middle = (left + right) / 2;
-            const middleDifference = a.valueAt(middle) - b.valueAt(middle);
-            if (!finite(middleDifference)) break;
-            if ((leftDifference <= 0 && middleDifference >= 0) || (leftDifference >= 0 && middleDifference <= 0)) right = middle;
-            else { left = middle; leftDifference = middleDifference; }
-          }
-          const resultX = (left + right) / 2;
-          const resultY = a.valueAt(resultX);
-          if (finite(resultY) && resultY >= request.viewport.yMin && resultY <= request.viewport.yMax && !points.some((point) => Math.abs(point.x - resultX) < xRange / 200 && Math.abs(point.y - resultY) < yRange / 200)) {
-            points.push({ rowId: `${a.row.id}:${b.row.id}`, color: "#0f172a", x: resultX, y: resultY, kind: "intersection" });
-          }
-        }
-        previousX = x;
-        previousDifference = difference;
-      }
-    }
-  }
-  return points.slice(0, 40);
-}
-
 workerScope.onmessage = (event: MessageEvent<PlotRequest>) => {
   const request = event.data;
   const paths: PlotPath[] = [];
   const fills: PlotFill[] = [];
   const points: PlotPoint[] = [];
   const errors: Record<string, string> = {};
-  const explicit: { row: PlotRowInput; valueAt: (x: number) => number }[] = [];
+  const curves: Parameters<typeof landmarks>[0] = [];
 
   for (const row of request.rows.slice(0, 12)) {
-    if (!row.visible || !row.expression.trim()) continue;
+    if (!row.visible) continue;
+    for (const point of row.data ?? []) {
+      points.push({ ...point, rowId: row.id, rowIds: [row.id], color: row.color, kind: "point" });
+    }
+    if (!row.expression.trim()) continue;
     const parsed = parseGraphExpression(row.expression);
     if (parsed.kind === "error") { errors[row.id] = parsed.error.message; continue; }
+    if (parsed.kind === "explicit" || parsed.kind === "vertical" || parsed.kind === "implicit") {
+      const segments: number[][] = [];
+      curves.push({ id: row.id, color: row.color, parsed, segments });
+      if (parsed.kind === "implicit") {
+        const result = contourAndFill(row, parsed, request);
+        for (const path of result.paths) segments.push(path.points);
+        paths.push(...stitch(result.paths, parsed.operator === ">" || parsed.operator === "<"));
+        if (result.fill) fills.push(result.fill);
+        continue;
+      }
+    }
     if (parsed.kind === "explicit") {
-      const result = graphExplicit(row, parsed, request);
-      paths.push(...result.paths); points.push(...result.points); explicit.push({ row, valueAt: result.valueAt });
+      paths.push(...graphExplicit(row, parsed, request));
     } else if (parsed.kind === "vertical") {
-      const value = evaluateExpression(parsed.ast, { x: 0, y: 0, constants: request.constants });
+      const value = evaluateExpression(parsed.ast, { x: 0, y: 0, constants: request.constants, degrees: request.degrees, functions: request.functions });
       if (finite(value)) {
         const samples = 420;
         let current: number[] = [];
         const flush = () => { if (current.length >= 4) paths.push({ rowId: row.id, color: row.color, points: current }); current = []; };
         for (let index = 0; index <= samples; index += 1) {
           const y = request.viewport.yMin + (index / samples) * (request.viewport.yMax - request.viewport.yMin);
-          if (!evaluateRestrictions(parsed.restrictions, { x: value, y, constants: request.constants })) { flush(); continue; }
+          if (!evaluateRestrictions(parsed.restrictions, { x: value, y, constants: request.constants, degrees: request.degrees, functions: request.functions })) { flush(); continue; }
           const screen = toScreen(value, y, request.width, request.height, request.viewport);
           current.push(screen.x, screen.y);
         }
         flush();
       }
     } else if (parsed.kind === "point") {
-      const env = { x: 0, y: 0, constants: request.constants };
+      const env = { x: 0, y: 0, constants: request.constants, degrees: request.degrees, functions: request.functions };
       const x = evaluateExpression(parsed.x, env);
       const y = evaluateExpression(parsed.y, env);
-      if (finite(x) && finite(y) && evaluateRestrictions(parsed.restrictions, { x, y, constants: request.constants })) {
-        points.push({ rowId: row.id, color: row.color, x, y, kind: "point", label: `(${format(x)}, ${format(y)})` });
+      if (finite(x) && finite(y) && evaluateRestrictions(parsed.restrictions, { x, y, constants: request.constants, degrees: request.degrees, functions: request.functions })) {
+        points.push({ rowId: row.id, rowIds: [row.id], color: row.color, x, y, kind: "point", label: `(${format(x)}, ${format(y)})` });
       }
-    } else if (parsed.kind === "implicit") {
-      const result = contourAndFill(row, parsed, request);
-      paths.push(...result.paths);
-      if (result.fill) fills.push(result.fill);
     }
   }
-  points.push(...findIntersections(explicit, request));
-  workerScope.postMessage({ requestId: request.requestId, paths, fills, points: points.slice(0, 80), errors } satisfies PlotResponse);
+  const { constants, functions, degrees, viewport, width, height } = request;
+  points.push(...landmarks(curves, { constants, functions, degrees }, viewport, width, height).slice(0, 160));
+  workerScope.postMessage({ requestId: request.requestId, paths, fills, points, errors } satisfies PlotResponse);
 };
 
 function format(value: number) {

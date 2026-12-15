@@ -1,0 +1,144 @@
+import { Fragment } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import MathText from "@/app/components/math-text";
+import { textbook, textbookChapters, type WorkedExample } from "@/data/sat-textbook";
+import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
+import { chapterHref } from "@/lib/textbook-path";
+import { skillDisplayName } from "@/lib/skill-display-names";
+import { Start } from "../../study/study-home";
+import { studyPath } from "../../study/plan";
+import ChapterContents from "./chapter-contents";
+import ConceptCheck from "./concept-check";
+import LessonDiagram from "./lesson-diagram";
+import LessonVideos from "./lesson-videos";
+import styles from "./textbook.module.css";
+
+const numbers = new Map(textbookChapters.map(({ slug }, index) => [slug, index + 1]));
+const units = textbook.map(({ code, title, chapters }) => ({
+  code, title,
+  chapters: chapters.map(({ slug, title, skill, skillCode, relatedVideoSkills }) => ({
+    slug, title, number: numbers.get(slug)!,
+    keywords: [
+      skill, skillCode, skillCode && skillDisplayName(skillCode),
+      ...(relatedVideoSkills ?? []).map(code => code.split(".")[1].replaceAll("_", " ")),
+    ].join(" "),
+  })),
+}));
+
+type Selection = { chapter?: string; skill?: string };
+
+export function findChapter({ chapter, skill }: Selection) {
+  if (chapter) return textbookChapters.find(entry => entry.slug === chapter);
+  if (skill) return textbookChapters.find(entry => entry.skill === skill || entry.skillCode === skill);
+  return textbookChapters[0];
+}
+
+function Example({ example, number }: { example: WorkedExample; number?: number }) {
+  return <section className={styles.example}>
+    {number && <span className={styles.kicker}>Worked example {number}</span>}
+    <h2>{example.title ?? "Worked example"}</h2>
+    <p><MathText>{example.question}</MathText></p>
+    <ol>{example.steps.map(step => <li key={step}><MathText>{step}</MathText></li>)}</ol>
+  </section>;
+}
+
+export default function TextbookReader(selection: Selection) {
+  const chapter = findChapter(selection);
+  if (!chapter) notFound();
+  const { lesson } = chapter;
+  const examples = lesson ? chapter.moreExamples ?? [] : [chapter.example, ...(chapter.moreExamples ?? [])];
+  const index = textbookChapters.indexOf(chapter);
+  const previous = textbookChapters[index - 1];
+  const next = textbookChapters[index + 1];
+  const related = textbookChapters.filter(entry =>
+    chapter.related?.includes(entry.slug) ||
+    (entry.skillCode && chapter.relatedVideoSkills?.includes(entry.skillCode))
+  );
+  const videos = Array.from(new Map(chapter.videoSkills.map(skill => {
+    const { youtube_link: url, youtube_video_title: title } = videoMap[skill];
+    return [url, { title, url }] as const;
+  })).values());
+
+  return <main className={styles.page}>
+    <ChapterContents units={units} current={chapter.slug} />
+    <div className={styles.reader} key={chapter.slug}>
+      <article className={styles.chapter}>
+        <header className={styles.chapterHeader}>
+          <p className={styles.kicker}>{chapter.unit} · Chapter {index + 1} of {textbookChapters.length}</p>
+          <h1>{chapter.title}</h1>
+          <p className={styles.lead}><MathText>{chapter.intro}</MathText></p>
+        </header>
+        <LessonVideos videos={videos} />
+        <div className={styles.theory}>
+          {chapter.sections.map(({ title, text, figure, table, diagram }, i) => <Fragment key={title}>
+            <section className={styles.explanation}>
+              <h2>{title}</h2>
+              <p><MathText>{text}</MathText></p>
+              {diagram && <LessonDiagram kind={diagram} />}
+              {figure && <figure className={styles.figure}>
+                <Image src={figure.src} width={figure.width} height={figure.height} sizes="(max-width: 760px) 90vw, 660px" alt={figure.alt} />
+                <figcaption>{figure.caption}</figcaption>
+              </figure>}
+              {table && <div className={styles.tableScroll}><table className={styles.table}>
+                <caption>{table.caption}</caption>
+                <thead><tr>{table.headers.map(cell => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>
+                <tbody>{table.rows.map(([label, ...cells]) => <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {cells.map((cell, i) => <td key={i}><MathText>{cell}</MathText></td>)}
+                </tr>)}</tbody>
+              </table></div>}
+            </section>
+            {lesson && i === 0 && <>
+              <Example example={chapter.example} number={1} />
+              <ConceptCheck item={lesson.quick} label="Quick check" />
+            </>}
+          </Fragment>)}
+          {examples.map((example, i) => <Example key={example.question} example={example} number={lesson ? i + 2 : undefined} />)}
+          <aside className={styles.pitfall}>
+            <h2>Common mistake</h2>
+            <p><MathText>{chapter.pitfall}</MathText></p>
+          </aside>
+          {lesson && <>
+            <section className={styles.review}>
+              <h2>Check your understanding</h2>
+              <p>Choose an answer for feedback. Try as often as you like.</p>
+              {lesson.review.map((item, i) => <ConceptCheck key={item.question} item={item}
+                label={`Question ${i + 1} of ${lesson.review.length}`} />)}
+            </section>
+            <section className={styles.takeaways}>
+              <h2>Key takeaways</h2>
+              <ul>{lesson.takeaways.map(point => <li key={point}><MathText>{point}</MathText></li>)}</ul>
+            </section>
+          </>}
+          <section className={styles.checkpoint}>
+            <h2>{lesson ? "Extra challenge" : "Try it yourself"}</h2>
+            {[chapter.check, ...(chapter.moreChecks ?? [])].map(check => <div key={check.question} className={styles.exercise}>
+              <p><MathText>{check.question}</MathText></p>
+              <details><summary>Show solution</summary><p><MathText>{check.solution}</MathText></p></details>
+            </div>)}
+          </section>
+        </div>
+        {chapter.skill && <aside className={styles.practice}>
+          <div>
+            <h2>Practice this topic</h2>
+            <p>{chapter.skill} · 5 questions with feedback</p>
+          </div>
+          <div className={styles.actions}>
+            <Start settings={{ mode: "learn", count: 5, topics: [chapter.skill] }}>Start practice</Start>
+            <Link href={studyPath + "?view=build&skill=" + encodeURIComponent(chapter.skill)}>Customize practice</Link>
+          </div>
+        </aside>}
+      </article>
+      {related.length > 0 && <nav aria-label="Related chapters" className={styles.unitLinks}>
+        <strong>Related chapters</strong>
+        {related.map(entry => <Link key={entry.slug} href={chapterHref(entry.slug)}>{entry.title}</Link>)}
+      </nav>}
+      <nav aria-label="Chapter navigation" className={styles.chapterNav}>
+        {previous ? <Link href={chapterHref(previous.slug)}><small>← Previous chapter</small>{previous.title}</Link> : <span />}
+        {next && <Link href={chapterHref(next.slug)}><small>Next chapter →</small>{next.title}</Link>}
+      </nav>
+    </div>
+  </main>;
+}

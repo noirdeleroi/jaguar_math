@@ -43,10 +43,10 @@ async function ClassManagerShortcuts() {
 
   return <nav aria-label="Class manager shortcuts" className="teacher-class-shortcuts"><span>Class managers</span>{classManagerLabels.map((label) => {
     const classroom = classesByLabel.get(label);
-    return classroom ? <Link href={`/teacher/classes/${classroom.id}`} key={label} title={`Open ${classroom.name} class manager`}>{label}</Link> : <span aria-disabled="true" className="unavailable" key={label} title={`${label} has not been created`}>{label}</span>;
+    return classroom ? <Link prefetch={false} href={`/teacher/classes/${classroom.id}`} key={label} title={`Open ${classroom.name} class manager`}>{label}</Link> : <span aria-disabled="true" className="unavailable" key={label} title={`${label} has not been created`}>{label}</span>;
   })}</nav>;
 }
 
 export default function TeacherNav() {
-  return <header className="teacher-nav"><Link className="auth-brand" href="/teacher"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link><nav aria-label="Teacher navigation">{links.map((link) => <Link href={link.href} key={link.href}>{link.label}</Link>)}</nav><div className="teacher-account"><Suspense fallback={<span aria-label="Loading teacher name">Teacher</span>}><TeacherName /></Suspense><LogoutButton /></div><Suspense fallback={null}><ClassManagerShortcuts /></Suspense></header>;
+  return <header className="teacher-nav"><Link prefetch={false} className="auth-brand" href="/teacher"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link><nav aria-label="Teacher navigation">{links.map((link) => <Link prefetch={false} href={link.href} key={link.href}>{link.label}</Link>)}</nav><div className="teacher-account"><Suspense fallback={<span aria-label="Loading teacher name">Teacher</span>}><TeacherName /></Suspense><LogoutButton /></div><Suspense fallback={null}><ClassManagerShortcuts /></Suspense></header>;
 }

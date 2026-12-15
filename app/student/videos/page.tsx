@@ -1,11 +1,10 @@
-import Link from "next/link";
 import skillsData from "@/data/skills.json";
+import { articleBySkill } from "@/data/sat-textbook";
 import videoMap from "@/data/jaguar_math_skill_youtube_map.json";
 import { SAT_DOMAINS } from "@/lib/sat-progress";
 import { skillDisplayName } from "@/lib/skill-display-names";
 import { requireStudent } from "@/lib/auth";
 import { getStudentSatProgress } from "@/lib/student-sat-progress";
-import LogoutButton from "../logout-button";
 import VideoLibrary, { type VideoDomain, type VideoSkill } from "./video-library";
 
 type TaxonomySkill = { code: string; name: string; subdomain: string; sort_order: number; active: boolean; sat: { domain: string | null; skills: string[] } };
@@ -17,7 +16,7 @@ const videos = videoMap as Record<string, VideoEntry>;
 function toVideoSkill(skill: TaxonomySkill, progressByCode: Map<string, { readiness: number | null; attempted: number; evidenceLabel: VideoSkill["evidenceLabel"] }>): VideoSkill {
   const video = videos[skill.code];
   const progress = progressByCode.get(skill.code);
-  return { code: skill.code, name: skillDisplayName(skill.code), readiness: progress?.readiness ?? null, attempted: progress?.attempted ?? 0, evidenceLabel: progress?.evidenceLabel ?? "Not assessed", videoTitle: video?.youtube_video_title ?? null, videoUrl: video?.youtube_link ?? null };
+  return { code: skill.code, name: skillDisplayName(skill.code), articleHref: articleBySkill.get(skill.code), readiness: progress?.readiness ?? null, attempted: progress?.attempted ?? 0, evidenceLabel: progress?.evidenceLabel ?? "Not assessed", videoTitle: video?.youtube_video_title ?? null, videoUrl: video?.youtube_link ?? null };
 }
 
 function buildDomains(progressByCode: Map<string, { readiness: number | null; attempted: number; evidenceLabel: VideoSkill["evidenceLabel"] }>): VideoDomain[] {
@@ -49,7 +48,6 @@ export default async function StudentVideosPage({ searchParams }: { searchParams
   const domains = buildDomains(progressByCode);
   const videoCount = new Set(domains.flatMap((domain) => domain.topics.flatMap((topic) => topic.skills.map((skill) => skill.code)))).size;
   return <main className="student-page"><div className="student-container sat-progress-container video-library-container">
-    <header className="student-header"><Link className="auth-brand" href="/student"><span className="brand-mark" aria-hidden="true">∑</span>Jaguar Math</Link><nav aria-label="Student navigation" className="student-header-actions"><Link href="/student/assessments">Assessments</Link><Link href="/student/progress">Progress</Link><Link aria-current="page" href="/student/videos">Video library</Link><Link href="/student/sat-math">SAT Math info</Link><LogoutButton /></nav></header>
     <section className="sat-progress-heading video-library-heading"><p className="eyebrow">SAT Math preparation</p><h1>Video Library</h1><p>Open any topic to find a guided YouTube lesson for each Jaguar Math skill. Videos play here, so you can stay focused on your study plan.</p></section>
     <section className="video-library-overview"><div><span>Study resources</span><strong>{videoCount}</strong><p>skill videos, organized around the SAT Math syllabus.</p></div><p>Pick a domain, expand a topic, and press <b>Watch</b> when you&apos;re ready to learn or review.</p></section>
     <VideoLibrary domains={domains} initialSkillCode={initialSkillCode} />

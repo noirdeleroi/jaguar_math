@@ -1,0 +1,14 @@
+.pixel, .crop {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.pixel {
+  background: url("/avatar/gifts.png") no-repeat;
+  background-size: 400% 400%;
+  image-rendering: pixelated;
+}
+.pixel[data-prize=true] { background-image: url("/avatar/prizes.png"); }
+.crop { overflow: hidden; }
+.crop > span { position: absolute; }

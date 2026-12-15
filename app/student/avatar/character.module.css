@@ -1,0 +1,23 @@
+.character, .crop, .crop > span {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.crop { overflow: hidden; }
+.crop > span { position: absolute; }
+.gift { position: absolute; width: 35%; top: 53%; right: 0; }
+.pet { position: absolute; width: 34%; bottom: 1%; left: -5%; }
+.tile[data-gear] { background: none; }
+.tile {
+  position: absolute;
+  inset: 0;
+  background-image: url("/avatar/characters.png");
+  background-size: 1000% 500%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+.aura {
+  background-image: url("/avatar/aura.png");
+  background-size: 600% 300%;
+}

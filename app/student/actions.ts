@@ -19,7 +19,6 @@ export async function markStudentNotificationRead(notificationId: string): Promi
   const supabase = await createClient();
   const { error } = await supabase.from("student_notifications").update({ read_at: new Date().toISOString() }).eq("id", notificationId).eq("student_id", student.id).is("read_at", null);
   if (error) return { error: "That notification could not be updated." };
-  revalidatePath("/student");
   return { ok: true };
 }
 
@@ -28,7 +27,6 @@ export async function markAllStudentNotificationsRead(): Promise<{ ok: true } | 
   const supabase = await createClient();
   const { error } = await supabase.from("student_notifications").update({ read_at: new Date().toISOString() }).eq("student_id", student.id).is("read_at", null);
   if (error) return { error: "Notifications could not be updated." };
-  revalidatePath("/student");
   return { ok: true };
 }
 
@@ -80,8 +78,13 @@ export async function saveStudentResponse(attemptId: string, questionId: string,
   return error ? { error: "Your response could not be saved. The time window may have closed." } : { ok: true };
 }
 
-export async function saveStudentResponseWithFeedback(attemptId: string, questionId: string, answer: string): Promise<{ error: string } | { ok: true; isCorrect: boolean; pointsAwarded: number }> {
-  await requireStudent(); const supabase = await createClient(); const { data, error } = await supabase.rpc("save_response_with_feedback", { p_attempt_id: attemptId, p_question_id: questionId, p_student_answer: answer });
+export async function saveStudentResponseWithFeedback(attemptId: string, questionId: string, answer: string, practice = false): Promise<{ error: string } | { ok: true; isCorrect: boolean; pointsAwarded: number }> {
+  await requireStudent();
+  const supabase = await createClient();
+  const args = { p_attempt_id: attemptId, p_question_id: questionId, p_student_answer: answer };
+  const { data, error } = practice
+    ? await supabase.rpc("check_practice_response", { ...args, p_homework: false })
+    : await supabase.rpc("save_response_with_feedback", args);
   const row = Array.isArray(data) ? data[0] : data;
   return error || !row ? { error: "Your response could not be saved. The time window may have closed." } : { ok: true, isCorrect: Boolean(row.is_correct), pointsAwarded: Number(row.points_awarded ?? 0) };
 }
@@ -90,7 +93,7 @@ export async function checkHomeworkResponse(attemptId: string, questionId: strin
   await requireStudent();
   if (!uuid(attemptId) || !uuid(questionId) || typeof answer !== "string" || answer.length > 20_000) return { error: "That homework response could not be checked." };
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("check_homework_response", { p_attempt_id: attemptId, p_question_id: questionId, p_student_answer: answer });
+  const { data, error } = await supabase.rpc("check_practice_response", { p_attempt_id: attemptId, p_question_id: questionId, p_student_answer: answer, p_homework: true });
   const row = Array.isArray(data) ? data[0] : data;
   return error || !row ? { error: "The solution is not available right now. Your answer is still saved." } : { ok: true, isCorrect: Boolean(row.is_correct), correctAnswer: String(row.correct_answer), explanation: row.explanation === null ? null : String(row.explanation) };
 }
