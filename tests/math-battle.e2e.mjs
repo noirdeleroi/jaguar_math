@@ -1,0 +1,101 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+
+if (process.env.RUN_BATTLE_E2E !== "1") throw new Error("Set RUN_BATTLE_E2E=1.");
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
+const base = process.env.BATTLE_PRODUCTION === "1" ? "https://jaguar-math.vercel.app" : "http://127.0.0.1:3817";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const cookies = new Map();
+const student = createServerClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { cookies: {
+  getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
+  setAll: entries => entries.forEach(({ name, value }) => cookies.set(name, value)),
+} });
+function checked({ error, data }) {
+  if (error) throw new Error(error.message);
+  return data;
+}
+
+const email = `battle-${randomUUID()}@example.test`, password = randomUUID();
+const { user } = checked(await admin.auth.admin.createUser({ email, password, email_confirm: true }));
+let browser;
+try {
+  checked(await admin.from("profiles").update({ full_name: "Battle Test", must_change_password: false }).eq("id", user.id));
+  checked(await student.auth.signInWithPassword({ email, password }));
+  checked(await student.rpc("student_streak"));
+  checked(await student.rpc("save_student_style", {
+    p_avatar: { animal: "rabbit", outfit: "colombia", hat: "cap", extra: "glasses" }, p_worn: [],
+  }));
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  const context = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  await context.addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: base })));
+  const page = await context.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const button = name => page.getByRole("button", { name, exact: true });
+  const shot = async name => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    if (process.env.BATTLE_SHOTS) await page.screenshot({ fullPage: true, path: process.env.BATTLE_SHOTS + "/" + name + ".png" });
+  };
+  const visit = async () => {
+    const response = await page.goto(base + "/student/math-battle");
+    assert.equal(response.status(), 200);
+    await page.getByRole("img", { name: "Your Rabbit avatar" }).waitFor();
+    await page.locator('main [aria-label="Computer capybara"]').waitFor();
+    await page.waitForLoadState("load");
+  };
+  await visit();
+  await shot("desktop");
+  const level = n => page.getByRole("button", { name: new RegExp("^Level " + n) });
+  const lock = button("Lock in answer");
+  await level(1).click();
+  await page.getByText("The number multiplying x", { exact: false }).first().waitFor();
+  await page.setViewportSize({ width: 320, height: 720 });
+  await shot("words");
+  await page.getByRole("button", { name: /The number multiplying x/ }).click();
+  await lock.click();
+  await page.getByText("Only you got it right.", { exact: false }).waitFor();
+  await button("Try level 2 →").click();
+  await page.getByRole("button", { name: /35/ }).click();
+  await lock.click();
+  await page.getByText("You lose 20 HP.", { exact: false }).waitFor();
+  await level(3).click();
+  await page.getByRole("button", { name: /42/ }).click();
+  await lock.click();
+  await page.getByText("Both missed.", { exact: false }).waitFor();
+  await level(4).click();
+  await lock.click();
+  await page.locator("main [role=alert]").waitFor();
+  await page.getByRole("textbox").fill("8.0");
+  await page.keyboard.press("Enter");
+  await page.getByText("Both correct!", { exact: false }).waitFor();
+  await shot("narrow");
+  await level(5).click();
+  await page.getByRole("textbox").fill("5");
+  await lock.click();
+  await page.getByText("Only you got it right.", { exact: false }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await shot("challenge");
+  // Exercise rare combinations without granting the temporary account any rewards.
+  await page.route("**/rpc/student_streak", route => route.fulfill({ json: {
+    gifts: { 102: 1, 105: 0 }, worn: [105], equipped: null, visited_on: "2099-01-01", current_days: 7,
+  } }));
+  await page.route("**/rpc/my_daily_crowns", route => route.fulfill({ json: {
+    classes: [{ crowned: true }], resets_at: new Date(Date.now() + 60000).toISOString(),
+  } }));
+  await visit();
+  const hero = page.getByRole("img", { name: "Your Rabbit avatar" });
+  await hero.locator('[data-gear="watch"]').waitFor();
+  await hero.locator('[data-prize="true"]').first().waitFor();
+  await page.waitForFunction(() => [...document.querySelectorAll('main [role="img"] span')].some(
+    el => el.style.backgroundPosition.startsWith("88.88") && el.style.backgroundPosition.endsWith("75%")));
+  await shot("gear");
+  assert.deepEqual(errors, []);
+  console.log("PASS", base, "saved avatar, simulated crown and gifts, five levels, four HP outcomes, desktop and mobile");
+} finally {
+  try { await browser?.close(); } finally { checked(await admin.auth.admin.deleteUser(user.id)); }
+}
