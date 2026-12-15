@@ -6,14 +6,17 @@ import { useClassBattle } from "@/app/student/math-battle/use-class-battle";
 import type { TeacherRoom, Action } from "@/app/student/math-battle/class-engine";
 import { samples } from "@/app/student/math-battle/samples";
 import { seconds } from "@/app/student/math-battle/rules";
+import { topicNames, type Topic } from "@/app/student/math-battle/topics";
+import { TopicPicker } from "@/app/student/math-battle/topic-picker";
 import { Countdown } from "@/app/student/math-battle/live";
 import s from "./host.module.css";
 
 type Group = {id:string; name:string};
+type Prompts = Record<Topic,string[]>;
 type Controls = {send:(cmd:Action)=>void;busy:boolean};
 const levels = samples.map((sample,i)=><option key={i} value={i+1}>{i+1} · {sample.name}</option>);
 
-export function Host({classes,projector}:{classes:Group[];projector:boolean}) {
+export function Host({classes,projector,prompts}:{classes:Group[];projector:boolean;prompts:Prompts}) {
   const [i,select] = useState(0);
   const group = classes[i];
   return <div className={projector ? s.projector : s.host}>
@@ -24,17 +27,19 @@ export function Host({classes,projector}:{classes:Group[];projector:boolean}) {
       </select></label>
       <a href={"/teacher/math-battle?project="+group.id} target="_blank" rel="noopener">Projector view ↗</a>
     </div>}
-    <Session key={group.id} group={group} projector={projector}/>
+    <Session key={group.id} group={group} projector={projector} prompts={prompts}/>
   </div>;
 }
 
-function Setup({busy,send,again}:{again:boolean}&Controls) {
+function Setup({busy,send,again,prompts}:{again:boolean;prompts:Prompts}&Controls) {
+  const [topic,setTopic] = useState<Topic>("linear");
   const [level,setLevel] = useState(3);
   const [count,setCount] = useState(5);
   const [timed,setTimed] = useState(true);
   return <section className={s.card}>
     <h2>{again ? "Host another battle" : "Set up a class battle"}</h2>
     <p>Students open Math Battle → Class battle. Assign levels and pairs privately once they join.</p>
+    <TopicPicker topic={topic} onChange={setTopic} disabled={busy}/>
     <div className={s.fields}>
       <label>Starting level<select value={level} onChange={e=>setLevel(Number(e.target.value))}>{levels}</select></label>
       <label>Length<select value={count} onChange={e=>setCount(Number(e.target.value))}>
@@ -44,10 +49,11 @@ function Setup({busy,send,again}:{again:boolean}&Controls) {
         <option value="1">{seconds[level-1]}s per question</option><option value="0">Teacher paced</option>
       </select></label>
     </div>
-    <aside><b>Example</b> · {samples[level-1].prompt}</aside>
+    <aside><b>Example</b> · {prompts[topic][level-1]}</aside>
+    {topic==="mixed" && <p>{count===3 ? "Three different SAT Math domains." : "Five topics across all four SAT Math domains."}</p>}
     <p>{timed ? "The longest timer among the assigned levels applies to everyone." : "Reveal answers when the class is ready."} You start each next round.</p>
     {again && <p>Opening a new lobby replaces the current review for everyone.</p>}
-    <button className={s.primary} disabled={busy} onClick={()=>send({action:"open",level,count,timed})}>Open lobby</button>
+    <button className={s.primary} disabled={busy} onClick={()=>send({action:"open",topic,level,count,timed})}>Open lobby</button>
   </section>;
 }
 
@@ -88,14 +94,14 @@ function Summary({room:r}:{room:TeacherRoom}) {
   </section>;
 }
 
-function Session({group,projector}:{group:Group;projector:boolean}) {
+function Session({group,projector,prompts}:{group:Group;projector:boolean;prompts:Prompts}) {
   const {room:r,loading,error,send,busy,received} = useClassBattle<TeacherRoom>(group.id,projector);
   const [confirm,setConfirm] = useState(false);
   const stage = r?.stage;
   const timer = (until:number) => <Countdown key={until} until={until} now={r!.now} received={received}/>;
   return <>
     <header className={s.banner}>
-      <div>{group.name} · Linear equations</div>
+      <div>{group.name}{r && " · "+topicNames[r.topic]}</div>
       <h1>Math Battle</h1>
       {!r ? <p>{loading ? "Checking session…" : "Waiting for a lobby"}</p> : <>
         <p>{r.count} rounds · {r.seconds ? r.seconds+"s per question" : "Teacher paced"}</p>
@@ -122,7 +128,7 @@ function Session({group,projector}:{group:Group;projector:boolean}) {
       </div>}
       {r && stage === "lobby" && <Roster room={r} busy={busy} send={send}/>}
       {r && (stage === "review" || stage === "finished") && <Summary room={r}/>}
-      {(!r || stage === "finished") && <Setup busy={busy} send={send} again={!!r}/>}
+      {(!r || stage === "finished") && <Setup busy={busy} send={send} again={!!r} prompts={prompts}/>}
     </>}
   </>;
 }

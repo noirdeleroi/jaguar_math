@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recentMatches } from "../store";
+import { isTopic } from "../topics";
 import type { Match } from "../engine";
 import { invitation, publicDuel, transition, type Intent, type Room } from "../duel-engine";
 
@@ -19,7 +20,8 @@ export async function POST(request: Request) {
     return error("Invalid action.");
   }
   const inviting = intent.action === "invite";
-  if (inviting && (typeof intent.peer !== "string" || !/^[0-9a-f-]{36}$/.test(intent.peer) ||
+  if (inviting && ((intent.topic !== undefined && !isTopic(intent.topic)) ||
+      typeof intent.peer !== "string" || !/^[0-9a-f-]{36}$/.test(intent.peer) ||
       ![1,2,3,4,5].includes(intent.level ?? 0) || typeof intent.timed !== "boolean")) {
     return error("Choose a classmate, level and timer.");
   }
@@ -34,7 +36,7 @@ export async function POST(request: Request) {
       const op = attempt ? "sync" : ["join","invite","off"].includes(intent.action) ? intent.action : "sync";
       const { data, error: syncError } = await db.rpc("math_duel_sync", {
         p_student: id, p_op: op, p_peer: inviting ? intent.peer : null,
-        p_initial: inviting ? invitation(intent.level!, intent.timed!, Date.now()) : null,
+        p_initial: inviting ? invitation(intent.level!, intent.timed!, Date.now(), intent.topic) : null,
       });
       if (syncError) throw syncError;
       if (data.error) return error(data.error);

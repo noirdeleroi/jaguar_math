@@ -2,6 +2,7 @@ import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { arcade } from "@/app/student/arcade";
 import { Host } from "./host";
+import { samplePrompts } from "@/app/student/math-battle/examples";
 
 export const metadata = {title:"Host Math Battle | Jaguar Math"};
 
@@ -13,6 +14,6 @@ export default async function TeacherBattle({searchParams}:{searchParams:Promise
   if (error) throw new Error("Couldn’t load classes.");
   const classes = (data ?? []).filter(c=>!project || c.id === project);
   return <main className={`teacher-main ${arcade.variable}`}>
-    {classes.length ? <Host classes={classes} projector={!!project}/> : <p>No available classes.</p>}
+    {classes.length ? <Host classes={classes} projector={!!project} prompts={samplePrompts()}/> : <p>No available classes.</p>}
   </main>;
 }

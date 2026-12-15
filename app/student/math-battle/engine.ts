@@ -1,9 +1,12 @@
-import { questions, type Question } from "./questions.ts";
+import type { Question } from "./questions.ts";
+import { banks } from "./banks/index.ts";
+import { domains, topics, type Topic, type Skill } from "./topics.ts";
 import { seconds } from "./rules.ts";
 
 type Round = Question & { cpu: boolean; hinted?: boolean; response?: Response };
 type Response = { correct: boolean; input: string; reason: "solve" | "reveal" | "timeout" };
 type Game = {
+  topic?: Topic;
   rounds: Round[];
   index: number;
   seconds: number;
@@ -19,7 +22,7 @@ export type Match = {
   finished_at: string | null;
   game: Game;
 };
-export type Settings = { level: number; rival: number; timed: boolean };
+export type Settings = { level: number; rival: number; timed: boolean; topic?: Topic };
 export type Move = "hint" | "answer" | "reveal" | "pause" | "resume" | "next" | "timeout";
 export type Command = { id: string; revision: number; move: Move; input?: string };
 
@@ -33,22 +36,31 @@ export function shuffled<T>(items: T[]) {
 }
 
 // Recent matches are newest first. Pick least recently played families and variants.
-export function newGame({ level, rival, timed }: Settings, recent: Match[], now: number): Game {
+export function newGame({ level, rival, timed, topic = "linear" }: Settings, recent: Match[], now: number): Game {
   const history = recent.filter(m => m.level === level).flatMap(m => m.game.rounds);
   const age = (test: (r: Round) => boolean) => {
     const i = history.findIndex(test);
     return i < 0 ? Infinity : i;
   };
   const cpu = shuffled([true, true, rival >= 1, rival >= 2, false]);
-  const pool = Array.from({ length: 10 }, (_, i) => questions(level, i + 3));
-  const families = shuffled(pool[0].map(q => q.family))
-    .sort((a, b) => age(r => r.family === b) - age(r => r.family === a)).slice(0, 5);
-  const rounds = shuffled(families).map((f, i) => {
-    const item = shuffled(pool.map(set => set[f])).sort((a, b) => age(r => r.id === b.id) - age(r => r.id === a.id))[0];
+  // A mixed deck starts with four different domains, even when a teacher takes only three rounds.
+  const skills: Skill[] = topic === "mixed" ? shuffled(domains).map(group => shuffled(group)[0]) : [topic];
+  if (topic === "mixed") skills.push(shuffled(domains.flat().filter(skill=>!skills.includes(skill)))[0]);
+  const items = skills.flatMap(skill => {
+    const pool = Array.from({length:10},(_,i)=>banks[skill](level,i+3));
+    const last = (family:number) => age(r=>r.id.startsWith(`${skill}-${level}-${family}-`));
+    const families = shuffled(pool[0].map(q=>q.family)).sort((a,b)=>last(b)-last(a))
+      .slice(0,topic === "mixed" ? 1 : 5);
+    return shuffled(families).map(f=>{
+      const item = shuffled(pool.map(set=>set[f])).sort((a,b)=>age(r=>r.id===b.id)-age(r=>r.id===a.id))[0];
+      return {...item, family:topics.indexOf(skill)*10+f};
+    });
+  });
+  const rounds = items.map((item,i) => {
     return { ...item, choices: item.choices && shuffled(item.choices), cpu: cpu[i] };
   });
   const duration = timed ? seconds[level - 1] : 0;
-  return { rounds, index: 0, seconds: duration, deadline: duration ? now + duration * 1000 : null, paused: null };
+  return { topic, rounds, index: 0, seconds: duration, deadline: duration ? now + duration * 1000 : null, paused: null };
 }
 
 export function assess(item: Question, raw: string) {
@@ -109,7 +121,7 @@ export function view(match: Match) {
   const yourHP = 100 - 20 * review.filter(r => !r.correct && r.cpu).length;
   const cpuHP = 100 - 20 * review.filter(r => r.correct && !r.cpu).length;
   return {
-    id, revision, level, rival, index, deadline, serverTime: Date.now(), paused: paused !== null, timed: !!game.seconds,
+    id, revision, level, rival, topic:game.topic ?? "linear", index, deadline, serverTime: Date.now(), paused: paused !== null, timed: !!game.seconds,
     review, you, cpu, yourHP, cpuHP, finished: !!match.finished_at,
     question: paused !== null || current.response ? null : {
       prompt: current.prompt, choices: current.choices, hint: current.hinted ? current.hint : null,
@@ -136,12 +148,16 @@ export function recommendation(matches: Match[], level: number, now: number) {
 }
 
 export function lobby(matches: Match[], now: number) {
-  const last = matches[0];
+  const topic = matches[0]?.game.topic ?? "linear";
+  const byTopic = Object.fromEntries(topics.map(key => {
+    const history = matches.filter(m => (m.game.topic ?? "linear") === key);
+    return [key,recommendation(history,history[0]?.level ?? 2,now)];
+  })) as Record<Topic,ReturnType<typeof recommendation>>;
   return {
-    advice: recommendation(matches, last?.level ?? 2, now),
+    topic, byTopic, advice:byTopic[topic],
     history: matches.slice(0, 8).map(m => {
       const { you, cpu, review } = view(m);
-      return { id: m.id, level: m.level, rival: m.rival, opponent: m.opponent, date: m.finished_at!, you, cpu, review };
+      return { id: m.id, topic:m.game.topic ?? "linear", level: m.level, rival: m.rival, opponent: m.opponent, date: m.finished_at!, you, cpu, review };
     }),
   };
 }

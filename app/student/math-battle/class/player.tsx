@@ -7,6 +7,7 @@ import { ReviewList } from "../battle";
 import { Arena, Countdown, Round } from "../live";
 import { useClassBattle } from "../use-class-battle";
 import { samples } from "../samples";
+import { topicNames } from "../topics";
 import s from "../battle.module.css";
 
 type SchoolClass = {id:string; name:string};
@@ -32,7 +33,7 @@ function Player({group,avatar}:{group:SchoolClass;avatar:Avatar}) {
   return <section className={s.game}>
     <Arena avatar={avatar} duel={playing ? r : undefined}/>
     <div className={s.body}>
-      <div className={s.topic}><div className={s.tag}>{group.name} · Linear equations</div>
+      <div className={s.topic}><div className={s.tag}>{group.name}{r && " · "+topicNames[r.topic]}</div>
         {playing && <b>{r.myScore} – {r.theirScore}</b>}</div>
       {error && <p role="alert">{error}</p>}
       {loading ? <p>Checking for a class battle…</p> :

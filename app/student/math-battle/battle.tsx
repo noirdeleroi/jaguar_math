@@ -10,6 +10,8 @@ import { leavePausedMatch, makeMove, startMatch } from "./actions";
 import type { Lobby, PublicMatch, Move, Settings } from "./engine";
 import { samples } from "./samples";
 import { rivals, seconds } from "./rules";
+import { topicNames, type Topic } from "./topics";
+import { TopicPicker } from "./topic-picker";
 import s from "./battle.module.css";
 
 type State = { lobby: Lobby; match: PublicMatch | null };
@@ -59,15 +61,19 @@ function Advice({ advice }: Pick<Lobby, "advice">) {
 function LobbyPanel({ lobby, settings, change, start, busy }: {
   lobby: Lobby; settings: Settings; change: (settings: Settings) => void; start: () => void; busy: boolean;
 }) {
-  const { level, rival, timed } = settings;
+  const { level, rival, timed, topic = "linear" } = settings;
   return <>
     <nav className={s.mode} aria-label="Battle mode">
       <span aria-current="page">Computer</span>
-      <Link href="/student/math-battle?live=1" prefetch={false}>Challenge a classmate →</Link>
+      <Link href={`/student/math-battle?live=1&topic=${topic}&level=${level}`} prefetch={false}>Challenge a classmate →</Link>
       <Link href="/student/math-battle/class" prefetch={false}>Class battle</Link>
     </nav>
-    <div className={s.topic}><h2>Linear equations</h2><Link href="/student/math-battle?preview=1">Try a sample</Link></div>
-    <Advice advice={lobby.advice} />
+    <div className={s.topic}>
+      <TopicPicker topic={topic} disabled={busy} onChange={next=>change({...settings,topic:next,level:lobby.byTopic[next].suggested})}/>
+      <Link href={`/student/math-battle?preview=1&topic=${topic}&level=${level}`}>Try a sample</Link>
+    </div>
+    {topic==="mixed" && <p>Five topics across all four SAT Math domains.</p>}
+    <Advice advice={lobby.byTopic[topic]} />
     <div className={s.levels} role="group" aria-label="Choose a level">
       {samples.map((item, i) => <button key={item.name} aria-pressed={level === i + 1} disabled={busy}
         aria-label={`Level ${i+1} · ${item.name}`} onClick={() => change({ ...settings, level: i + 1 })}>
@@ -88,7 +94,7 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
     {lobby.history.length > 0 && <details className={s.log}>
       <summary>Recent battles</summary>
       {lobby.history.map(row => <details key={row.id}>
-        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}</summary>
+        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · {topicNames[row.topic]} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}</summary>
         <ReviewList rounds={row.review} />
       </details>)}
     </details>}
@@ -118,11 +124,11 @@ function Clock({ match, expire }: { match: PublicMatch; expire: () => void }) {
   return <span className={s.clock} role="timer">{left}s</span>;
 }
 
-export function Battle({ initial, avatar }: { initial: State; avatar: Avatar }) {
+export function Battle({ initial, avatar, initialTopic, initialLevel }: { initial: State; avatar: Avatar; initialTopic:Topic; initialLevel:number }) {
   const [lobby, setLobby] = useState(initial.lobby);
   const [match, setMatch] = useState(initial.match);
   const [settings, setSettings] = useState<Settings>({
-    level: initial.lobby.advice.suggested, rival: initial.lobby.history.length ? 1 : 0, timed: false,
+    topic:initialTopic, level:initialLevel, rival: initial.lobby.history.length ? 1 : 0, timed: false,
   });
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
@@ -169,6 +175,7 @@ export function Battle({ initial, avatar }: { initial: State; avatar: Avatar }) 
       {!match ? <LobbyPanel lobby={lobby} settings={settings} change={setSettings} busy={busy} start={() => start(settings)} /> :
         match.paused ? <>
           <h2>Paused · Round {match.index + 1} of 5</h2>
+          <div className={s.tag}>{topicNames[match.topic]}</div>
           <p>Your match is saved. You can come back later.</p>
             <Link href="/student/math-battle/class" prefetch={false}>Join class battle →</Link>
           <button disabled={busy} className={s.action} onClick={() => move("resume")}>Resume battle</button>
@@ -181,7 +188,7 @@ export function Battle({ initial, avatar }: { initial: State; avatar: Avatar }) 
           </details>
         </> : <>
           <div className={s.topic}>
-            <div className={s.tag}>Round {match.index + 1}/5 · {samples[level - 1].name}</div>
+            <div className={s.tag}>Round {match.index + 1}/5 · {topicNames[match.topic]} · {samples[level - 1].name}</div>
             {question && match.timed && <Clock match={match} expire={() => move("timeout")} />}
             <b>{match.you} – {match.cpu}</b>
           </div>
@@ -214,10 +221,10 @@ export function Battle({ initial, avatar }: { initial: State; avatar: Avatar }) 
             </div>
             {match.finished ? <>
               <h2 className={s.result}>{match.you === match.cpu ? "Draw" : match.you > match.cpu ? "Victory!" : "Rival wins"} · {match.you}/5 correct</h2>
-              <Advice advice={lobby.advice} />
-              <button className={s.action} disabled={busy} onClick={() => start({ level, rival, timed: match.timed })}>Rematch · New questions</button>
+              <Advice advice={lobby.byTopic[match.topic]} />
+              <button className={s.action} disabled={busy} onClick={() => start({ topic:match.topic, level, rival, timed: match.timed })}>Rematch · New questions</button>
               <button className={s.back} disabled={busy} onClick={() => {
-                setSettings({ level: lobby.advice.suggested, rival, timed: match.timed });
+                setSettings({ topic:match.topic, level: lobby.byTopic[match.topic].suggested, rival, timed: match.timed });
                 setMatch(null);
                 setError("");
               }}>Choose level & rival</button>
