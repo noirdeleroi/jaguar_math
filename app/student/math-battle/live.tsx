@@ -210,7 +210,7 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
                   <button key={reaction} disabled={busy} onClick={() => send({ action:"react", reaction })}>{reaction}</button>)}
               </div>}
             {d.myFlag ? <h3>Rematch requested</h3> : button("rematch",d.peerFlag ? "Accept rematch" : "Ask for a rematch")}
-            <details className={s.log}><summary>Review all five rounds</summary><ReviewList rounds={d.review} /></details>
+            <details className={s.log}><summary>Review all five rounds</summary><ReviewList match={d.token} rounds={d.review} /></details>
           </> : d.myFlag ? <h3>Waiting for {d.peer.name}…</h3> : button("next","Next round →")}
         </>}
     {d.stage === "finished" ? quit : <details className={s.log}><summary>End early</summary>

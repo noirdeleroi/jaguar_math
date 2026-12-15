@@ -130,6 +130,11 @@ try {
   await a.page.getByText(/Victory! · 3\/3/).waitFor();
   await b.page.getByText(/Sol wins · 2\/3/).waitFor();
   await c.page.getByText("Draw · 2/3 correct").waitFor();
+  await b.page.getByText("Review your answers").click();
+  await b.page.getByRole("link",{name:"Practice round 1 →"}).click();
+  await b.page.locator("#retry-prompt").waitFor();
+  await b.page.getByText(/Percentages · Level 3 · Round 1/).waitFor();
+  const classPractice = b.page.url();
   await Promise.all(students.map(p=>p.page.close()));
   const projector = await page.context().newPage();
   await projector.goto(base+"/teacher/math-battle?project="+classroom);
@@ -146,6 +151,9 @@ try {
   await host.button("End session").click();
   await host.button("Confirm end for everyone").click();
   await host.button("Open lobby").waitFor();
+  await b.page.context().request.get(classPractice).then(async result=>{
+    assert.match(await result.text(),/Round unavailable/);
+  });
   assert.deepEqual(errors,[]);
   console.log("PASS",base,"teacher, three simultaneous students, enrollment, pairing, private levels, CPU, reload, 3 rounds, projector, review, restart and close");
 } finally {

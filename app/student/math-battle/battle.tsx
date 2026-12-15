@@ -12,6 +12,7 @@ import { samples } from "./samples";
 import { rivals, seconds } from "./rules";
 import { topicNames, type Topic } from "./topics";
 import { TopicPicker } from "./topic-picker";
+import { comebackHref, comebackPath } from "./comeback/links";
 import s from "./battle.module.css";
 
 type State = { lobby: Lobby; match: PublicMatch | null };
@@ -40,13 +41,18 @@ function Arena({ avatar, rival, match }: { avatar: Avatar; rival: number; match:
   </div>;
 }
 
-export function ReviewList({ rounds, timeoutLabel = "Time expired" }: { rounds: Review; timeoutLabel?:string }) {
+export function ReviewList({ rounds, match, group, timeoutLabel = "Time expired" }: {
+  rounds: Review; match:string; group?:string; timeoutLabel?:string;
+}) {
   return <ol className={s.review}>
     {rounds.map((r, i) => <li key={i}>
       <strong>{i + 1}. {r.correct ? "Correct" : "Missed"}{r.hinted ? " · Hint used" : ""}</strong>
       <p>{r.prompt}</p>
       <p>Your answer · {r.input || (r.reason === "timeout" ? timeoutLabel : "Solution shown")}</p>
       <p><b>Answer · {r.answer}.</b> {r.explanation}</p>
+      {!r.correct && <Link className={s.retry} prefetch={false} href={comebackHref(match,i,group)}>
+        Practice round {i+1} →
+      </Link>}
     </li>)}
   </ol>;
 }
@@ -91,11 +97,15 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
     <label className={s.timerOption}><input type="checkbox" checked={timed} disabled={busy}
       onChange={e => change({ ...settings, timed: e.target.checked })} /> Add a timer · {seconds[level-1]}s per question</label>
     <button className={s.action} disabled={busy} onClick={start}>{busy ? "Opening arena…" : `Play 5 rounds · Level ${level}`}</button>
+    <Link className={s.comebacks} prefetch={false} href={comebackPath}>
+      <span><b>Comebacks &amp; badges</b><small>Practice missed rounds with new questions</small></span>
+      <span aria-hidden="true">→</span>
+    </Link>
     {lobby.history.length > 0 && <details className={s.log}>
       <summary>Recent battles</summary>
       {lobby.history.map(row => <details key={row.id}>
         <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · {topicNames[row.topic]} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}</summary>
-        <ReviewList rounds={row.review} />
+        <ReviewList match={row.id} rounds={row.review} />
       </details>)}
     </details>}
     <footer>Private practice · No effect on grades or Aura</footer>
@@ -228,7 +238,7 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
                 setMatch(null);
                 setError("");
               }}>Choose level & rival</button>
-              <details className={s.log}><summary>Review all five rounds</summary><ReviewList rounds={match.review} /></details>
+              <details className={s.log}><summary>Review all five rounds</summary><ReviewList match={match.id} rounds={match.review} /></details>
             </> : <button disabled={busy} className={s.action} onClick={() => move("next")}>Next round →</button>}
           </div>}
         </>}
