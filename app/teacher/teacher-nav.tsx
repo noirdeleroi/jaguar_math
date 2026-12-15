@@ -3,6 +3,8 @@ import { Suspense } from "react";
 import LogoutButton from "@/app/student/logout-button";
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
+import CafeMenu from "./cafe/menu";
+import styles from "./cafe/menu.module.css";
 
 const links = [{ href: "/teacher", label: "Dashboard" }, { href: "/teacher/classes", label: "Classes" }, { href: "/teacher/notes", label: "Notes" }, { href: "/teacher/stars", label: "Stars" }, { href: "/teacher/students", label: "Students" }, { href: "/teacher/assignments", label: "Assignments" }, { href: "/teacher/questions", label: "Question Bank" }, { href: "/teacher/google-classroom", label: "Google Classroom" }];
 const classManagerLabels = ["11A", "11B", "11C", "12A", "12B", "12C"] as const;
@@ -41,10 +43,12 @@ async function ClassManagerShortcuts() {
     if (fallbackIndex >= 0) classesByLabel.set(label, availableClasses.splice(fallbackIndex, 1)[0]);
   }
 
-  return <nav aria-label="Class manager shortcuts" className="teacher-class-shortcuts"><span>Class managers</span>{classManagerLabels.map((label) => {
+  return <div className={styles.shortcuts}>
+    <CafeMenu classes={classes ?? []} />
+    <nav aria-label="Class manager shortcuts" className="teacher-class-shortcuts"><span>Class managers</span>{classManagerLabels.map((label) => {
     const classroom = classesByLabel.get(label);
     return classroom ? <Link prefetch={false} href={`/teacher/classes/${classroom.id}`} key={label} title={`Open ${classroom.name} class manager`}>{label}</Link> : <span aria-disabled="true" className="unavailable" key={label} title={`${label} has not been created`}>{label}</span>;
-  })}</nav>;
+  })}</nav></div>;
 }
 
 export default function TeacherNav() {

@@ -9,6 +9,13 @@ export const spells = {
   love: { name: "Love", price: 30, note: "A stream of little hearts floats up around your classmate." },
 } as const;
 export type Spell = keyof typeof spells;
+export const teacherPrizes = {
+  ship: { name: "Pi-rate Ship", note: "For charting a clever new route to the answer." },
+  compass: { name: "Golden Compass", note: "For helping a classmate find their way." },
+  axolotl: { name: "Orbit Axolotl", note: "For asking a question that took the whole class further." },
+  dragon: { name: "Ember Dragon", note: "For sticking with a fiery challenge." },
+} as const;
+export type TeacherPrize = keyof typeof teacherPrizes;
 export type Enchantment = {
   protectedUntil: string;
   active?: { kind: Spell; endsAt: string; id: string };
@@ -17,6 +24,7 @@ export type Enchantment = {
 export type Student = Inventory & {
   seat: string;
   magic?: Enchantment;
+  prizes: { kind: TeacherPrize; count: number }[];
   name: string;
   online: boolean;
   me: boolean;
