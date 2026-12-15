@@ -30,12 +30,15 @@ import { precalculusDiagrams } from "./precalculus-diagrams";
 import { rateDiagrams } from "./rate-diagrams";
 import { sequenceDiagrams } from "./sequence-diagrams";
 import { statisticsDiagrams } from "./statistics-diagrams";
+import { triangleTests } from "./triangle-tests";
+import { TangentDiagram } from "./tangent-diagram";
 import { triangleDiagrams } from "./triangle-diagrams";
 import { trigDiagrams } from "./trig-diagrams";
 import { vectorDiagrams } from "./vector-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
+  triangleTests,
   reciprocalShift,
   ...advancedDiagrams,
   ...analysisDiagrams,
@@ -84,10 +87,11 @@ const illustrations = {
     Drawing: PercentBar,
   },
   rightTriangle: {
-    labels: ["Angle A", "Angle B"],
+    labels: ["Angle A", "Angle B", "Compare"],
     captions: [
       "From A, the opposite leg measures 3 and the adjacent leg measures 4. The hypotenuse measures 5.",
       "From B, the opposite leg measures 4 and the adjacent leg measures 3. The hypotenuse still measures 5.",
+      "The blue leg measures 3. It is opposite A and adjacent to B. Both sine A and cosine B divide 3 by the same hypotenuse, 5.",
     ],
     Drawing: RightTriangle,
   },
@@ -98,6 +102,7 @@ const slopeViews = [0, 3, 1];
 
 export default function LessonDiagram({ kind }: { kind: Diagram }) {
   const [index, setIndex] = useState(0);
+  if (kind === "circleTangent") return <TangentDiagram />;
   if (kind === "conditionalArea") return <ConditionalArea />;
   if (kind === "targetOutput" || kind === "systemIntersections") {
     return <HorizontalSlice key={kind} systems={kind === "systemIntersections"} />;
@@ -163,24 +168,29 @@ function PercentBar({ alternate }: DrawingProps) {
   </svg>;
 }
 
-function RightTriangle({ alternate }: DrawingProps) {
+function RightTriangle({ alternate, index }: DrawingProps & { index: number }) {
+  const compare = index === 2;
   const opposite = "#a3461c", adjacent = "#205cab";
-  return <svg viewBox="0 0 400 251" aria-hidden="true">
+  return <svg viewBox="0 0 400 293" aria-hidden="true">
     <path d="M62 200 H286 V32Z" fill="#e5f2ed" />
+    {compare && <path d="M286 32 V80 A48 48 0 0 1 247.6 60.8Z" stroke="#9b6417" strokeWidth="2" fill="#ffda8c" />}
     <path d={alternate ? "M286 32 V80 A48 48 0 0 1 247.6 60.8Z" : "M62 200 L110 164 A60 60 0 0 1 122 200Z"}
       stroke="#9b6417" strokeWidth="2" fill="#ffda8c" />
     <path d="M266 200 V180 H286" stroke="#154d40" strokeWidth="2" fill="none" />
     <g strokeWidth="5" strokeLinecap="round">
-      <path d="M62 200 H286" stroke={alternate ? opposite : adjacent} />
-      <path d="M286 200 V32" stroke={alternate ? adjacent : opposite} />
+      <path d="M62 200 H286" stroke={alternate || compare ? opposite : adjacent} />
+      <path d="M286 200 V32" stroke={alternate || compare ? adjacent : opposite} />
       <path d="M62 200 L286 32" stroke="#154d40" />
     </g>
     <text x="40" y="207" fontSize="23">A</text>
     <text x="304" y="30" fontSize="23">B</text>
     <text transform="translate(163 102) rotate(-36.87)">Hypotenuse = 5</text>
-    <text x="174" y="234" fill={alternate ? opposite : adjacent}>{alternate ? "Opposite = 4" : "Adjacent = 4"}</text>
-    <text x="344" y="112" fill={alternate ? adjacent : opposite}>{alternate ? "Adjacent" : "Opposite"}
+    <text x="174" y="234" fill={alternate || compare ? opposite : adjacent}>{compare ? "4" : alternate ? "Opposite = 4" : "Adjacent = 4"}</text>
+    <text x="344" y="112" fill={alternate || compare ? adjacent : opposite}>{compare ? "Shared" : alternate ? "Adjacent" : "Opposite"}
       <tspan x="344" dy="25">3</tspan>
+    </text>
+    <text x="200" y="277" fill={adjacent}>
+      {compare ? "sin A = cos B = 3/5" : alternate ? "sin B = 4/5,   cos B = 3/5" : "sin A = 3/5,   cos A = 4/5"}
     </text>
   </svg>;
 }

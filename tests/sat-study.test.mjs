@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
+import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
@@ -184,7 +185,7 @@ test("all line variants have unique choices and independently checked solutions"
 
 test("each focused SAT objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches()]) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
       ...entries.map(({ itemCode, row, graphExpressions }) => ({
@@ -218,7 +219,72 @@ test("each focused SAT objective has two disjoint sets with one question per des
       assert.equal(rows.filter(q => q.graph).length, graphs[collection] ?? 0, collection);
     }
   }
-  assert.equal(codes.size, 240);
+  assert.equal(codes.size, 285);
+});
+
+test("solve all geometry variants from their givens and reject every distractor", () => {
+  const published = expansionBatches("20261213").flatMap(b => b.entries);
+  const numbers = text => (text.match(/-?\d+/g) ?? []).map(Number);
+  const radians = angle => angle*Math.PI/180;
+  const close = (x,y) => Math.abs(x-y) < 1e-9;
+  let count = 0;
+  for (const { entries, reused } of geometryBatches()) {
+    for (const { itemCode, row } of [...entries, ...published.filter(e => reused.includes(e.itemCode))]) {
+      const [, topic, , prompt, key, , choices] = row[3];
+      const [a,b,c,d,e] = numbers(prompt);
+      function valid(value) {
+        const [x,y] = numbers(value);
+        switch (topic) {
+          case "Decide what two matching angles guarantee":
+            return a+b < 180 && value === "The triangles are similar.";
+          case "Distinguish side and included-angle tests": {
+            const sides = [...prompt.matchAll(/([ABC]{2})=[DEF]{2}/g)].map(m => m[1]);
+            const angle = prompt.match(/\\angle ([ABC])/);
+            if (!angle) return sides.length === 3 && value === "SSS";
+            return value === "SAS" && sides.length === 2 && sides.every(s => s.includes(angle[1]));
+          }
+          case "Locate the side between two angles": {
+            const [,first,second] = prompt.match(/at ([ABC]) and ([ABC])/);
+            const side = prompt.match(/([ABC]{2})=[DEF]{2}/)[1];
+            return value === (side.includes(first) && side.includes(second) ? "ASA" : "AAS");
+          }
+          case "Measure the ambiguity in a side-side-angle construction": {
+            const bases = [];
+            for (let t=1; t<=c+e; t++) if ((t-c)**2+d*d === e*e) bases.push(t);
+            return bases.length === 2 && bases[1]-bases[0] === x;
+          }
+          case "Force a similarity scale factor of one":
+            return { DE:a, EF:b, DF:c }[value.slice(1,3)] === x;
+          case "Match the sine of an angle to a cosine":
+            return close(Math.sin(radians(a)), (value.includes("cos") ? Math.cos : Math.sin)(radians(x)));
+          case "Find the other acute angle": return a+x+90 === 180;
+          case "Recover a leg from cosine": return (a*c/b)**2 + x*x === c*c;
+          case "Compare complementary ratios across similar triangles":
+            return a*a+b*b === c*c && close((a*d/c)/d, x/y);
+          case "Solve an acute cofunction equation":
+            return a*x+b > 0 && a*x+b < 90 && x+c > 0 && x+c < 90 &&
+              close(Math.sin(radians(a*x+b)), Math.cos(radians(x+c)));
+          case "Calculate a radius slope from the center": return x*(c-a) === y*(d-b);
+          case "Identify a vertical tangent at the right edge":
+            return value.startsWith("$x=") && x > -a && (x+a)**2 === e;
+          case "Write a tangent through a point of contact": {
+            const [,offset,sign,num,den,shift] = value.match(/y([+-]\d+)=(-?)\\frac\{(\d+)\}\{(\d+)\}\(x([+-]\d+)\)/);
+            const slope = Number(sign+num)/Number(den);
+            return a*a+b*b === e && close(a+slope*b,0) && close(b+Number(offset),slope*(a+Number(shift)));
+          }
+          case "Find the perpendicular distance to a sloping tangent":
+            return x*x*(y ?? 1)*2 === c*c;
+          case "Circle tangent to a horizontal line":
+            return (b-c)**2 === (d-a)**2 + x*x*e/4;
+          default: assert.fail(topic);
+        }
+      }
+      if (choices) assert.deepEqual(choices.filter(valid), [choices["ABCD".indexOf(key)]], itemCode);
+      else assert.ok(valid(key), itemCode);
+      count++;
+    }
+  }
+  assert.equal(count,45);
 });
 
 test("recalculate the data analysis items from observations, counts and intervals", () => {

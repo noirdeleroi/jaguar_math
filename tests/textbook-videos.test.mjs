@@ -6,6 +6,7 @@ import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 import { chapterVideos } from "../lib/chapter-videos.ts";
+import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
@@ -21,7 +22,7 @@ test("parallel lines have targeted practice and a focused lesson video", () => {
 });
 
 test("each focused SAT expansion has a unique practice link and a focused video", () => {
-  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches()]) {
+  for (const { collection } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches()]) {
     const matches = textbookChapters.filter(c => c.practiceTopic === collection);
     assert.equal(matches.length, 1, collection);
     const [chapter] = matches;

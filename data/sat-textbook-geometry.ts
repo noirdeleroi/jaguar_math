@@ -294,4 +294,130 @@ export const geometryReadings: Chapter[] = [
       solution: "The arc is $1/6$ of the circumference, so the length is $(1/6)(18\\pi)=3\\pi$.",
     },
   },
+  {
+    slug: "tangents-in-the-coordinate-plane",
+    title: "Tangents in the coordinate plane",
+    skill: "Circles",
+    practiceTopic: "Tangents in the coordinate plane",
+    skillCode: null,
+    leadVideo: { title: "Equation of a tangent to a circle | Corbettmaths", url: "https://www.youtube.com/watch?v=NHrb8N9oAUY" },
+    relatedVideoSkills: ["GEO.CIRCLES", "GEO.CIRCLE_EQUATIONS", "ALG.LINEAR_EQ_2VAR"],
+    related: ["circles", "chords-tangents-and-angles", "parallel-and-perpendicular-lines", "pythagorean-distance"],
+    intro: "Imagine a wheel resting on a flat road. The radius from the hub to the point of contact points straight down. The road runs across it at a right angle. This same relationship determines a tangent anywhere on a circle.",
+    sections: [
+      {
+        title: "Follow the point of contact",
+        text: "A tangent meets a circle at just one point P. The radius from the center to P is perpendicular to the tangent. Drag the gold point around $x^2+y^2=25$ or move the slider. Watch how the right-angle marker turns with the radius.",
+        diagram: "circleTangent",
+      },
+      {
+        title: "Use the radius to get the slope",
+        text: "For a center $(h,k)$ and contact point $(a,b)$, the radius moves $a-h$ horizontally and $b-k$ vertically. If neither change is zero, the radius slope is $(b-k)/(a-h)$. The tangent slope is its negative reciprocal. Use the point of contact to write $y-b=m(x-a)$.",
+      },
+      {
+        title: "Connect the equation to the moving point",
+        text: "On the diagram’s circle, the contact point $(a,b)$ satisfies $a^2+b^2=25$. When $b$ is nonzero, the tangent slope is $-a/b$. Multiply the point-slope equation by $b$ and rearrange to get $ax+by=a^2+b^2=25$. The same formula also gives the vertical line when $b=0$. This shortcut uses a circle centered at the origin.",
+      },
+      {
+        title: "Handle a flat or upright radius",
+        text: "A horizontal radius ends at the left or right edge of the circle. The tangent is vertical, so its equation fixes the x-coordinate. At the top and bottom, the tangent is horizontal. Read it directly from the point.",
+        table: {
+          headers: ["Radius", "Contact", "Tangent"],
+          rows: [["Horizontal", "(5, 0)", "x = 5"], ["Vertical", "(0, −5)", "y = −5"], ["Sloped", "(3, 4)", "3x + 4y = 25"]],
+          caption: "Three tangents to the same circle of radius 5.",
+        },
+      },
+      {
+        title: "Use distance when the contact point is missing",
+        text: "A tangent is exactly one radius away from the center. Measure that distance along a perpendicular. For a horizontal line, subtract the two y-coordinates and take the absolute value. For a vertical line, use the x-coordinates. For a sloping line, intersect it with the perpendicular through the center.",
+      },
+    ],
+    example: {
+      title: "Write a tangent through a point",
+      question: "What line is tangent to $x^2+y^2=25$ at $(3,4)$?",
+      steps: [
+        "The point lies on the circle because $3^2+4^2=25$. The radius from the origin has slope $4/3$.",
+        "The perpendicular slope is $-3/4$. Using the contact point gives $y-4=-\\frac34(x-3)$.",
+        "Multiply by 4 and rearrange to get $3x+4y=25$. Substitute the point to check the equation.",
+      ],
+    },
+    moreExamples: [
+      {
+        title: "Catch a vertical tangent",
+        question: "The circle $(x-2)^2+(y+1)^2=16$ touches a vertical line on its left. Find that line.",
+        steps: [
+          "The center is $(2,-1)$ and the radius is 4. Move 4 units left from the center to $(-2,-1)$.",
+          "The radius is horizontal. Every point on the perpendicular tangent has $x=-2$.",
+        ],
+      },
+      {
+        title: "Find a radius from a sloping line",
+        question: "A circle centered at the origin is tangent to $y=-x+6$. How long is the radius?",
+        steps: [
+          "The tangent slope is $-1$. The perpendicular through the origin has slope 1, so it is $y=x$.",
+          "Set $x=-x+6$. This gives $x=3$ and $y=3$ at the contact point.",
+          "Measure from the origin. The radius is $\\sqrt{3^2+3^2}=3\\sqrt{2}$.",
+        ],
+      },
+      {
+        title: "Use the radius to find a chord",
+        question: "A circle with center $(2,7)$ touches $y=1$. How far apart are the two points of the circle with $x=5$?",
+        steps: [
+          "The radius is $|7-1|=6$. The vertical chord lies $5-2=3$ units to the right of the center.",
+          "A perpendicular from the center bisects the chord. Half the chord has length $\\sqrt{6^2-3^2}=3\\sqrt{3}$.",
+          "Double this length to get the full separation, $6\\sqrt{3}$.",
+        ],
+      },
+    ],
+    pitfall: "Use the contact point when writing the tangent. Using the center instead gives a parallel line through the middle of the circle. Check that the proposed contact point lies on the circle first.",
+    lesson: {
+      quick: {
+        question: "How many points does a tangent share with a circle?",
+        choices: [
+          { text: "Zero", feedback: "The line must touch the circle." },
+          { text: "Two", feedback: "A line that cuts through the circle twice is a secant." },
+          { text: "Every point", feedback: "A straight line cannot follow the whole curve." },
+          { text: "One", correct: true, feedback: "The tangent touches at the contact point." },
+        ],
+      },
+      review: [
+        {
+          question: "The radius to the contact point has slope 2. What is the tangent slope?",
+          choices: [
+            { text: "2", feedback: "That would give a parallel line." },
+            { text: "$-1/2$", correct: true, feedback: "The slopes multiply to negative one." },
+            { text: "$1/2$", feedback: "The reciprocal also needs a sign change." },
+            { text: "$-2$", feedback: "Changing just the sign gives a product of negative four." },
+          ],
+        },
+        {
+          question: "The radius ends horizontally at $(7,2)$. What is the tangent?",
+          choices: [
+            { text: "$x=7$", correct: true, feedback: "A horizontal radius gives a vertical line through the point." },
+            { text: "$y=2$", feedback: "That line follows the radius." },
+            { text: "$x=2$", feedback: "A vertical line uses the contact point’s x-coordinate." },
+            { text: "$y=7$", feedback: "This line misses the contact point." },
+          ],
+        },
+        {
+          question: "A circle centered at $(4,8)$ touches $y=3$. What is its radius?",
+          choices: [
+            { text: "3", feedback: "This is the height of the line." },
+            { text: "4", feedback: "The horizontal coordinate does not affect this distance." },
+            { text: "5", correct: true, feedback: "The vertical distance is $|8-3|=5$." },
+            { text: "11", feedback: "Both heights are above zero, so take their difference." },
+          ],
+        },
+      ],
+      takeaways: [
+        "At contact, the tangent forms a right angle with the radius.",
+        "Check horizontal and vertical cases before taking a reciprocal.",
+        "The perpendicular distance to a tangent equals the radius.",
+      ],
+    },
+    check: {
+      question: "The center is $(1,2)$ and the circle passes through $(5,5)$. Find the tangent there and check that it avoids the center.",
+      solution: "The radius slope is $3/4$, so the tangent has slope $-4/3$. Write $y-5=-\\frac43(x-5)$, or $4x+3y=35$. The point $(5,5)$ gives 35, while the center gives only 10.",
+    },
+  },
 ];

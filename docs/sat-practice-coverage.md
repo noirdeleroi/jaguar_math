@@ -1,5 +1,19 @@
 # SAT Math practice coverage
 
+## Batch 6 • Geometry and Trigonometry
+
+The new tangent chapter and two expanded triangle chapters bring Learn to 140 chapters. The three lessons include 13 worked examples, 12 multiple-choice checks with feedback and three lead videos. Earlier triangle questions remain available for review.
+
+| Lesson and lead video | Interactive example | Practice designs |
+|---|---|---|
+| [Triangle congruence](https://jaguar-math.vercel.app/student/study?view=learn&chapter=proving-triangle-congruence) · [EPIC Prep](https://www.youtube.com/watch?v=aqpQkVytdEQ) | Compare a scaled copy, a rigid triangle and two possible endpoints | AA, SSS and SAS, ASA and AAS, two possible bases, scale factor of one |
+| [Right triangles](https://jaguar-math.vercel.app/student/study?view=learn&chapter=right-triangles-and-trigonometry) · [Khan Academy India](https://www.youtube.com/watch?v=zA1CwXUKZl0) | Compare the roles of both legs from the two acute angles | Sine and cosine, complement, missing leg, ratios under scaling, angle equation |
+| [Coordinate tangents](https://jaguar-math.vercel.app/student/study?view=learn&chapter=tangents-in-the-coordinate-plane) · [Corbettmaths](https://www.youtube.com/watch?v=NHrb8N9oAUY) | Drag the contact point or use the rotation slider and the three presets | Radius slope, vertical tangent, point-slope equation, perpendicular distance, radius and chord |
+
+Run `node scripts/import-sat-bank.mjs --geometry` to validate the 39 new items. The trigonometry collection reuses the missing-leg family 20261213-G3-2, and the tangent collection reuses the radius and chord family 20261213-G4-3. Each chapter has two distinct five-question sets and five reserved mock variants. Each set has four multiple-choice questions and one typed answer.
+
+The published bank now contains **2,316 questions in 343 families**. The SSA construction uses the Pythagorean theorem to find the two possible base lengths. That primary tag brings coverage to **64 of 66** active skills marked as direct SAT matches. ALG.EXPRESSIONS and ALG.EQUIVALENT_EXPRESSIONS still lack primary tags. This audit measures how questions are classified. It cannot establish exam readiness.
+
 ## Batch 5 • Problem-Solving and Data Analysis
 
 Two new lessons and three expanded lessons bring Learn to 139 chapters. Each of the five includes a new interactive diagram, worked examples, four checks with feedback and a lead video. The three expanded lessons retain the earlier questions as additional review.
