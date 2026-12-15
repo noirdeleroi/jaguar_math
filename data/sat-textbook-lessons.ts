@@ -1,4 +1,4 @@
-import { commonBase, nonlinearMatches } from "./sat-textbook-advanced.ts";
+import { commonBase, findingInputs, nonlinearMatches } from "./sat-textbook-advanced.ts";
 import type { Chapter } from "./sat-textbook";
 import { inequalitySystems, solutionCounts, wholeExpression } from "./sat-textbook-algebra.ts";
 
@@ -672,10 +672,15 @@ export const advancedLessons: Chapter[] = [
     slug: "nonlinear-equations-and-systems",
     title: "Nonlinear equations and systems",
     skill: "Nonlinear equations in one variable and systems of equations in two variables",
+    practiceTopic: "Systems beyond lines and parabolas",
+    leadVideo: {
+      title: "Solving systems of nonlinear equations | The Organic Chemistry Tutor",
+      url: "https://www.youtube.com/watch?v=JPdLEaxlnZQ",
+    },
     skillCode: null,
     relatedVideoSkills: ["ALG.NONLINEAR_SYSTEMS", "ALG.RADICAL_EQUATIONS"],
-    related: ["exponential-equations-common-base", "quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
-    intro: "Solve for possible answers, then check which ones work in the original equation or in both equations of a system.",
+    related: ["circles", "absolute-value-distance", "finding-inputs-from-outputs", "exponential-equations-common-base", "quadratic-formula", "lines-and-parabolas", "rational-and-radical-equations"],
+    intro: "How many places can a line meet a circle or a V-shaped graph? Use the picture to predict a count, solve for the coordinates and test each point in both original equations.",
     sections: [
       {
         title: "Why can squaring create an extra answer?",
@@ -685,6 +690,19 @@ export const advancedLessons: Chapter[] = [
       {
         title: "Start with form and domain",
         text: "Factor a quadratic when the factors are clear. Completing the square reveals the vertex or the number of real roots. For $ax^2+bx+c=0$, $b^2-4ac$ is positive, zero, or negative for two, one, or no real roots, respectively. Check original restrictions after clearing denominators or squaring.",
+      },
+      {
+        title: "Move the line across two different shapes",
+        text: "A solution to a system is a point shared by both graphs. Try the horizontal line $y=2$ on the circle $x^2+y^2=4$. It touches the top at one point. Switch to $y=|x|$ at the same height. The line now meets two arms of the V. Move the line down and compare what happens at height zero.",
+        diagram: "systemIntersections",
+      },
+      {
+        title: "Know when a line is tangent",
+        text: "On a circle of radius $r$ centered at the origin, a horizontal line $y=k$ gives $x^2=r^2-k^2$. If $|k|<r$, there are two intersections. If $|k|=r$, the line just touches the circle. This is tangency. If $|k|>r$, no real square can equal the negative result.",
+      },
+      {
+        title: "Look at both arms of an absolute value",
+        text: "For $y=|x-h|$, use $y=x-h$ when $x\\ge h$ and $y=h-x$ when $x<h$. A solution obtained on one arm must have its input on that arm. A horizontal line below zero misses this V, while one at height zero meets only the vertex.",
       },
       {
         title: "Reduce a system to one variable",
@@ -708,53 +726,85 @@ export const advancedLessons: Chapter[] = [
         "Factor to get $(x-2)^2=0$. The only $x$ is $2$.",
         "Substitute into $y=2x-1$ to get the single intersection $(2,3)$.",
       ],
+    }, {
+      title: "Find both points on a circle",
+      question: "Where does $y=3$ meet $x^2+y^2=25$?",
+      steps: [
+        "Substitute 3 for $y$. The circle equation becomes $x^2+9=25$.",
+        "Both $4$ and $-4$ square to 16. The intersections are $(-4,3)$ and $(4,3)$.",
+        "Each point has height 3 and gives $16+9=25$. Both pass both tests.",
+      ],
+    }, {
+      title: "Compare two parabolas",
+      question: "Where do $y=x^2$ and $y=8-x^2$ intersect?",
+      steps: [
+        "At a shared point the two outputs agree. Set $x^2=8-x^2$, so $2x^2=8$.",
+        "The inputs are $-2$ and 2. Both give 4 in either rule.",
+        "Report the two points $(-2,4)$ and $(2,4)$. One shared height can belong to two different points.",
+      ],
+    }, {
+      title: "Reject the wrong arm",
+      question: "Solve the system $y=|x-1|$ and $y=2x-5$.",
+      steps: [
+        "For $x\\ge1$, set $x-1=2x-5$. This gives $x=4$ and $y=3$. The point $(4,3)$ works.",
+        "For $x<1$, set $1-x=2x-5$. This gives $x=2$, outside that arm.",
+        "At 2 the V gives 1 and the line gives $-1$. Reject this candidate. The only meeting point is $(4,3)$.",
+      ],
     }],
     pitfall: "If the question asks for an intersection point, give both coordinates and verify them in both equations.",
     lesson: {
       quick: {
-        question: "Which input cannot satisfy $\\sqrt{x+6}=x$ because the right side is negative?",
+        question: "Why does $(-2,-2)$ fail the system $y=\\sqrt{x+6}$ and $y=x$?",
         choices: [
-          { text: "$-2$", correct: true, feedback: "At $-2$ the left side is positive 2, so the two sides disagree." },
-          { text: "$0$", feedback: "Zero is not negative. The sign test alone does not eliminate it." },
-          { text: "$1$", feedback: "One is positive. A different check would be needed." },
-          { text: "$3$", feedback: "Three is positive and also passes substitution." },
+          { text: "It misses the line", feedback: "The coordinates are equal, so the line is satisfied." },
+          { text: "The root gives positive 2", correct: true, feedback: "At negative 2 the radicand is 4. Its principal square root is 2, so the height fails." },
+          { text: "The radicand is negative", feedback: "Adding 6 to negative 2 gives positive 4." },
+          { text: "It passes both rules", feedback: "It passes the squared equation. Check the sign in the original radical." },
         ],
       },
       review: [
         {
-          question: "Which real numbers solve $x^2=9$?",
+          question: "How many points are shared by $y=2$ and $x^2+y^2=4$?",
           choices: [
-            { text: "Only 3", feedback: "A negative input can also square to 9." },
-            { text: "Only $-3$", feedback: "Positive 3 also has square 9." },
-            { text: "Only 9", feedback: "Nine squared is 81." },
-            { text: "Both $-3$ and 3", correct: true, feedback: "The two opposite numbers give the same square." },
+            { text: "Zero", feedback: "The line reaches the very top of the circle." },
+            { text: "Two", feedback: "The positive and negative square roots of zero are the same value." },
+            { text: "Four", feedback: "Substitution leaves just one squared variable." },
+            { text: "One", correct: true, feedback: "Substitution gives x squared equal to zero. Only the point (0, 2) works." },
           ],
         },
         {
-          question: "Which point satisfies both $y=x^2$ and $y=x$?",
+          question: "Which inputs give intersections of $y=|x|$ and $y=3$?",
           choices: [
-            { text: "$(2,4)$", feedback: "This works on the curve but the line gives 2." },
-            { text: "$(1,1)$", correct: true, feedback: "At input 1, both rules return 1." },
-            { text: "$(2,2)$", feedback: "The squared input would give 4." },
-            { text: "$(-1,1)$", feedback: "The line gives $-1$ at this input." },
+            { text: "$-3$ and $3$", correct: true, feedback: "Both numbers are three units from zero." },
+            { text: "Only 3", feedback: "The left arm also reaches height 3." },
+            { text: "Only 0", feedback: "The vertex has height zero." },
+            { text: "No inputs", feedback: "Both arms reach every positive height." },
           ],
         },
         {
-          question: "After squaring an equation, where should you check a possible solution?",
+          question: "Which equation finds the shared inputs of $y=x^2$ and $y=2-x^2$?",
           choices: [
-            { text: "Only in the squared equation", feedback: "The squared equation can hide a sign difference." },
-            { text: "Only in a rounded estimate", feedback: "An approximation can hide a mismatch." },
-            { text: "In the original equation", correct: true, feedback: "The original retains every sign and restriction." },
-            { text: "Only in the factored result", feedback: "Factoring the squared equation leaves the same extra candidates." },
+            { text: "$x^2=2$", feedback: "The second rule also subtracts x squared." },
+            { text: "$x^2=0$", feedback: "This finds a zero of the first curve." },
+            { text: "$x^2=2-x^2$", correct: true, feedback: "At an intersection the same input gives equal heights in both rules." },
+            { text: "$x=2-x^2$", feedback: "The first curve gives x squared as its height." },
           ],
         },
       ],
       takeaways: [
+        "A tangent line touches a circle once. A line through its interior cuts it twice.",
+        "Test each absolute-value candidate against the input range of its arm.",
         "Check restrictions before you square an equation or clear denominators.",
         "Treat solutions of a transformed equation as candidates until they pass the original.",
         "A point solves a system when both equations are true at its coordinates.",
       ],
     },
+    moreChecks: [
+      { question: "Which input cannot satisfy $\\sqrt{x+6}=x$ because the right side is negative?", solution: "$-2$. At $-2$ the left side is positive 2, so the two sides disagree." },
+      { question: "Which real numbers solve $x^2=9$?", solution: "Both $-3$ and 3. The two opposite numbers give the same square." },
+      { question: "Which point satisfies both $y=x^2$ and $y=x$?", solution: "$(1,1)$. At input 1, both rules return 1." },
+      { question: "After squaring an equation, where should you check a possible solution?", solution: "In the original equation. The original retains every sign and restriction." },
+    ],
     check: {
       question: "Which real values solve $\\sqrt{x+2}=x$?",
       solution: "Squaring gives $(x-2)(x+1)=0$. The candidate $-1$ fails in the original equation, and $2$ works.",
@@ -767,7 +817,7 @@ export const advancedLessons: Chapter[] = [
     skill: "Nonlinear functions",
     skillCode: null,
     relatedVideoSkills: ["FUNC.QUADRATIC", "FUNC.EXPONENTIAL"],
-    related: ["matching-nonlinear-graphs", "quadratics", "quadratic-forms", "exponential-growth-and-decay"],
+    related: ["finding-inputs-from-outputs", "matching-nonlinear-graphs", "quadratics", "quadratic-forms", "exponential-growth-and-decay"],
     intro: "Recognize nonlinear patterns in a table and choose a rule that makes the feature you need easy to see.",
     sections: [
       {
@@ -978,6 +1028,7 @@ export const advancedLessons: Chapter[] = [
     },
   },
   nonlinearMatches,
+  findingInputs,
   {
     slug: "rational-and-radical-equations",
     title: "Rational equations and extraneous roots",

@@ -46,7 +46,8 @@ export type Diagram =
   | "signedFlow" | "areaRate" | "factorLimit" | "chainSteps"
   | "commonSlopes" | "bendSigns" | "constantFamily" | "lineDirections"
   | "sharedRegion" | "solutionCount" | "fareClock" | "expressionBoxes"
-  | "commonBase" | "growthClock" | "matchCurve";
+  | "commonBase" | "growthClock" | "matchCurve"
+  | "reciprocalShift" | "targetOutput" | "systemIntersections";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -55,6 +56,7 @@ type Check = { question: string; solution: string };
 export type Chapter = {
   slug: string;
   skill?: string;
+  practiceTopic?: string;
   skillCode: SkillCode | null;
   leadVideo?: { title: string; url: string };
   relatedVideoSkills?: SkillCode[];
@@ -123,6 +125,7 @@ export const textbook: Unit[] = [
 export const textbookChapters = textbook.flatMap(({ code, domain = code, title, chapters }) =>
   chapters.map((chapter) => ({
     ...chapter, domain, unit: title,
+    practiceTopic: chapter.practiceTopic ?? chapter.skill,
     videoSkills: [
       ...(chapter.skillCode ? [chapter.skillCode] : []),
       ...(chapter.relatedVideoSkills ?? []),

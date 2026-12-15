@@ -16,7 +16,44 @@ const JaguarGrapher = dynamic(() => import("@/app/components/grapher/JaguarGraph
   loading: () => <p role="status">Loading graphing calculator…</p>,
 });
 
+// A prefilled expression would give away the vertical shift in a graph-reading question.
+function ReciprocalPlot({ shift }: { shift: number }) {
+  const x = (t: number) => 214 + 36*t;
+  const y = (t: number) => 48 - 36*t;
+  const branch = (start: number, end: number) => Array.from({ length: 151 }, (_, i) => {
+    const t = start + (end-start)*i/150;
+    return `${x(t)},${y(1/t+shift)}`;
+  }).join(" ");
+  return <svg viewBox="0 0 428 338" style={{ display: "block", width: "100%", maxWidth: 460 }}
+    role="img" aria-label={`Two branches pass through (−1, ${shift-1}) and (1, ${shift+1}). The vertical asymptote is the y-axis.`}>
+    <rect x="34" y="12" width="360" height="288" fill="#fffef9" />
+    <g textAnchor="middle" fontSize="16" fill="#203d33">
+      {Array.from({ length: 11 }, (_, i) => i-5).map(t => <g key={t}>
+        <path d={`M${x(t)} 12V300`} stroke={t ? "#cfdfda" : "#385748"} strokeWidth={t ? 1 : 2} />
+        <text x={x(t)} y="325">{t}</text>
+      </g>)}
+      {Array.from({ length: 9 }, (_, i) => i-7).map(t => <g key={t}>
+        <path d={`M34 ${y(t)}H394`} stroke={t ? "#cfdfda" : "#385748"} strokeWidth={t ? 1 : 2} />
+        <text x="15" y={y(t)+5}>{t}</text>
+      </g>)}
+      <text x="412" y="53">x</text><text x="248" y="26">y</text>
+    </g>
+    <g stroke="#126549" fill="none" strokeWidth="3.5">
+      <polyline points={branch(-5, 1/(-7-shift))} />
+      <polyline points={branch(1/(1-shift), 5)} />
+    </g>
+    {[-1, 1].map(t => <circle key={t} cx={x(t)} cy={y(shift+t)} r="5.5" stroke="#133e33" strokeWidth="2" fill="#ffd079" />)}
+  </svg>;
+}
+
 export function PracticeCalculator({ expressions }: { expressions?: string[] | null }) {
+  // Only render shifts inside the plot's window. Keep other calculator activities editable.
+  const match = expressions?.length === 1 && /^y=1\/x(-[2-4])$/.exec(expressions[0]);
+  return match ? <><ReciprocalPlot shift={Number(match[1])} /><CalculatorPanel /></>
+    : <CalculatorPanel expressions={expressions} />;
+}
+
+function CalculatorPanel({ expressions }: { expressions?: string[] | null }) {
   const [mode, setMode] = useState(expressions?.length ? "open" : "unused");
   const [revision, setRevision] = useState(0);
   return <div className={styles.calculator}>
