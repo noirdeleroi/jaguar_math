@@ -38,6 +38,11 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "independent-events", "organized-counting", "sampling-and-bias",
     "area-and-volume", "lines-angles-and-triangles", "circles",
     "similarity-and-scale", "radians-and-arcs", "motions-on-the-coordinate-plane",
+    "proving-triangle-congruence", "triangle-constraints", "pythagorean-distance",
+    "polygon-angle-sums", "chords-tangents-and-angles", "composite-area",
+    "surface-area", "volume-of-solids", "partitioning-line-segments",
+    "writing-geometry-proofs", "geometry-and-density", "special-right-triangles",
+    "degrees-and-radians", "composition-and-inverses", "logarithmic-functions",
   ]) {
     assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
   }

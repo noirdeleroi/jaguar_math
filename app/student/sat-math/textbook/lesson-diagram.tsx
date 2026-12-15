@@ -11,13 +11,16 @@ import { foundationDiagrams } from "./foundation-diagrams";
 import { functionDiagrams } from "./function-diagrams";
 import { geometryDiagrams } from "./geometry-diagrams";
 import { graphDiagrams } from "./graph-diagrams";
+import { measurementDiagrams } from "./measurement-diagrams";
 import { modelDiagrams } from "./model-diagrams";
 import { numberLineDiagrams } from "./number-line-diagrams";
 import { parabolaDiagrams } from "./parabola-diagrams";
 import { patternDiagrams } from "./pattern-diagrams";
 import { polynomialDiagrams } from "./polynomial-diagrams";
+import { precalculusDiagrams } from "./precalculus-diagrams";
 import { rateDiagrams } from "./rate-diagrams";
 import { statisticsDiagrams } from "./statistics-diagrams";
+import { triangleDiagrams } from "./triangle-diagrams";
 import styles from "./textbook.module.css";
 
 const illustrations = {
@@ -26,6 +29,9 @@ const illustrations = {
   ...distributionDiagrams,
   ...eventDiagrams,
   ...geometryDiagrams,
+  ...measurementDiagrams,
+  ...precalculusDiagrams,
+  ...triangleDiagrams,
   ...rateDiagrams,
   ...statisticsDiagrams,
   ...expressionDiagrams,

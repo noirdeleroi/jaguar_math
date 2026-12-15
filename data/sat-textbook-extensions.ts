@@ -5,33 +5,93 @@ export const precalcReadings: Chapter[] = [
     slug: "composition-and-inverses",
     title: "Finding and checking inverse functions",
     skillCode: "FUNC.INVERSE",
-    moreChecks: [{ question: "Find the inverse of $f(x)=3x-4$ and check it at the output 11.", solution: "Add 4 and divide by 3. The inverse sends 11 to 5, and $f(5)=15-4=11$." }],
     relatedVideoSkills: ["FUNC.COMPOSITION"],
-    intro:
-      "Think of a function as a sequence of operations. Composition runs two sequences in order. An inverse reverses a sequence one step at a time.",
+    related: ["composing-functions", "function-notation", "logarithmic-functions"],
+    intro: "Find a rule that recovers the original input and verify it by running the two rules in sequence.",
     sections: [
+      {
+        title: "Which step should you undo first?",
+        text: "A machine multiplies an input by 3 and then adds 2. Starting with 4 gives 12 and then 14. To recover 4 from 14, first remove the 2 you just added, then divide by 3. An inverse function does that for every output in the original range.",
+        diagram: "undoFunction",
+      },
       {
         title: "Follow the input",
         text: "For $f(g(x))$, evaluate the inside function first. Its output must belong to the domain of the outside function. Switching the order can change both the answer and the allowed inputs.",
       },
       {
         title: "Work backward",
-        text: "A one-to-one function has one original input for each output in its range. Reverse the operations in reverse order, then check by composing the two functions.",
+        text: "A one-to-one function has one original input for each output in its range. Reverse the operations in reverse order, then check by composing the two functions. For example, $x^2$ sends both 2 and $-2$ to 4. Restricting the input to $x\\ge0$ makes the inverse unambiguous, with $f^{-1}(y)=\\sqrt y$ for $y\\ge0$.",
       },
     ],
     example: {
-      question:
-        "A sensor doubles a reading and adds 7. Write a rule that recovers the reading from its output.",
+      title: "Reverse a two-step rule",
+      question: "Find the inverse of $f(x)=3x+2$ and check it at 14.",
       steps: [
-        "If $y=2x+7$, undo the addition first: $y-7=2x$.",
-        "Divide by 2 to obtain $f^{-1}(y)=(y-7)/2$. Substituting $2x+7$ into this rule returns $x$.",
+        "Write $y=3x+2$. Subtract 2 from both sides to get $y-2=3x$.",
+        "Divide by 3 to recover $x=(y-2)/3$. The inverse rule is $f^{-1}(y)=(y-2)/3$.",
+        "The inverse sends 14 to $(14-2)/3=4$. Run the original rule to check that $f(4)=14$.",
       ],
     },
-    pitfall:
-      "The notation for an inverse function is easy to confuse with the reciprocal of the output.",
+    moreExamples: [{
+      title: "Recover a sensor reading",
+      question: "A sensor doubles a reading and adds 7. Write a rule that recovers the reading from its output.",
+      steps: [
+        "Write $y=2x+7$. Undo the addition first to get $y-7=2x$.",
+        "Divide by 2 to obtain $f^{-1}(y)=(y-7)/2$. Substituting $2x+7$ into this rule returns $x$.",
+      ],
+    }],
+    pitfall: "The inverse $f^{-1}(y)$ recovers the input. The reciprocal $1/f(y)$ divides 1 by the output and can give a completely different number.",
+    lesson: {
+      quick: {
+        question: "A machine multiplies by 3 and then adds 2. What is the first step to recover the input?",
+        choices: [
+          { text: "Divide by 3", feedback: "Remove the last operation before undoing the multiplication." },
+          { text: "Add 2", feedback: "Undo addition with subtraction." },
+          { text: "Multiply by 3", feedback: "This repeats the first operation." },
+          { text: "Subtract 2", correct: true, feedback: "The last step added 2, so undo it first." },
+        ],
+      },
+      review: [
+        {
+          question: "If $f$ has an inverse and $f(5)=11$, what is $f^{-1}(11)$?",
+          choices: [
+            { text: "$11$", feedback: "11 is the output you want to trace back." },
+            { text: "$1/11$", feedback: "An inverse function recovers the input." },
+            { text: "$5$", correct: true, feedback: "The original input that gave 11 was 5." },
+            { text: "$6$", feedback: "The difference between the numbers does not give the input." },
+          ],
+        },
+        {
+          question: "Which rule undoes $f(x)=x-7$?",
+          choices: [
+            { text: "Add 7", correct: true, feedback: "Adding back 7 returns the original value." },
+            { text: "Subtract 7", feedback: "That repeats the original subtraction." },
+            { text: "Divide by 7", feedback: "Division would undo multiplication." },
+            { text: "Multiply by 7", feedback: "Multiplication would undo division." },
+          ],
+        },
+        {
+          question: "Why does $f(x)=x^2$ need a restricted domain to have an inverse function?",
+          choices: [
+            { text: "It has no outputs", feedback: "For example, 2 gives 4." },
+            { text: "Two inputs can give the same output", correct: true, feedback: "Both 2 and $-2$ give 4. The reverse rule needs a unique answer." },
+            { text: "Every output is negative", feedback: "Real squares are nonnegative." },
+            { text: "It always returns zero", feedback: "Only zero squares to zero." },
+          ],
+        },
+      ],
+      takeaways: [
+        "An inverse sends an output back to the input that produced it.",
+        "Undo the last operation first.",
+        "Check by composing the functions. The result should return the starting value on the appropriate domain.",
+      ],
+    },
+    moreChecks: [{
+      question: "Find the inverse of $f(x)=3x-4$ and check it at the output 11.",
+      solution: "Add 4 and divide by 3. The inverse sends 11 to 5, and $f(5)=15-4=11$.",
+    }],
     check: {
-      question:
-        "For $f(x)=x+3$ and $g(x)=x^2$, compare $f(g(2))$ and $g(f(2))$.",
+      question: "For $f(x)=x+3$ and $g(x)=x^2$, compare $f(g(2))$ and $g(f(2))$.",
       solution: "Squaring first gives $4+3=7$. Adding first gives $5^2=25$.",
     },
   },
@@ -39,12 +99,17 @@ export const precalcReadings: Chapter[] = [
     slug: "logarithmic-functions",
     title: "Reading and solving logarithms",
     skillCode: "FUNC.LOGARITHMIC",
-    intro:
-      "A logarithm answers an exponent question. For example, the exponent that turns 2 into 8 is 3, so $\\log_2 8=3$.",
+    related: ["composition-and-inverses", "powers-and-roots", "exponential-growth-and-decay"],
+    intro: "Read a logarithm as a missing exponent, solve for the unknown and check that the input is positive.",
     sections: [
       {
+        title: "How many doublings reach 8?",
+        text: "Begin with 1 and double until you reach 8. You visit 2, 4 and 8 in three steps. The power $2^3=8$ tells you the destination. The logarithm $\\log_2 8=3$ asks how many steps it took. Both statements describe the same trip.",
+        diagram: "logSteps",
+      },
+      {
         title: "Change the form of the same statement",
-        text: "For a positive base $b\\ne1$, the statement $\\log_b x=y$ means $b^y=x$. A positive base raised to a real power always produces a positive value, which explains the restriction $x>0$.",
+        text: "For a positive base $b\\ne1$, the statement $\\log_b x=y$ means $b^y=x$. A positive base raised to a real power always produces a positive value, which explains the restriction $x>0$. The exponent can be zero or negative. Since $10^0=1$, $\\log_{10}1=0$. Since $2^{-1}=1/2$, $\\log_2(1/2)=-1$.",
       },
       {
         title: "Apply logarithm laws",
@@ -52,17 +117,71 @@ export const precalcReadings: Chapter[] = [
       },
     ],
     example: {
+      title: "Count the multiplications",
+      question: "Evaluate $\\log_2 16$.",
+      steps: [
+        "Name the unknown exponent $y$. The question becomes $2^y=16$.",
+        "Starting at 1, double four times to get 2, 4, 8 and 16.",
+        "The answer is $y=4$. Check by multiplying four factors of 2 to get 16.",
+      ],
+    },
+    moreExamples: [{
+      title: "Solve with an expression inside the log",
       question: "Solve $\\log_3(x-1)=2$.",
       steps: [
         "Rewrite the equation as $x-1=3^2=9$.",
         "This gives $x=10$. Its original log input is 9, which is positive.",
       ],
-    },
+    }],
     pitfall: "The product law does not split a sum inside a logarithm.",
+    lesson: {
+      quick: {
+        question: "What is $\\log_2 8$?",
+        choices: [
+          { text: "$3$", correct: true, feedback: "Three factors of 2 multiply to 8." },
+          { text: "$4$", feedback: "Four factors of 2 give 16." },
+          { text: "$8$", feedback: "8 is the target value." },
+          { text: "$2$", feedback: "2 is the base. Find its exponent." },
+        ],
+      },
+      review: [
+        {
+          question: "Which exponential statement means $\\log_3 9=2$?",
+          choices: [
+            { text: "$9^2=3$", feedback: "Keep 3 as the base." },
+            { text: "$2^3=9$", feedback: "The answer 2 is the exponent." },
+            { text: "$3^9=2$", feedback: "The target is 9 and the exponent is 2." },
+            { text: "$3^2=9$", correct: true, feedback: "The base is 3 and raising it to 2 gives 9." },
+          ],
+        },
+        {
+          question: "What is $\\log_{10}1$?",
+          choices: [
+            { text: "$1$", feedback: "The first power of 10 is 10." },
+            { text: "$0$", correct: true, feedback: "Any nonzero base raised to zero gives 1." },
+            { text: "$10$", feedback: "That is the base of the logarithm." },
+            { text: "$-1$", feedback: "The power $10^{-1}$ gives one tenth." },
+          ],
+        },
+        {
+          question: "Which value of $x$ makes $\\log_2(x-3)$ a real number?",
+          choices: [
+            { text: "$0$", feedback: "The log input would be $-3$." },
+            { text: "$3$", feedback: "The log input would be zero." },
+            { text: "$4$", correct: true, feedback: "The input $4-3=1$ is positive." },
+            { text: "$2$", feedback: "The log input would be $-1$." },
+          ],
+        },
+      ],
+      takeaways: [
+        "In $\\log_b x=y$, the answer $y$ is the exponent in $b^y=x$.",
+        "A real logarithm needs a positive input and a positive base other than 1.",
+        "Check each original log input after solving an equation.",
+      ],
+    },
     check: {
       question: "Solve $\\log_2 x+\\log_2 4=5$.",
-      solution:
-        "Combine the logs to get $\\log_2(4x)=5$, so $4x=32$ and $x=8$.",
+      solution: "Combine the logs to get $\\log_2(4x)=5$, so $4x=32$ and $x=8$.",
     },
   },
   {

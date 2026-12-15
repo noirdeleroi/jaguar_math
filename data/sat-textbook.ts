@@ -32,7 +32,11 @@ export type Diagram =
   | "groupedDots" | "spreadDots" | "rankTies" | "boxComparison"
   | "coinPaths" | "ticketFilter" | "rateMatch" | "choiceTree"
   | "sampleFrame" | "cubeLayers" | "outsideAngle" | "circleDistance"
-  | "scaleTiles" | "circleSlice" | "segmentMotion";
+  | "scaleTiles" | "circleSlice" | "segmentMotion"
+  | "matchingTriangles" | "hingedSides" | "sideSquares" | "polygonFan"
+  | "sameArc" | "cornerCut" | "boxNet" | "coneCompare"
+  | "segmentRatio" | "proofMarks" | "tubeSection" | "specialHalves"
+  | "signedTurns" | "undoFunction" | "logSteps";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
