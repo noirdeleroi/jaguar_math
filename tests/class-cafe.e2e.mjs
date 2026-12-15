@@ -112,6 +112,31 @@ try {
     });
     await music.click();
     assert.ok(await page.locator("audio").evaluate(el => el.paused && el.muted));
+    const picker = page.getByLabel("Choose soundtrack");
+    await picker.click();
+    const panel = page.getByRole("region", { name: "Café soundtrack" });
+    for (const [name, file] of [["Rain", "rain"], ["Ocean waves", "waves"], ["Café sounds", "cafe"], ["Lo-fi radio", "lofi"]]) {
+      await panel.getByRole("button", { name: "Play " + name }).click();
+      await page.waitForFunction(file => {
+        const audio = document.querySelector("audio");
+        return audio.currentSrc.endsWith("/" + file + ".mp3") && !audio.paused && !audio.muted && audio.currentTime > 0;
+      }, file);
+    }
+    await panel.getByRole("slider").press("ArrowRight");
+    await page.keyboard.press("Escape");
+    await panel.waitFor({ state: "hidden" });
+    const track = await page.locator("audio").elementHandle();
+    const position = await track.evaluate(el => el.currentTime);
+    await page.getByRole("navigation", { name: "Student navigation" }).getByText("Practice").click();
+    await page.waitForURL("**/student/practice");
+    assert.ok(await track.evaluate((el, t) => el.isConnected && el.currentTime > t && el.volume === .51 && !el.paused, position));
+    await page.getByRole("button", { name: "Pause Lo-fi radio" }).click();
+    assert.ok(await track.evaluate(el => el.paused && el.muted));
+    await page.getByRole("button", { name: "Play Lo-fi radio" }).click();
+    await page.getByRole("link", { name: "Café", exact: true }).click();
+    await page.waitForURL("**/student/cafe");
+    assert.ok(await track.evaluate(el => el.isConnected && !el.paused && !el.muted));
+    await music.click();
     await leader.click();
     const dialog = page.getByRole("dialog");
     await dialog.getByText("7 days").waitFor();
@@ -120,6 +145,10 @@ try {
     await page.keyboard.press("Escape");
     await dialog.waitFor({ state: "hidden" });
     await page.setViewportSize({ width: 320, height: 710 });
+    await picker.click();
+    await panel.waitFor();
+    assert.ok(await panel.evaluate(el => el.getBoundingClientRect().left >= 0 && el.getBoundingClientRect().right <= innerWidth));
+    await page.keyboard.press("Escape");
     await page.getByLabel("Class", { exact: true }).selectOption(classes[1]);
     await page.getByRole("button", { name: /Lucas.*Offline/i }).click();
     await dialog.getByText("0 days").waitFor();
@@ -139,7 +168,7 @@ try {
       await page.locator(`main [data-period="${period}"]`).waitFor({ timeout: 3000 });
     }
     assert.deepEqual(errors, []);
-    console.log("PASS dashboard to café, muted playback, profile, keyboard, mobile and class switch on " + base);
+    console.log("PASS dashboard to café, all soundtracks, continuous playback through practice, profile, keyboard, mobile and class switch on " + base);
   }
 } finally {
   if (browser) await browser.close();

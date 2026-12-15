@@ -261,6 +261,8 @@
   .trail div { gap: 12px; padding-inline: 12px; font-size: 13px; }
 }
 @media (max-width: 365px) {
-  .inner { padding-inline: 4px; }
+  .inner { padding-inline: 4px; gap: 1px; }
+  .tabs, .tools { gap: 1px; }
+  .brand, .tabs a, .account summary { padding-inline: 1px; min-width: 41px; }
   .trail div { font-size: 12px; gap: 9px; }
 }

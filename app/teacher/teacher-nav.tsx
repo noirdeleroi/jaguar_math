@@ -4,6 +4,7 @@ import LogoutButton from "@/app/student/logout-button";
 import { requireTeacher } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import CafeMenu from "./cafe/menu";
+import { MusicToggle } from "@/app/components/cafe-audio";
 import styles from "./cafe/menu.module.css";
 
 const links = [{ href: "/teacher", label: "Dashboard" }, { href: "/teacher/classes", label: "Classes" }, { href: "/teacher/notes", label: "Notes" }, { href: "/teacher/stars", label: "Stars" }, { href: "/teacher/students", label: "Students" }, { href: "/teacher/assignments", label: "Assignments" }, { href: "/teacher/questions", label: "Question Bank" }, { href: "/teacher/google-classroom", label: "Google Classroom" }];
@@ -45,6 +46,7 @@ async function ClassManagerShortcuts() {
 
   return <div className={styles.shortcuts}>
     <CafeMenu classes={classes ?? []} />
+    <MusicToggle />
     <nav aria-label="Class manager shortcuts" className="teacher-class-shortcuts"><span>Class managers</span>{classManagerLabels.map((label) => {
     const classroom = classesByLabel.get(label);
     return classroom ? <Link prefetch={false} href={`/teacher/classes/${classroom.id}`} key={label} title={`Open ${classroom.name} class manager`}>{label}</Link> : <span aria-disabled="true" className="unavailable" key={label} title={`${label} has not been created`}>{label}</span>;

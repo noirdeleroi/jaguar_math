@@ -347,7 +347,7 @@
   .plate { font-size: 12px; gap: 4px; padding: 4px 5px; }
   .sign { bottom: -17px; }
   .header h1 { gap: 2px; font-size: clamp(10px, 3.2vw, 13px); }
-  .header:has(a[data-session=true]) { grid-template-columns: auto 1fr auto; gap: 6px; }
+  .header { grid-template-columns: auto 1fr auto; gap: 6px; }
   .header a[data-session=true] { font-size: 12px; padding-inline: 6px; }
   .header a[data-session=true] b { font-size: 16px; }
   .header a[data-session=true] span { display: inline; }
