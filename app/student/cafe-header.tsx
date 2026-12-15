@@ -1,6 +1,7 @@
 "use client";
 
 import { textbookPath } from "@/lib/textbook-path";
+import { MusicToggle } from "@/app/components/cafe-audio";
 import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -224,6 +225,7 @@ export function StudentHeader() {
           </nav>
           <ReadinessLink />
           <div className={s.tools}>
+            <MusicToggle />
             <div className={s.bell}>
               {details.data && <NotificationCenter studentId={studentId} onVisitCafe={rememberPractice}
                 initialNotifications={details.data.notifications} initialUnreadCount={details.data.unreadCount} />}

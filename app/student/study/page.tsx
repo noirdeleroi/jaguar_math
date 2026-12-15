@@ -44,7 +44,7 @@ async function Content({ view, session, skill, parent }: Params) {
           This session is unavailable. <Link href="/student/practice">Return to practice options</Link>
         </p>
       );
-    const skills = run.questions.map((q) => q.skill);
+    const skills = run.questions.flatMap(q => [q.skill, ...(q.collections ?? [])]);
     return (
       <>
         {parent && isPracticeId(parent) && (
@@ -56,7 +56,7 @@ async function Content({ view, session, skill, parent }: Params) {
           key={run.id}
           initial={run}
           parent={parent}
-          lessons={lessons(run.mode === "mock" ? [] : [...skills, "Quadratics"])}
+          lessons={lessons(run.mode === "mock" ? [] : skills)}
         />
       </>
     );

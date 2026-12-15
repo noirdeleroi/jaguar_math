@@ -14,6 +14,10 @@ import { modes, studyPath } from "./plan";
 import type { Draft, Lessons, Session, StudyQuestion } from "./types";
 import s from "./study.module.css";
 
+function lessonTopic(question: StudyQuestion, lessons: Lessons) {
+  return question.collections?.find(topic => Object.hasOwn(lessons, topic)) ?? question.skill;
+}
+
 function Support({
   question,
   lessons,
@@ -23,9 +27,7 @@ function Support({
   lessons: Lessons;
   onHelp?: () => void;
 }) {
-  const lesson =
-    lessons[question.collections?.includes("Quadratics") ? "Quadratics" : question.skill] ??
-    lessons[question.skill];
+  const lesson = lessons[lessonTopic(question, lessons)];
   return lesson ? (
     <details
       className={s.help}
@@ -67,10 +69,11 @@ function Results({ run, lessons, parent }: { run: Session; lessons: Lessons; par
   const correct = run.results.filter((r) => r.isCorrect).length;
   const stats = new Map<string, { total: number; correct: number }>();
   run.questions.forEach((q, i) => {
-    const item = stats.get(q.skill) ?? { total: 0, correct: 0 };
+    const topic = run.mode === "learn" ? lessonTopic(q, lessons) : q.skill;
+    const item = stats.get(topic) ?? { total: 0, correct: 0 };
     item.total++;
     if (run.results[i].isCorrect) item.correct++;
-    stats.set(q.skill, item);
+    stats.set(topic, item);
   });
   const rows = [...stats].sort(([, a], [, b]) => a.correct / a.total - b.correct / b.total);
   const missed = run.results.filter((r) => !r.isCorrect || r.reason);
@@ -287,7 +290,7 @@ export default function Runner({
           )}
         </div>
         <h1>
-          {confirm ? "Review your answers" : batch ? "Question " + (index + 1) + " of " + total : current.skill}
+          {confirm ? "Review your answers" : batch ? "Question " + (index + 1) + " of " + total : lessonTopic(current, lessons)}
         </h1>
         <div className={s.row}>
           <span>

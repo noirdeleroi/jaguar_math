@@ -44,7 +44,7 @@ export type Diagram =
   | "stepCount" | "conjugatePair" | "polarTurn" | "vectorRoute"
   | "nearTarget" | "continuityFix" | "secantZoom" | "peakSearch"
   | "signedFlow" | "areaRate" | "factorLimit" | "chainSteps"
-  | "commonSlopes" | "bendSigns" | "constantFamily";
+  | "commonSlopes" | "bendSigns" | "constantFamily" | "lineDirections";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
@@ -54,6 +54,7 @@ export type Chapter = {
   slug: string;
   skill?: string;
   skillCode: SkillCode | null;
+  leadVideo?: { title: string; url: string };
   relatedVideoSkills?: SkillCode[];
   related?: string[];
   title: string;

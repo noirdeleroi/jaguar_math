@@ -5,6 +5,16 @@ import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
+import { chapterVideos } from "../lib/chapter-videos.ts";
+import { lineCollection } from "../data/sat-expansion/parallel-lines.mjs";
+
+test("parallel lines have targeted practice and a focused lesson video", () => {
+  const chapter = textbookChapters.find(c => c.slug === "parallel-and-perpendicular-lines");
+  assert.equal(chapter.skill, lineCollection);
+  assert.equal(chapterVideos(chapter)[0].url, "https://www.youtube.com/watch?v=9hryH94KFJA");
+  assert.equal(chapter.sections[0].diagram, "lineDirections");
+  assert.equal(articleBySkill.get("ALG.LINEAR_EQ_2VAR"), chapterHref("linear-equations-two-variables"));
+});
 
 test("illustrated lessons include worked examples, clear choices and valid math", () => {
   for (const slug of [
@@ -12,6 +22,7 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "signed-arithmetic", "number-forms", "scientific-notation",
     "signed-integers", "fractions-and-mixed-numbers", "decimal-operations",
     "linear-equations-two-variables", "linear-functions", "linear-systems",
+    "parallel-and-perpendicular-lines",
     "linear-inequalities", "comparing-linear-models", "rearranging-formulas",
     "absolute-value-distance", "linear-word-problems", "compound-inequalities",
     "matching-tables-and-graphs", "function-inputs", "piecewise-rules",
