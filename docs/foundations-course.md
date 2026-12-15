@@ -37,3 +37,13 @@ These lessons build from reading expressions to changing their form and solving 
 | [Combining like terms](https://jaguar-math.vercel.app/student/study?view=learn&chapter=combining-like-terms) | Match variable parts, collect coefficients, cancel opposites, keep powers separate and test a proposed identity. |
 | [Solving equations with fractions](https://jaguar-math.vercel.app/student/study?view=learn&chapter=equations-with-fractions) | Choose a common multiple, clear denominators, protect grouped numerators, solve for a length and identify excluded values. |
 | [Zero and negative exponents](https://jaguar-math.vercel.app/student/study?view=learn&chapter=zero-and-negative-exponents) | Use the zero power, evaluate reciprocals, read parentheses, recover an exponent and recognize undefined values. |
+
+## Batch 3
+
+These three lessons add 12 understanding checks and 45 practice questions. Thirty questions include a graph. The first three batches now cover 12 lessons with 48 checks and 180 practice questions.
+
+| Lesson | What students practice |
+|---|---|
+| [Plotting points](https://jaguar-math.vercel.app/student/study?view=learn&chapter=plotting-points) | Read and swap ordered pairs, identify quadrants and axes, follow a move and work backward to a starting point. |
+| [Understanding slope](https://jaguar-math.vercel.app/student/study?view=learn&chapter=understanding-slope) | Read rise and run, preserve signs, distinguish horizontal and vertical lines, extend a line and interpret rates. |
+| [Reading graph scales](https://jaguar-math.vercel.app/student/study?view=learn&chapter=reading-graph-scales) | Compare independent scales, count gaps, handle a nonzero starting label, find a change and compute a rate from the labels. |

@@ -149,7 +149,7 @@
   background: #f5f5eb;
   border: 1px solid var(--rule);
 }
-.diagram svg {
+.diagram svg, .practiceGrid {
   display: block;
   width: min(100%, 460px);
   margin: 10px auto;

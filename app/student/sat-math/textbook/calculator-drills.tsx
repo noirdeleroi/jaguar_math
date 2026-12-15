@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
 import type { PracticeQuestion } from "@/data/sat-textbook";
 import { matchesCalculatorAnswer } from "@/lib/calculator-answer";
+import { Grid } from "./coordinate-grid";
 import styles from "./textbook.module.css";
 
 export function CalculatorLink() {
@@ -78,6 +79,7 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
     <div key={item.question} className={styles.concept}>
       <span className={styles.kicker}>{label} {index+1} of {drills.length} · {count} correct</span>
       <p><MathText>{item.question}</MathText></p>
+      {item.graph && <Grid {...item.graph} />}
       {item.choices ? <div className={styles.choices}>
         {item.choices.map((choice,i) => <button type="button" key={choice}
           aria-pressed={current === choice} onClick={() => respond(choice,true)}
