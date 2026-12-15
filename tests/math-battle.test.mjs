@@ -3,6 +3,7 @@ import test from "node:test";
 import { samples, checkAnswer, roundResult } from "../app/student/math-battle/samples.ts";
 import { assess, newGame, play, view, recommendation } from "../app/student/math-battle/engine.ts";
 import { questions } from "../app/student/math-battle/questions.ts";
+import { invitation, publicDuel, transition, personalMatch } from "../app/student/math-battle/duel-engine.ts";
 
 test("the five sample levels have one valid answer each", () => {
   assert.deepEqual(samples.map(q => q.answer), [
@@ -129,4 +130,114 @@ test("advice ignores rival strength, duplicate items, help, timeouts and old att
   assert.equal(advice().count, 7);
   assert.equal(advice().ready, false);
   assert.equal(recommendation([first, next], 3, now + 31 * 86400000).count, 0);
+});
+
+function duel() {
+  const state = { ...invitation(4, true, now), players: [{name:"Host"}, {name:"Guest"}] };
+  const room = { side: 0, now, otherSeen: now, previousSeen: now, state };
+  function act(side, action, extra = {}) {
+    room.side = side;
+    const next = transition(room, { action, token: room.state.token, index: room.state.index, ...extra });
+    if (next) room.state = next;
+    return publicDuel(room);
+  }
+  function start() {
+    act(1, "accept");
+    act(1, "ready");
+    act(0, "ready");
+    room.now += 3501;
+  }
+  return { act, room, start };
+}
+
+test("only the recipient can accept a fresh proposal and both must ready up", () => {
+  const { act, room } = duel();
+  const original = room.state.token;
+  assert.equal(act(0,"accept").stage, "invite");
+  assert.equal(act(1,"counter",{level:3}).level, 3);
+  assert.equal(act(0,"accept",{token:original}).stage, "invite");
+  assert.equal(act(0,"accept").stage, "ready");
+  assert.equal(act(0,"ready").stage, "ready");
+  assert.equal(act(0,"ready").stage, "ready");
+  assert.equal(act(1,"ready").question, null);
+  room.now += 3501;
+  assert.equal(act(1,"sync").question.prompt,act(0,"sync").question.prompt);
+  const expired = duel();
+  expired.room.now += 60001;
+  assert.equal(expired.act(1,"accept").stage,"closed");
+});
+
+test("live answers are private, immutable and scoped to a match and round", () => {
+  const { act, room, start } = duel();
+  start();
+  const item = room.state.rounds[0];
+  if (item.choices) {
+    assert.notDeepEqual(item.choices, item.guestChoices);
+    assert.deepEqual(new Set(item.choices), new Set(item.guestChoices));
+  }
+  assert.equal(act(0,"react",{reaction:"Good game!"}).myReaction,undefined);
+  const first = act(0,"answer",{input:item.answer});
+  assert.equal(first.locked,true);
+  assert.equal(first.question,null);
+  assert.deepEqual(first.review,[]);
+  const guest = act(1,"sync");
+  assert.ok(guest.opponentLocked);
+  assert.deepEqual(Object.keys(guest.question).sort(),["choices","prompt"]);
+  assert.ok(!JSON.stringify(guest).includes(item.explanation));
+  assert.ok(!JSON.stringify(guest).includes(room.state.rounds[1].prompt));
+  act(0,"answer",{input:"999"});
+  const wrong = item.choices?.find(v => v !== item.answer) ?? "999";
+  const revealed = act(1,"answer",{input:wrong});
+  assert.equal(revealed.myHP, 80);
+  assert.equal(revealed.review[0].input, wrong);
+  assert.equal(act(0,"sync").review[0].input,item.answer);
+  assert.equal(act(0,"next").stage,"review");
+  assert.equal(act(1,"next").index,1);
+  room.now += 3501;
+  assert.equal(act(0,"answer",{index:0,input:item.answer}).locked,false);
+});
+
+test("live timeout and one reconnect pause retain a locked answer", () => {
+  const { act, room, start } = duel();
+  start();
+  act(0,"answer",{input:room.state.rounds[0].answer});
+  const deadline = room.state.deadline;
+  room.now += 14000;
+  room.previousSeen = room.now;
+  assert.ok(act(0,"sync").pausedUntil);
+  room.otherSeen = room.now;
+  assert.ok(act(0,"sync").locked);
+  assert.ok(room.state.deadline > deadline);
+  room.now = room.otherSeen = room.previousSeen = room.state.deadline;
+  const result = act(1,"answer",{input:room.state.rounds[0].answer});
+  assert.equal(result.review[0].reason,"timeout");
+  assert.equal(result.theirScore,1);
+  assert.equal(result.myScore,0);
+  room.now += 41000;
+  assert.equal(act(0,"sync").stage,"closed");
+});
+
+test("five shared questions give matching results and rematches require both players", () => {
+  const { act, room, start } = duel();
+  start();
+  for (let i=0;i<5;i++) {
+    const input = room.state.rounds[i].answer;
+    room.previousSeen = room.otherSeen = room.now;
+    act(0,"answer",{input});
+    act(1,"answer",{input});
+    if (i < 4) { act(0,"next"); act(1,"next"); room.now += 3501; }
+  }
+  const before = room.state;
+  assert.equal(act(1,"sync").myScore,5);
+  assert.equal(act(0,"sync").theirScore,5);
+  assert.equal(personalMatch(before,1,"done").opponent,"Host");
+  assert.equal(act(1,"react",{reaction:"other text"}).myReaction,undefined);
+  assert.equal(act(1,"react",{reaction:"Good game!"}).myReaction,"Good game!");
+  assert.equal(act(1,"react",{reaction:"Nice solve!"}).myReaction,"Good game!");
+  assert.equal(act(0,"sync").peerReaction,"Good game!");
+  assert.equal(act(0,"rematch").stage,"finished");
+  assert.equal(act(1,"rematch").stage,"ready");
+  assert.notEqual(room.state.token,before.token);
+  assert.equal(act(0,"sync").peerReaction,undefined);
+  assert.equal(new Set([...before.rounds,...room.state.rounds].map(q => q.family)).size,10);
 });
