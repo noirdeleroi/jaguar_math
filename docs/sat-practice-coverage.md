@@ -1,5 +1,20 @@
 # SAT Math practice coverage
 
+## Batch 7 • Desmos calculator guides
+
+Learn now has 146 chapters. The six calculator guides add 12 worked examples, 24 multiple-choice checks and 30 guided drills. Each guide has two multiple-choice drills and three numeric entries with exact decimal and fraction grading. Students can use hints, reveal solutions and retry. Progress lasts while the guide stays open. These drills have no effect on readiness, the published bank or mock exams.
+
+| Guide and video segment | Interactive example | Guided practice |
+|---|---|---|
+| [Solve equations by intersection](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-equations-by-intersection) · [Jelly SAT Prep at 2:11](https://www.youtube.com/watch?v=ILPzAy56PIQ&t=131s) | Add a second graph and read the crossing | One, two or no solutions, excluded inputs and a distant crossing |
+| [Solve systems on a graph](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-systems) · [Scalar Learning at 13:57](https://www.youtube.com/watch?v=3l2hgANLQV8&t=837s) | Hide either line and find the common point | Requested coordinate, coordinate sum, parallel and coincident lines |
+| [Find roots and vertices](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-roots-and-vertices) · [Scalar Learning at 12:51](https://www.youtube.com/watch?v=3l2hgANLQV8&t=771s) | Compare zeros with the turning point | Roots, extrema, maximizing input and a restricted interval |
+| [Use sliders for unknown constants](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-sliders) · [Scalar Learning at 25:13](https://www.youtube.com/watch?v=3l2hgANLQV8&t=1513s) | Move a parabola through a target point | Shifts, stretches, point conditions, tangency and solution count |
+| [Use tables and regression](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-tables-and-regression) · [Scalar Learning at 18:00](https://www.youtube.com/watch?v=3l2hgANLQV8&t=1080s) | Compare three fits to a table | Ordered pairs, linear, quadratic and exponential models, prediction |
+| [Check equivalent expressions](https://jaguar-math.vercel.app/student/study?view=learn&chapter=desmos-equivalent-expressions) · [Jelly SAT Prep at 5:03](https://www.youtube.com/watch?v=ILPzAy56PIQ&t=303s) | Reveal an excluded input | Counterexamples, expanding, domain, powers and algebraic proof |
+
+Use the [College Board graphing calculator](https://www.desmos.com/testing/collegeboard/graphing) to reproduce the examples. With the inputs 0, 1, 2 and 3, the outputs 2, 5, 8 and 11 fit `3x + 2`. The outputs 1, 2, 5 and 10 fit `x² + 1`, and 3, 6, 12 and 24 fit `3 · 2^x`. The [Desmos regression guide](https://help.desmos.com/hc/en-us/articles/4406972958733-Regressions) explains custom models. See [Bluebook tools](https://bluebook.collegeboard.org/students/tools) for calculator access on test day.
+
 ## Batch 6 • Geometry and Trigonometry
 
 The new tangent chapter and two expanded triangle chapters bring Learn to 140 chapters. The three lessons include 13 worked examples, 12 multiple-choice checks with feedback and three lead videos. Earlier triangle questions remain available for review.

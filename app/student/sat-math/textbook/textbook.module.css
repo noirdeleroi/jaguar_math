@@ -93,7 +93,7 @@
   font-size: 1.06rem;
   line-height: 1.72;
 }
-.chapterHeader, .practice { grid-column: 1 / -1; }
+.chapterHeader, .practice, .drills { grid-column: 1 / -1; }
 .chapterHeader { padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
 .chapterHeader h1 {
   margin: 8px 0 14px;
@@ -287,6 +287,26 @@
 .practice { background: #e2eee4; justify-content: space-between; }
 .practice > div:first-child { flex: 1 1 275px; }
 .actions { font-size: 1rem; }
+.guideLinks, .drillForm, .drillNav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.guideLinks > a:last-child { color: var(--forest); text-decoration: underline; margin-top: 10px; }
+.drills { min-width: 0; background: #e5efe7; border-radius: 12px; padding: clamp(12px, 2vw, 24px); }
+.drills, .drills h2 { scroll-margin-top: calc(var(--student-nav) + 22px); }
+.drills p { line-height: 1.5; }
+.drills .actions, .drillForm, .drills details, .calculatorLink { margin-top: 14px; }
+.drills summary { cursor: pointer; font-weight: 700; }
+.drillForm input {
+  background: white; font: inherit; color: var(--forest); min-width: 0; width: 100%;
+  padding: 10px; border: 1px solid #86a398; border-radius: 7px; flex: 1 1 170px;
+}
+.calculatorLink, .drillForm button, .drills .actions button, .drillNav button {
+  display: inline-flex; justify-content: center; align-items: center; gap: 6px;
+  background: var(--forest); color: white; font-size: 1rem; font-weight: 700;
+  cursor: pointer; border-radius: 8px; padding: 10px 14px; min-height: 44px;
+}
+.drillNav { gap: 6px; margin-block: 16px; }
+.drillNav button { padding: 4px; min-width: 40px; flex: 1 0 0; max-width: 70px; }
+.drillNav button:not([aria-current]) { background: #fffdf8; color: var(--forest); }
+.drillForm button:disabled { opacity: .6; cursor: default; }
 .actions button:disabled { opacity: .7; cursor: wait; }
 
 .chapterNav {
