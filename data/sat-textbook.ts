@@ -36,7 +36,11 @@ export type Diagram =
   | "matchingTriangles" | "hingedSides" | "sideSquares" | "polygonFan"
   | "sameArc" | "cornerCut" | "boxNet" | "coneCompare"
   | "segmentRatio" | "proofMarks" | "tubeSection" | "specialHalves"
-  | "signedTurns" | "undoFunction" | "logSteps";
+  | "signedTurns" | "undoFunction" | "logSteps"
+  | "sequenceSteps" | "binomialChoices" | "inverseCircle" | "sineSolutions"
+  | "wheelHeight" | "oppositePairs" | "complexTurn" | "motionSteps"
+  | "rowElimination" | "conicSigns" | "unitLengths" | "trigCurves"
+  | "waveShift" | "circleSquares" | "halfStrip";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];
