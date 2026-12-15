@@ -47,13 +47,18 @@ try {
   const button = name => page.getByRole("button", { name, exact: true });
   async function checkReadingSoon() {
     const notice = button("SAT Reading and Writing Coming soon");
+    const path = new URL(page.url()).pathname;
+    if (path !== "/" && !["/student/learn", "/student/practice", "/student/progress"].includes(path)) {
+      assert.equal(await notice.count(), 0, "Unexpected Reading and Writing header on " + path);
+      return;
+    }
     await notice.waitFor();
     assert.ok(await notice.isDisabled());
     assert.equal(await notice.getAttribute("title"), "Coming soon");
     assert.equal(await notice.evaluate(el => el.closest("a")), null);
-    const path = new URL(page.url()).pathname;
-    if (["/student/learn", "/student/practice", "/student/progress"].includes(path)) {
+    if (path !== "/") {
       const sections = page.getByRole("group", { name: "SAT sections" });
+      assert.equal(await sections.getByRole("button", { name: "SAT Reading and Writing Coming soon" }).count(), 1);
       assert.equal(await sections.locator('[aria-current="true"]').textContent(), "SAT Math");
     }
   }

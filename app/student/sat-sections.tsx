@@ -1,7 +1,7 @@
 import { MenuIcon } from "./menu-icon";
 import s from "./sat-sections.module.css";
 
-export function ReadingSoon({ variant = "strip" }: { variant?: "strip" | "section" | "board" | "login" }) {
+export function ReadingSoon({ variant }: { variant: "section" | "board" | "login" }) {
   return (
     <button type="button" disabled title="Coming soon" className={`${s.soon} ${s[variant]}`}>
       <MenuIcon name="learn" />

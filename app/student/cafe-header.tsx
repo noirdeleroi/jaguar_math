@@ -9,7 +9,6 @@ import { arcade } from "./arcade";
 import { ItemPreview, AvatarSprite } from "./avatar/character";
 import { isAvatar, starter } from "./avatar/catalog";
 import { MenuIcon } from "./menu-icon";
-import { ReadingSoon } from "./sat-sections";
 import LogoutButton from "./logout-button";
 import NotificationCenter from "./notification-center";
 import { Pixel } from "./streak/art";
@@ -237,7 +236,6 @@ export function StudentHeader() {
           </div>
         </div>
       </header>
-      {!["/student/learn", "/student/practice", "/student/progress"].includes(path) && <ReadingSoon />}
       <SectionLinks path={path} section={section} />
     </>
   );
