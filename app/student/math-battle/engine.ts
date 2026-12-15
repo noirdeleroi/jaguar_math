@@ -12,6 +12,7 @@ type Game = {
 };
 export type Match = {
   id: string;
+  opponent?: string;
   revision: number;
   level: number;
   rival: number;
@@ -22,7 +23,7 @@ export type Settings = { level: number; rival: number; timed: boolean };
 export type Move = "hint" | "answer" | "reveal" | "pause" | "resume" | "next" | "timeout";
 export type Command = { id: string; revision: number; move: Move; input?: string };
 
-function shuffled<T>(items: T[]) {
+export function shuffled<T>(items: T[]) {
   const copy = [...items];
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -140,7 +141,7 @@ export function lobby(matches: Match[], now: number) {
     advice: recommendation(matches, last?.level ?? 2, now),
     history: matches.slice(0, 8).map(m => {
       const { you, cpu, review } = view(m);
-      return { id: m.id, level: m.level, rival: m.rival, date: m.finished_at!, you, cpu, review };
+      return { id: m.id, level: m.level, rival: m.rival, opponent: m.opponent, date: m.finished_at!, you, cpu, review };
     }),
   };
 }

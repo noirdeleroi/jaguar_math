@@ -92,6 +92,22 @@
 .game [role=alert] { margin-top: 10px; color: #9c231f; }
 .body footer { margin-top: 16px; text-align: center; font-size: 13px; }
 .header a, .topic a { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; font-weight: 750; }
+.mode { display: flex; gap: 4px; background: #eee2d0; padding: 4px; border-radius: 11px; margin: 0 0 14px; }
+.mode > * { flex: 1; display: grid; place-items: center; border-radius: 8px; font-size: 14px; font-weight: 800; padding: 6px; min-height: 44px; text-align: center; }
+.mode span { background: #4b2b74; color: #fff; }
+.mode a { color: #582783; }
+.mode a:hover { background: #fff6db; }
+.unknown { display: grid; place-items: center; aspect-ratio: 1; color: #ffdf87; font: 44px var(--arcade), monospace; text-shadow: 3px 4px #301939; }
+.score .peerName { flex: 1; min-width: 0; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.presence, .person { display: flex; align-items: center; gap: 10px; margin-top: 16px; justify-content: space-between; }
+.presence strong { color: #16684c; }
+.person { border-top: 1px solid #deceb4; padding-top: 12px; }
+.person > div { width: 50px; }
+.person strong { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.person small { display: block; color: #68586b; }
+.person button { color: white; background: #60359c; border-color: #452178; }
+.body h2, .body h3 { overflow-wrap: anywhere; }
+.tools select { min-height: 44px; border: 1px solid #aa9785; border-radius: 6px; padding: 4px 8px; }
 .topic a { color: #663a96; }
 .game { scroll-margin-top: calc(var(--student-nav, 70px) + 8px); }
 .arena[data-rival] { position: relative; grid-template-columns: 1fr 1fr; overflow: hidden; }

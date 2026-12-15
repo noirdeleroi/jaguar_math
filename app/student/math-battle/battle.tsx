@@ -38,7 +38,7 @@ function Arena({ avatar, rival, match }: { avatar: Avatar; rival: number; match:
   </div>;
 }
 
-function ReviewList({ rounds }: { rounds: Review }) {
+export function ReviewList({ rounds }: { rounds: Review }) {
   return <ol className={s.review}>
     {rounds.map((r, i) => <li key={i}>
       <strong>{i + 1}. {r.correct ? "Correct" : "Missed"}{r.hinted ? " · Hint used" : ""}</strong>
@@ -61,6 +61,10 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
 }) {
   const { level, rival, timed } = settings;
   return <>
+    <nav className={s.mode} aria-label="Battle mode">
+      <span aria-current="page">Computer</span>
+      <Link href="/student/math-battle?live=1" prefetch={false}>Challenge a classmate →</Link>
+    </nav>
     <div className={s.topic}><h2>Linear equations</h2><Link href="/student/math-battle?preview=1">Try a sample</Link></div>
     <Advice advice={lobby.advice} />
     <div className={s.levels} role="group" aria-label="Choose a level">
@@ -83,7 +87,7 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
     {lobby.history.length > 0 && <details className={s.log}>
       <summary>Recent battles</summary>
       {lobby.history.map(row => <details key={row.id}>
-        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · Level {row.level} · {rivals[row.rival].name} · {row.you}–{row.cpu}</summary>
+        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}</summary>
         <ReviewList rounds={row.review} />
       </details>)}
     </details>}
