@@ -1128,6 +1128,8 @@ export const expressionLessons: Chapter[] = [
     title: "Simplifying expressions and substituting values",
     skill: "Equivalent expressions",
     skillCode: "ALG.EXPRESSIONS",
+    practiceTopic: "Simplify and evaluate expressions",
+    leadVideo: { title: "Evaluating expressions with variables · Khan Academy", url: "https://www.youtube.com/watch?v=AJNDeVt9UOo" },
     related: ["equivalent-expressions", "polynomial-operations", "signed-arithmetic"],
     intro: "Collect like terms and evaluate an expression at a given input, including negative inputs.",
     sections: [

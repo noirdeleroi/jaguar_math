@@ -1,5 +1,11 @@
 # SAT Math practice coverage
 
+## Batch 8 • Final coverage and mock audit
+
+The [full coverage report](sat-math-coverage-audit.md) compares all 19 categories, reviews the 14 original gaps, inventories the lessons and records 1,000 simulations per route. The live bank now has 2,346 questions across 353 families and primary coverage for all 66 direct skill codes. Six of those previously missing tags still have only one design each.
+
+Two focused expression collections add 30 questions. Each full mock uses 44 distinct designs, including 33 multiple-choice and 11 typed questions. The report explains the practice targets, prior-exposure tradeoffs and differences from official scoring.
+
 ## Batch 7 • Desmos calculator guides
 
 Learn now has 146 chapters. The six calculator guides add 12 worked examples, 24 multiple-choice checks and 30 guided drills. Each guide has two multiple-choice drills and three numeric entries with exact decimal and fraction grading. Students can use hints, reveal solutions and retry. Progress lasts while the guide stays open. These drills have no effect on readiness, the published bank or mock exams.

@@ -233,28 +233,107 @@ function rounds(items: Item[], group: (item: Item) => string) {
     .map((row) => row.item);
 }
 
-// Sample across domains, then order the module by estimated difficulty.
-function moduleItems(pool: Item[], size: number, bias = 0) {
-  const quotas = size === 11 ? [4, 4, 2, 1] : [8, 8, 3, 3];
-  const domains = ["ALGEBRA", "ADVANCED_MATH", "PROBLEM_SOLVING_DATA_ANALYSIS", "GEOMETRY_TRIGONOMETRY"];
-  const chosen = domains.flatMap((domain, i) => {
-    const available = pool.filter((q) => q.domain === domain);
-    const results: Item[] = [];
-    for (let j = 0; j < quotas[i]; j++) {
-      const level = Math.min(4, Math.max(2, 2 + Math.floor((3 * j) / quotas[i]) + bias));
-      const index = available.findIndex((q) => q.difficulty === level);
-      const [next] = available.splice(Math.max(0, index), 1);
-      if (next) results.push(next);
+// Each pair lists the target difficulties for typed and multiple-choice
+// questions. Across either full route this gives 15 / 15 / 7 / 7 and 11 typed.
+type Targets = [typed: number[], choices: number[]];
+const mockTargets: Record<string, Record<"mini" | "first" | "standard" | "challenge", Targets>> = {
+  ALGEBRA: {
+    mini: [[3], [4, 3, 2]],
+    first: [[4, 3], [4, 3, 3, 2, 2]],
+    standard: [[3, 2], [3, 3, 2, 2, 2, 2]],
+    challenge: [[4, 4], [4, 4, 3, 3, 3, 3]],
+  },
+  ADVANCED_MATH: {
+    mini: [[4], [3, 3, 2]],
+    first: [[4], [4, 3, 3, 3, 2, 2, 2]],
+    standard: [[3, 2], [3, 3, 2, 2, 2]],
+    challenge: [[4, 4], [4, 4, 3, 3, 3]],
+  },
+  PROBLEM_SOLVING_DATA_ANALYSIS: {
+    mini: [[3], [2]],
+    first: [[4], [3, 3, 2]],
+    standard: [[3], [2, 2]],
+    challenge: [[4], [4, 3]],
+  },
+  GEOMETRY_TRIGONOMETRY: {
+    mini: [[], [3]],
+    first: [[4], [3, 2]],
+    standard: [[3], [3, 2, 2]],
+    challenge: [[4], [4, 3, 3]],
+  },
+};
+
+function mockPlan(catalog: Item[], seen: Set<string>, count: number) {
+  // The catalog is shuffled. Keep the first unseen reserved variant of
+  // each design, falling back to a previously attempted one if needed.
+  const designs = new Map<string, Item>();
+  for (const q of catalog) {
+    if (!/-(09|10)$/.test(q.code)) continue;
+    const key = family(q.code);
+    if (key === q.code) continue;
+    const prior = designs.get(key);
+    if (!prior || (seen.has(prior.id) && !seen.has(q.id))) designs.set(key, q);
+  }
+  const pool = [...designs.values()];
+
+  function select(route: "mini" | "first" | "standard" | "challenge", first: Item[] = [], preferFresh = true): Item[] {
+    const covered = new Set(first.map(q => q.skill));
+    const used = new Set(first);
+    const result: Item[] = [];
+    for (const [domain, targets] of Object.entries(mockTargets)) {
+      const available = pool.filter(q => q.domain === domain && !used.has(q));
+      const [typed, choices] = targets[route];
+      // Fill the scarcer format first. Keep the response mix and domain
+      // fixed, allowing nearby difficulty levels when supplies run low.
+      for (const [type, levels] of [["numeric", typed], ["multiple_choice", choices]] as const) {
+        for (const level of levels) {
+          let best: Item | undefined;
+          let lowest = Infinity;
+          for (const q of available) {
+            if (used.has(q) || q.type !== type) continue;
+            const distance = Math.abs(q.difficulty - level);
+            const repeat = Number(seen.has(q.id));
+            const score = Number(covered.has(q.skill)) * 10
+              + (preferFresh ? repeat * 3 + distance : distance * 2 + repeat);
+            if (score < lowest) {
+              lowest = score;
+              best = q;
+            }
+          }
+          if (!best) continue;
+          result.push(best);
+          used.add(best);
+          covered.add(best.skill);
+        }
+      }
     }
-    return results;
-  });
-  return chosen.sort((a, b) => a.difficulty - b.difficulty);
+    // A student may have exhausted an entire level. Allow repeats from
+    // earlier tests rather than making both adaptive routes equally easy.
+    if (preferFresh && result.length === 22) {
+      const mean = result.reduce((n, q) => n + q.difficulty, 0) / result.length;
+      if (route === "standard" ? mean > 2.7 : route === "challenge" ? mean < 3.3 : Math.abs(mean - 3) > 0.2) {
+        return select(route, first, false);
+      }
+    }
+    return result.sort((a, b) => a.difficulty - b.difficulty);
+  }
+  const first = select(count === 11 ? "mini" : "first");
+  return {
+    ids: first.map(q => q.id),
+    standard: count === 44 ? select("standard", first).map(q => q.id) : null,
+    challenge: count === 44 ? select("challenge", first).map(q => q.id) : null,
+  };
 }
 
 // The database shuffles the catalog. Stable sorts preserve randomness within each priority.
-export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, now: number) {
+export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, now: number): {
+  ids: string[];
+  standard?: string[] | null;
+  challenge?: string[] | null;
+} {
   const { mode, count, topics = [] } = prefs;
   const seen = new Set(events.map((e) => e.id));
+  if (mode === "mock") return mockPlan(catalog, seen, count);
   const saved = new Set(events.filter((e) => e.saved).map((e) => e.id));
   const history = progress(events, now);
   const { reviews } = history;
@@ -263,18 +342,6 @@ export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, no
     (q) => family(q.code),
   );
   const ids = (items: Item[]) => items.map((q) => q.id);
-  if (mode === "mock") {
-    // Hold the last two variants of each expansion family out of regular study sets.
-    const pool = ordered.filter((q) => /-(09|10)$/.test(q.code) && family(q.code) !== q.code);
-    const first = moduleItems(pool, Math.min(count, 22));
-    const used = new Set(first.map((q) => family(q.code)));
-    const rest = pool.filter((q) => !used.has(family(q.code)));
-    return {
-      ids: ids(first),
-      standard: count === 44 ? ids(moduleItems(rest, 22, -1)) : null,
-      challenge: count === 44 ? ids(moduleItems(rest, 22, 1)) : null,
-    };
-  }
   const pool = ordered.filter(
     (q) =>
       !/-(09|10)$/.test(q.code) ||
