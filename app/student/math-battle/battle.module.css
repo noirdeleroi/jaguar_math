@@ -91,7 +91,58 @@
 .feedback p { margin-top: 4px; }
 .game [role=alert] { margin-top: 10px; color: #9c231f; }
 .body footer { margin-top: 16px; text-align: center; font-size: 13px; }
+.header a, .topic a { text-decoration: underline; text-underline-offset: 3px; font-size: 14px; font-weight: 750; }
+.topic a { color: #663a96; }
+.game { scroll-margin-top: calc(var(--student-nav, 70px) + 8px); }
+.arena[data-rival] { position: relative; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.arena[data-rival] .vs { position: absolute; justify-self: center; top: 52%; }
+.arena[data-rival="1"] { background-position: center 75%, center; background-image: url("/cafe/hills.png"), linear-gradient(#202161,#784588 29%,#ff8775 52%); }
+.arena[data-rival="2"] { background-position: center 100%, center; background-image: url("/cafe/hills.png"), linear-gradient(#090d35,#222269 27%,#3876a6 50%); }
+.pulse { position: absolute; left: 25%; top: 58%; color: #fff89a; opacity: 0; font-size: 40px; line-height: 1; text-shadow: 0 0 10px #ff8a00, 2px 2px #dc3f22; }
+.sprite[data-streak=true] > span { filter: drop-shadow(0 0 8px #ffdd61); }
+.rivals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
+.rivals button { display: grid; justify-items: center; padding: 4px 2px 8px; gap: 1px; }
+.rivals button[aria-pressed=true] { background: #efe2ff; border-color: #7044a6; box-shadow: 0 2px #7044a6; }
+.rivals button > span { width: 48px; }
+.rivals small { font-size: 13px; font-weight: 550; }
+.timerOption { display: flex; align-items: center; gap: 9px; padding-top: 12px; cursor: pointer; font-weight: 700; font-size: 14px; }
+.timerOption input { width: 19px; height: 19px; min-height: 0; accent-color: #60359c; }
+.tools { margin-top: 15px; display: flex; flex-wrap: wrap; gap: 8px; }
+.tools button { font-size: 14px; padding: 6px 10px; }
+.tools > span button { color: #30243d; }
+.tools > span button span { color: #60359c; }
+.game button:disabled { cursor: default; }
+.game[aria-busy=true] button { opacity: .7; cursor: progress; }
+.clock { font-variant-numeric: tabular-nums; font-weight: 850; }
+.body h2 { font-weight: 850; font-size: 21px; }
+.body .result { margin-top: 12px; }
+.feedback p { overflow-wrap: anywhere; }
+.back { margin: 14px 0 0; width: 100%; }
+.log { margin-top: 20px; font-size: 15px; }
+.log summary { cursor: pointer; font-weight: 750; padding: 10px 0; border-top: 1px solid #deceb4; }
+.review li { padding: 10px 0; overflow-wrap: anywhere; }
+.review li p + p { margin-top: 5px; color: #624871; }
+@media (prefers-reduced-motion: no-preference) {
+  .arena[data-effect=win] .pulse { animation: flash .48s ease-in; }
+  .arena[data-effect=lose] .pulse { animation: flash .48s ease-in reverse; }
+  .arena[data-effect=win] .player:nth-child(2) .sprite > span,
+  .arena[data-effect=lose] .player:first-child .sprite > span { animation: bump .28s .4s; }
+  .arena[data-effect=block] .sprite > span { animation: shield .75s; }
+  .arena[data-effect=miss] .sprite > span { animation: bump .3s; }
+  .arena[data-effect=idle] .sprite > span { animation: bounce 2s ease-in-out infinite; }
+  .score i { transition: width .35s .36s; }
+}
+@keyframes flash { 0% { opacity: 0; } 20%, 85% { opacity: 1; } 100% { left: 73%; opacity: 0; } }
+@keyframes bump { 25%, 75% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+@keyframes shield { 50% { filter: drop-shadow(0 0 10px cyan); transform: translateY(-7px); } }
+@keyframes bounce { 50% { transform: translateY(-3px); } }
 @media (max-width: 520px) {
+  .rivals { gap: 4px; }
+  .rivals strong { font-size: 13px; }
+  .rivals small { font-size: 11px; }
+  .topic h2 { font-size: 18px; }
+  .topic { flex-wrap: wrap; }
+  .arena[data-rival] .score { width: 94%; padding-inline: 5px; font-size: 11px; }
   .page { padding: 10px 6px 24px; }
   .header { gap: 10px; margin: 0 8px 12px; font-size: 12px; }
   .header h1 { font-size: clamp(14px, 4.6vw, 18px); }

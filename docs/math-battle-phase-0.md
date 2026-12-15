@@ -1,6 +1,6 @@
 # Math Battle · Phase 0
 
-Open the [student preview](https://jaguar-math.vercel.app/student/math-battle) with a student account. Share the link only with pilot participants. The preview has no dashboard or café entry yet. The usual student layout still handles presence and daily visits.
+Open the [unscored student preview](https://jaguar-math.vercel.app/student/math-battle?preview=1) with a student account. The usual student layout still handles presence and daily visits.
 
 ## What to try
 
