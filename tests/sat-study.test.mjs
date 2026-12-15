@@ -4,6 +4,9 @@ import { dailyTargets, family, plan, progress } from "../app/student/study/plan.
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
 import { geometryBatches } from "../data/sat-expansion/geometry-objectives.mjs";
 import { expressionBatches } from "../data/sat-expansion/expression-objectives.mjs";
+import { varietyBatches } from "../data/sat-expansion/variety-objectives.mjs";
+import { textbookChapters } from "../data/sat-textbook.ts";
+import { evaluateExpression, parseGraphExpression } from "../app/components/grapher/engine.ts";
 import { analysisBatches } from "../data/sat-expansion/analysis-objectives.mjs";
 import { nonlinearBatches } from "../data/sat-expansion/nonlinear-objectives.mjs";
 import { advancedBatches } from "../data/sat-expansion/advanced-objectives.mjs";
@@ -248,7 +251,7 @@ test("all line variants have unique choices and independently checked solutions"
 
 test("each focused SAT objective has two disjoint sets with one question per design and five reserved variants", () => {
   const codes = new Set();
-  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches(), ...expressionBatches()]) {
+  for (const { collection, entries, reused } of [...algebraBatches(), ...advancedBatches(), ...nonlinearBatches(), ...analysisBatches(), ...geometryBatches(), ...expressionBatches(), ...varietyBatches()]) {
     const bank = [
       ...items.filter(q => reused.includes(q.code)),
       ...entries.map(({ itemCode, row, graphExpressions }) => ({
@@ -274,6 +277,7 @@ test("each focused SAT objective has two disjoint sets with one question per des
       assert.equal(rows.filter(q => q.type === "numeric").length, 1);
       const graphs = {
         "Choosing a model for a scatterplot": 2,
+        "Reading features of graphs": 4,
         "Systems of inequalities": 1,
         "Matching nonlinear graphs, equations and tables": 2,
         "Transforming rational functions": 1,
@@ -282,7 +286,81 @@ test("each focused SAT objective has two disjoint sets with one question per des
       assert.equal(rows.filter(q => q.graph).length, graphs[collection] ?? 0, collection);
     }
   }
-  assert.equal(codes.size, 315);
+  assert.equal(codes.size, 405);
+});
+
+test("verify all 90 variety items, distractors, lesson targets and plotted values", () => {
+  const tags = [
+    "ALG.POLYNOMIAL_ZEROS", "ALG.RATIONAL_EQUATIONS", "ALG.RATIONAL_EXPONENTS",
+    "FUNC.GRAPH_FEATURES", "GEO.PYTHAGOREAN", "PROB.INDEPENDENCE",
+  ];
+  const close = (a, b) => Math.abs(a-b) < 1e-8;
+  const prompts = new Set();
+  for (const {collection, entries} of varietyBatches()) {
+    const lessons = textbookChapters.filter(c => c.practiceTopic === collection);
+    assert.equal(lessons.length, 1, collection);
+    assert.equal(new Set(entries.map(e => e.row[3][1])).size, 5);
+    for (const {itemCode, row, graphExpressions} of entries) {
+      const [, group, design, variant] = itemCode.match(/-V(\d)-(\d)-(\d\d)$/);
+      const n = { "01": 2, "02": 3, "09": 4 }[variant];
+      const [tag, , , prompt, key, , choices] = row[3];
+      assert.equal(tag, tags[group-1]);
+      assert.equal(tag, lessons[0].skillCode);
+      prompts.add(prompt);
+      const plot = graphExpressions && parseGraphExpression(graphExpressions[0]);
+      if (plot) assert.equal(plot.kind, "explicit");
+      const y = x => evaluateExpression(plot.ast, { x, y: 0, constants: {} });
+      const valid = (choices ?? [key]).map(answer => {
+        const v = Number(answer);
+        switch (group+"-"+design) {
+          case "1-1": return Number(answer.slice(2,-1)) === n;
+          case "1-2": return v>0 && (2*v-2*n-1)*(v+n+3) === 0;
+          case "1-3": return v === n*(n-3)+7;
+          case "1-4": return (-n)**3 - v*n + n*n*(n+1) === 0;
+          case "1-5": {
+            const roots = Array.from({length:21}, (_,i) => i-10)
+              .filter(x => (x-n-3)**2*(x*x-n*n) === 0);
+            return v === roots.reduce((a,b) => a+b,0);
+          }
+          case "2-1": return 2*v+2*n === 0;
+          case "2-2": return (3*n+3)/(v+2) === 3;
+          case "2-3": return answer === "None" && (2*n)**2-4*n*n === 0;
+          case "2-4": return close(n/(3*n)+n/v, 1);
+          case "2-5": return v+n*(n+4)/v === 2*n+4 && v > n*(n+4)/v;
+          case "3-1": return close(v, ((n+1)**3)**(2/3));
+          case "3-2": return answer === "$1/"+Math.sqrt(n*n)+"$";
+          case "3-3": return close(64**(v/6), 64**(n/3)*8);
+          case "3-4": return answer === "$a^{"+Math.round(Math.log2((2**(2*n/3))**1.5))+"}$";
+          case "3-5": return close(2**v, 16**((n+1)/2)/Math.cbrt(8));
+          case "4-1": return y(0) === v;
+          case "4-2": return y(v) > y(v-0.1) && y(v) > y(v+0.1);
+          case "4-3": return (v-1+2)*(v-1-2*n) === (v+1+2)*(v+1-2*n);
+          case "4-4": {
+            const [a,b] = answer.match(/\d+/g).map(Number);
+            return y(a)>y(a+1) && y(a+1)>y(b);
+          }
+          case "4-5": return Math.min(...Array.from({length:4*(n-1)+1},(_,i)=>y(i/4))) === v;
+          case "5-1": return v === Math.hypot(3*n,4*n);
+          case "5-2": return v**2-(12*n)**2 === (5*n)**2;
+          case "5-3": return v>-2 && Math.hypot(v+2,4*n) === 5*n;
+          case "5-4": return Math.hypot(v,3*(n+1)) === 5*(n+1);
+          case "5-5": return close(v, Math.hypot(2*n,3*n,6*n));
+          case "6-1": return close(v, n/20);
+          case "6-2": return close(v, (0.7*n/10)/0.7);
+          case "6-3": {
+            const diff = n*(n+1)*100-40*10*n;
+            return answer.includes(diff < 0 ? "lower" : diff > 0 ? "higher" : "equal");
+          }
+          case "6-4": return close(v*0.5, n/20);
+          case "6-5": return close(v, (n*n+2*n*(10-n))/100);
+          default: throw Error(itemCode);
+        }
+      });
+      assert.equal(valid.filter(Boolean).length, 1, itemCode);
+      assert.equal(valid[choices ? "ABCD".indexOf(key) : 0], true, itemCode);
+    }
+  }
+  assert.equal(prompts.size,90);
 });
 
 test("solve all geometry variants from their givens and reject every distractor", () => {

@@ -803,6 +803,7 @@ export const statisticsLessons: Chapter[] = [
     title: "Testing whether events are independent",
     skill: "Probability and conditional probability",
     skillCode: "PROB.INDEPENDENCE",
+    practiceTopic: "Testing and using independence",
     related: ["conditional-probability", "compound-events", "two-way-tables"],
     intro: "Test independence by comparing the overall chance with the chance inside a group.",
     sections: [
@@ -1165,6 +1166,7 @@ export const shapeLessons: Chapter[] = [
     title: "The Pythagorean theorem and its converse",
     skill: "Right triangles and trigonometry",
     skillCode: "GEO.PYTHAGOREAN",
+    practiceTopic: "Pythagorean distances",
     related: ["triangle-constraints", "partitioning-line-segments", "special-right-triangles"],
     intro: "Use the areas of three squares to find a missing length or test for a right angle.",
     sections: [

@@ -1,5 +1,22 @@
 # SAT Math practice coverage
 
+## More practice for the six skills with one design
+
+The bank now has **2,436 items in 383 families**. These six skills each gained five designs, bringing each to six primary designs and 18 questions. The original questions remain available in their previous collections. Each linked lesson now starts a focused set with one of each new design. Two regular versions per design give 60 practice questions. The other 30 are reserved for mocks.
+
+| Lesson practice | Primary skill | New problem designs |
+|---|---|---|
+| [Factors and remainders](https://jaguar-math.vercel.app/student/study?view=learn&chapter=factor-and-remainder-theorems) | ALG.POLYNOMIAL_ZEROS | Factor from a zero, noninteger root, remainder, missing coefficient, sum of distinct roots |
+| [Rational equations and excluded values](https://jaguar-math.vercel.app/student/study?view=learn&chapter=rational-and-radical-equations) | ALG.RATIONAL_EQUATIONS | Excluded input, reciprocal, invalid candidate, work rates, larger of two roots |
+| [Fractional and negative powers](https://jaguar-math.vercel.app/student/study?view=learn&chapter=rational-exponents) | ALG.RATIONAL_EXPONENTS | Fractional power, reciprocal root, combining powers, nested powers, change of base |
+| [Reading features of graphs](https://jaguar-math.vercel.app/student/study?view=learn&chapter=reading-graph-features) | FUNC.GRAPH_FEATURES | Intercept, time of a maximum, symmetry, decreasing interval, minimum on a restricted domain |
+| [Pythagorean distances](https://jaguar-math.vercel.app/student/study?view=learn&chapter=pythagorean-distance) | GEO.PYTHAGOREAN | Rectangle diagonal, converse, missing coordinate, chord midpoint, space diagonal |
+| [Testing and using independence](https://jaguar-math.vercel.app/student/study?view=learn&chapter=independent-events) | PROB.INDEPENDENCE | Joint probability, conditional probability, survey comparison, missing probability, at least one success |
+
+Each set has two introductory, two standard and one challenging question. Four have multiple-choice answers and one takes a numeric answer. Four of the five graph-reading questions open with a plot. The symmetry question asks students to use the midpoint of the roots.
+
+Run `node scripts/import-sat-bank.mjs --variety` to validate the 90 additions. The study tests check the keys, distractors, graph outputs, lesson links and distinct practice sets. The [Batch 8 report](sat-math-coverage-audit.md) preserves the earlier counts. The new audit uses 524 reserved questions from 323 families. Both routes kept 11 typed answers and all 19 categories in 1,000 simulations each, with no repeated family within a test.
+
 ## Batch 8 • Final coverage and mock audit
 
 The [full coverage report](sat-math-coverage-audit.md) compares all 19 categories, reviews the 14 original gaps, inventories the lessons and records 1,000 simulations per route. The live bank now has 2,346 questions across 353 families and primary coverage for all 66 direct skill codes. Six of those previously missing tags still have only one design each.
