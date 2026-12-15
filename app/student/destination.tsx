@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { arcade } from "./arcade";
 import { MenuIcon, type Destination } from "./menu-icon";
+import { SatSections } from "./sat-sections";
 import s from "./destination.module.css";
 
 export function DestinationPage({ name, title, children }: {
@@ -13,7 +14,10 @@ export function DestinationPage({ name, title, children }: {
       <div className={s.banner}>
         <h1><MenuIcon name={name} />{title}</h1>
       </div>
-      <div className={s.content}>{children}</div>
+      <div className={s.content}>
+        {(name === "learn" || name === "practice") && <SatSections />}
+        {children}
+      </div>
     </main>
   );
 }

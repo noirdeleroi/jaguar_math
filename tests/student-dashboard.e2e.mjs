@@ -45,8 +45,21 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   const link = name => page.getByRole("link", { name, exact: true });
   const button = name => page.getByRole("button", { name, exact: true });
+  async function checkReadingSoon() {
+    const notice = button("SAT Reading and Writing Coming soon");
+    await notice.waitFor();
+    assert.ok(await notice.isDisabled());
+    assert.equal(await notice.getAttribute("title"), "Coming soon");
+    assert.equal(await notice.evaluate(el => el.closest("a")), null);
+    const path = new URL(page.url()).pathname;
+    if (["/student/learn", "/student/practice", "/student/progress"].includes(path)) {
+      const sections = page.getByRole("group", { name: "SAT sections" });
+      assert.equal(await sections.locator('[aria-current="true"]').textContent(), "SAT Math");
+    }
+  }
   async function check(name) {
     await page.locator('main h1').first().waitFor();
+    await checkReadingSoon();
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(250);
     const header = page.getByRole("banner").filter({ has: page.getByRole("navigation", { name: "Student navigation" }) });
@@ -57,6 +70,9 @@ try {
     }
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + " overflow");
   }
+  await page.goto(base);
+  await checkReadingSoon();
+  assert.equal(await link("Start SAT Math").getAttribute("href"), "/student/practice");
   await page.goto(base + "/student");
   await page.getByRole("main").getByText("Sofía", { exact: true }).waitFor();
   await page.getByText("7 days", { exact: true }).waitFor();
@@ -89,7 +105,7 @@ try {
   }
   const modes = page.getByRole("navigation", { name: "Practice modes" });
   assert.deepEqual(await modes.locator("a strong").allTextContents(), [
-    "Quadratics", "Daily mix", "Topic practice", "SAT mock", "Review mistakes", "Graphing",
+    "Quadratics", "Daily mix", "Topic practice", "SAT Math mock", "Review mistakes", "Graphing",
   ]);
   assert.match(await modes.getByRole("link").first().innerText(), /Recommended by your teacher/);
   const progress = page.getByRole("navigation", { name: "Progress", exact: true });
@@ -132,15 +148,15 @@ try {
   await page.waitForURL(session);
   await check("nav-return");
   await tab("Practice").click();
-  await modes.getByRole("link", { name: /SAT mock/ }).click();
-  await page.getByRole("heading", { name: "SAT mock" }).waitFor();
+  await modes.getByRole("link", { name: /SAT Math mock/ }).click();
+  await page.getByRole("heading", { name: "SAT Math mock" }).waitFor();
   await link("← Practice options").click();
   await page.waitForURL("**/student/practice");
   await tab("Learn").click();
   const library = page.getByRole("navigation", { name: "Learning library" });
-  await library.getByRole("link", { name: /SAT textbook/ }).waitFor();
-  assert.deepEqual(await library.locator("strong").allTextContents(), ["SAT textbook", "Video lessons", "SAT guide"]);
-  await library.getByRole("link", { name: /SAT textbook/ }).click();
+  await library.getByRole("link", { name: /SAT Math textbook/ }).waitFor();
+  assert.deepEqual(await library.locator("strong").allTextContents(), ["SAT Math textbook", "Video lessons", "SAT Math guide"]);
+  await library.getByRole("link", { name: /SAT Math textbook/ }).click();
   await page.waitForURL("**/student/study?view=learn");
   await page.locator("main article iframe").waitFor();
   await link("← Learn").click();
@@ -151,7 +167,7 @@ try {
   await shortcuts.waitFor({ state: "hidden" });
   for (const [label, path] of [
     ["Assessments", "assessments"], ["Class Records", "records"], ["Practice history", "study"],
-    ["SAT progress", "progress"], ["Video lessons", "videos"], ["SAT guide", "sat-math"], ["SAT textbook", "study"],
+    ["SAT progress", "progress"], ["Video lessons", "videos"], ["SAT Math guide", "sat-math"], ["SAT Math textbook", "study"],
   ]) {
     await account.click();
     await shortcuts.getByRole("link", { name: label, exact: true }).click();

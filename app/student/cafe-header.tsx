@@ -9,6 +9,7 @@ import { arcade } from "./arcade";
 import { ItemPreview, AvatarSprite } from "./avatar/character";
 import { isAvatar, starter } from "./avatar/catalog";
 import { MenuIcon } from "./menu-icon";
+import { ReadingSoon } from "./sat-sections";
 import LogoutButton from "./logout-button";
 import NotificationCenter from "./notification-center";
 import { Pixel } from "./streak/art";
@@ -33,9 +34,9 @@ const destinations = [
 const shortcuts = [
   ["Practice history", "/student/study?view=history"],
   ["SAT progress", "/student/progress"],
-  ["SAT textbook", textbookPath],
+  ["SAT Math textbook", textbookPath],
   ["Video lessons", "/student/videos"],
-  ["SAT guide", "/student/sat-math"],
+  ["SAT Math guide", "/student/sat-math"],
 ] as const;
 
 type BankDrafts = { id: string; answers: Record<string, string> };
@@ -175,8 +176,8 @@ function ReadinessLink() {
   const value = stats?.readiness;
   const label = value === undefined ? (failed ? "Unavailable" : "Loading") : value + "%";
   return (
-    <Link href="/student/progress" prefetch={false} className={s.readiness} aria-label={"SAT readiness " + label}>
-      <span>SAT readiness</span>
+    <Link href="/student/progress" prefetch={false} className={s.readiness} aria-label={"SAT Math readiness " + label}>
+      <span>SAT Math readiness</span>
       <span className={s.track} aria-hidden="true">
         <i key={value === undefined ? "loading" : "loaded"} style={{ width: (value ?? 0) + "%" }} />
         {gain && <b key={gain.id} />}
@@ -235,6 +236,7 @@ export function StudentHeader() {
           </div>
         </div>
       </header>
+      {!["/student/learn", "/student/practice", "/student/progress"].includes(path) && <ReadingSoon />}
       <SectionLinks path={path} section={section} />
     </>
   );

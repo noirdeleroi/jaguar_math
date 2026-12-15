@@ -45,7 +45,7 @@ export default function ChapterContents({ units, current }: { units: UnitIndex[]
       <svg aria-hidden="true" viewBox="0 0 24 24" width="24" fill="none" stroke="currentColor" strokeWidth="1.6">
         <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14" />
       </svg>
-      SAT textbook
+      SAT Math textbook
       <button type="button" aria-expanded={expanded} aria-controls="chapter-index"
         onClick={() => setExpanded(!expanded)}>{expanded ? "Close" : "Chapters"}</button>
     </div>
