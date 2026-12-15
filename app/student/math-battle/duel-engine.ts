@@ -2,6 +2,8 @@ import type { Avatar } from "../avatar/catalog.ts";
 import type { Inventory } from "../streak/rewards.ts";
 import { assess, newGame, shuffled, view, type Match } from "./engine.ts";
 import type { Question } from "./questions.ts";
+import type { Topic } from "./topics.ts";
+import { examples } from "./examples.ts";
 import { seconds } from "./rules.ts";
 
 export type Player = { name: string; avatar: Avatar; inventory: Inventory; crowned?: boolean };
@@ -13,6 +15,7 @@ type Round = Question & { guestChoices?: string[]; answers: Pair<Answer | null> 
 type Reaction = "Good game!" | "Nice solve!";
 type Stage = "invite" | "ready" | "question" | "review" | "finished" | "closed";
 export type Duel = {
+  topic?: Topic;
   players: Pair<Player>; token: string; level: number; timed: boolean; stage: Stage;
   proposer: Side; expires: number; flags: Pair<boolean>; rounds: Round[]; index: number;
   starts: number; deadline: number | null; usedPause: Pair<boolean>;
@@ -25,14 +28,15 @@ export type Room = {
   side: Side; state: Duel;
 };
 export type Intent = {
+  topic?: Topic;
   action: "sync" | "join" | "off" | "invite" | "accept" | "counter" | "ready" | "answer" | "next" | "leave" | "rematch" | "react";
   reaction?: Reaction;
   peer?: string; level?: number; timed?: boolean; token?: string; index?: number; input?: string;
 };
 
-export function invitation(level: number, timed: boolean, now: number) {
+export function invitation(level: number, timed: boolean, now: number, topic:Topic = "linear") {
   return {
-    token: crypto.randomUUID(), stage: "invite", level, timed, expires: now + 60000,
+    token: crypto.randomUUID(), stage: "invite", topic, level, timed, expires: now + 60000,
     proposer: 0, index: 0, flags: [false, false], rounds: [], starts: 0, deadline: null,
     usedPause: [false, false], pause: null,
   } satisfies Omit<Duel, "players">;
@@ -47,13 +51,13 @@ export function personalMatch(d: Duel, side: Side, finished: string | null): Mat
   });
   return {
     id: d.token, revision: 0, level: d.level, rival: -1, opponent: d.players[1-side].name,
-    finished_at: finished, game: { rounds, index: d.index, deadline: d.deadline, paused: null,
+    finished_at: finished, game: { topic:d.topic, rounds, index: d.index, deadline: d.deadline, paused: null,
       seconds: d.timed ? seconds[d.level-1] : 0 },
   };
 }
 
 function deal(d: Duel, recent: Match[]) {
-  const game = newGame({ level: d.level, timed: d.timed, rival: 0 }, recent, 0);
+  const game = newGame({ topic:d.topic, level: d.level, timed: d.timed, rival: 0 }, recent, 0);
   d.rounds = game.rounds.map(({ id, prompt, family, answer, explanation, choices, hint }) => {
     const guestChoices = choices && shuffled(choices);
     if (guestChoices?.every((option, i) => option === choices?.[i])) guestChoices.reverse();
@@ -113,7 +117,7 @@ export function transition(room: Room, intent: Intent, recent: Match[] = []): Du
     if (action !== "rematch" || d.flags[side]) return null;
     d.flags[side] = true;
     if (d.flags[opponent]) {
-      const fresh: Duel = { ...invitation(d.level, d.timed, now), players: d.players };
+      const fresh: Duel = { ...invitation(d.level, d.timed, now, d.topic), players: d.players };
       deal(fresh, [personalMatch(d, side, null), ...recent]);
       return fresh;
     }
@@ -172,7 +176,8 @@ export function publicDuel({ state: d, side, now }: Room) {
     prompt: result.question.prompt, choices: result.question.choices,
   } : null;
   return {
-    stage: d.stage, level: d.level, timed: d.timed, token: d.token, index: d.index, now,
+    stage: d.stage, topic:d.topic ?? "linear", level: d.level, timed: d.timed, token: d.token, index: d.index, now,
+    sample: d.stage === "invite" ? examples(d.topic ?? "linear")[d.level-1].prompt : undefined,
     you: d.players[side], peer: d.players[other], proposed: d.proposer === side,
     myReaction: d.reactions?.[side], peerReaction: d.reactions?.[other],
     expires: d.expires, starts: d.starts, deadline: d.deadline,

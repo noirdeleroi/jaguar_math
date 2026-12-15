@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { samples, checkAnswer, roundResult } from "../app/student/math-battle/samples.ts";
-import { assess, newGame, play, view, recommendation } from "../app/student/math-battle/engine.ts";
+import { assess, newGame, play, view, recommendation, lobby } from "../app/student/math-battle/engine.ts";
+import { banks } from "../app/student/math-battle/banks/index.ts";
+import { examples } from "../app/student/math-battle/examples.ts";
+import { topics, domains, isTopic } from "../app/student/math-battle/topics.ts";
 import { questions } from "../app/student/math-battle/questions.ts";
 import { invitation, publicDuel, transition, personalMatch } from "../app/student/math-battle/duel-engine.ts";
 import { openClass, editClass, readyToReveal, gradeClass, classStudent, classTeacher } from "../app/student/math-battle/class-engine.ts";
@@ -141,6 +144,111 @@ test("500 distinct prompts have unique choices, numeric keys and worked solution
 });
 
 const now = Date.parse("2026-12-15T12:00:00Z");
+
+// Reference solutions by family, independently of the question generator.
+const keys = n => ({
+  functions:[
+    [n+2,n,n,3*n,2*n,n+2,n,n+1,n,n],
+    [n,4*n-7,n,n+20,n,n,n,n+6,2*n+5,7*n],
+    [7*n+1,3*n-4,3*n+1,n,5*n+1,2*n+4,n+7,8*n,n+6,2*n+2],
+    [14*n/2,n+2,n,3*n+2,3*n,2*(-3*n-5)+4,7*n+7,(n+5)*10,4-3*n,n-3],
+  ],
+  expressions:[
+    [n+2,3*n,n*n,2*n+3,n,2*n,n+7,n+1,n,3*(n+1)],
+    [2*n+4,7+2*n,n+1,n+1,n*n,n+2,n*(n+2),-n*n,2*n-3,4*n],
+    [10-3*n,4*n,n,2*(n+3),3*n-5,n+4,n,n+6,n+2,3*n],
+    [-3*n-18,3*n,-3*n,n*n-2,4*n+1,n-2,(n-4)**2,-8+2*n+5,n**3,n+1],
+  ],
+  percentages:[
+    [n,n,n,n,n+10,5*n,10*n,n+6,100-n,10*n],
+    [4*n,13*n,2*n,4*n+4,3*n,10*n,4*n,27*n,5*(20-n),2*n],
+    [10*n,20*n,5*n,99*n,25*n,10*n,121*n,2*n,12*n,5*n],
+    [4*(20+n)-100,9*n,n,10*n,5*n,8*n,10*n,40*n,125*n,10*n],
+  ],
+  quadratics:[
+    [n,n+4,n,-n,n+1,n*n+1,-n-1,n,n+3,2*n**2],
+    [n,-n,10-2*n,n+2,n,-n,n,4*n,-4*n,n],
+    [n,n,7-n*n,n+2,n*n,n,n,n*n+1,16+4*n,n+1],
+    [3-2*n-n*n,n*n+4,3*(2-n),2*n,2*n*(n-2)-5,2*n,n*n-1,-n*n,2*(n+2)+6,2*n*n+3],
+  ],
+  data:[
+    [n+1,n,n,n,n+4,n+2,n,4*n,20-n,n+2],
+    [n+2,n+1,5*n,5*n,10*n,n+1,2*n+15,n-1,n+8,n-2],
+    [n+10,n+4,5*n,4*n+4,n+12,5*n+3,3*n,n+15,20-n,5],
+    [62*(n+2)-60*n-70,n*n,26*(n+3)-12*(2*n+5),n*(n-1),5*n,n,2+3*n,4*n*n,3*n,4*(n+3)-1],
+  ],
+  geometry:[
+    [4*n,3*n,2*n,n+1,2*n,n*n,180-n,6*n,100*n,n+5],
+    [5*n,100-n,n*n,n,n+3,n**3,n,4*n,3*n,70-n],
+    [4*n,9*n,n*n,(3*n)**2,n-2,3*n,9*n,n,6*(n+2),5*n],
+    [n*n+16+9,27*n,2*n*n,4*n,n,3*n*n,12*n,(n+4)*(n+8)-n*(n+4),5*n*n,4*(3*n)**2],
+  ],
+});
+
+test("3,500 distinct playable prompts cover seven topics without reusing preview questions",()=>{
+  const seen = new Set(), ids = new Set();
+  for (const [topic,bank] of Object.entries(banks)) {
+    for (let level=1;level<=5;level++) for(let n=3;n<=12;n++) {
+      const set = bank(level,n);
+      assert.equal(set.length,10);
+      assert.equal(new Set(set.map(q=>q.family)).size,10);
+      if(level>1 && topic!=="linear") assert.deepEqual(set.map(q=>Number(q.answer)),keys(n)[topic][level-2],topic+" "+level+" "+n);
+      for (const q of set) {
+        assert.ok(!seen.has(q.prompt) && !ids.has(q.id),q.id);
+        seen.add(q.prompt);
+        ids.add(q.id);
+        assert.ok(q.explanation && q.hint && !/NaN|undefined|Infinity|#/.test(JSON.stringify(q)));
+        assert.equal(assess(q,q.answer),true);
+        if(q.choices) {
+          assert.equal(new Set(q.choices).size,4,q.id);
+          assert.equal(q.choices.filter(c=>assess(q,c)).length,1);
+        } else {
+          assert.match(q.answer,/^-?\d+$/);
+          assert.equal(assess(q,2*Number(q.answer)+"/2"),true);
+          assert.equal(assess(q,q.answer+".00000001"),false);
+        }
+      }
+    }
+  }
+  assert.equal(seen.size,3500);
+  for (const topic of topics) for(const sample of examples(topic)) {
+    assert.ok(!seen.has(sample.prompt),sample.prompt);
+    assert.equal(checkAnswer(sample,sample.answer),true);
+  }
+});
+
+test("mixed battles cover four domains with five different skills and fresh rematch families",()=>{
+  for (const level of [1,2,3,4,5]) for (const topic of topics) {
+    const settings = {level,topic,timed:false,rival:1};
+    const first = newGame(settings,[],now);
+    const second = newGame(settings,[{level,game:first}],now);
+    assert.equal(new Set([...first.rounds,...second.rounds].map(q=>q.family)).size,10);
+    if(topic==="mixed"){
+      const skills = first.rounds.map(q=>q.id.split("-")[0]);
+      assert.equal(new Set(skills).size,5);
+      const areas = skills.map(key=>domains.findIndex(group=>group.includes(key)));
+      assert.equal(new Set(areas.slice(0,3)).size,3);
+      assert.equal(new Set(areas).size,4);
+    }
+  }
+});
+
+test("topic advice is independent, including matches saved before topic selection",()=>{
+  const original = perfect(match(3,1));
+  delete original.game.topic;
+  const extra = { ...original, id:"extra", game:newGame({level:3,topic:"geometry",rival:0,timed:false},[],now) };
+  perfect(extra);
+  const home = lobby([extra,original],now);
+  assert.equal(home.topic,"geometry");
+  assert.equal(home.advice.count,5);
+  assert.equal(home.byTopic.linear.count,5);
+  assert.equal(home.byTopic.data.count,0);
+  assert.equal(home.history[1].topic,"linear");
+  for(const bad of ["constructor","__proto__","",false,null,123]) {
+    assert.equal(isTopic(bad),false);
+    assert.throws(()=>openClass({level:3,topic:bad,count:3,timed:true}));
+  }
+});
 function match(level, rival, recent = [], timed = false) {
   return { id: String(recent.length), level, rival, finished_at: null, revision: 0,
     game: newGame({ level, rival, timed }, recent, now) };

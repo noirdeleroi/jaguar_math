@@ -57,12 +57,14 @@ try {
   };
   await Promise.all([open(a),open(b)]);
   const lobby = await a.api({action:"sync"});
+  await a.page.getByRole("combobox",{name:/Topic/}).selectOption("geometry");
   assert.equal(lobby.roster.length,1);
   assert.equal(lobby.roster[0].player.avatar.animal,"jaguar");
   assert.deepEqual((await c.api({action:"join"})).roster,[]);
   assert.ok((await c.api({action:"invite",peer:lobby.roster[0].ticket,level:1,timed:false})).error);
   await a.button("Challenge").click();
   await b.button("Accept challenge").waitFor();
+  await b.page.getByText(/Geometry · Level/).waitFor();
   await shot(b.page,"invite");
   await b.page.getByText("Suggest another level").click();
   await b.page.getByLabel("Propose level").selectOption("4");
@@ -72,6 +74,8 @@ try {
   const state = async () => checked(await admin.from("math_duels").select("state").eq("host",a.id).single()).state;
   const first = await state();
   assert.equal(first.level,4);
+  assert.equal(first.topic,"geometry");
+  assert.ok(first.rounds.every(q=>q.id.startsWith("geometry-4-")));
   const choose = async (p,q,value) => {
     await p.button("Lock in answer").waitFor();
     assert.equal(await p.page.locator("#duel-prompt").innerText(),q.prompt);
@@ -125,6 +129,7 @@ try {
   await a.button("I’m ready").waitFor();
   const rematch = await state();
   assert.notEqual(first.token, rematch.token);
+  assert.equal(rematch.topic,"geometry");
   assert.equal(new Set([...first.rounds,...rematch.rounds].map(q=>q.family)).size,10);
   await a.button("Leave duel").click();
   await b.page.getByText(/Duel ended early/).waitFor();

@@ -61,6 +61,7 @@ try {
     console.log(page.url(),(await page.locator("main").innerText()).slice(0,350));
     throw e;
   });
+  await page.getByRole("combobox",{name:/Topic/}).selectOption("percentages");
   await page.getByRole("combobox",{name:/Length/}).selectOption("3");
   await page.getByRole("combobox",{name:/Timing/}).selectOption("0");
   await host.button("Open lobby").click();
@@ -76,7 +77,11 @@ try {
   await level.selectOption("2");
   await c.page.getByText(/Your level · 2/).waitFor();
   await level.selectOption("3");
-  await c.page.getByText(/Your level · 3/).waitFor();
+  await c.page.getByText(/Your level · 3/).waitFor().catch(async error=>{
+    console.log("Host and student sync",await level.inputValue(),await page.locator("main [role=alert]").allTextContents(),
+      await c.page.locator("main [role=alert]").allTextContents());
+    throw error;
+  });
   await page.getByLabel("Partner for Sol").selectOption(b.id);
   await page.waitForFunction(id=>document.querySelector('[aria-label="Partner for Leo"]').value===id,a.id);
   await shot(page,"host");
@@ -90,6 +95,8 @@ try {
   assert.equal(first.players[a.id].peer,b.id);
   assert.ok(first.players[c.id].cpu);
   assert.equal(first.count,3);
+  assert.equal(first.topic,"percentages");
+  assert.ok(first.decks[3].every(q=>q.id.startsWith("percentages-3-")));
   for (const [index,q] of first.decks[3].entries()) {
     await Promise.all(students.map(async p=>{
       await p.button("Lock in answer").waitFor();
@@ -127,6 +134,7 @@ try {
   const projector = await page.context().newPage();
   await projector.goto(base+"/teacher/math-battle?project="+classroom);
   await projector.getByText("Battle complete").waitFor();
+  await projector.getByText("Algebra club · Percentages").waitFor();
   await projector.getByText("33%").waitFor();
   await shot(projector,"projector");
   await shot(page,"class-review");

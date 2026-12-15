@@ -2,17 +2,20 @@ import { assess, newGame, shuffled, type PublicMatch } from "./engine.ts";
 import { rivals, seconds } from "./rules.ts";
 import type { Question } from "./questions.ts";
 import type { Player } from "./duel-engine.ts";
+import { isTopic, type Topic } from "./topics.ts";
 
 type Seat = {
   player: Player; teacherName?: string; position: number; level: number; answers: Record<number, { input: string; correct: boolean }>;
   peer?: string; cpu?: boolean[]; choices?: (string[] | null)[];
 };
 export type Classroom = {
+  topic?: Topic;
   token: string; stage: "lobby" | "question" | "review" | "finished" | "closed";
   level: number; count: number; timed: boolean; index: number; starts: number; deadline: number | null;
   players: Record<string, Seat>; decks: Record<number, Question[]>;
 };
 export type Action = {
+  topic?: Topic;
   action: "sync" | "open" | "join" | "leave" | "level" | "pair" | "shuffle" | "start" |
     "answer" | "reveal" | "next" | "close";
   token?: string; index?: number; input?: string; student?: string; partner?: string;
@@ -20,10 +23,11 @@ export type Action = {
 };
 const validLevel = (level?: number): level is number => !!level && [1,2,3,4,5].includes(level);
 
-export function openClass({ level, count, timed }: Action): Classroom {
+export function openClass({ level, count, timed, topic = "linear" }: Action): Classroom {
+  if (!isTopic(topic)) throw new RangeError("Choose a topic.");
   if (!validLevel(level) || (count !== 3 && count !== 5) || typeof timed !== "boolean")
     throw new RangeError("Choose a level, round count and timer.");
-  return { token: crypto.randomUUID(), stage: "lobby", level, count, timed, index: 0,
+  return { token: crypto.randomUUID(), stage: "lobby", topic, level, count, timed, index: 0,
     players: {}, decks: {}, starts: 0, deadline: null };
 }
 
@@ -83,7 +87,7 @@ export function editClass(state: Classroom, cmd: Action, now: number): Classroom
     } else if (action === "start" && Object.keys(s.players).length) {
       for (const key of Object.keys(groups(s))) {
         const level = Number(key);
-        s.decks[level] = newGame({level, timed:s.timed, rival:1}, [], now).rounds.slice(0,s.count);
+        s.decks[level] = newGame({topic:s.topic,level, timed:s.timed, rival:1}, [], now).rounds.slice(0,s.count);
       }
       for (const [id, peer] of pairing(s)) {
         const p = s.players[id];
@@ -117,7 +121,7 @@ export function gradeClass(s: Classroom, id: string, cmd: Action, now: number) {
 const cpu: Player = { name:"Luna · CPU", avatar:rivals[1], inventory:{ gifts:{}, worn:[], equipped:null } };
 function status(s: Classroom, now: number) {
   const players = Object.values(s.players);
-  return { token:s.token, stage:s.stage, count:s.count, index:s.index, starts:s.starts, deadline:s.deadline, now,
+  return { token:s.token, topic:s.topic ?? "linear", stage:s.stage, count:s.count, index:s.index, starts:s.starts, deadline:s.deadline, now,
     total:players.length, seconds:s.timed ? duration(s) : 0,
     submitted:players.filter(p=>p.answers[s.index]).length };
 }

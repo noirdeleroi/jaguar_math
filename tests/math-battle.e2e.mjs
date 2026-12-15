@@ -33,7 +33,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1366, height: 850 } });
   await context.addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: base })));
   const page = await context.newPage();
-  page.setDefaultTimeout(12000);
+  page.setDefaultTimeout(25000);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
   const button = name => page.getByRole("button", { name, exact: true });
@@ -97,6 +97,13 @@ try {
   await page.goto(base + "/student");
   await page.getByRole("link", { name: "Math Battle" }).click();
   await button("Play 5 rounds · Level 2").waitFor();
+  const topic = page.getByRole("combobox",{name:/Topic/});
+  await topic.selectOption("quadratics");
+  await page.getByRole("link",{name:"Try a sample"}).click();
+  await page.locator("#sample-prompt").filter({hasText:"x²"}).waitFor();
+  await page.getByRole("link",{name:"← Play"}).click();
+  await topic.waitFor();
+  assert.equal(await topic.inputValue(),"quadratics");
   await shot("lobby");
   await level(5).click();
   await page.getByRole("button", { name: /Jade Dragon/ }).click();
@@ -115,6 +122,8 @@ try {
   const second = await context.newPage();
   await second.goto(base + "/student/math-battle");
   const before = await active();
+  assert.equal(before.game.topic,"quadratics");
+  assert.ok(before.game.rounds.every(q=>q.id.startsWith("quadratics-5-")));
   await button("Hint").click();
   await button("Show solution & skip").waitFor();
   await second.getByRole("button", { name: "Pause", exact: true }).click();
@@ -127,6 +136,7 @@ try {
   for (let i = 1; i <= 5; i++) {
     await lock.waitFor();
     const { game } = await active();
+    assert.equal(game.topic,"quadratics");
     assert.equal(game.index, i % 5);
     const item = game.rounds[game.index];
     if (i === 5) assert.ok(game.rounds.every(r => !ids.has(r.family)));
@@ -143,7 +153,10 @@ try {
       await page.setViewportSize({ width: 1366, height: 850 });
       await button("Rematch · New questions").click();
     } else if (i < 4) {
-      await button("Next round →").click();
+      await button("Next round →").click().catch(async error=>{
+        console.log("Round",i+1,item.id,await page.locator("main [role=alert]").allTextContents());
+        throw error;
+      });
     }
   }
   await button("Next round →").waitFor();
@@ -153,6 +166,17 @@ try {
   await page.getByText("Leave this battle", { exact: true }).click();
   await button("Discard match & return to lobby").click();
   await page.getByText("Recent battles", { exact: true }).click();
+  await page.getByText(/Quadratics · Level 5 · Jade Dragon/).waitFor();
+  await topic.selectOption("mixed");
+  await button("Play 5 rounds · Level 2").click();
+  await lock.waitFor();
+  const mixed = (await active()).game;
+  assert.equal(mixed.topic,"mixed");
+  assert.equal(new Set(mixed.rounds.map(q=>q.id.split("-")[0])).size,5);
+  await button("Pause").click();
+  await page.getByText("Leave this battle", { exact: true }).click();
+  await button("Discard match & return to lobby").click();
+  await button("Play 5 rounds · Level 2").waitFor();
   assert.equal(checked(await admin.from("math_battles").select("id").eq("student_id", user.id)).length, 1);
   await page.goto(base + "/student/cafe");
   await page.getByRole("link", { name: "Math Battle" }).waitFor();

@@ -4,14 +4,15 @@ import { useEffect, useRef, useState } from "react";
 import { catalog, type Avatar } from "../avatar/catalog";
 import { AvatarSprite, Character } from "../avatar/character";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
-import { samples, checkAnswer, roundResult } from "./samples";
+import { type samples as original, checkAnswer, roundResult } from "./samples";
+import { topicNames, type Topic } from "./topics";
 import s from "./battle.module.css";
 
 const rival: Avatar = { animal: "capybara", outfit: "hoodie", hat: "beanie", extra: "none" };
 
-export function BattlePreview({ avatar }: { avatar: Avatar }) {
+export function BattlePreview({ avatar,topic,level,samples }: { avatar: Avatar;topic:Topic;level:number;samples:typeof original }) {
   const { crowned } = useDailyCrowns();
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(level-1);
   const [value, setValue] = useState("");
   const [locked, setLocked] = useState(false);
   const [invalid, setInvalid] = useState(false);
@@ -36,7 +37,7 @@ export function BattlePreview({ avatar }: { avatar: Avatar }) {
   }
 
   return (
-    <section className={s.game} aria-label="Linear equations preview">
+    <section className={s.game} aria-label={topicNames[topic]+" preview"}>
       <div className={s.arena}>
         <div className={s.player}>
           <div className={s.score}>You <span>{result?.you ?? 100} HP</span>
@@ -57,7 +58,7 @@ export function BattlePreview({ avatar }: { avatar: Avatar }) {
         </div>
       </div>
       <div className={s.body}>
-        <div className={s.topic}><h2>Linear equations</h2><span>Untimed</span></div>
+        <div className={s.topic}><h2>{topicNames[topic]}</h2><span>Untimed</span></div>
         <p>Try any level. If only one player answers correctly, the other loses 20 HP. Each sample resets HP.</p>
         <div className={s.levels} ref={levels} role="group" aria-label="Choose a level">
           {samples.map((entry, i) => (

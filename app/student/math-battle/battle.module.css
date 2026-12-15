@@ -58,6 +58,12 @@
 .vs { color: #ffeb9b; font-size: clamp(19px, 4vw, 30px); transform: rotate(-8deg); text-shadow: 3px 4px #301939, -2px -2px #301939; }
 .body { padding: 18px clamp(12px, 4vw, 30px) 14px; }
 .topic h2 { font-size: 21px; font-weight: 850; letter-spacing: -.03em; }
+.picker { display:flex; align-items:center; gap:8px; max-width:100%; min-width:0; flex-wrap:wrap; font-size:14px; font-weight:750; }
+.picker select { font:inherit; font-size:16px; min-width:0; max-width:100%; background:#fff; color:#432162; padding:9px; min-height:44px; border:1px solid #ab8dc3; border-radius:9px; cursor:pointer; }
+.picker small { color:#693597; font-size:12px; }
+.body .picker { margin:6px 0 10px; }
+.body .picker select { flex:1; }
+.body .topic:has(.picker) { flex-wrap:wrap; }
 .topic span, .body > p, .body footer { font-size: 14px; color: #68586b; }
 .body > p { margin-top: 4px; }
 .levels, .choices { display: grid; gap: 8px; }

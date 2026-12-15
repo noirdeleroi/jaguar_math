@@ -1,6 +1,7 @@
 "use server";
 
 import { battleStore } from "./store";
+import { isTopic } from "./topics";
 import { lobby, newGame, play, view, type Command, type Match, type Settings } from "./engine";
 
 const blocked = { error: "Finish your exam before playing Math Battle." } as const;
@@ -9,7 +10,8 @@ export async function startMatch(settings: Settings) {
   const store = await battleStore();
   if (!store) return blocked;
   const { level, rival, timed } = settings;
-  if (![1,2,3,4,5].includes(level) || ![0,1,2].includes(rival) || typeof timed !== "boolean") {
+  if ((settings.topic !== undefined && !isTopic(settings.topic)) ||
+      ![1,2,3,4,5].includes(level) || ![0,1,2].includes(rival) || typeof timed !== "boolean") {
     return { error: "Choose a level and opponent." } as const;
   }
   const current = await store.active();

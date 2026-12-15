@@ -9,6 +9,8 @@ import { useDailyCrowns } from "../crown/use-daily-crowns";
 import { ReviewList } from "./battle";
 import type { DuelView, Intent, Player, Session } from "./duel-engine";
 import { samples } from "./samples";
+import { topicNames, type Topic } from "./topics";
+import { TopicPicker } from "./topic-picker";
 import { seconds } from "./rules";
 import s from "./battle.module.css";
 
@@ -144,7 +146,7 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
   const [counter, setCounter] = useState(d.level);
   const last = d.review[d.index];
   const timer = (until: number) => <Countdown key={until} until={until} now={d.now} received={received} />;
-  const settings = <p>Linear equations · Level {d.level} · {samples[d.level-1].name} · {d.timed ? seconds[d.level-1]+"s per round" : "Untimed"}</p>;
+  const settings = <p>{topicNames[d.topic]} · Level {d.level} · {samples[d.level-1].name} · {d.timed ? seconds[d.level-1]+"s per round" : "Untimed"}</p>;
   const button = (action: Intent["action"], text: string) =>
     <button className={s.action} disabled={busy} onClick={() => send({ action })}>{text}</button>;
   const quit = <button className={s.back} disabled={busy} onClick={() => send({ action: "leave" })}>
@@ -155,7 +157,7 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
     <h2>{d.proposed ? `Waiting for ${d.peer.name}` : `${d.peer.name} challenges you!`}</h2>
     {settings}
     <p>Five rounds. Only a correct answer against a miss takes 20 HP. Equal scores draw. No hints or speed bonuses.</p>
-    <details className={s.log}><summary>See a sample</summary>{samples[d.level-1].prompt}</details>
+    <details className={s.log}><summary>See a sample</summary>{d.sample}</details>
     {!d.proposed && <>
       {button("accept","Accept challenge")}
       <details className={s.log}><summary>Suggest another level</summary>
@@ -180,7 +182,7 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
   </>;
   return <>
     <div className={s.topic}>
-      <div className={s.tag}>Round {d.index + 1}/5 · Level {d.level}</div>
+      <div className={s.tag}>Round {d.index + 1}/5 · Level {d.level} · {topicNames[d.topic]}</div>
       {!d.pausedUntil && d.deadline && d.now >= d.starts && timer(d.deadline)}
       <b>{d.myScore} – {d.theirScore}</b>
     </div>
@@ -216,7 +218,8 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
   </>;
 }
 
-export function LiveBattle({ avatar, suggested }: { avatar: Avatar; suggested: number }) {
+export function LiveBattle({ avatar, suggested, initialTopic }: { avatar: Avatar; suggested:number; initialTopic:Topic }) {
+  const [topic,setTopic] = useState(initialTopic);
   const { session, busy, send, received, error } = useSession();
   const [level, setLevel] = useState(suggested);
   const [timed, setTimed] = useState(false);
@@ -231,11 +234,11 @@ export function LiveBattle({ avatar, suggested }: { avatar: Avatar; suggested: n
       {duel ? <DuelPanel key={duel.token} duel={duel} busy={busy} received={received}
         send={intent => void send({ ...intent, token:duel.token, index:duel.index })} /> : <>
         <nav className={s.mode} aria-label="Battle mode">
-          <Link prefetch={false} href="/student/math-battle">← Computer</Link><span aria-current="page">Classmates</span>
+          <Link prefetch={false} href={`/student/math-battle?topic=${topic}&level=${level}`}>← Computer</Link><span aria-current="page">Classmates</span>
           <Link prefetch={false} href="/student/math-battle/class">Class battle</Link>
         </nav>
         {session?.notice && <div role="status" className={s.feedback}>{session.notice}</div>}
-        <h2>Linear equations</h2>
+        <TopicPicker topic={topic} onChange={setTopic} disabled={busy}/>
         <p>Five rounds with a classmate. Open this page on both devices and switch on availability to find each other.</p>
         <div className={s.levels} role="group" aria-label="Choose a level">
           {samples.map((item,i) => <button key={item.name} disabled={busy} aria-pressed={level === i+1}
@@ -249,7 +252,7 @@ export function LiveBattle({ avatar, suggested }: { avatar: Avatar; suggested: n
           {session.roster?.map(p => <div className={s.person} key={p.ticket}>
             <div><Portrait player={p.player} /></div>
             <strong>{p.player.name}<small>{p.className}</small></strong>
-            <button disabled={busy} onClick={() => send({ action:"invite", peer:p.ticket, level, timed })}>Challenge</button>
+            <button disabled={busy} onClick={() => send({ action:"invite", peer:p.ticket, topic, level, timed })}>Challenge</button>
           </div>)}
         </>}
         <footer>Invitations last 60 seconds. Only classmates can see you here.</footer>
