@@ -40,7 +40,11 @@ export type Diagram =
   | "sequenceSteps" | "binomialChoices" | "inverseCircle" | "sineSolutions"
   | "wheelHeight" | "oppositePairs" | "complexTurn" | "motionSteps"
   | "rowElimination" | "conicSigns" | "unitLengths" | "trigCurves"
-  | "waveShift" | "circleSquares" | "halfStrip";
+  | "waveShift" | "circleSquares" | "halfStrip"
+  | "stepCount" | "conjugatePair" | "polarTurn" | "vectorRoute"
+  | "nearTarget" | "continuityFix" | "secantZoom" | "peakSearch"
+  | "signedFlow" | "areaRate" | "factorLimit" | "chainSteps"
+  | "commonSlopes" | "bendSigns" | "constantFamily";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];

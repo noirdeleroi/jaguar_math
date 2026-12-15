@@ -7,7 +7,6 @@ import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
 
 test("illustrated lessons include worked examples, clear choices and valid math", () => {
-  const lessons = textbookChapters.filter(chapter => chapter.lesson);
   for (const slug of [
     "linear-equations-one-variable", "percentages", "right-triangles-and-trigonometry",
     "signed-arithmetic", "number-forms", "scientific-notation",
@@ -48,11 +47,17 @@ test("illustrated lessons include worked examples, clear choices and valid math"
     "complex-numbers-in-polar-form", "vectors-and-parametric-paths", "matrix-row-operations",
     "recognizing-conics", "exact-unit-circle-values", "sine-cosine-tangent-graphs",
     "shifting-trig-graphs", "verifying-trig-identities", "geometric-series",
+    "recursive-rules", "complex-arithmetic", "polar-coordinates",
+    "vector-operations", "approaching-a-limit", "limits-and-continuity",
+    "derivatives-and-rates", "derivatives-and-extrema", "integrals-and-accumulation",
+    "fundamental-theorem", "evaluating-limits", "product-quotient-chain-rules",
+    "derivatives-of-common-functions", "concavity-and-sign-charts", "basic-integration",
   ]) {
-    assert.ok(lessons.some(chapter => chapter.slug === slug), slug);
+    assert.ok(textbookChapters.some(chapter => chapter.slug === slug), slug);
   }
-  for (const chapter of lessons) {
+  for (const chapter of textbookChapters) {
     const { lesson, slug } = chapter;
+    assert.ok(lesson, `${slug} is missing its interactive lesson`);
     for (const link of chapter.related ?? []) {
       assert.ok(textbookChapters.some(other => other.slug === link), `${slug} links to missing chapter ${link}`);
     }

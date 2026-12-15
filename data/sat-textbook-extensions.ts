@@ -1088,9 +1088,14 @@ export const calculusReadings: Chapter[] = [
     title: "Limits, holes, and continuity",
     skillCode: "CALC.CONTINUITY",
     relatedVideoSkills: ["PRE.LIMIT_INTUITION", "CALC.LIMITS"],
-    intro:
-      "A limit asks where the outputs go as the inputs get close to a point. You can answer from nearby values even when the formula is undefined at the point.",
+    related: ["approaching-a-limit", "evaluating-limits", "piecewise-rules"],
+    intro: "Decide whether changing a single value will make a graph continuous.",
     sections: [
+      {
+        title: "Which height fills the gap?",
+        text: "Imagine tracing the line $y=x+1$ from either side of $x=2$. Both paths reach height 3. A filled dot at height 5 puts the function value off that path. Move the dot down to the open circle. The two paths and the value now meet. This kind of break is called removable.",
+        diagram: "continuityFix",
+      },
       {
         title: "Approach from both sides",
         text: "A two-sided limit exists when the left- and right-hand limits agree. Simplifying an expression for nearby inputs can reveal that common value. For a jump, evaluate the two sides separately.",
@@ -1101,18 +1106,71 @@ export const calculusReadings: Chapter[] = [
       },
     ],
     example: {
+      title: "Repair one value",
+      question: "Let $f(x)=x+1$ except that $f(2)=5$. How can you make it continuous at 2?",
+      steps: [
+        "The left and right limits both equal $2+1=3$.",
+        "The actual value is 5. It fails the requirement $f(2)=\\lim_{x\\to2}f(x)$.",
+        "Set $f(2)=3$. Changing this one output leaves all nearby values alone.",
+      ],
+    },
+    moreExamples: [{
+      title: "Fill a hole after factoring",
       question: "What value at $x=3$ makes $f(x)=(x^2-9)/(x-3)$ continuous?",
       steps: [
         "For $x\\ne3$, factor and cancel to get $f(x)=x+3$.",
         "The nearby values approach 6 from both sides. Define $f(3)=6$ to fill the hole.",
       ],
+    }],
+    pitfall: "Cancellation describes nearby values. It does not change the domain of the original expression.",
+    lesson: {
+      quick: {
+        question: "Both sides approach 3. Which value of $f(2)$ makes the function continuous at 2?",
+        choices: [
+          { text: "2", feedback: "Two is the input. Look for the height the graph approaches." },
+          { text: "3", correct: true, feedback: "All three heights now agree at 3." },
+          { text: "5", feedback: "The original dot sits two units above the hole." },
+          { text: "0", feedback: "Zero would put the point on the horizontal axis." },
+        ],
+      },
+      review: [
+        {
+          question: "What does a filled point at $(2,5)$ tell you?",
+          choices: [
+            { text: "The limit is 5", feedback: "Nearby heights determine the limit." },
+            { text: "There is a hole at 5", feedback: "A filled dot includes the point." },
+            { text: "$f(5)=2$", feedback: "Read input first, output second." },
+            { text: "$f(2)=5$", correct: true, feedback: "At input 2 the actual output is 5." },
+          ],
+        },
+        {
+          question: "Can one new point fix a jump from height 1 to height 4?",
+          choices: [
+            { text: "No", correct: true, feedback: "One point cannot make the unequal one-sided limits agree." },
+            { text: "Yes, at 1", feedback: "That matches only the left side." },
+            { text: "Yes, at 4", feedback: "That matches only the right side." },
+            { text: "Yes, halfway", feedback: "The midpoint matches neither side." },
+          ],
+        },
+        {
+          question: "A limit exists at $x=1$ but $f(1)$ is undefined. What is missing for continuity?",
+          choices: [
+            { text: "A negative slope", feedback: "Continuous graphs can rise or fall." },
+            { text: "A horizontal tangent", feedback: "A sloping line can be continuous." },
+            { text: "A value equal to the limit", correct: true, feedback: "Assign the limiting value to fill the hole." },
+            { text: "A zero nearby", feedback: "Crossing the horizontal axis is optional." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Compare the left and right limits first.",
+        "For continuity, the function must take the common limiting value.",
+        "A jump between different heights cannot be repaired by moving one dot.",
+      ],
     },
-    pitfall:
-      "Cancellation describes nearby values. It does not change the domain of the original expression.",
     check: {
       question: "Can assigning a value at zero make $|x|/x$ continuous there?",
-      solution:
-        "No. Its left-hand limit is $-1$ and its right-hand limit is 1. One assigned value cannot make them agree.",
+      solution: "No. Its left-hand limit is $-1$ and its right-hand limit is 1. One assigned value cannot make them agree.",
     },
   },
   {
@@ -1120,9 +1178,14 @@ export const calculusReadings: Chapter[] = [
     title: "From average rate to derivative",
     skillCode: "CALC.DERIVATIVE_CONCEPT",
     relatedVideoSkills: ["CALC.DERIVATIVE_RULES", "CALC.DERIVATIVE_FUNCTIONS"],
-    intro:
-      "The slope between two points is an average rate. A derivative uses the limiting slope as one point moves toward the other.",
+    related: ["average-rate-of-change", "approaching-a-limit", "derivatives-of-common-functions"],
+    intro: "See how the slope between two points becomes the instantaneous rate as the gap shrinks.",
     sections: [
+      {
+        title: "What can a smaller time interval tell us?",
+        text: "A toy car has position $s(t)=t^2$ meters at time $t$ seconds. Connect the point at 1 second to a later point. This line through two points is a secant. Its slope gives the average velocity. Bring the second point closer to the first. The slopes approach the tangent slope at 1 second, the car’s instantaneous velocity.",
+        diagram: "secantZoom",
+      },
       {
         title: "Shrink the time interval",
         text: "For a change from $t$ to $t+h$, the average rate is $[f(t+h)-f(t)]/h$. Simplify for nonzero $h$, then take the limit as $h$ approaches zero.",
@@ -1133,19 +1196,71 @@ export const calculusReadings: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A cart's position in meters is $s(t)=t^2+3t$ after $t$ seconds. Find its speed at 2 seconds.",
+      title: "Shrink the time gap",
+      question: "Find the velocity at $t=1$ for $s(t)=t^2$.",
+      steps: [
+        "From 1 to 2 seconds the position changes from 1 to 4 meters. The average velocity is $(4-1)/(2-1)=3$ meters per second.",
+        "From 1 to 1.5 seconds the average is $(2.25-1)/0.5=2.5$. For a general time step $h\\ne0$, the slope is $((1+h)^2-1)/h=2+h$.",
+        "As $h$ approaches zero, $2+h$ approaches 2. The velocity at 1 second is 2 meters per second.",
+      ],
+    },
+    moreExamples: [{
+      title: "Check a velocity with the power rule",
+      question: "A cart's position in meters is $s(t)=t^2+3t$ after $t$ seconds. Find its speed at 2 seconds.",
       steps: [
         "From 2 to $2+h$, its position changes by $7h+h^2$. Dividing by $h$ gives $7+h$.",
         "The limit is 7 meters per second. The derivative rule confirms $s'(t)=2t+3$ and $s'(2)=7$.",
       ],
+    }],
+    pitfall: "The derivative has units of output per unit of input. Position and velocity have different units.",
+    lesson: {
+      quick: {
+        question: "A car moves from position 1 meter to 4 meters in 1 second. What is its average velocity?",
+        choices: [
+          { text: "1 m/s", feedback: "One meter is the initial position." },
+          { text: "4 m/s", feedback: "Subtract the initial position first." },
+          { text: "5 m/s", feedback: "Use the difference of the positions." },
+          { text: "3 m/s", correct: true, feedback: "The change is 3 meters in one second." },
+        ],
+      },
+      review: [
+        {
+          question: "Which line gives the instantaneous slope at a smooth point?",
+          choices: [
+            { text: "The tangent", correct: true, feedback: "The tangent gives the limiting slope at that point." },
+            { text: "The vertical axis", feedback: "The vertical axis has no finite slope." },
+            { text: "Any horizontal line", feedback: "A horizontal line has slope zero only." },
+            { text: "Any secant", feedback: "A secant measures a rate across an interval." },
+          ],
+        },
+        {
+          question: "What does $2+h$ approach as $h$ approaches zero?",
+          choices: [
+            { text: "0", feedback: "Only the added part shrinks to zero." },
+            { text: "3", feedback: "Three is the value when $h=1$." },
+            { text: "2", correct: true, feedback: "The remaining constant is 2." },
+            { text: "1", feedback: "The expression stays close to 2 for small steps." },
+          ],
+        },
+        {
+          question: "What is the derivative of $t^2$?",
+          choices: [
+            { text: "$t$", feedback: "Bring down the exponent as a factor." },
+            { text: "$2t$", correct: true, feedback: "Multiply by 2 and lower the exponent to 1." },
+            { text: "$2$", feedback: "That is the derivative of $2t$." },
+            { text: "$t^3$", feedback: "Differentiating a positive integer power lowers the exponent." },
+          ],
+        },
+      ],
+      takeaways: [
+        "A secant slope measures an average rate.",
+        "The limit of secant slopes gives the tangent slope when the derivative exists.",
+        "Divide the output units by the input units.",
+      ],
     },
-    pitfall:
-      "The derivative has units of output per unit of input. Position and velocity have different units.",
     check: {
       question: "For $g(x)=3x^4-2x+9$, find the tangent slope at 1.",
-      solution:
-        "The derivative is $12x^3-2$. Evaluating at 1 gives a slope of 10.",
+      solution: "The derivative is $12x^3-2$. Evaluating at 1 gives a slope of 10.",
     },
   },
   {
@@ -1153,9 +1268,14 @@ export const calculusReadings: Chapter[] = [
     title: "Finding maxima and minima with derivatives",
     skillCode: "CALC.DERIVATIVE_APPLICATIONS",
     relatedVideoSkills: ["CALC.GRAPH_ANALYSIS"],
-    intro:
-      "The derivative tells you which way a function is moving. Its sign on either side of a point helps you tell whether the graph turns there.",
+    related: ["derivatives-and-rates", "concavity-and-sign-charts", "quadratic-models"],
+    intro: "Use the sign of the slope to spot a turning point, then compare heights to find the overall winner.",
     sections: [
+      {
+        title: "Where does the climb end?",
+        text: "Trace the hill $f(x)=4-(x-2)^2$ on $[0,4]$. Moving right, the height rises until $x=2$ and then falls. The derivative records this as positive, zero, then negative. Switch from checking the peak to checking the endpoints. You need all three heights to identify both extremes on this interval.",
+        diagram: "peakSearch",
+      },
       {
         title: "Identify candidates",
         text: "Inside an interval, check points where the derivative equals zero or is undefined while the function exists. A change from positive slope to negative slope indicates a local maximum. A negative-to-positive change indicates a local minimum.",
@@ -1166,28 +1286,85 @@ export const calculusReadings: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "A rectangle has perimeter 20. What side lengths maximize its area?",
+      title: "Compare three candidates",
+      question: "Find the absolute maximum and minimum of $4-(x-2)^2$ on $[0,4]$.",
+      steps: [
+        "The derivative is $-2(x-2)$. Its only zero is at $x=2$, and it exists everywhere.",
+        "The interior candidate gives $f(2)=4$. The endpoints give $f(0)=0$ and $f(4)=0$.",
+        "The maximum value is 4 at $x=2$. The minimum value is 0 at both endpoints.",
+      ],
+    },
+    moreExamples: [{
+      title: "Maximize a rectangle’s area",
+      question: "A rectangle has perimeter 20. What side lengths maximize its area?",
       steps: [
         "If one side is $x$, the other is $10-x$. The area is $A(x)=10x-x^2$ on $0\\le x\\le10$, allowing degenerate endpoints for comparison.",
         "The derivative $10-2x$ changes from positive to negative at 5. Both endpoints give zero area, while $A(5)=25$. The maximum occurs for a 5-by-5 square.",
       ],
+    }],
+    pitfall: "A zero derivative alone does not prove a turning point. For example, $x^3$ keeps increasing through zero.",
+    lesson: {
+      quick: {
+        question: "A smooth graph rises and then falls. What occurs at the turn?",
+        choices: [
+          { text: "A local maximum", correct: true, feedback: "The nearby heights are lower on both sides." },
+          { text: "A local minimum", feedback: "A minimum has the opposite pattern." },
+          { text: "A jump", feedback: "A smooth graph stays connected here." },
+          { text: "A vertical line", feedback: "The tangent at this smooth peak is horizontal." },
+        ],
+      },
+      review: [
+        {
+          question: "Which sign change in the derivative indicates a local minimum?",
+          choices: [
+            { text: "Positive to negative", feedback: "This describes a peak." },
+            { text: "Positive to positive", feedback: "The graph keeps rising." },
+            { text: "Negative to positive", correct: true, feedback: "The graph falls and then rises." },
+            { text: "Negative to negative", feedback: "The graph keeps falling." },
+          ],
+        },
+        {
+          question: "Which extra inputs must you check for an absolute maximum on $[0,4]$ after finding interior candidates?",
+          choices: [
+            { text: "Only 0", feedback: "The other endpoint can be highest." },
+            { text: "Both 0 and 4", correct: true, feedback: "Either endpoint can give the largest value." },
+            { text: "Only 4", feedback: "The left endpoint can also win." },
+            { text: "Neither endpoint", feedback: "A maximum can occur at an endpoint." },
+          ],
+        },
+        {
+          question: "The candidate heights are 0, 4 and 0. What is the maximum value?",
+          choices: [
+            { text: "0", feedback: "Zero is the lowest height." },
+            { text: "2", feedback: "Two is the input at the peak in the example." },
+            { text: "8", feedback: "Compare the given heights directly." },
+            { text: "4", correct: true, feedback: "Four is the greatest of the three outputs." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Check where the derivative vanishes or fails to exist inside the domain.",
+        "A change from rising to falling signals a local maximum.",
+        "For absolute extremes on a closed interval, compare function values at candidates and endpoints.",
+      ],
     },
-    pitfall:
-      "A zero derivative alone does not prove a turning point. For example, $x^3$ keeps increasing through zero.",
     check: {
       question: "Find the absolute maximum of $f(x)=x^2-2x$ on $[0,3]$.",
-      solution:
-        "The derivative vanishes at 1. The values at 0, 1, and 3 are 0, $-1$, and 3, so the maximum is 3 at the right endpoint.",
+      solution: "The derivative vanishes at 1. The values at 0, 1, and 3 are 0, $-1$, and 3, so the maximum is 3 at the right endpoint.",
     },
   },
   {
     slug: "integrals-and-accumulation",
     title: "Accumulating change with a definite integral",
     skillCode: "CALC.INTEGRAL_CONCEPT",
-    intro:
-      "If you know how quickly water flows, rectangles can estimate the total water delivered. Making the time intervals narrower leads to the definite integral.",
+    related: ["fundamental-theorem", "basic-integration", "average-rate-of-change"],
+    intro: "Turn a rate graph into an amount and track how gains and losses combine.",
     sections: [
+      {
+        title: "What does a rectangle of water flow measure?",
+        text: "A pump adds 3 liters per minute for 2 minutes. The rectangle on the rate graph is 2 minutes wide and 3 liters per minute tall. Multiplying gives 6 liters. Now drain 2 liters in the next minute. That rectangle sits below the time axis and counts as a loss. Adding the signed areas gives the net change.",
+        diagram: "signedFlow",
+      },
       {
         title: "Multiply rate by interval width",
         text: "A rectangle of width $\\Delta t$ and height $r(t)$ contributes approximately $r(t)\\Delta t$ units of change. Choose the left endpoint, right endpoint, or midpoint consistently across the intervals.",
@@ -1198,20 +1375,71 @@ export const calculusReadings: Chapter[] = [
       },
     ],
     example: {
-      question:
-        "Water enters at $r(t)=2t$ liters per minute for three minutes. Compare a left sum with the actual change.",
+      title: "Track the tank level",
+      question: "A tank starts with 10 liters. It gains 3 liters per minute for 2 minutes and then loses 2 liters in 1 minute. How much is left?",
+      steps: [
+        "The first rectangle contributes $3\\cdot2=6$ liters.",
+        "The second contributes $(-2)\\cdot1=-2$ liters. Together they give a net change of $6-2=4$ liters.",
+        "Add the initial amount to get $10+4=14$ liters.",
+      ],
+    },
+    moreExamples: [{
+      title: "Estimate a changing flow rate",
+      question: "Water enters at $r(t)=2t$ liters per minute for three minutes. Compare a left sum with the actual change.",
       steps: [
         "For three intervals of width 1, the left heights are 0, 2, and 4. The estimate is 6 liters.",
         "The rate graph is a triangle of base 3 and height 6, so its exact area is 9 liters. The increasing rate makes the left estimate low.",
       ],
+    }],
+    pitfall: "A rate graph's height is a rate. The width supplies the time needed to turn it into an amount.",
+    lesson: {
+      quick: {
+        question: "A pump adds 3 liters per minute for 2 minutes. How much enters?",
+        choices: [
+          { text: "2 L", feedback: "Two is the number of minutes." },
+          { text: "3 L", feedback: "Three liters enter in one minute." },
+          { text: "6 L", correct: true, feedback: "Two minutes at 3 liters each gives 6 liters." },
+          { text: "5 L", feedback: "Multiply the rate by the duration." },
+        ],
+      },
+      review: [
+        {
+          question: "Which contribution represents a loss of 2 liters?",
+          choices: [
+            { text: "$-2$ L", correct: true, feedback: "A loss has a negative sign and size 2." },
+            { text: "$2$ L", feedback: "A positive amount represents a gain." },
+            { text: "$0$ L", feedback: "Zero would leave the level unchanged." },
+            { text: "$-1$ L", feedback: "This represents a smaller loss." },
+          ],
+        },
+        {
+          question: "A tank gains 6 liters and loses 2. What is its net change?",
+          choices: [
+            { text: "8 L", feedback: "Adding both sizes counts the loss as a gain." },
+            { text: "$-4$ L", feedback: "The gain is larger than the loss." },
+            { text: "2 L", feedback: "Include the 6 liters that entered." },
+            { text: "4 L", correct: true, feedback: "Combine the signed changes to get $6-2=4$." },
+          ],
+        },
+        {
+          question: "The initial amount is 10 liters and the net change is 4 liters. What is the final amount?",
+          choices: [
+            { text: "4 L", feedback: "Include the water already in the tank." },
+            { text: "14 L", correct: true, feedback: "The final amount is $10+4=14$ liters." },
+            { text: "10 L", feedback: "Ten was the starting amount." },
+            { text: "6 L", feedback: "The change is positive, so add it." },
+          ],
+        },
+      ],
+      takeaways: [
+        "Multiply a constant rate by the time spent at that rate.",
+        "Areas below the time axis count negatively for net change.",
+        "Add net change to the initial amount to find the final amount.",
+      ],
     },
-    pitfall:
-      "A rate graph's height is a rate. The width supplies the time needed to turn it into an amount.",
     check: {
-      question:
-        "A tank starts with 20 liters, gains 8 liters and loses 3 liters. What is its net change and final amount?",
-      solution:
-        "The net signed change is 5 liters, giving a final amount of 25 liters.",
+      question: "A tank starts with 20 liters, gains 8 liters and loses 3 liters. What is its net change and final amount?",
+      solution: "The net signed change is 5 liters, giving a final amount of 25 liters.",
     },
   },
   {
@@ -1219,9 +1447,14 @@ export const calculusReadings: Chapter[] = [
     title: "Antiderivatives and the fundamental theorem",
     skillCode: "CALC.FTC",
     relatedVideoSkills: ["CALC.INTEGRATION"],
-    intro:
-      "Differentiation measures a local rate and integration adds up that rate. The fundamental theorem connects these two operations.",
+    related: ["integrals-and-accumulation", "basic-integration", "derivatives-and-rates"],
+    intro: "Connect the area collected so far with the rate at which that area is growing.",
     sections: [
+      {
+        title: "How can the same graph give two answers?",
+        text: "Suppose water flows in at $f(t)=2t$ liters per minute. Let $A(x)$ be the liters collected from minute 0 to minute $x$. The shaded triangle gives the total $A(x)$. Its right edge shows the current rate $A'(x)$. Switch views at minute 3. The area and the edge use different units because they answer different questions.",
+        diagram: "areaRate",
+      },
       {
         title: "Evaluate using an antiderivative",
         text: "For continuous $f$ and any antiderivative $F$, the integral from $a$ to $b$ equals $F(b)-F(a)$. For $x^n$ with $n\\ne-1$, an antiderivative is $x^{n+1}/(n+1)$ on intervals where the rule applies.",
@@ -1232,18 +1465,71 @@ export const calculusReadings: Chapter[] = [
       },
     ],
     example: {
+      title: "Read area and rate at minute 3",
+      question: "If $A(x)=\\int_0^x 2t\\,dt$, find $A(3)$ and $A'(3)$.",
+      steps: [
+        "At 3 minutes the rate is $2(3)=6$ liters per minute. This is the height of the triangle.",
+        "Its base is 3 minutes, so $A(3)=\\frac12(3)(6)=9$ liters. The antiderivative $t^2$ confirms $3^2-0^2=9$.",
+        "The fundamental theorem gives $A'(x)=2x$. At minute 3 the total is growing at 6 liters per minute.",
+      ],
+    },
+    moreExamples: [{
+      title: "Start the accumulation at 1",
       question: "For $A(x)=\\int_1^x 3t^2\\,dt$, find $A(2)$ and $A'(2)$.",
       steps: [
         "An antiderivative is $t^3$, so $A(2)=2^3-1^3=7$.",
         "The rate of accumulation at 2 is the integrand there: $A'(2)=3(2)^2=12$.",
       ],
+    }],
+    pitfall: "When using an antiderivative for a definite integral, subtract its value at the lower endpoint even when that endpoint is zero.",
+    lesson: {
+      quick: {
+        question: "Which part of the rate graph gives the total collected from 0 to 3?",
+        choices: [
+          { text: "The endpoint height", feedback: "Height tells you the current rate." },
+          { text: "The shaded area", correct: true, feedback: "Area combines the rate with elapsed time." },
+          { text: "The slope of the line", feedback: "Slope tells you how fast the rate changes." },
+          { text: "The length of the base", feedback: "The base measures time alone." },
+        ],
+      },
+      review: [
+        {
+          question: "If $A(x)=\\int_0^x 2t\\,dt$, what is $A'(x)$?",
+          choices: [
+            { text: "$x^2$", feedback: "This is the total $A(x)$." },
+            { text: "2", feedback: "This differentiates the rate itself." },
+            { text: "0", feedback: "The lower bound stays fixed but the upper bound moves." },
+            { text: "$2x$", correct: true, feedback: "The derivative returns the rate evaluated at the moving endpoint." },
+          ],
+        },
+        {
+          question: "What is the integral from 2 to 2 of a continuous function?",
+          choices: [
+            { text: "2", feedback: "Two is an endpoint." },
+            { text: "1", feedback: "The interval has no width." },
+            { text: "0", correct: true, feedback: "Equal bounds give zero width and zero area." },
+            { text: "The height at 2", feedback: "A height alone gives no area." },
+          ],
+        },
+        {
+          question: "If $F'=f$, $F(5)=12$ and $F(1)=4$, what is $\\int_1^5 f(x)\\,dx$?",
+          choices: [
+            { text: "8", correct: true, feedback: "Use upper minus lower, $12-4=8$." },
+            { text: "16", feedback: "Subtract the lower value." },
+            { text: "12", feedback: "Account for the lower endpoint too." },
+            { text: "$-8$", feedback: "Use the upper value first." },
+          ],
+        },
+      ],
+      takeaways: [
+        "An antiderivative is a function whose derivative gives the integrand.",
+        "To compute a definite integral, evaluate an antiderivative at the upper bound and subtract its value at the lower bound.",
+        "For a continuous rate and a variable upper bound $x$, the derivative of the accumulated total is the rate at $x$.",
+      ],
     },
-    pitfall:
-      "When using an antiderivative for a definite integral, subtract its value at the lower endpoint even when that endpoint is zero.",
     check: {
       question: "If $B(x)=\\int_4^x (t+1)\\,dt$, what are $B(4)$ and $B'(4)$?",
-      solution:
-        "The integral over zero width is 0. Its derivative at 4 is $4+1=5$.",
+      solution: "The integral over zero width is 0. Its derivative at 4 is $4+1=5$.",
     },
   },
 ];
