@@ -45,7 +45,8 @@ export type Diagram =
   | "nearTarget" | "continuityFix" | "secantZoom" | "peakSearch"
   | "signedFlow" | "areaRate" | "factorLimit" | "chainSteps"
   | "commonSlopes" | "bendSigns" | "constantFamily" | "lineDirections"
-  | "sharedRegion" | "solutionCount" | "fareClock" | "expressionBoxes";
+  | "sharedRegion" | "solutionCount" | "fareClock" | "expressionBoxes"
+  | "commonBase" | "growthClock" | "matchCurve";
 export type ConceptQuestion = {
   question: string;
   choices: { text: string; feedback: string; correct?: true }[];

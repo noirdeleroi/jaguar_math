@@ -1,5 +1,32 @@
 # SAT Math practice coverage
 
+## Batch 3 • Advanced Math
+
+The two new chapters and two expanded chapters bring the library to 136. Each has a diagram, worked examples, four easy checks with individual feedback, a challenge and a lead video. The growth and quadratic chapters retain their earlier checks as additional review and their original videos as supplementary material.
+
+| Chapter and lead video | Worked examples | Practice designs in difficulty order |
+|---|---|---|
+| [Exponential equations with a common base](https://jaguar-math.vercel.app/student/study?view=learn&chapter=exponential-equations-common-base) · [Khan Academy](https://www.youtube.com/watch?v=etl9KKf6se0) | Fractional solution, reciprocal on the right | Integer powers, reciprocals, fractional exponents, expressions in exponents, elapsed time |
+| [Growth and decay](https://jaguar-math.vercel.app/student/study?view=learn&chapter=exponential-growth-and-decay) · [Khan Academy](https://www.youtube.com/watch?v=SM6XZj5dPQQ) | Count periods, reverse a half-life, recover annual loss | Read a factor, compound monthly, recover a shorter period, change decay units, find an initial value |
+| [Quadratic formula and discriminant](https://jaguar-math.vercel.app/student/study?view=learn&chapter=quadratic-formula) · [SAT Prep Askerra](https://www.youtube.com/watch?v=NeLsDUFgN4A) | Count roots, solve exactly, choose a parameter, find an integer threshold, recover a coefficient | Repeated root, no roots, two distinct roots, root sum, strict threshold |
+| [Matching nonlinear graphs](https://jaguar-math.vercel.app/student/study?view=learn&chapter=matching-nonlinear-graphs) · [Khan Academy](https://www.youtube.com/watch?v=EwEbZI57P1o) | Use an intercept to recover scale, distinguish two models with a third point | Plotted parabola points, exponential table, missing zero, rational asymptotes, cubic end behavior |
+
+Run `node scripts/import-sat-bank.mjs --advanced` to validate the 54 new items against previous editions. The four collections also use six existing questions from families 20261213-M3-2 and 20261213-M2-3. Threshold questions remain in general Quadratics practice. Each set has four multiple-choice questions and one typed answer, ordered from two foundation through two standard to one advanced. Variants 01 and 02 support two disjoint sets. Variant 09 stays in the mock pool for the study planner.
+
+### Updated primary skill audit
+
+The live bank grew from 2,127 items in 280 families to **2,181 items in 298 families**. Primary tags now cover **59 of 66** active skills marked as direct SAT matches. This measures presence in the bank. It does not establish full coverage of every subskill.
+
+| Newly represented primary tags | What students actually practice |
+|---|---|
+| FUNC.LOGARITHMIC | The existing skill includes solving exponential equations. The new questions use equal bases. Logarithm laws remain outside this batch. |
+| ALG.RATIONAL_EXPONENTS | Translate an indexed radical to a fractional power. |
+| FUNC.GRAPH_FEATURES, FUNC.EXPONENTIAL | Match plotted points to a parabola and recognize exponential change in successive outputs. |
+| ALG.POLYNOMIAL_ZEROS, FUNC.POLYNOMIAL | Find a missing zero and distinguish cubic curves using multiplicity and end behavior. |
+| FUNC.RATIONAL | Identify the two asymptotes of a translated reciprocal. Holes and further domain problems remain for a later batch. |
+
+Seven primary tags still need review. They are ALG.EXPRESSIONS, ALG.EQUIVALENT_EXPRESSIONS, ALG.RATIONAL_EQUATIONS, FUNC.TRANSFORMATIONS, GEO.PYTHAGOREAN, STAT.DISTRIBUTIONS and PROB.INDEPENDENCE. The earlier audit below records the starting point.
+
 ## Batch 1 • Parallel and perpendicular lines
 
 [Student chapter](https://jaguar-math.vercel.app/student/study?view=learn&chapter=parallel-and-perpendicular-lines) · [Khan Academy lesson](https://www.youtube.com/watch?v=9hryH94KFJA)
