@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { family, plan, progress } from "../app/student/study/plan.ts";
+import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
 import { lineCollection, lineReuse, parallelLinesBatch } from "../data/sat-expansion/parallel-lines.mjs";
 
@@ -31,6 +31,51 @@ test("the first daily diagnostic spans all domains and reserves mock variants", 
     questions.some((q) => /-(09|10)$/.test(q.code)),
     false,
   );
+});
+
+test("daily practice varies difficulty and avoids repeats across all four lengths", () => {
+  for (const count of [5, 10, 20, 30]) {
+    const first = lookup(select({ mode: "daily", count }).ids);
+    const second = select({ mode: "daily", count }, first.map(q => event(q, 0))).ids;
+    assert.equal(new Set([...first.map(q => q.id), ...second]).size, count * 2);
+    assert.equal(new Set(second.map(family)).size, count);
+    assert.equal(first[0].difficulty, 2);
+    assert.deepEqual(new Set(first.map(q => q.difficulty)), new Set([2, 3, 4]));
+    assert.equal(progress(first.map(q => event(q, 0)), now).focus.length, 0);
+  }
+});
+
+test("a pattern of misses outweighs an isolated slip, and recent improvement clears focus", () => {
+  const one = items[0];
+  const other = items.find(q => q.skill !== one.skill);
+  const events = [event(one, 0, false), ...Array.from({ length: 3 }, () => event(other, 0, false))];
+  const { focus } = progress(events, now);
+  assert.deepEqual(focus.map(row => row.skill), [other.skill, one.skill]);
+  assert.deepEqual(dailyTargets(30, 0, focus).topics, [other.skill, one.skill, other.skill, other.skill]);
+  const fresh = lookup(select({ mode: "daily", count: 5 }, events).ids);
+  assert.equal(fresh[0].skill, other.skill);
+  assert.equal(fresh[0].difficulty, 2);
+  assert.ok(fresh.every(q => ![one, other].some(prior => family(prior.code) === family(q.code))));
+  const improved = progress([...events, ...Array.from({ length: 8 }, () => event(other, 0))], now);
+  assert.deepEqual(improved.focus.map(row => row.skill), [one.skill]);
+  assert.equal(improved.levels.get(other.skill), 4);
+});
+
+test("daily reviews use fresh variants, leave room for mixed skills and protect mock items", () => {
+  const due = items[0];
+  const missed = items.find(q => q.skill !== due.skill);
+  const events = [event(due, -2, false), { ...event(missed, -1), reason: "Used help" }];
+  const questions = lookup(select({ mode: "daily", count: 10 }, events).ids);
+  assert.equal(family(questions[0].code), family(due.code));
+  assert.equal(family(questions[2].code), family(missed.code));
+  assert.equal(new Set(questions.map(q => family(q.code))).size, 10);
+  assert.ok(questions.every(q => q.id !== due.id && q.id !== missed.id));
+  assert.ok(dailyTargets(5, 10, progress(events, now).focus).mixed >= 2);
+  const exhausted = items.slice(0, 10);
+  const result = plan(exhausted, exhausted.map(q => ({ ...event(q, -2), saved: true })),
+    { mode: "daily", history: "saved", count: 8 }, now);
+  assert.equal(new Set(result.ids).size, 8);
+  assert.ok(result.ids.every(code => !/-(09|10)$/.test(code)));
 });
 
 test("multi-topic sets interleave chosen skills and enforce filters", () => {

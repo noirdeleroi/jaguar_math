@@ -112,7 +112,8 @@ try {
   assert.equal(await progress.getByRole("link", { name: "Practice history" }).getAttribute("href"), "/student/study?view=history");
   assert.equal(await progress.getByRole("link", { name: "SAT progress" }).getAttribute("href"), "/student/progress");
   await page.getByRole("link", { name: /Daily mix/ }).click();
-  await page.getByLabel("Daily questions").selectOption("10");
+  await page.getByRole("radio", { name: /10 questions/ }).check();
+  await page.getByText("10 Mixed practice", { exact: true }).waitFor();
   await page.getByRole("button", { name: /Start practice/ }).waitFor();
   await link("← Practice options").click();
   await modes.getByRole("link", { name: /Topic practice/ }).click();

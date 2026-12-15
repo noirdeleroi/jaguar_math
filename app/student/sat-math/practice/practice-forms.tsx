@@ -8,7 +8,7 @@ import dynamic from "next/dynamic";
 import MathText from "@/app/components/math-text";
 import satTaxonomy from "@/data/sat_taxonomy.json";
 import { startPractice, submitPractice } from "./actions";
-import type { PracticeQuestion, PracticeTopic } from "./practice-data";
+import type { PracticeQuestion, PracticeResult, PracticeTopic } from "./practice-data";
 import styles from "./practice.module.css";
 
 const JaguarGrapher = dynamic(() => import("@/app/components/grapher/JaguarGrapher"), {
@@ -103,20 +103,33 @@ export function PracticeSelector({ topics, initialTopic, focused = false }: { to
   </form>;
 }
 
-export function PracticeAnswerFields({ question, position, name, answer, onAnswer, onCheck }: {
+export function PracticeAnswerFields({ question, position, name, answer, onAnswer, onCheck, daily, result }: {
+  daily?: boolean; result?: PracticeResult;
   question: PracticeQuestion; position: number; name: string; answer: string; onAnswer: (answer: string) => void; onCheck?: () => void;
 }) {
-  return <fieldset className={styles.question}>
-    <legend>Question {position}</legend>
+  return <fieldset className={daily ? styles.daily : styles.question} aria-label={daily ? "Question " + position : undefined}>
+    {!daily && <legend>Question {position}</legend>}
     <div className={styles.prompt}><MathText>{question.prompt}</MathText></div>
     <PracticeCalculator expressions={question.graphExpressions} />
-    {question.type === "multiple_choice" ? <div id={`fields-${question.id}`} className={styles.options}>
-      {question.options?.map((option, index) => <label key={option.id}>
-        <input type="radio" name={name} value={option.id} checked={answer === option.id} onChange={() => onAnswer(option.id)} />
-        <b>{String.fromCharCode(65 + index)}.</b><span><MathText>{option.text}</MathText></span>
-      </label>)}
+    {question.type === "multiple_choice" ? <div id={`fields-${question.id}`} className={daily ? styles.choices : styles.options}>
+      {question.options?.map((option, index) => {
+        const selected = answer === option.id;
+        const correct = result?.correctAnswer === option.id;
+        return <label key={option.id} data-state={correct ? "correct" : selected ? result ? "incorrect" : "selected" : undefined}>
+          <input type="radio" disabled={!!result} name={name} value={option.id} checked={selected}
+            onChange={() => onAnswer(option.id)}
+            onKeyDown={event => {
+              if (daily && selected && event.key === "Enter") {
+                event.preventDefault();
+                onCheck?.();
+              }
+            }} />
+          <b>{String.fromCharCode(65 + index)}{!daily && "."}</b><span><MathText>{option.text}</MathText></span>
+          {result && (correct || selected) && <small>{correct ? "✓ Correct" : "× Yours"}</small>}
+        </label>;
+      })}
     </div> : <label id={`fields-${question.id}`} className={styles.numeric}>Your answer
-      <input name={name} onKeyDown={event => {
+      <input name={name} readOnly={!!result} onKeyDown={event => {
         if (onCheck && event.key === "Enter" && !event.nativeEvent.isComposing && answer.trim()) {
           event.preventDefault();
           onCheck();
