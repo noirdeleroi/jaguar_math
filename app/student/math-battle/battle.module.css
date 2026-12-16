@@ -120,7 +120,7 @@
 .arena[data-rival] .vs { position: absolute; justify-self: center; top: 52%; }
 .arena[data-rival="1"] { background-position: center 75%, center; background-image: url("/cafe/hills.png"), linear-gradient(#202161,#784588 29%,#ff8775 52%); }
 .arena[data-rival="2"] { background-position: center 100%, center; background-image: url("/cafe/hills.png"), linear-gradient(#090d35,#222269 27%,#3876a6 50%); }
-.sprite[data-streak=true] .actor { filter: drop-shadow(0 0 8px #ffdd61); }
+.sprite[data-streak=true] > span, .sprite[data-streak=true] .actor { filter: drop-shadow(0 0 8px #ffdd61); }
 .rivals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
 .rivals button { display: grid; justify-items: center; padding: 4px 2px 8px; gap: 1px; }
 .rivals button[aria-pressed=true] { background: #efe2ff; border-color: #7044a6; box-shadow: 0 2px #7044a6; }
@@ -163,8 +163,9 @@
 .fuse[data-urgent=true] { --hot:#ff716d; }
 .game .hold { width:100%; min-height:36px; background:transparent; color:#65378e; font-size:14px; border:none; margin-top:5px; }
 .body .result { background:#321955; color:#ffe16b; text-align:center; padding:10px; border-radius:9px; }
-.arena { isolation:isolate; }
-.arena::before {
+.arena[data-rival] { isolation:isolate; }
+.arena[data-rival]::before {
+  pointer-events:none;
   content:""; position:absolute; inset:0; z-index:-1;
   background:repeating-conic-gradient(from 15deg at 50% 100%, #fff2 0deg 5deg, transparent 5deg 13deg);
   mask-image:linear-gradient(#000, transparent);
@@ -206,7 +207,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .fuse i { transition:transform .1s linear; }
   .fuse[data-urgent=true] strong { animation:alarm .5s infinite alternate; }
-  .arena[data-effect=idle] .actor { animation:bounce 1.1s ease-in-out infinite; }
+  .arena[data-effect=idle] .sprite > span, .arena[data-effect=idle] .actor { animation:bounce 1.1s ease-in-out infinite; }
   .player[data-role=attack] .actor { animation:dash .45s ease-out; }
   .player[data-role=target] .actor { animation:recoil .38s .2s; }
   .bolt { animation:light .34s; }

@@ -141,10 +141,10 @@ try {
   await b.page.getByText("First Duel",{exact:true}).waitFor();
   const comebackURL = b.page.url();
   await a.page.goto(comebackURL);
-  await a.page.getByText("Round unavailable").waitFor();
-  await a.page.getByText("Earned",{exact:true}).nth(1).waitFor();
+  await a.page.getByRole("heading",{name:"Round unavailable"}).waitFor();
+  await a.page.getByText("Earned",{exact:true}).filter({visible:true}).nth(1).waitFor();
   await c.page.goto(comebackURL);
-  await c.page.getByText("Round unavailable").waitFor();
+  await c.page.getByRole("heading",{name:"Round unavailable"}).waitFor();
   await Promise.all([open(a),open(b)]);
   await a.page.getByRole("button",{name:/^Level 1 ·/}).click();
   await a.page.getByText(/15s per question/).waitFor();

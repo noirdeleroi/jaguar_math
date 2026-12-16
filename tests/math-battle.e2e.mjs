@@ -48,7 +48,7 @@ async function checkExamAccess(page, studentId) {
     await updatePaper({ paper_writing_paused_at: null, paper_started_at: at(-5), paper_writing_ends_at: at(15) });
     await access(false, "active writing");
     await page.reload();
-    await page.getByText("Finish your exam before playing Math Battle.", { exact: true }).waitFor();
+    await page.getByText("Finish your exam before playing Math Battle.", { exact: true }).filter({visible:true}).waitFor();
     await updatePaper({ paper_writing_ends_at: at(0) });
     await access(false, "waiting for teacher to release answers");
     await updatePaper({ questions_released_at: at(0), paper_answer_duration_seconds: 600 });
