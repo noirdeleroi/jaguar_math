@@ -7,7 +7,17 @@ import CafeMenu from "./cafe/menu";
 import { MusicToggle } from "@/app/components/cafe-audio";
 import styles from "./cafe/menu.module.css";
 
-const links = [{ href: "/teacher", label: "Dashboard" }, { href: "/teacher/classes", label: "Classes" }, { href: "/teacher/notes", label: "Notes" }, { href: "/teacher/stars", label: "Stars" }, { href: "/teacher/students", label: "Students" }, { href: "/teacher/assignments", label: "Assignments" }, { href: "/teacher/questions", label: "Question Bank" }, { href: "/teacher/google-classroom", label: "Google Classroom" }];
+const links = [
+  { href: "/teacher", label: "Dashboard" },
+  { href: "/teacher/stats", label: "Stats" },
+  { href: "/teacher/classes", label: "Classes" },
+  { href: "/teacher/notes", label: "Notes" },
+  { href: "/teacher/stars", label: "Stars" },
+  { href: "/teacher/students", label: "Students" },
+  { href: "/teacher/assignments", label: "Assignments" },
+  { href: "/teacher/questions", label: "Question Bank" },
+  { href: "/teacher/google-classroom", label: "Google Classroom" },
+];
 const classManagerLabels = ["11A", "11B", "11C", "12A", "12B", "12C"] as const;
 
 async function TeacherName() {
