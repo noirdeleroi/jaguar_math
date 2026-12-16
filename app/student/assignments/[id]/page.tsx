@@ -186,7 +186,7 @@ export default async function StudentAssignmentPage({ params, searchParams }: As
     <main className="student-page">{assignment.kind === "test" && !isClosed && !activeAttempt && !examMode && <TestAttemptRefresher />}<div className="student-container">
     {focused && <Link className="back-link" href="/student/assessments?filter=all">← Assessments</Link>}
     {examMode || assignment.kind === "paper" ? details : (
-      <PracticeProgress resultId={latestSubmitted?.id}>{details}</PracticeProgress>
+      <PracticeProgress resultId={latestSubmitted?.id} focused={!!focused}>{details}</PracticeProgress>
     )}
   </div></main></>;
 }

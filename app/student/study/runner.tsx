@@ -270,7 +270,7 @@ export default function Runner({
       if (!result || result === true) throw new Error();
       dirty.current = false;
       if (!batch || result.done) {
-        refreshProgress(result.results.slice(run.results.length).some((r) => r.isCorrect));
+        refreshProgress();
       }
       setRun(result);
       setDrafts(result.drafts);

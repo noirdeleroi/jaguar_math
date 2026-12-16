@@ -6,6 +6,7 @@ import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { arcade } from "./arcade";
+import { AuraBalance, AuraProvider } from "./aura";
 import { ItemPreview, AvatarSprite } from "./avatar/character";
 import { isAvatar, starter } from "./avatar/catalog";
 import { MenuIcon } from "./menu-icon";
@@ -68,9 +69,11 @@ export function StudentFrame({ children, studentId, name }: { children: ReactNod
   const details = useDashboardDetails(studentId, path === "/student" || path === "/student/records" ? path : "");
   return (
     <Context.Provider value={{ studentId, name, details, readiness, cafeReturn, setCafeReturn, bankDrafts, setBankDrafts }}>
-      {/* Assignment pages decide whether it is safe to show navigation during a test. */}
-      {!path.startsWith("/student/assignments/") && <StudentHeader />}
-      {children}
+      <AuraProvider>
+        {/* Assignment pages decide whether it is safe to show navigation during a test. */}
+        {!path.startsWith("/student/assignments/") && <StudentHeader />}
+        {children}
+      </AuraProvider>
     </Context.Provider>
   );
 }
@@ -225,7 +228,10 @@ export function StudentHeader() {
               </Link>
             ))}
           </nav>
-          <ReadinessLink />
+          <div className={s.meters}>
+            <ReadinessLink />
+            <AuraBalance />
+          </div>
           <div className={s.tools}>
             <MusicToggle />
             <div className={s.bell}>

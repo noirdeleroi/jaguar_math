@@ -4,6 +4,7 @@ import Link from "next/link";
 import { createContext, useContext, useRef, useState, type ReactNode } from "react";
 import { checkCount, foundationsPath, lessonProgress, lessonTotal, practiceCount, type Credits } from "@/lib/foundations";
 import { saveFoundation } from "../../learn/foundations/actions";
+import { usePracticeTotals } from "../../aura";
 import styles from "./textbook.module.css";
 
 type Tracker = {
@@ -25,6 +26,7 @@ export function FoundationTracker({ chapter, initial, children }: {
 }) {
   // Keep the initial answers stable during retries and server refreshes.
   const [start] = useState(initial ?? {});
+  const { refresh } = usePracticeTotals();
   const [earned, setEarned] = useState(() => new Set(Object.keys(start).map(Number)));
   const pending = useRef(new Set<number>());
   const [saving, setSaving] = useState(0);
@@ -36,7 +38,10 @@ export function FoundationTracker({ chapter, initial, children }: {
     setSaving(n => n+1);
     const ok = await saveFoundation(chapter, slot, value).catch(() => false);
     pending.current.delete(slot);
-    if (ok) setEarned(previous => new Set(previous).add(slot));
+    if (ok) {
+      setEarned(previous => new Set(previous).add(slot));
+      refresh();
+    }
     setFailed(prev => {
       const copy = { ...prev };
       if (ok) delete copy[slot];

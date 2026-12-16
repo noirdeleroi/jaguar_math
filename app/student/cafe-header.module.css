@@ -21,8 +21,8 @@
 }
 .inner {
   height: calc(var(--student-nav) - 3px);
-  padding: 0 clamp(14px, 2.5vw, 48px) 3px;
-  max-width: 1480px;
+  padding: 0 clamp(14px, 1.4vw, 26px) 3px;
+  max-width: 1720px;
   justify-content: space-between;
   gap: 14px;
   margin: auto;
@@ -151,6 +151,7 @@
 .trail .back { margin-right: auto; color: #185348; }
 .trail + :global(.student-page) > :global(.student-container) { margin-top: 0; }
 .trail + :global(.student-page) > div > section:first-child { margin-top: 8px; }
+.meters { display: flex; align-items: center; gap: 16px; }
 .readiness {
   position: relative;
   display: grid;
@@ -201,41 +202,46 @@
     100% { transform: translateY(-3px); opacity: 0; }
   }
 }
-@media (max-width: 1450px) {
+@media (max-width: 1660px) {
   .student { display: none; }
 }
-@media (max-width: 1330px) {
+@media (max-width: 1540px) {
   .tabs a { padding: 0 8px; font-size: 14px; }
   .tabs a > :is(span,svg) { width: 24px; }
 }
-@media (max-width: 1210px) {
+@media (max-width: 1420px) {
   .brand strong { display: none; }
   .inner { padding-inline: 14px; gap: 6px; }
   .tabs { gap: 2px; }
   .tabs a { gap: 4px; }
 }
-@media (max-width: 990px) {
+@media (max-width: 1150px) {
   .tabs a:nth-child(n+4) { display: none; }
   .panel .compact { display: flex; }
   .more { display: block; }
   .account:is([data-section="records"],[data-section="assessments"],[data-section="avatar"]) summary { background: #63404a; }
   .brand strong { display: block; }
 }
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
   .brand strong { display: none; }
 }
-@media (max-width: 755px) {
+@media (max-width: 910px) {
   :global(html):has(.header) { --student-nav: 90px; }
   .inner { gap: 3px; padding: 0 8px 31px; position: relative; }
-  .readiness {
+  .meters {
     position: absolute;
     inset: auto 12px 3px;
+    gap: 12px;
+  }
+  .readiness {
+    flex: 1;
     grid-template-columns: auto 1fr auto;
     width: auto;
     min-height: 29px;
     gap: 10px;
   }
   .track { grid-area: auto; height: 10px; }
+  .gain { right: 24px; }
   .brand strong, .account summary svg { display: none; }
   .brand small { display: block; font-size: inherit; }
   .tabs { flex: 1; justify-content: space-evenly; gap: 3px; }
@@ -263,6 +269,8 @@
   .trail div { gap: 12px; padding-inline: 12px; font-size: 13px; }
 }
 @media (max-width: 365px) {
+  .meters { gap: 8px; inset-inline: 7px; }
+  .readiness { gap: 6px; font-size: 11px; }
   .inner { padding-inline: 4px; gap: 1px; }
   .tabs, .tools { gap: 1px; }
   .brand, .tabs a, .account summary { padding-inline: 1px; min-width: 41px; }

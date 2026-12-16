@@ -51,6 +51,39 @@
   filter: drop-shadow(0 0 5px #38f2e755);
 }
 .bar svg { display: block; width: 100%; }
+.wallet {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  background: #173e40;
+  border: 1px solid #3c7069;
+  box-shadow: 0 2px #190f19;
+  color: #acf9e5;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wallet strong { color: white; font-size: 17px; }
+.wallet button { cursor: pointer; }
+.wallet svg { display: block; width: 100%; }
+.wallet .gem, .wallet .growing { width: 23px; }
+.wallet .reward { z-index: 3; right: 0; left: auto; translate: none; }
+@media (max-width: 910px) {
+  .wallet {
+    padding: 0;
+    gap: 4px;
+    font-size: 12px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+  .wallet strong { font-size: 14px; }
+  .wallet .gem, .wallet .growing { width: 17px; }
+}
 .metric:has(svg) b, .balance { color: #83ffe2; }
 .trophy {
   gap: 7px;

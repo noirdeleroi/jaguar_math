@@ -37,6 +37,9 @@ try {
   page.on("pageerror", e => errors.push(e.message));
   const button = name => page.locator("main").getByRole("button", { name });
   const check = button(/^Check answer$/);
+  const wallet = page.getByRole("banner").getByRole("group", { name: "Aura balance" });
+  const balance = n => wallet.locator("strong").getByText(String(n), { exact: true }).waitFor();
+  const reward = wallet.getByText("+1 Aura", { exact: true });
   const shot = async name => {
     if (process.env.TODAY_SCREENSHOTS) await page.screenshot({ path: process.env.TODAY_SCREENSHOTS + "/" + name + ".png", fullPage: true });
   };
@@ -52,6 +55,8 @@ try {
     await page.locator('main a[href="/student/today"]').click();
   } else await page.goto(base + "/student/today", { waitUntil: "domcontentloaded" });
   await check.waitFor();
+  await balance(0);
+  assert.equal(await reward.count(), 0);
   assert.ok((await db.from("today_progress").select("*")).error);
   const first = await bookmark();
   const answer = async (step, ok) => {
@@ -85,11 +90,26 @@ try {
   assert.equal((await bookmark()).revision, first.revision);
   assert.ok(await check.isEnabled(), "Return from the café with the saved answer");
   await screen(1120, "today");
+  for (const width of [1920, 1661, 1551, 1541, 1421, 1151, 1061, 911, 910, 420, 320]) {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Header overflow at " + width);
+    const box = await wallet.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width, "Aura visible at " + width);
+  }
   await screen(320, "phone");
   await screen(390, "mobile");
+  let earned = 0;
   const advance = async (right, next = /Next question/) => {
+    if (!right) await reward.waitFor({ state: "hidden" });
     await check.click();
     await page.getByRole("heading", { name: right ? "Correct!" : "Not quite", exact: true }).waitFor();
+    if (right) {
+      await reward.waitFor();
+      await balance(++earned);
+    } else {
+      await balance(earned);
+      assert.equal(await reward.count(), 0);
+    }
     await button(next).click();
   };
   for (let i = 0; i < 5; i++) {
@@ -100,7 +120,13 @@ try {
     if (!i) {
       await check.click();
       await button(/Next question/).waitFor();
+      await reward.waitFor();
+      await balance(++earned);
+      assert.ok(await wallet.evaluate(el => el.getAnimations({ subtree: true }).length > 0));
+      await shot("earned-aura");
       await page.reload({ waitUntil: "domcontentloaded" });
+      await balance(1);
+      assert.equal(await reward.count(), 0);
       await button(/Next question/).click();
     } else await advance(true, i === 4 ? /Next topic/ : /Next question/);
   }
@@ -132,7 +158,15 @@ try {
   await check.waitFor();
   assert.equal((await bookmark()).step.skill, second.step.skill);
   assert.equal((await bookmark()).step.slot, undefined);
-  assert.equal(checked(await db.from("foundation_progress").select("slot")).length, 3);
+  const credits = checked(await db.from("foundation_progress").select("chapter,slot,response"));
+  assert.equal(credits.length, 3);
+  assert.equal(checked(await db.rpc("my_practice_progress_with_balance")).balance, 8);
+  // The same textbook slot cannot pay twice, and placement is unscored.
+  checked(await admin.from("foundation_progress").upsert([
+    { student_id: student, ...credits[0] },
+    { student_id: student, chapter: "diagnostic-v1", slot: -1, response: "01230123" },
+  ]));
+  assert.equal(checked(await db.rpc("my_practice_progress_with_balance")).balance, 8);
   assert.equal((await stats()).total, 7);
   assert.equal((await bookmark()).answered, 10);
   assert.deepEqual(errors, []);

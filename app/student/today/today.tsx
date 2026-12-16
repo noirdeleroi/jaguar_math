@@ -7,6 +7,7 @@ import { roundedReadiness } from "@/lib/sat-readiness";
 import { Character } from "../avatar/character";
 import { isAvatar, starter } from "../avatar/catalog";
 import { useStudentFrame } from "../cafe-header";
+import { usePracticeTotals } from "../aura";
 import { PracticeAnswerFields } from "../sat-math/practice/practice-forms";
 import { Grid } from "../sat-math/textbook/coordinate-grid";
 import { QuickLesson } from "../study/setup";
@@ -36,6 +37,7 @@ function Feedback({ activity }: { activity: Activity }) {
 
 export default function Today() {
   const { details, readiness } = useStudentFrame();
+  const { refresh: refreshAura } = usePracticeTotals();
   const avatar = isAvatar(details.data?.avatar) ? details.data.avatar : starter;
   const [activity, setActivity] = useState<Activity>();
   const [busy, setBusy] = useState("Finding your next question…");
@@ -122,6 +124,7 @@ export default function Today() {
       if (!saved) throw new Error();
       setActivity({ ...activity, ...saved, reading: false });
       setStatus("Saved");
+      refreshAura();
       if (activity.step.slot === undefined) void readiness.refresh();
       focus(bottom);
     } catch {

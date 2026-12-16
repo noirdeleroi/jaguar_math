@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { StudentNotification, StudentNotificationKind } from "@/lib/student-notifications";
 import { createClient } from "@/lib/supabase/client";
+import { usePracticeTotals } from "./aura";
 import { markAllStudentNotificationsRead, markStudentNotificationRead } from "./actions";
 import { SpellArt } from "./cafe/spell-art";
 import { PrizeIcon } from "./streak/art";
@@ -56,6 +57,7 @@ const pageSize = 24;
 
 export default function NotificationCenter({ initialNotifications, initialUnreadCount, studentId, onVisitCafe }: Props) {
   const router = useRouter();
+  const { refresh: refreshAura } = usePracticeTotals();
   const path = usePathname();
   const containerRef = useRef<HTMLDivElement>(null);
   const bellRef = useRef<HTMLButtonElement>(null);
@@ -78,6 +80,7 @@ export default function NotificationCenter({ initialNotifications, initialUnread
     const channel = supabase.channel(`student-notifications:${studentId}`)
       .on("postgres_changes", { ...filter, event: "INSERT" }, ({ new: row }) => {
         sync();
+        if (!document.hidden && (row.kind === "teacher_gift" || row.kind === "assessment_score_released")) refreshAura();
         if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell" || row.kind === "teacher_gift")) {
           setPreview({ id: row.id, kind: row.kind, title: row.title, body: row.body,
             href: row.href, createdAt: row.created_at, readAt: null });
@@ -95,7 +98,7 @@ export default function NotificationCenter({ initialNotifications, initialUnread
       window.removeEventListener("online", sync);
       void supabase.removeChannel(channel);
     };
-  }, [studentId]);
+  }, [studentId, refreshAura]);
 
   useEffect(() => {
     if (!open && revision === 0) return;
