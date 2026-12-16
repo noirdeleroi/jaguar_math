@@ -1,0 +1,134 @@
+.spot {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  pointer-events: none;
+}
+/* Match the barista sprite in scenery.module.css. The bear is 2/3 across. */
+.bear {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(35%, 105cqh);
+  aspect-ratio: 114 / 64;
+  pointer-events: auto;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+.bear span {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  bottom: calc(100% + 6px);
+  left: 66%;
+  transform: translateX(-50%);
+  padding: 7px 11px;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+  background: #fff2cf;
+  color: #49253a;
+  border: 3px solid #32172b;
+  border-radius: 10px;
+  box-shadow: inset 0 -3px #ffc67b, 0 3px #3e143861;
+}
+.bear span::after, .bear span::before {
+  content: "";
+  position: absolute;
+  top: 100%;
+  border: solid transparent;
+  border-width: 12px 10px 0;
+  border-top-color: #32172b;
+}
+.bear span::after { border-width: 7px 6px 0; border-top-color: #ffc67b; }
+.bear svg { color: #ab4033; }
+.bear:is(:hover, :focus-visible) span { background: #ffdc7d; translate: 0 -3px; }
+@media (max-width: 515px) {
+  .bear span { left: 58%; padding: 6px 8px; font-size: 13px; gap: 4px; }
+  .bear svg { width: 17px; }
+}
+.menu {
+  margin: auto;
+  width: min(92vw, 386px);
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  border: 4px solid #2d172b;
+  border-radius: 14px;
+  box-shadow: 0 0 0 3px #ffc96f, 0 9px 0 3px #2c1631;
+  background: #fff1d6;
+  color: #392134;
+}
+.menu::backdrop { background: #1c0a1bcc; }
+.menu header, .menu strong, .voice, .voice span { display: flex; align-items: center; }
+.menu header {
+  position: relative;
+  border-bottom: 4px solid #32172b;
+  background: #124b49;
+  color: #ffe694;
+  padding: 14px 36px 0 0;
+  gap: 3px;
+}
+.portrait {
+  width: 31%;
+  flex: none;
+  aspect-ratio: 1.12;
+  background: url("/cafe/barista.png") 86% 0 / 195% 2000% no-repeat;
+}
+.menu h2 { font-size: clamp(18px, 5.5vw, 24px); font-weight: 900; line-height: 1.15; }
+.menu strong { gap: 5px; font-size: 14px; color: #86ffe9; }
+.menu strong svg { width: 18px; }
+.menu header strong { margin: 6px 0 12px; }
+.close {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  height: 36px;
+  width: 36px;
+  color: #fff6df;
+  font-size: 23px;
+  line-height: 1;
+  border-radius: 7px;
+  background: #0d3436;
+}
+.menu section { padding: 17px; }
+.menu h3 { font-size: 18px; font-weight: 900; }
+.menu p { margin: 2px 0 16px; color: #745348; font-size: 14px; }
+.voice {
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 12px;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 850;
+  background: #492751;
+  color: #fff2d9;
+  border-radius: 9px;
+  box-shadow: inset 0 2px #ffffff30, 0 4px #271627;
+  border: 2px solid #291429;
+}
+.voice span {
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: #ffc969;
+  color: #461f43;
+  border-radius: 50%;
+}
+.voice strong { margin-left: auto; }
+.voice[data-playing=true] { background: #13665b; }
+.menu .voice:disabled:not([data-playing=true]) { opacity: .68; cursor: default; }
+.menu button:enabled:hover { filter: brightness(1.2); }
+.menu section :focus-visible { outline: 3px solid #a64824; }
+.menu [role=status]:not(:empty) { margin-top: 16px; font-size: 14px; text-align: center; }
+.menu a { color: #12584e; text-decoration: underline; }
+@media (max-width: 365px) {
+  .menu section { padding: 12px; }
+  .menu strong { font-size: 12px; }
+  .voice { padding-inline: 8px; font-size: 15px; gap: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .voice[data-playing=true] span { animation: pulse .21s alternate infinite; }
+  @keyframes pulse { to { transform: scale(1.15); box-shadow: 0 0 0 4px #ffda8059; } }
+}
