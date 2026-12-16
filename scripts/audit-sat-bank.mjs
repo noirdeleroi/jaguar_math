@@ -2,6 +2,7 @@
 // Read published metadata only. No student records or answer values are needed.
 import { createClient } from "@supabase/supabase-js";
 import { family, plan } from "../app/student/study/plan.ts";
+import { chapterForSet, lessonFocus } from "../data/sat-lesson-focus.ts";
 
 const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SECRET_KEY,
   { auth: { persistSession: false } });
@@ -10,13 +11,13 @@ async function readBank() {
   const catalog = [];
   for (let offset = 0; ; offset += 500) {
     const { data, error } = await db.from("sat_bank_items")
-      .select("item_code,sat_domain,sat_skill,questions!sat_bank_items_question_id_fkey!inner(type,difficulty,question_skills(is_primary,skills(code)),question_keys!inner(question_id))")
+      .select("item_code,sat_domain,sat_skill,practice_collections,questions!sat_bank_items_question_id_fkey!inner(type,difficulty,question_skills(is_primary,skills(code)),question_keys!inner(question_id))")
       .eq("state", "published").order("item_code").range(offset, offset + 499);
     if (error) throw error;
-    for (const { item_code: code, sat_domain: domain, sat_skill: skill, questions: q } of data) {
+    for (const { item_code: code, sat_domain: domain, sat_skill: skill, practice_collections: collections, questions: q } of data) {
       const primary = q.question_skills.filter(x => x.is_primary);
       if (primary.length !== 1) throw Error("Check primary tag for " + code);
-      catalog.push({ id: code, code, domain, skill, type: q.type, difficulty: q.difficulty, tag: primary[0].skills.code });
+      catalog.push({ id: code, code, domain, skill, collections, type: q.type, difficulty: q.difficulty, tag: primary[0].skills.code });
     }
     if (data.length < 500) break;
   }
@@ -99,8 +100,34 @@ function simulate(catalog, direct) {
   return summary;
 }
 
+function checkChapters(catalog) {
+  const available = new Map();
+  for (const item of catalog.filter(q => !reserved(q))) {
+    const key = family(item.code);
+    available.set(key, (available.get(key) ?? 0) + 1);
+  }
+  const byId = new Map(catalog.map(q => [q.id, q]));
+  for (const [chapter, { topic, families }] of lessonFocus) {
+    for (const key of families) {
+      if ((available.get(key) ?? 0) < 2) throw Error("Missing practice variants for " + chapter + " " + key);
+    }
+    const prefs = { mode: "learn", chapter, topics: [topic], count: 5 };
+    const events = [];
+    for (const seed of [1, 2]) {
+      const ids = plan(shuffle(catalog, seed), events, prefs, Date.now()).ids;
+      if (ids.length !== 5 || chapterForSet(new Set(ids.map(family))) !== chapter ||
+        ids.some(id => reserved(byId.get(id)) || events.some(event => event.id === id))) {
+        throw Error("Check focused practice for " + chapter);
+      }
+      events.push(...ids.map(id => ({ ...byId.get(id), at: new Date().toISOString(), ok: true, saved: false })));
+    }
+  }
+  return lessonFocus.size;
+}
+
 const { catalog, direct } = await readBank();
 const report = simulate(catalog, direct);
+report.focusedChapters = checkChapters(catalog);
 console.log(JSON.stringify(report, null, 2));
 if (Object.values(report.tags).includes(0) || Object.keys(report.categories).length !== 19 ||
     report.standard.meanSecondLevel >= report.challenge.meanSecondLevel ||

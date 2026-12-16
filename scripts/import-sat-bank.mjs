@@ -6,6 +6,7 @@ import { pilot, extras } from '../data/sat-bank-pilot.mjs';
 import { expansionBatches } from '../data/sat-expansion/bank.mjs';
 import { geometryBatches } from '../data/sat-expansion/geometry-objectives.mjs';
 import { expressionBatches } from '../data/sat-expansion/expression-objectives.mjs';
+import { focusBatches } from '../data/sat-expansion/lesson-focus.mjs';
 import { varietyBatches } from '../data/sat-expansion/variety-objectives.mjs';
 import { analysisBatches } from '../data/sat-expansion/analysis-objectives.mjs';
 import { nonlinearBatches } from '../data/sat-expansion/nonlinear-objectives.mjs';
@@ -78,7 +79,7 @@ function prepare([domain, satSkill, difficulty, [jaguarSkill, topic, representat
 
 const rows = pilot.flatMap(([domain, skill, items]) => items.map((item, index) => [domain, skill, index + 2, item])).concat(extras);
 const args = process.argv.slice(2);
-const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra', '--advanced', '--nonlinear', '--analysis', '--geometry', '--expressions', '--variety'];
+const editions = ['--expansion', '--practice', '--graphing', '--lines', '--algebra', '--advanced', '--nonlinear', '--analysis', '--geometry', '--expressions', '--variety', '--focus'];
 if (args.some(arg => arg !== '--apply' && !editions.includes(arg)) || args.filter(arg => editions.includes(arg)).length > 1) {
   throw new Error(`Select at most one of ${editions.join(', ')}, with optional --apply`);
 }
@@ -128,12 +129,20 @@ for (const [flag, build] of [
     collectionCodes: [...entries.map(entry => entry.itemCode), ...reused],
   })));
 }
+if (through('--focus')) {
+  history.push(focusBatches().map(({ batchCode, entries }) => ({
+    batchCode,
+    items: entries.map(({ row, itemCode }, i) => prepare(row, i, itemCode, '2026-12-15')),
+    collectionCodes: [],
+  })));
+}
 const batches = history.at(-1);
 
 const items = batches.flatMap(batch => batch.items);
 const all = history.flat().flatMap(batch => batch.items);
 const coverage = new Set(items.map(({ domain, satSkill, difficulty }) => JSON.stringify([domain, satSkill, difficulty])));
 const plan = {
+  '--focus': { batches: 4, size: 228, coverage: 28, label: 'focus', collectionSize: 0 },
   '--lines': { batches: 1, size: 12, coverage: 2, label: 'parallelLines' },
   '--algebra': { batches: 4, size: 45, coverage: 8, label: 'algebra' },
   '--advanced': { batches: 4, size: 54, coverage: 7, label: 'advanced' },
@@ -147,7 +156,7 @@ const expectedSize = through('--practice') ? 30 : 60;
 const expectedCoverage = plan?.coverage ?? (edition === '--graphing' ? 30 : 57);
 const invalidSize = plan
   ? items.length !== plan.size || batches.length !== plan.batches ||
-    batches.some(b => b.collectionCodes.length !== 15 || new Set(b.collectionCodes).size !== 15)
+    batches.some(b => b.collectionCodes.length !== (plan.collectionSize ?? 15) || new Set(b.collectionCodes).size !== (plan.collectionSize ?? 15))
   : batches.some(b => b.items.length !== expectedSize);
 if (coverage.size !== expectedCoverage || new Set(all.map(item => item.contentHash)).size !== all.length ||
     new Set(all.map(item => item.itemCode)).size !== all.length || invalidSize) {

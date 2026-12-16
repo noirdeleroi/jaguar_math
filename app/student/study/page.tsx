@@ -7,7 +7,8 @@ import TextbookReader, { findChapter } from "../sat-math/textbook/reader";
 import { PracticeProgress } from "../practice-progress";
 import { isPracticeId, type PracticeTopic } from "../sat-math/practice/practice-data";
 import { history, lessons, overview } from "./data";
-import { studyPath } from "./plan";
+import { chapterForSet, lessonFocus } from "@/data/sat-lesson-focus";
+import { family, studyPath } from "./plan";
 import { DailyMix } from "./study-home";
 import { Builder, Records, TestSetup } from "./setup";
 import Runner from "./runner";
@@ -33,7 +34,7 @@ const titles = {
   history: "Practice history",
 };
 
-async function Content({ view, session, skill, parent }: Params) {
+async function Content({ view, session, skill, parent, chapter }: Params) {
   if (session) {
     const db = await createClient();
     const { data } = isPracticeId(session) ? await db.rpc("get_sat_study", { p_id: session }) : { data: null };
@@ -44,6 +45,18 @@ async function Content({ view, session, skill, parent }: Params) {
           This session is unavailable. <Link href="/student/practice">Return to practice options</Link>
         </p>
       );
+    let focus: string | undefined;
+    if (run.mode === "learn") {
+      if (chapter && lessonFocus.has(chapter)) focus = chapter;
+      else {
+        // History links predate chapter URLs. Recover the exact lesson on resume.
+        const { data: catalog } = await db.rpc("sat_study_catalog");
+        const ids = new Set(run.questions.map(q => q.id));
+        const keys = new Set<string>();
+        for (const [id, code] of catalog ?? []) if (ids.has(id)) keys.add(family(code));
+        focus = chapterForSet(keys);
+      }
+    }
     const skills = run.questions.flatMap(q => [q.skill, ...(q.collections ?? [])]);
     return (
       <>
@@ -56,7 +69,7 @@ async function Content({ view, session, skill, parent }: Params) {
           key={run.id}
           initial={run}
           parent={parent}
-          lessons={lessons(run.mode === "mock" ? [] : skills)}
+          lessons={lessons(run.mode === "mock" ? [] : skills, focus)}
         />
       </>
     );
