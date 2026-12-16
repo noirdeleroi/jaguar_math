@@ -38,7 +38,7 @@ export const graphBasics: Chapter[] = [
     ],
     example: {
       title: "Find the food stand",
-      question: "A stand is two blocks east and three blocks south of the library. What are its coordinates and quadrant?",
+      question: "On a map, the library is at the origin. Each unit is one block, with east to the right and north at the top. A stand is two blocks east and three blocks south of the library. What are its coordinates and quadrant?",
       steps: [
         "Start at $(0,0)$. Two blocks east give $x=2$.",
         "Three blocks south give $y=-3$. Write $(2,-3)$.",

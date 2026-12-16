@@ -5,7 +5,16 @@ import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
-import { diagnostic, earnedCredit, lessonTotal, recommendations, steps, validDiagnostic } from "../lib/foundations.ts";
+import { diagnostic, earnedCredit, lessonProgress, lessonTotal, recommendations, steps, validDiagnostic } from "../lib/foundations.ts";
+
+test("the first missing check stays findable even when all three practice sets are complete", () => {
+  const earned = new Set(Array.from({ length: 15 }, (_, i) => i + 4));
+  assert.deepEqual(lessonProgress(earned), { checks: 0, practice: 15, nextCheck: 0 });
+  earned.add(2).add(0).add(3);
+  assert.deepEqual(lessonProgress(earned), { checks: 3, practice: 15, nextCheck: 1 });
+  earned.add(1);
+  assert.deepEqual(lessonProgress(earned), { checks: 4, practice: 15, nextCheck: -1 });
+});
 
 test("Foundations orders every lesson after its prerequisites and targets diagnostic gaps", () => {
   const foundations = textbookChapters.filter(c => c.foundationSets);
@@ -513,6 +522,13 @@ test("Foundations has 26 complete lessons, 104 checks and 390 distinct practice 
     assert.equal(chapter.practiceTopic,undefined,slug);
     assert.ok(sections.some(s => s.diagram),slug);
     assert.ok(chapterVideos(chapter).length >= 2,slug);
+    const examples = [chapter.example, ...chapter.moreExamples];
+    assert.ok(examples.length >= 2, slug);
+    assert.equal(new Set(examples.map(example => example.question)).size, examples.length, slug);
+    for (const example of examples) {
+      assert.ok(example.question.trim() && example.steps.length >= 2 && example.steps.every(s => s.trim()), slug);
+    }
+    assert.ok(chapter.pitfall.trim() && chapter.check.question.trim() && chapter.check.solution.trim(), slug);
     assert.equal(lesson.review.length,3,slug);
     assert.equal(foundationSets.length,3,slug);
     for (const set of foundationSets) {
@@ -527,6 +543,8 @@ test("Foundations has 26 complete lessons, 104 checks and 390 distinct practice 
           assert.equal(q.choices.length,4,q.question);
           assert.equal(new Set(q.choices).size,4,q.question);
           assert.ok(q.choices.includes(q.answer),q.question);
+          const slot = 4 + foundationSets.flat().indexOf(q);
+          for (const answer of q.choices) assert.equal(earnedCredit(chapter, slot, answer), answer === q.answer, q.question);
         } else {
           assert.ok(Number.isFinite(q.answer),q.question);
         }

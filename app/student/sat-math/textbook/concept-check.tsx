@@ -14,7 +14,8 @@ export default function ConceptCheck({ item, label, slot }: { item: ConceptQuest
   const answer = selected === null ? null : item.choices[selected];
   const longest = Math.max(...item.choices.map(choice => choice.text.length));
 
-  return <div className={styles.concept} role="group" aria-labelledby={id}>
+  return <div className={styles.concept} role="group" aria-labelledby={id}
+    id={tracker ? "foundation-check-" + slot : undefined} tabIndex={tracker ? -1 : undefined}>
     <div id={id}>
       <span className={styles.kicker}>{label}</span>
       <p><MathText>{item.question}</MathText></p>

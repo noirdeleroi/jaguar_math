@@ -81,7 +81,7 @@ export const arithmeticLessons: Chapter[] = [
     supplementaryVideos: [factorsVideo],
     foundationSets: arithmeticSets.common,
     related: ["factors-and-multiples", "simplifying-fractions", "fractions-and-mixed-numbers"],
-    intro: "The numbers 8 and 12 can lead to two different answers. How many identical kits can you make from 8 counters and 12 blocks? When will timers that ring every 8 and 12 minutes next ring together?",
+    intro: "What’s the greatest number of identical kits you can make using all 8 counters and 12 blocks? Now imagine two timers ringing together, then every 8 and 12 minutes. How long until they ring together again?",
     sections: [
       {
         title: "Decide what the answer represents",
@@ -103,11 +103,11 @@ export const arithmeticLessons: Chapter[] = [
     ],
     example: {
       title: "Pack as many identical kits as possible",
-      question: "How many kits use all 8 counters and 12 blocks if each kit has the same contents?",
+      question: "What is the greatest number of identical kits you can make using all 8 counters and 12 blocks?",
       steps: [
         "The possible kit counts for the counters are 1, 2, 4 and 8.",
         "For the blocks they are 1, 2, 3, 4, 6 and 12. The biggest number in both lists is 4.",
-        "Divide both supplies by 4. Each kit gets 2 counters and 3 blocks.",
+        "Make 4 kits. Each gets $8/4=2$ counters and $12/4=3$ blocks. Two identical kits would also use everything, but four is the most possible.",
       ],
     },
     moreExamples: [{

@@ -6,11 +6,12 @@ import type { PracticeQuestion } from "@/data/sat-textbook";
 import { checkCount, correctPractice } from "@/lib/foundations";
 import { FoundationStatus, useTracker } from "./foundation-tracker";
 import { checkSatEntry, entryLimit } from "@/lib/sat-answer-entry";
+import { satCalculatorUrl } from "@/lib/textbook-path";
 import { Grid } from "./coordinate-grid";
 import styles from "./textbook.module.css";
 
 export function CalculatorLink() {
-  return <a className={styles.calculatorLink} href="https://www.desmos.com/testing/collegeboard/graphing"
+  return <a className={styles.calculatorLink} href={satCalculatorUrl}
     target="_blank" rel="noopener noreferrer">Open SAT Desmos <span aria-hidden="true">↗</span></a>;
 }
 

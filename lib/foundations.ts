@@ -77,6 +77,12 @@ export function validDiagnostic(value: string) {
 export type Credits = Record<number, string>;
 export type Progress = { diagnostic: string; lessons: Record<string, Credits> };
 
+export function lessonProgress(earned: ReadonlySet<number>) {
+  const checks = Array.from({ length: checkCount }, (_, i) => earned.has(i));
+  const solved = checks.filter(Boolean).length;
+  return { checks: solved, practice: earned.size - solved, nextCheck: checks.indexOf(false) };
+}
+
 export function recommendations({ diagnostic: answers, lessons }: Progress) {
   const missed = new Set(validDiagnostic(answers)
     ? diagnostic.filter((item, i) => Number(answers[i]) !== item.key).map(item => item.slug) : []);

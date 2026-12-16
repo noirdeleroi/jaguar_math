@@ -204,7 +204,7 @@
   padding: clamp(14px, 1.6vw, 24px);
   background: white;
 }
-.concept { container-type: inline-size; }
+.concept { container-type: inline-size; scroll-margin-top: calc(var(--student-nav) + 22px); }
 .review .concept { margin-top: 16px; }
 .concept .kicker, .example .kicker { display: block; margin-bottom: 6px; }
 .concept p { line-height: 1.55; }
