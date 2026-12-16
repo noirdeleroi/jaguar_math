@@ -285,6 +285,9 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
           <div><strong>Teacher powers</strong>
             <span>Pick a table to give Aura, cast spells or award prizes.</span></div>
         </div> : <>
+        <Link href="/student/today" prefetch={false} className={`${magic.practice} ${magic.today}`}>
+          <span><Pixel tile={10} /></span> Today
+        </Link>
         <Link href="/student/practice" prefetch={false} className={magic.practice}>
           <MenuIcon name="practice" /> Practice
           <svg aria-hidden="true" viewBox="0 0 10 10" width="15" fill="currentColor">

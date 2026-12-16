@@ -74,6 +74,16 @@ try {
   await check.waitFor();
   assert.equal((await bookmark()).revision, first.revision);
   assert.ok(await check.isEnabled());
+  await page.getByRole("link", { name: "Café", exact: true }).click();
+  const cafeToday = page.locator("main").getByRole("link", { name: "Today", exact: true });
+  await cafeToday.waitFor();
+  assert.equal(await cafeToday.getAttribute("href"), "/student/today");
+  await screen(1120, "cafe");
+  await screen(320, "cafe-phone");
+  await cafeToday.click();
+  await check.waitFor();
+  assert.equal((await bookmark()).revision, first.revision);
+  assert.ok(await check.isEnabled(), "Return from the café with the saved answer");
   await screen(1120, "today");
   await screen(320, "phone");
   await screen(390, "mobile");
