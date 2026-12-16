@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { textbookChapters } from "@/data/sat-textbook";
 import { chapterHref } from "@/lib/textbook-path";
 import { chapterVideos } from "@/lib/chapter-videos";
-import type { History } from "./plan";
+import type { History, Item } from "./plan";
 import type { Lessons } from "./types";
 
 export async function history() {
@@ -11,6 +11,16 @@ export async function history() {
   const { data, error } = await db.rpc("sat_study_history");
   if (error) return null;
   return data as History;
+}
+
+export async function catalog(): Promise<Item[] | null> {
+  const db = await createClient();
+  const { data, error } = await db.rpc("sat_study_catalog");
+  if (error || !data) return null;
+  type Row = [string, string, string, string, number, string, string[], boolean];
+  return data.map(([id, code, domain, skill, difficulty, type, collections, graph]: Row) => ({
+    id, code, domain, skill, difficulty, type, collections, graph,
+  }));
 }
 
 export { overview, type Overview } from "./plan";

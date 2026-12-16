@@ -16,6 +16,7 @@ export default async function PracticePage() {
     <DestinationPage name="practice" title="Practice">
       <h2>Choose a practice mode</h2>
       <Options label="Practice modes" highlightFirst options={[
+        ["/student/today", "Today", "Start or resume your personalized lessons and practice."],
         [quadraticsPath, "Quadratics", "Recommended by your teacher"],
         [studyPath + "?view=daily", "Daily mix", "Try 5 to 30 questions based on your recent answers."],
         [studyPath + "?view=build", "Topic practice", "Choose one or more SAT Math topics."],

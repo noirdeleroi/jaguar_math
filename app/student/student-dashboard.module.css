@@ -139,6 +139,22 @@ button.board:hover { background: #19504a; }
   gap: clamp(14px, 1.7vw, 24px);
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.today {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #143e3c;
+  border: 3px solid var(--ink);
+  box-shadow: inset 0 0 0 3px #28645c, 0 4px var(--ink);
+  border-radius: 10px;
+  padding: 10px clamp(10px, 2vw, 24px);
+}
+.today > span { width: 42px; }
+.today strong { font: 400 16px/1.4 var(--arcade), monospace; color: var(--gold); }
+.today small { font-size: 15px; color: #dbefe5; }
+.today b { margin-left: auto; padding: 8px 16px; background: var(--gold); color: var(--ink); border-radius: 6px; box-shadow: 0 3px #d78644; }
+.today:hover b { background: #fff4c9; }
 .card {
   display: flex;
   flex-direction: column;
@@ -184,6 +200,11 @@ button.board:hover { background: #19504a; }
   .card small { font-size: 12px; }
 }
 @media (max-width: 740px) {
+  .today { gap: 7px; }
+  .today small { display: none; }
+  .today > span { width: 30px; }
+  .today strong { font-size: 13px; }
+  .today b { font-size: 14px; padding: 8px; }
   .page { --window: 154px; padding-bottom: 28px; }
   .scene { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 16px 5% 0; gap: 24px 18px; }
   .scene::before { background-size: max(100%, 636px) 100%; }

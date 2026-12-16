@@ -1,0 +1,136 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { pathToFileURL } from "node:url";
+import { createClient } from "@supabase/supabase-js";
+import { createServerClient } from "@supabase/ssr";
+import { textbookChapters } from "../data/sat-textbook.ts";
+import { buildReadiness } from "../lib/sat-readiness.ts";
+
+if (process.env.RUN_TODAY_E2E !== "1") throw new Error("Enable RUN_TODAY_E2E for a temporary student.");
+const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
+const base = process.env.TODAY_BASE ?? "http://127.0.0.1:3774";
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const admin = createClient(url, process.env.SUPABASE_SECRET_KEY, { auth: { persistSession: false } });
+const cookies = new Map();
+const db = createServerClient(url, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, { cookies: {
+  getAll: () => Array.from(cookies, ([name, value]) => ({ name, value })),
+  setAll: entries => entries.forEach(({ name, value }) => cookies.set(name, value)),
+} });
+function checked({ data, error }) {
+  if (error) throw new Error(error.message);
+  return data;
+}
+const email = "today-" + randomUUID() + "@example.test";
+const password = randomUUID() + "aA1!";
+let student, browser, page;
+try {
+  student = checked(await admin.auth.admin.createUser({ email, password, email_confirm: true })).user.id;
+  checked(await admin.from("profiles").update({ role: "student", must_change_password: false }).eq("id", student));
+  checked(await db.auth.signInWithPassword({ email, password }));
+  const bookmark = async () => checked(await admin.from("today_progress").select("*").eq("student_id", student).single());
+  const stats = async () => buildReadiness(checked(await db.rpc("my_sat_readiness")));
+  browser = await chromium.launch({ channel: "chrome", headless: true });
+  page = await browser.newPage({ viewport: { width: 1120, height: 850 } });
+  await page.context().addCookies(Array.from(cookies, ([name, value]) => ({ name, value, url: base })));
+  page.setDefaultTimeout(35000);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  const button = name => page.locator("main").getByRole("button", { name });
+  const check = button(/^Check answer$/);
+  const shot = async name => {
+    if (process.env.TODAY_SCREENSHOTS) await page.screenshot({ path: process.env.TODAY_SCREENSHOTS + "/" + name + ".png", fullPage: true });
+  };
+  const screen = async (width, name) => {
+    await page.setViewportSize({ width, height: 850 });
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "overflow at " + width);
+    await shot(name);
+  };
+  if (process.env.TODAY_DASHBOARD) {
+    await page.goto(base + "/student", { waitUntil: "domcontentloaded" });
+    await page.locator('main a[href="/student/today"]').waitFor();
+    await shot("dashboard");
+    await page.locator('main a[href="/student/today"]').click();
+  } else await page.goto(base + "/student/today", { waitUntil: "domcontentloaded" });
+  await check.waitFor();
+  assert.ok((await db.from("today_progress").select("*")).error);
+  const first = await bookmark();
+  const answer = async (step, ok) => {
+    const key = step.slot === undefined
+      ? checked(await admin.from("question_keys").select("correct_answer").eq("question_id", step.id).single()).correct_answer
+      : String(textbookChapters.find(c => c.slug === step.chapter).foundationSets.flat()[step.slot - 4].answer);
+    const radios = page.locator('main input[type="radio"]');
+    if (await radios.count()) {
+      const values = await radios.evaluateAll(nodes => nodes.map(n => n.value));
+      const index = values.findIndex(v => (v === key) === ok);
+      assert.ok(index >= 0);
+      await radios.nth(index).locator("..").click();
+    } else await page.locator('main input[name="today"]').fill(ok ? key : "999998");
+  };
+  await answer(first.step, true);
+  await button(/Pause/).click();
+  await button(/Resume/).waitFor();
+  assert.ok((await bookmark()).draft);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await check.waitFor();
+  assert.equal((await bookmark()).revision, first.revision);
+  assert.ok(await check.isEnabled());
+  await screen(1120, "today");
+  await screen(320, "phone");
+  await screen(390, "mobile");
+  const advance = async (right, next = /Next question/) => {
+    await check.click();
+    await page.getByRole("heading", { name: right ? "Correct!" : "Not quite", exact: true }).waitFor();
+    await button(next).click();
+  };
+  for (let i = 0; i < 5; i++) {
+    await check.waitFor();
+    const row = await bookmark();
+    assert.equal(row.step.skill, first.step.skill);
+    if (i) await answer(row.step, true);
+    if (!i) {
+      await check.click();
+      await button(/Next question/).waitFor();
+      await page.reload({ waitUntil: "domcontentloaded" });
+      await button(/Next question/).click();
+    } else await advance(true, i === 4 ? /Next topic/ : /Next question/);
+  }
+  await check.waitFor();
+  const second = await bookmark();
+  assert.notEqual(second.step.skill, first.step.skill);
+  const topic = (await stats()).domains.flatMap(d => d.topics).find(t => t.skill === first.step.skill);
+  assert.equal(topic.streak, 5);
+  assert.ok(topic.readiness > 65);
+  assert.equal(checked(await db.rpc("check_today_sat", { p_revision: first.revision, p_answer: "1", p_helped: false })), null);
+  assert.equal(checked(await db.rpc("my_practice_progress")).aura, 5);
+  console.log("PASS resume, feedback, five distinct answers, progression, stale tab and Aura", topic.readiness);
+  for (let i = 0; i < 2; i++) {
+    await check.waitFor();
+    await answer((await bookmark()).step, false);
+    await advance(false);
+  }
+  await button(/Skip to practice/).waitFor();
+  await screen(390, "review");
+  assert.ok(await page.locator("main iframe").count());
+  await button(/Skip to practice/).click();
+  for (let i = 0; i < 3; i++) {
+    await check.waitFor();
+    const row = await bookmark();
+    assert.equal(row.step.kind, "Foundations");
+    await answer(row.step, true);
+    await advance(true, i === 2 ? /Back to SAT/ : /Next question/);
+  }
+  await check.waitFor();
+  assert.equal((await bookmark()).step.skill, second.step.skill);
+  assert.equal((await bookmark()).step.slot, undefined);
+  assert.equal(checked(await db.from("foundation_progress").select("slot")).length, 3);
+  assert.equal((await stats()).total, 7);
+  assert.equal((await bookmark()).answered, 10);
+  assert.deepEqual(errors, []);
+  console.log("PASS two misses, video, skippable lesson, three saved basics and return to SAT", base);
+} catch (error) {
+  if (page) console.error((await page.locator("main").innerText({ timeout: 2000 }).catch(() => "No main")).slice(0, 550));
+  throw error;
+} finally {
+  try { await browser?.close(); }
+  finally { if (student) checked(await admin.auth.admin.deleteUser(student)); }
+}
