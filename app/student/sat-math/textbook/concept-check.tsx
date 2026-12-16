@@ -3,11 +3,14 @@
 import { useId, useState } from "react";
 import MathText from "@/app/components/math-text";
 import type { ConceptQuestion } from "@/data/sat-textbook";
+import { useTracker } from "./foundation-tracker";
 import styles from "./textbook.module.css";
 
-export default function ConceptCheck({ item, label }: { item: ConceptQuestion; label: string }) {
+export default function ConceptCheck({ item, label, slot }: { item: ConceptQuestion; label: string; slot: number }) {
   const id = useId();
-  const [selected, setSelected] = useState<number | null>(null);
+  const tracker = useTracker();
+  const [selected, setSelected] = useState<number | null>(() =>
+    tracker?.initial[slot] !== undefined ? Number(tracker.initial[slot]) : null);
   const answer = selected === null ? null : item.choices[selected];
   const longest = Math.max(...item.choices.map(choice => choice.text.length));
 
@@ -20,7 +23,10 @@ export default function ConceptCheck({ item, label }: { item: ConceptQuestion; l
       {item.choices.map((choice, index) => (
         <button type="button" key={choice.text} aria-pressed={index === selected}
           data-result={index === selected ? (choice.correct ? "right" : "retry") : undefined}
-          onClick={() => setSelected(index)}>
+          onClick={() => {
+            setSelected(index);
+            if (choice.correct) tracker?.record(slot, String(index));
+          }}>
           <span className={styles.letter}>{String.fromCharCode(65 + index)}</span>
           <span><MathText>{choice.text}</MathText></span>
         </button>
@@ -32,5 +38,6 @@ export default function ConceptCheck({ item, label }: { item: ConceptQuestion; l
         <MathText>{answer.feedback}</MathText>
       </p>}
     </div>
+    {tracker?.retry && <button type="button" onClick={tracker.retry}>Retry saving progress</button>}
   </div>;
 }

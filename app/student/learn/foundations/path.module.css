@@ -1,0 +1,61 @@
+.page {
+  --green: #154d40;
+  --rule: #d9dfd3;
+  min-height: calc(100dvh - var(--student-nav));
+  background: #fffdf8;
+  color: #203b31;
+  line-height: 1.55;
+}
+.wrap { max-width: 980px; margin: auto; padding: 32px clamp(16px, 4vw, 44px) 80px; }
+.review a, .review summary { color: var(--green); font-weight: 700; cursor: pointer; }
+.header { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-bottom: 26px; }
+.header > div:first-child { flex: 1 1 360px; }
+.page h1, .page h2, .page h3 { font: 550 2rem/1.1 var(--font-display), Georgia, serif; letter-spacing: -.04em; }
+.page h1 { font-size: clamp(2.5rem,5vw,3.7rem); }
+.page p { margin-top: 10px; }
+.meter { display: grid; gap: 6px; min-width: min(225px,100%); font-size: .95rem; }
+.meter progress { width: 100%; height: 10px; border: 0; border-radius: 6px; overflow: hidden; background: #dce6dc; }
+.meter progress::-webkit-progress-bar { background: #dce6dc; }
+.meter progress::-webkit-progress-value { background: var(--green); }
+.meter progress::-moz-progress-bar { background: var(--green); }
+.cards { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; }
+.card, .feature, .quiz { display: flex; flex-direction: column; align-items: flex-start; border-radius: 16px; padding: clamp(18px,3vw,32px); }
+.card, .quiz { background: #f2f0e6; border: 1px solid var(--rule); }
+.feature { background: var(--green); color: #fffdf8; }
+.label { margin-bottom: 12px; font-size: .78rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 800; }
+.feature .label { color: #ffdb91; }
+.cards p { margin-bottom: 24px; }
+.cta, .outline { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 16px; border-radius: 8px; font-weight: 750; margin-top: auto; cursor: pointer; }
+.cta { color: white; background: var(--green); border: none; }
+.feature .cta { background: #ffdb91; color: #193b30; }
+.outline { color: var(--green); border: 1px solid var(--green); background: transparent; }
+.review { margin-top: 18px; }
+.review ol { padding-left: 25px; }
+.review li { margin-top: 16px; }
+.review a { text-decoration: underline; }
+.sectionTitle { margin-top: 40px; }
+.unit { margin-top: 24px; border: 1px solid var(--rule); border-radius: 12px; overflow: hidden; }
+.unit h3 { background: #f3f1e8; display: flex; gap: 14px; align-items: center; padding: 17px 18px; font-size: 1.55rem; }
+.unit h3 span { color: #55705d; font: 700 .85rem/1 system-ui; letter-spacing: 0; }
+.unit ol { list-style: none; padding: 0; margin: 0; }
+.unit a { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-top: 1px solid var(--rule); padding: 15px 18px; font-weight: 600; }
+.unit a[data-next=true] { background: #edf5ed; box-shadow: inset 4px 0 var(--green); }
+.unit a:hover, .outline:hover, .options button:hover { background: #deeddf; }
+.unit small { display: inline-block; background: #ffe3b1; border-radius: 5px; padding: 1px 7px; }
+.total { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: .88rem; color: var(--green); }
+.options { display: grid; width: 100%; gap: 10px; margin: 24px 0; grid-template-columns: repeat(2, minmax(0,1fr)); }
+.options button { cursor: pointer; display: flex; gap: 14px; align-items: center; min-height: 56px; padding: 12px 16px; background: #fffdf8; border: 1px solid #aab5a7; border-radius: 9px; text-align: left; }
+.options button[aria-pressed=true] { background: var(--green); color: white; }
+.quiz h2, .page h1 { scroll-margin-top: calc(var(--student-nav) + 48px); }
+.quiz h2 { font-size: clamp(1.4rem,3.4vw,2rem); }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; }
+.actions > :first-child { margin-right: auto; }
+.quiz button:disabled { opacity: .6; cursor: default; }
+.quiz > p { font-size: .9rem; }
+@media (max-width: 660px) {
+  .cards, .options { grid-template-columns: 1fr; }
+  .cards[data-new=true] .card { order: -1; }
+  .meter { width: 100%; }
+  .unit a { padding: 12px; font-size: .94rem; }
+  .actions .cta { flex: 1 0 100%; }
+}

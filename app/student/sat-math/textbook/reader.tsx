@@ -7,6 +7,9 @@ import MathText from "@/app/components/math-text";
 import { textbook, textbookChapters, type WorkedExample } from "@/data/sat-textbook";
 import { chapterVideos } from "@/lib/chapter-videos";
 import { chapterHref } from "@/lib/textbook-path";
+import { prerequisites } from "@/lib/foundations";
+import { readProgress, foundationChapters } from "../../learn/foundations/progress";
+import { FoundationStatus, FoundationTracker } from "./foundation-tracker";
 import { skillDisplayName } from "@/lib/skill-display-names";
 import { Start } from "../../study/study-home";
 import { studyPath } from "../../study/plan";
@@ -46,7 +49,7 @@ function Example({ example, number }: { example: WorkedExample; number?: number 
   </section>;
 }
 
-export default function TextbookReader(selection: Selection) {
+export default async function TextbookReader(selection: Selection) {
   const chapter = findChapter(selection);
   if (!chapter) notFound();
   const { lesson, practiceTopic } = chapter;
@@ -60,7 +63,8 @@ export default function TextbookReader(selection: Selection) {
   );
   const videos = chapterVideos(chapter);
 
-  return <main className={styles.page}>
+  const before = prerequisites.get(chapter.slug) ?? [];
+  const content = <main className={styles.page}>
     <ChapterContents units={units} current={chapter.slug} />
     <div className={styles.reader} key={chapter.slug}>
       <article className={styles.chapter}>
@@ -68,6 +72,15 @@ export default function TextbookReader(selection: Selection) {
           <p className={styles.kicker}>{chapter.unit} · Chapter {index + 1} of {textbookChapters.length}</p>
           <h1>{chapter.title}</h1>
           <p className={styles.lead}><MathText>{chapter.intro}</MathText></p>
+          {chapter.foundationSets && <>
+            <FoundationStatus />
+            {before.length > 0 && <nav className={styles.before} aria-label="Prerequisite lessons">
+              <strong>Helpful first</strong>
+              {before.map(slug => <Link key={slug} prefetch={false} href={chapterHref(slug)}>
+                {foundationChapters.get(slug)?.title}
+              </Link>)}
+            </nav>}
+          </>}
           {chapter.drills && <div className={styles.guideLinks}>
             <CalculatorLink />
             <a href="#guided-drills">Go to five drills ↓</a>
@@ -99,7 +112,7 @@ export default function TextbookReader(selection: Selection) {
             </section>
             {lesson && i === 0 && <>
               <Example example={chapter.example} number={1} />
-              <ConceptCheck item={lesson.quick} label="Quick check" />
+              <ConceptCheck item={lesson.quick} label="Quick check" slot={0} />
             </>}
           </Fragment>)}
           {examples.map((example, i) => <Example key={example.question} example={example} number={lesson ? i + 2 : undefined} />)}
@@ -111,8 +124,9 @@ export default function TextbookReader(selection: Selection) {
             <section className={styles.review}>
               <h2>Check your understanding</h2>
               <p>Choose an answer for feedback. Try as often as you like.</p>
-              {lesson.review.map((item, i) => <ConceptCheck key={item.question} item={item}
+              {lesson.review.map((item, i) => <ConceptCheck key={item.question} item={item} slot={i+1}
                 label={`Question ${i + 1} of ${lesson.review.length}`} />)}
+              <FoundationStatus compact />
             </section>
             <section className={styles.takeaways}>
               <h2>Key takeaways</h2>
@@ -152,4 +166,10 @@ export default function TextbookReader(selection: Selection) {
       </nav>
     </div>
   </main>;
+  if (!chapter.foundationSets) return content;
+  const progress = await readProgress(chapter.slug);
+  return <FoundationTracker key={chapter.slug} chapter={chapter.slug}
+    initial={progress ? progress.lessons[chapter.slug] ?? {} : null}>
+    {content}
+  </FoundationTracker>;
 }

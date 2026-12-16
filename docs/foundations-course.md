@@ -97,3 +97,13 @@ The 54 SAT lessons that shared 14 practice pools now have individual lists of qu
 The SAT bank gained 76 designs with three regular practice variants each, totaling 180 multiple-choice and 48 numeric questions. The bank now has 2,664 questions including 524 mock reserves. These questions use the existing SAT classifications. The 390 Foundations questions remain separate.
 
 Run `node scripts/import-sat-bank.mjs --focus` to validate the new edition and add `--apply` with the configured environment to import it idempotently. Run `node --env-file=.env.local --experimental-strip-types scripts/audit-sat-bank.mjs` to check two fresh sets for each shared chapter and simulate 1,000 standard and 1,000 challenge routes.
+
+## Batch 7
+
+[Your Foundations path](https://jaguar-math.vercel.app/student/learn/foundations) is available from Learn and the textbook chapter index. Students can open any of the 26 lessons. The suggested order puts prerequisites first, and lesson headers link to earlier skills for review.
+
+The optional eight-question diagnostic samples arithmetic, fractions, decimals, order of operations, translation, algebra, slope and function notation. Each missed answer recommends its corresponding unfinished lesson in course order. The path then suggests a partially completed lesson or the first remaining lesson. A correct diagnostic answer never completes a lesson. A completed retake replaces the previous result and keeps all lesson progress.
+
+Each lesson saves four correct understanding checks and 15 correct practice answers. A student can leave and resume at the first unfinished practice question. Retry clears the current set on screen and keeps previously earned credit. A lesson counts as complete after all 19 answers have been solved. The completion count includes retries.
+
+The `foundation_progress` table stores only the latest completed diagnostic and earned answers. Students can read their own rows. The server grades each submission before writing a row tied to the signed-in student. No Foundation response is sent to SAT study sessions, readiness, or classroom grades. Keep the slot order stable when editing a lesson and version the diagnostic key if its question order changes.

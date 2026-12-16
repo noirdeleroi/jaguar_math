@@ -161,7 +161,13 @@ try {
   await tab("Learn").click();
   const library = page.getByRole("navigation", { name: "Learning library" });
   await library.getByRole("link", { name: /SAT Math textbook/ }).waitFor();
-  assert.deepEqual(await library.locator("strong").allTextContents(), ["SAT Math textbook", "Video lessons", "SAT Math guide"]);
+  assert.deepEqual(await library.locator("strong").allTextContents(), ["SAT Math textbook", "Foundations", "Video lessons", "SAT Math guide"]);
+  await library.getByRole("link", { name: /Foundations/ }).click();
+  await page.getByRole("heading", { name: "Your Foundations path" }).waitFor();
+  await button("Start diagnostic").click();
+  await page.getByText("Question 1 of 8", { exact: true }).waitFor();
+  await button("Cancel").click();
+  await link("← Learn").click();
   await library.getByRole("link", { name: /SAT Math textbook/ }).click();
   await page.waitForURL("**/student/study?view=learn");
   await page.locator("main article iframe").waitFor();
