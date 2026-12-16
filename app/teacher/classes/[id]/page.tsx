@@ -61,7 +61,11 @@ export default async function ClassDetailPage({ params, searchParams }: PageProp
   const { data: classroom, error: classroomError } = await supabase.from("classes").select("id, name, grade_level, academic_year, teacher_id").eq("id", id).maybeSingle();
   if (classroomError || !classroom || classroom.teacher_id !== teacher.id) notFound();
 
-  const projects = await loadClassroomProjects(id);
+  const [projects, t2] = await Promise.all([
+    loadClassroomProjects(id),
+    supabase.from("classroom_t2_projects").select("revision, teams, marks").eq("class_id", id).maybeSingle(),
+  ]);
+  if (t2.error) throw t2.error;
   const admin = createAdminClient();
   const [{ data: members, error: memberError }, { data: allStudents, error: studentError }, { data: teacherClasses, error: teacherClassesError }, { data: gradebookRosterRows, error: gradebookRosterError }, { data: weekRows, error: weekError }, { data: starEvents, error: starError }, { data: skullRows, error: skullError }, { data: workItemRows, error: workItemError }, { data: cwRecordRows, error: cwRecordError }, { data: assignmentLinks, error: linkError }, { data: gradeColumnRows, error: gradeColumnError }, gmailSendEnabled, { data: googleCourse }] = await Promise.all([
     supabase.from("class_members").select("student_id, nickname, nickname_is_custom").eq("class_id", id),
@@ -241,7 +245,7 @@ export default async function ClassDetailPage({ params, searchParams }: PageProp
     </header>
     {messages.error ? <p className="notice notice-error" role="alert">{messages.error}</p> : null}{messages.success ? <p className="notice notice-success">{messages.success}</p> : null}
     <section className={styles.managerBar}><div><strong className={styles.weekBadge}>{activeTopic.label}</strong><div><span>Current topic</span><strong>{activeTopic.title || `Topic ${activeTopic.sort_order}`}</strong></div></div><div className={styles.managerControls}><ClassManagerDialogs classroom={{ id, name: classroom.name, gradeLevel: classroom.grade_level, academicYear: classroom.academic_year }} enrolled={enrolled.map((student) => ({ id: student.id, fullName: student.full_name || student.email || "Unnamed student", nickname: student.nickname, nicknameIsCustom: student.nicknameIsCustom, email: student.email, gradeLevel: student.grade_level }))} available={available.map((student) => ({ id: student.id, fullName: student.full_name || student.email || "Unnamed student", email: student.email, gradeLevel: student.grade_level }))} />{enrolled.length ? <ManageStudentCredentials classId={id} gmailSendEnabled={gmailSendEnabled} students={enrolled.map((student) => ({ id: student.id, fullName: student.nickname, emailAddress: student.email || "No email" }))} /> : null}</div></section>
-    <StarClassroom initialTrimesterComments={trimesterComments} initialProjects={projects} availableAssessments={availableAssessments} currentWeekLabel={activeTopic.label} embedded initialAssignments={classroomHomework} initialCwRecords={cwRecords} initialGradeColumns={gradeColumns} initialState={starState} key={id} teacherClasses={(teacherClasses ?? []).map((item) => ({ id: item.id, name: item.name, gradeLevel: item.grade_level }))} />
+    <StarClassroom initialT2={t2.data} initialTrimesterComments={trimesterComments} initialProjects={projects} availableAssessments={availableAssessments} currentWeekLabel={activeTopic.label} embedded initialAssignments={classroomHomework} initialCwRecords={cwRecords} initialGradeColumns={gradeColumns} initialState={starState} key={id} teacherClasses={(teacherClasses ?? []).map((item) => ({ id: item.id, name: item.name, gradeLevel: item.grade_level }))} />
     {!enrolled.length ? <section className={styles.emptyGradebook}><strong>No students in this class yet.</strong><p>Use Add student to choose an existing Jaguar account.</p></section> : null}
   </main>;
 }
