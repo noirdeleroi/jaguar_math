@@ -79,3 +79,21 @@ All 26 lessons now have three sets of five questions. Each set includes three mu
 | [Understanding inputs, outputs, and function notation](https://jaguar-math.vercel.app/student/study?view=learn&chapter=function-notation) | Reading input-output pairs, substitution, function tests, inverse questions and grouping |
 
 The course totals are 104 understanding checks and 390 dedicated practice questions, including 234 multiple-choice and 156 numeric responses. The textbook tests check each lesson, detect repeated questions with the same choices and verify the answer keys. The practice is still separate from SAT readiness. Batch 6 reviews the shared SAT practice pools.
+
+## Batch 6
+
+The 54 SAT lessons that shared 14 practice pools now have individual lists of question designs. Each launch selects five different designs, preferring untried designs and fresh questions. Students can choose **Broader review** to open the custom practice builder with the larger topic selected. If five designs are unavailable, the lesson offers that choice instead of silently mixing topics. The quick lesson, video links and results lead back to the selected chapter. History links can recover the chapter when all five designs uniquely identify it.
+
+| Quadratic lesson | Examples of what students practice |
+|---|---|
+| Reading a parabola | Locate an extremum, use symmetry and read zeros |
+| Choosing a quadratic form | Connect factors with the constant term and vertex form with the minimum |
+| Factoring and finding roots | Find a missing factor and solve a product equal to zero |
+| Completing the square | Find the missing square and adjust the constant after factoring |
+| Building a quadratic from clues | Use an intercept to fit a scale factor and recover a missing root |
+| Where lines and parabolas meet | Count intersections, find coordinates and recognize tangency |
+| Quadratic models and optimization | Model area, interpret peak time and optimize within a restriction |
+
+The SAT bank gained 76 designs with three regular practice variants each, totaling 180 multiple-choice and 48 numeric questions. The bank now has 2,664 questions including 524 mock reserves. These questions use the existing SAT classifications. The 390 Foundations questions remain separate.
+
+Run `node scripts/import-sat-bank.mjs --focus` to validate the new edition and add `--apply` with the configured environment to import it idempotently. Run `node --env-file=.env.local --experimental-strip-types scripts/audit-sat-bank.mjs` to check two fresh sets for each shared chapter and simulate 1,000 standard and 1,000 challenge routes.

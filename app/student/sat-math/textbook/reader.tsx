@@ -1,3 +1,4 @@
+import { lessonFocus } from "@/data/sat-lesson-focus";
 import { Fragment } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -131,11 +132,13 @@ export default function TextbookReader(selection: Selection) {
         {practiceTopic && <aside className={styles.practice}>
           <div>
             <h2>Practice this topic</h2>
-            <p>{practiceTopic} · 5 questions with feedback</p>
+            <p>{lessonFocus.has(chapter.slug) ? chapter.title : practiceTopic} · 5 questions with feedback</p>
           </div>
           <div className={styles.actions}>
-            <Start settings={{ mode: "learn", count: 5, topics: [practiceTopic] }}>Start practice</Start>
-            <Link href={studyPath + "?view=build&skill=" + encodeURIComponent(practiceTopic)}>Customize practice</Link>
+            <Start settings={{ mode: "learn", chapter: chapter.slug, count: 5, topics: [practiceTopic] }}>Start practice</Start>
+            <Link href={studyPath + "?view=build&skill=" + encodeURIComponent(practiceTopic)}>
+              {lessonFocus.has(chapter.slug) ? "Broader review · " + practiceTopic : "Customize practice"}
+            </Link>
           </div>
         </aside>}
       </article>

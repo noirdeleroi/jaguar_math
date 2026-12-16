@@ -1,4 +1,6 @@
 import test from "node:test";
+import { lessonFocus, chapterForSet } from "../data/sat-lesson-focus.ts";
+import { focusBatches } from "../data/sat-expansion/lesson-focus.mjs";
 import assert from "node:assert/strict";
 import { dailyTargets, family, plan, progress } from "../app/student/study/plan.ts";
 import { expansionBatches } from "../data/sat-expansion/bank.mjs";
@@ -32,6 +34,95 @@ const date = (days) => new Date(now + days * 86400000).toISOString();
 const select = (prefs, events = []) => plan(items, events, prefs, now);
 const lookup = (ids) => ids.map((id) => items.find((i) => i.id === id));
 const event = (item, days, ok = true) => ({ ...item, at: date(days), ok, saved: false, reason: "" });
+
+test("solve all 228 chapter variants and verify the rotated answer positions", () => {
+  const prompts = new Set();
+  for (const { entries } of focusBatches()) {
+    for (const { itemCode, row: [, , , [, , , prompt, key, explanation, choices]] } of entries) {
+      const [, , batch, design, variant] = itemCode.split("-");
+      const n = Number(variant) + 1;
+      const a = n + 5;
+      const expected = {
+        F1: [
+          (a+n)-(n+4-4), (8+2*(a+n)-8)/2-n, Math.floor(2*a/(5-3))+1, (4*a-2*(a+2))/2,
+          4+n*6, `$T/${n}-x$`, `$(P-${n})/(a+b)$`, 5-n, `$${50-n}\\le x\\le ${50+n}$`,
+          `$(${n},${a}]$`, 5+3*n-9, 2*n/(3-1), (5*a-3*n-5*a)/3,
+          ((n+2)**2-n*n)/2, (7-1)/2*5+1-(5+n),
+        ],
+        F2: [
+          6*n/6, (2*a)**2/4, 2*n*n-4*n*n+1, n*a/a, 1-n*n, 1+4*(a-1)/4,
+          [0,1,2][Math.sign((2*n-3)-n)+1], (n-1+Math.sqrt((n-1)**2+4*n))/2, 2*n*n-(n*n-n),
+          a, Math.max(...Array.from({length:a-1},(_,x)=>x*(2*a-x))), 4*a/4,
+          n/1, (-n)*5+2, n+5, (Math.sqrt(2*a*a)-Math.sqrt(8))/Math.SQRT2,
+          Math.sqrt(3*n*n*12), n+5, 1+n, a*(-n), 7+n, a, -n, 9*n*3, 10*n*(2**3-4),
+          3*n/Math.sqrt(3)/Math.sqrt(3),
+        ],
+        F3: [
+          n/10*100, (20-n)/20*100, 10*n/50*100, 200*10*a/100, (20+2*n)/40*100, n,
+          (100-(100-4*n))/2, 18-n+12-n, 50-(22+19-a), 3*a/3*7, a+4-4, 10**3*n,
+          30+n, ["25th and 50th","50th and 75th","75th and 100th"][n-2],
+          a/0.25, 18+22-(40-n),
+        ],
+        F4: [
+          a*n/a,(180-10*n)/2,n*5*n,6*Math.sqrt(10*n*n/10),360/(2*n),2*6*30*n/360,
+          a-5+1,10*n*2,a*a-n*2,8*a+8*n/2,6*n*n,2*(2*5+2*a+5*a),
+          2*(n*n+2*n*n+2*n*n),2*n*5,2*3*a*n,a*n**3/n**3,12*a*n/2/(12*a),
+          -45*n/180*4,(360+90*n)/180*2,
+        ],
+      }[batch][Number(design)-1];
+      const matches = value => typeof expected === "string" ? value === expected : Math.abs(Number(value)-expected) < 1e-9;
+      if (choices) {
+        assert.equal(choices.length,4);
+        assert.equal(new Set(choices).size,4);
+        assert.deepEqual(choices.filter(matches), [choices["ABCD".indexOf(key)]], itemCode);
+      } else assert.ok(matches(key), itemCode);
+      assert.ok(explanation.length >= 35, itemCode);
+      assert.ok(!prompts.has(prompt), itemCode);
+      prompts.add(prompt);
+    }
+  }
+  assert.equal(prompts.size, 228);
+});
+
+test("every shared chapter offers two fresh focused sets and resumes unambiguously", () => {
+  const shared = textbookChapters.filter(c => c.practiceTopic &&
+    textbookChapters.some(other => other.slug !== c.slug && other.practiceTopic === c.practiceTopic));
+  assert.equal(shared.length, 54);
+  assert.equal(lessonFocus.size, shared.length);
+  const extra = [algebraBatches, advancedBatches, nonlinearBatches, analysisBatches, geometryBatches,
+    expressionBatches, varietyBatches, focusBatches].flatMap(build =>
+    build().flatMap(b => b.entries.map(({ itemCode, row }) => ({
+      id: itemCode, code: itemCode, skill: row[1], difficulty: row[2], collections: [],
+    }))));
+  const bank = [...items, ...extra];
+  const available = new Set(bank.filter(q => !/-(09|10)$/.test(q.code)).map(q => family(q.code)));
+  for (const { slug, practiceTopic } of shared) {
+    const focus = lessonFocus.get(slug);
+    assert.equal(focus.topic, practiceTopic, slug);
+    for (const key of focus.families) assert.ok(available.has(key), slug + " " + key);
+    for (const other of lessonFocus.values()) {
+      if (other !== focus) assert.ok([...focus.families].filter(k => other.families.has(k)).length < 5, slug);
+    }
+    const prefs = { mode: "learn", chapter: slug, topics: [practiceTopic], count: 5 };
+    const first = plan(bank, [], prefs, now).ids;
+    const history = bank.filter(q => first.includes(q.id)).map(q => event(q, -1));
+    const second = plan(bank, history, prefs, now).ids;
+    assert.equal(new Set([...first, ...second]).size, 10, slug);
+    assert.equal(new Set([...first, ...second].map(family)).size, Math.min(10, focus.families.size), slug);
+    for (const ids of [first, second]) {
+      assert.equal(ids.length, 5);
+      assert.equal(chapterForSet(new Set(ids.map(family))), slug);
+      assert.ok(ids.every(id => !/-(09|10)$/.test(id)));
+    }
+    const partial = bank.filter(q => family(q.code) !== family(first[0]));
+    if (focus.families.size === 5) assert.equal(plan(partial, [], prefs, now).ids.length, 4);
+    assert.deepEqual(plan(bank, [], { ...prefs, topics: ["unrelated"] }, now).ids, []);
+  }
+  const reserve = bank.filter(q => /-(09|10)$/.test(q.code));
+  assert.deepEqual(plan(reserve, reserve.map(q => ({ ...event(q,-1), saved: true })), {
+    mode: "learn", chapter: "quadratics", topics: ["Quadratics"], count: 5, history: "saved",
+  }, now).ids, []);
+});
 
 test("the first daily diagnostic spans all domains and reserves mock variants", () => {
   const questions = lookup(select({ mode: "daily", count: 5 }).ids);

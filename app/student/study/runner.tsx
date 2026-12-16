@@ -16,6 +16,7 @@ import type { Draft, Lessons, Session, StudyQuestion } from "./types";
 import s from "./study.module.css";
 
 function lessonTopic(question: StudyQuestion, lessons: Lessons) {
+  if (lessons.chapter) return lessons.chapter.title;
   return question.collections?.find((topic) => Object.hasOwn(lessons, topic)) ?? question.skill;
 }
 
@@ -28,7 +29,7 @@ function Support({
   lessons: Lessons;
   onHelp?: () => void;
 }) {
-  const lesson = lessons[lessonTopic(question, lessons)];
+  const lesson = lessons.chapter ?? lessons[lessonTopic(question, lessons)];
   return lesson ? (
     <details
       className={s.help}
@@ -100,7 +101,7 @@ function Results({ run, lessons, parent }: { run: Session; lessons: Lessons; par
           <Link
             className={s.record}
             key={skill}
-            href={studyPath + "?view=learn&skill=" + encodeURIComponent(skill)}
+            href={lessons.chapter?.href ?? studyPath + "?view=learn&skill=" + encodeURIComponent(skill)}
           >
             <span>{skill}</span>
             <span>

@@ -1,3 +1,5 @@
+import { lessonFocus } from "../../../data/sat-lesson-focus.ts";
+
 export const studyPath = "/student/study";
 export const modes = {
   daily: "Today’s practice",
@@ -40,6 +42,7 @@ export type Preferences = {
   mode: Mode;
   count: number;
   topics?: string[];
+  chapter?: string;
   level?: number;
   type?: string;
   history?: string;
@@ -346,7 +349,7 @@ export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, no
     (q) =>
       !/-(09|10)$/.test(q.code) ||
       family(q.code) === q.code ||
-      (mode !== "daily" && prefs.history === "saved" && saved.has(q.id)),
+      (mode !== "learn" && mode !== "daily" && prefs.history === "saved" && saved.has(q.id)),
   );
   let selected: Item[];
   if (mode === "daily") {
@@ -380,12 +383,20 @@ export function plan(catalog: Item[], events: Evidence[], prefs: Preferences, no
         (prefs.history !== "missed" || reviews.some(([key]) => key === family(q.code))),
     );
     if (topics.length) {
+      const focus = mode === "learn" && prefs.chapter ? lessonFocus.get(prefs.chapter) : undefined;
+      if (focus && (topics.length !== 1 || topics[0] !== focus.topic)) return { ids: [] };
       const groups = topics.map((topic) =>
-        matches.filter((q) => q.skill === topic || q.collections.includes(topic)),
+        matches.filter((q) => focus ? focus.families.has(family(q.code)) : q.skill === topic || q.collections.includes(topic)),
       );
       if (groups.some((g) => !g.length)) return { ids: [] };
       // A chapter should test different decisions, even after some variants have been seen.
       if (mode === "learn" && groups.length === 1) {
+        // Prefer untried designs, then fresh variants of designs already attempted.
+        if (focus) {
+          const tried = new Set(events.map(e => family(e.code)));
+          const priority = (q: Item) => Number(seen.has(q.id)) * 2 + Number(tried.has(family(q.code)));
+          groups[0].sort((a, b) => priority(a) - priority(b));
+        }
         const distinct = new Map<string, Item>();
         for (const q of groups[0]) {
           const key = family(q.code);

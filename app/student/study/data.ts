@@ -15,10 +15,11 @@ export async function history() {
 
 export { overview, type Overview } from "./plan";
 
-export function lessons(skills: string[]) {
+export function lessons(skills: string[], focus?: string) {
   const result: Lessons = {};
   for (const chapter of textbookChapters) {
-    const topics = [chapter.skill, chapter.practiceTopic].filter(
+    if (focus && chapter.slug !== focus) continue;
+    const topics = focus ? ["chapter"] : [chapter.skill, chapter.practiceTopic].filter(
       (topic): topic is string => !!topic && (!skills.length || skills.includes(topic)) && !result[topic],
     );
     if (!topics.length) continue;

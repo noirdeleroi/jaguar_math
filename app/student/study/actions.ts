@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isPracticeId } from "../sat-math/practice/practice-data";
+import { lessonFocus } from "@/data/sat-lesson-focus";
 import { history } from "./data";
 import { modes, plan, studyPath, type Item, type Preferences } from "./plan";
 import type { Draft, Session } from "./types";
@@ -47,6 +48,9 @@ export async function startSession(prefs: Preferences) {
     if (mode === "mock") {
       return "There aren’t enough distinct reserved questions for this mock. Try a shorter test or custom practice.";
     }
+    if (mode === "learn" && prefs.chapter && lessonFocus.has(prefs.chapter)) {
+      return "There aren’t enough different questions for this lesson. Choose broader review for more practice.";
+    }
     return selected.ids.length
       ? "Only " + selected.ids.length + " questions match. Reduce the length or broaden your filters."
       : "No matches for this selection. Try another topic or clear a filter.";
@@ -63,7 +67,9 @@ export async function startSession(prefs: Preferences) {
   if (error || !data) return "Could not start this session. Try again.";
   revalidatePath("/student");
   const back = prefs.parent && isPracticeId(prefs.parent) ? "&parent=" + prefs.parent : "";
-  redirect(studyPath + "?session=" + data + back);
+  const chapter = mode === "learn" && prefs.chapter && lessonFocus.has(prefs.chapter)
+    ? "&chapter=" + encodeURIComponent(prefs.chapter) : "";
+  redirect(studyPath + "?session=" + data + back + chapter);
 }
 
 export async function saveSession(id: string, position: number, drafts: Record<string, Draft>, submit: boolean) {
