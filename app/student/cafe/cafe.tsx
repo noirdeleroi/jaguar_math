@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useStudentFrame } from "../cafe-header";
+import { usePracticeTotals } from "../aura";
 import { useEffect, useRef, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { AvatarSprite } from "../avatar/character";
@@ -149,11 +150,12 @@ type RoomProps = {
 export function Cafe(props: RoomProps) {
   const { streak } = useStreak();
   const { cafeReturn } = useStudentFrame();
-  return <CafeRoomView {...props} streak={streak} cafeReturn={cafeReturn} />;
+  const { refresh } = usePracticeTotals();
+  return <CafeRoomView {...props} streak={streak} cafeReturn={cafeReturn} refreshAura={refresh} />;
 }
 
-export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTable = false, teacher = false, streak, cafeReturn }: RoomProps & {
-  teacher?: boolean; streak?: Streak | null; cafeReturn?: string | null;
+export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTable = false, teacher = false, streak, cafeReturn, refreshAura }: RoomProps & {
+  teacher?: boolean; streak?: Streak | null; cafeReturn?: string | null; refreshAura?: () => void;
 }) {
   const router = useRouter();
   const [room, setRoom] = useState<CafeRoom | null>(null);
@@ -169,6 +171,7 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
   }
 
   function refresh(updated?: CafeRoom) {
+    refreshAura?.();
     if (updated) setRoom(updated);
     // Cancel the previous poll so its older snapshot cannot undo a purchase.
     setRequest({ id: updated?.room ?? room?.room ?? null });
@@ -264,6 +267,7 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
         <Scenery initialPeriod={initialPeriod} />
         {room?.room && <Barista key={room.room} room={room.room} teacher={teacher} balance={room.balance}
           onBalance={balance => {
+            refreshAura?.();
             if (balance !== undefined) setRoom(current => current?.room === room.room ? { ...current, balance } : current);
             setRequest({ id: room.room, skipFirst: balance !== undefined });
           }} />}

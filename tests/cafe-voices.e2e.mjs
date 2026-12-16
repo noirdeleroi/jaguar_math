@@ -112,11 +112,19 @@ try {
       assert.equal(await dialog.getByText("✓ Earned").count(), 2);
     }
     await checkDashboard(1, 11);
+    const subscribed = page.waitForResponse(r => r.url().includes("student_notification_inbox"));
     await page.goto(base + "/student/study?view=build");
     const bar = page.getByRole("complementary", { name: "Practice progress" });
+    const wallet = page.getByRole("banner").getByRole("group", { name: "Aura balance" });
+    const balanceInHeader = value => wallet.locator("strong").getByText(String(value), { exact: true }).waitFor();
     await bar.getByText("Aura balance").waitFor();
     await bar.locator("b").last().getByText("1", { exact: true }).waitFor();
+    await balanceInHeader(1);
+    await page.getByRole("button", { name: /Notifications/ }).waitFor();
+    await subscribed;
     await credit(9);
+    await wallet.getByText("+9 Aura", { exact: true }).waitFor();
+    await balanceInHeader(10);
     await page.goto(base + "/student/cafe?class=" + id);
     await page.getByRole("button", { name: /Bear Barista/ }).waitFor();
     await check(page, "cafe-mobile");
@@ -143,6 +151,8 @@ try {
     }
     assert.ok(starts[0][0] > starts[1][0]);
     await click("Close voices");
+    await balanceInHeader(0);
+    assert.equal(await wallet.getByRole("status").innerText(), "");
     await page.getByRole("button", { name: /Spell shop.*0 Aura/ }).waitFor();
     assert.equal((await shop(student)).balance, 0);
     await checkDashboard(0, 20);

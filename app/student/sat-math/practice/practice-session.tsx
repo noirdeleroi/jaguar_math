@@ -154,7 +154,7 @@ export function PracticeSession({ initialRun }: { initialRun: PracticeRun }) {
           return;
         }
         updated = response.run;
-        refreshProgress(Boolean(updated.entries[0].result?.isCorrect));
+        refreshProgress();
       } else {
         const { data, error } = await createClient().rpc("get_my_sat_practice_run", {
           p_run_id: run.id, p_view: "question", p_position: target,

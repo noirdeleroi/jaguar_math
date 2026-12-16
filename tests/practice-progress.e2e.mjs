@@ -68,13 +68,14 @@ try {
       if (process.env.PROGRESS_SCREENSHOTS) await page.screenshot({ path: process.env.PROGRESS_SCREENSHOTS + "/" + name + ".png" });
     };
     const bar = page.getByRole("complementary", { name: "Practice progress" });
+    const reward = page.getByRole("banner").getByText("+1 Aura", { exact: true });
     await page.goto(base + "/student/study?session=" + await start([fourth]));
     await bar.getByText("1 day", { exact: true }).waitFor();
     await bar.locator("b").first().getByText("2", { exact: true }).waitFor();
     await shot("desktop");
     await page.locator('input[type="radio"][value="' + keys[fourth] + '"]').check();
     await page.getByRole("button", { name: "Check answer", exact: true }).click();
-    await bar.getByText("+1 Aura", { exact: true }).waitFor();
+    await reward.waitFor();
     await shot("gain");
     assert.deepEqual(await progress(), expected(3, 3));
     for (const width of [390, 320]) {
@@ -99,7 +100,7 @@ try {
     await bar.locator("b").last().getByText("3", { exact: true }).waitFor();
     await page.locator('input[type="radio"][value="' + keys[third] + '"]').check();
     await page.getByRole("button", { name: "Check answer", exact: true }).click();
-    await bar.getByText("+1 Aura", { exact: true }).waitFor();
+    await reward.waitFor();
     await shot("continuous");
     assert.deepEqual(await progress(), expected(4, 4));
     console.log("PASS self-study, correct-answer animation, sticky mobile bar, achievements and SAT practice", base);
@@ -137,12 +138,14 @@ try {
     assert.deepEqual(await progress(), expected(5, 4));
     await page.getByLabel("Your answer").fill("4");
     await check.click();
-    await bar.getByText("+1 Aura", { exact: true }).waitFor();
+    await reward.waitFor();
     await shot("homework");
+    await reward.waitFor({ state: "hidden" });
     await Promise.all([
       page.waitForResponse(r => r.url().includes("my_practice_progress")),
       check.click(),
     ]);
+    assert.equal(await reward.count(), 0);
     assert.deepEqual(await progress(), expected(5, 5));
     await page.goto(base + "/student/assignments/" + assignments[1]);
     await page.getByRole("heading", { name: "Progress check" }).first().waitFor();

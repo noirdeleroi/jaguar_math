@@ -392,7 +392,7 @@ export default function AssessmentRunner({ allowGraphingCalculator, attemptId, e
           if (homeworkMode && !examMode) pendingFeedback.current = questionId;
           setFeedback((current) => ({ ...current, [questionId]: result }));
         }
-        if (!examMode) refreshProgress(result.isCorrect);
+        if (!examMode) refreshProgress();
       }
     } catch { setNotice("Feedback is waiting for a connection. Your answer remains saved on this device."); }
     setCheckingQuestionId(null);

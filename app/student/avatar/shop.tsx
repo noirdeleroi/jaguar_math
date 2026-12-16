@@ -1,6 +1,6 @@
 import { useState, useTransition } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { Crystal } from "../practice-progress";
+import { Crystal, usePracticeTotals } from "../aura";
 import { useStreak } from "../streak/provider";
 import { collection } from "../streak/rewards";
 import { shopItems, type Avatar, type Shop } from "./catalog";
@@ -19,6 +19,7 @@ export function ShopPanel({ shop, draft, worn, crowned, close, apply, refresh }:
   refresh: () => void;
 }) {
   const { streak, failed, update } = useStreak();
+  const { refresh: refreshAura } = usePracticeTotals();
   const [item, select] = useState(shopItems[0]);
   const [busy, start] = useTransition();
   const [error, setError] = useState("");
@@ -50,6 +51,8 @@ export function ShopPanel({ shop, draft, worn, crowned, close, apply, refresh }:
         } else throw error;
       } catch {
         setError("Couldn’t confirm your unlock. Retrying won’t charge you twice.");
+      } finally {
+        refreshAura();
       }
       refresh();
     });
