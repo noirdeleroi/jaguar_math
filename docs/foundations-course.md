@@ -107,3 +107,16 @@ The optional eight-question diagnostic samples arithmetic, fractions, decimals, 
 Each lesson saves four correct understanding checks and 15 correct practice answers. A student can leave and resume at the first unfinished practice question. Retry clears the current set on screen and keeps previously earned credit. A lesson counts as complete after all 19 answers have been solved. The completion count includes retries.
 
 The `foundation_progress` table stores only the latest completed diagnostic and earned answers. Students can read their own rows. The server grades each submission before writing a row tied to the signed-in student. No Foundation response is sent to SAT study sessions, readiness, or classroom grades. Keep the slot order stable when editing a lesson and version the diagnostic key if its question order changes.
+
+## Batch 8
+
+The release audit covered all 26 Foundations lessons. They contain 52 worked examples, 26 challenges, 104 checks and 390 practice questions. Each of the 65 interactive diagram states was checked at 320 pixels, and the lessons were also checked at 768 and 1,280 pixels. All 45 distinct Foundations videos started playing in the embedded player. Playback checks sample the beginning of each video.
+
+The GCF example now asks for the largest number of kits. The map example defines the origin and axis directions. The SAT answer-entry questions specify the required format, and the radical-domain solution explains why the endpoint is excluded. Lesson progress separates checks from practice and links to the first unanswered or incorrect check. Existing chapter URLs, credit slots and answer keys are unchanged.
+
+| Repeatable check | Coverage |
+|---|---|
+| `node --experimental-strip-types scripts/audit-textbook-links.mjs` | Checks chapter references, prerequisites, the calculator and the [College Board answer-entry directions](https://satsuite.collegeboard.org/media/pdf/english-sat-test-directions-bb.pdf#page=7). Checks YouTube metadata for 168 distinct videos across 280 placements in the full textbook. Add `--titles` to inspect matches. |
+| `node --experimental-strip-types --test tests/textbook-videos.test.mjs` | Checks lesson structure, rendering, keys, response formats, progress and recommendations offline. |
+| `node --experimental-strip-types --env-file=.env.local tests/foundations.e2e.mjs` | Exercises the path, chapters, diagrams, saved credit and readiness with a temporary student. Set `RUN_FOUNDATIONS_E2E=1`, `PLAYWRIGHT_MODULE` to the Playwright module path and `FOUNDATIONS_QA_BASE` to the trusted app origin. Add `--play` to start each distinct video in muted Chrome. |
+| `node --experimental-strip-types --env-file=.env.local scripts/audit-sat-bank.mjs` | Checks the separate SAT bank, including 54 focused chapters, 524 reserved questions and 2,000 mock routes. |

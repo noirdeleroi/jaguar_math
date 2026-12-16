@@ -391,7 +391,7 @@ export const foundationReadings: Chapter[] = [
     },
     check: {
       question: "Find the domain of $g(x)=1/\\sqrt{x+4}$.",
-      solution: "The denominator must be positive, giving $x>-4$.",
+      solution: "For a real square root, $x+4$ must be at least zero. At $x=-4$, the square root equals zero, which would make the denominator zero. That rules out the endpoint. We need $x+4>0$, so the domain is $(-4,\\infty)$.",
     },
   },
   {
