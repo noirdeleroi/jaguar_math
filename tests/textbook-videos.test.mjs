@@ -5,6 +5,62 @@ import videoMap from "../data/jaguar_math_skill_youtube_map.json" with { type: "
 import skills from "../data/skills.json" with { type: "json" };
 import { articleBySkill, textbookChapters } from "../data/sat-textbook.ts";
 import { chapterHref, textbookPath } from "../lib/textbook-path.ts";
+import { diagnostic, earnedCredit, lessonTotal, recommendations, steps, validDiagnostic } from "../lib/foundations.ts";
+
+test("Foundations orders every lesson after its prerequisites and targets diagnostic gaps", () => {
+  const foundations = textbookChapters.filter(c => c.foundationSets);
+  const seen = new Set();
+  for (const [slug, ...before] of steps) {
+    assert.ok(!seen.has(slug));
+    assert.ok(before.every(prerequisite => seen.has(prerequisite)), slug);
+    seen.add(slug);
+  }
+  assert.deepEqual(seen, new Set(foundations.map(c => c.slug)));
+  assert.deepEqual(diagnostic.map(q => q.choices[q.key]),
+    ["−3", "$3/4$", "0.3 m", "35", "$4b+6$", "$2x+6$", "2", "3"]);
+  const correct = diagnostic.map(q => q.key).join("");
+  assert.ok(validDiagnostic(correct));
+  for (const value of ["", correct.slice(1), correct+"0", "00004000", null, [correct]]) {
+    assert.equal(validDiagnostic(value), false);
+  }
+  const progress = { diagnostic: "", lessons: {} };
+  assert.equal(recommendations(progress).next, steps[0][0]);
+  const all = Object.fromEntries(Array.from({length: lessonTotal}, (_,i) => [i, "1"]));
+  for (const [i, q] of diagnostic.entries()) {
+    assert.ok(seen.has(q.slug));
+    assert.equal(new Set(q.choices).size, 4);
+    progress.diagnostic = diagnostic.map((item,j) => i === j ? (item.key+1)%4 : item.key).join("");
+    assert.deepEqual(recommendations(progress).priority, [q.slug]);
+    assert.equal(recommendations(progress).next, q.slug);
+    assert.deepEqual(recommendations({ ...progress, lessons: { [q.slug]: all } }).priority, []);
+  }
+  progress.diagnostic = correct;
+  progress.lessons["reading-graph-scales"] = { 4: "1" };
+  assert.equal(recommendations(progress).next, "reading-graph-scales");
+  progress.lessons = Object.fromEntries([...seen].map(slug => [slug, all]));
+  assert.deepEqual(recommendations(progress), { next: undefined, priority: [], complete: 26 });
+});
+
+test("saved Foundations credit validates all 494 slots and rejects wrong answers", () => {
+  let count = 0;
+  for (const c of textbookChapters.filter(c => c.foundationSets)) {
+    for (const [i,q] of [c.lesson.quick,...c.lesson.review].entries()) {
+      q.choices.forEach((choice,j) => assert.equal(earnedCredit(c,i,String(j)), !!choice.correct));
+      count++;
+    }
+    for (const [i,q] of c.foundationSets.flat().entries()) {
+      const answer = q.satEntry && String(q.answer).length > 6
+        ? new Map([[2/3,"2/3"],[-1/3,"-1/3"],[1/6,"1/6"]]).get(q.answer)
+        : String(q.answer);
+      assert.ok(earnedCredit(c,i+4,answer), c.slug + " " + i);
+      assert.equal(earnedCredit(c,i+4,q.choices?.find(value => value !== q.answer) ?? "99999999999"),false);
+      count++;
+    }
+    for (const slot of [-1, 19, 1.1, "0"]) assert.equal(earnedCredit(c,slot,"0"),false);
+  }
+  assert.equal(count,494);
+  assert.equal(earnedCredit(textbookChapters.find(c => c.practiceTopic),0,"1"),false);
+});
 import { checkSatEntry, entryLimit } from "../lib/sat-answer-entry.ts";
 import { matchesCalculatorAnswer } from "../lib/calculator-answer.ts";
 import { youtubeEmbedUrl } from "../lib/youtube-embed.ts";

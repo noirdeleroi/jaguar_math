@@ -1,0 +1,76 @@
+"use client";
+
+import Link from "next/link";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { foundationsPath, lessonTotal, type Credits } from "@/lib/foundations";
+import { saveFoundation } from "../../learn/foundations/actions";
+import styles from "./textbook.module.css";
+
+type Tracker = {
+  initial: Credits;
+  record: (slot: number, response: string) => void;
+  saved: number;
+  saving: boolean;
+  retry?: () => void;
+  unavailable: boolean;
+};
+
+const TrackerContext = createContext<Tracker | null>(null);
+export function useTracker() {
+  return useContext(TrackerContext);
+}
+
+export function FoundationTracker({ chapter, initial, children }: {
+  chapter: string; initial: Credits | null; children: ReactNode;
+}) {
+  // Keep the initial answers stable during retries and server refreshes.
+  const [start] = useState(initial ?? {});
+  const saved = useRef(new Set(Object.keys(start).map(Number)));
+  const pending = useRef(new Set<number>());
+  const [count, setCount] = useState(Object.keys(start).length);
+  const [saving, setSaving] = useState(0);
+  const [failed, setFailed] = useState<Credits>({});
+
+  async function record(slot: number, value: string) {
+    if (saved.current.has(slot) || pending.current.has(slot)) return;
+    pending.current.add(slot);
+    setSaving(n => n+1);
+    const ok = await saveFoundation(chapter, slot, value).catch(() => false);
+    pending.current.delete(slot);
+    if (ok) {
+      saved.current.add(slot);
+      setCount(saved.current.size);
+    }
+    setFailed(prev => {
+      const copy = { ...prev };
+      if (ok) delete copy[slot];
+      else copy[slot] = value;
+      return copy;
+    });
+    setSaving(n => n-1);
+  }
+
+  function retry() {
+    for (const [slot, value] of Object.entries(failed)) void record(Number(slot), value);
+  }
+
+  return <TrackerContext.Provider value={{
+    initial: start, record, saved: count,
+    saving: saving > 0, retry: Object.keys(failed).length ? retry : undefined,
+    unavailable: initial === null,
+  }}>{children}</TrackerContext.Provider>;
+}
+
+export function FoundationStatus({ compact = false }: { compact?: boolean }) {
+  const tracker = useTracker();
+  if (!tracker) return null;
+  const { saving, saved, retry, unavailable } = tracker;
+  return <div className={styles.credit}>
+    <span role="status">
+      {saving ? "Saving…" : retry ? "Some answers haven’t saved." : unavailable ? "Earlier progress couldn’t load. Refresh to check it." :
+        saved === lessonTotal ? "✓ Lesson complete" : saved + " of " + lessonTotal + " correct answers saved"}
+    </span>
+    {retry && !saving && <button type="button" onClick={retry}>Retry saving</button>}
+    {!compact && <Link href={foundationsPath} prefetch={false}>My Foundations path →</Link>}
+  </div>;
+}

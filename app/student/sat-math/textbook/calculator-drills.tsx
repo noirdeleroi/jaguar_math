@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import MathText from "@/app/components/math-text";
 import type { PracticeQuestion } from "@/data/sat-textbook";
-import { matchesCalculatorAnswer } from "@/lib/calculator-answer";
+import { checkCount, correctPractice } from "@/lib/foundations";
+import { FoundationStatus, useTracker } from "./foundation-tracker";
 import { checkSatEntry, entryLimit } from "@/lib/sat-answer-entry";
 import { Grid } from "./coordinate-grid";
 import styles from "./textbook.module.css";
@@ -24,9 +25,14 @@ export function FoundationPractice({ sets }: { sets: PracticeQuestion[][] }) {
 type Response = { value: string; checked: boolean };
 
 function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; calculator?: boolean }) {
-  const [set, setActive] = useState(0);
-  const [index, setIndex] = useState(0);
-  const [responses, setResponses] = useState<Response[][]>(() => sets.map(() => []));
+  const tracker = useTracker();
+  const [responses, setResponses] = useState<Response[][]>(() => sets.map((questions,s) =>
+    questions.map((_,i) => {
+      const value = tracker?.initial[checkCount + s*5 + i];
+      return { value: value ?? "", checked: value !== undefined };
+    })));
+  const [set, setActive] = useState(() => Math.max(0, responses.findIndex(row => row.some(r => !r.checked))));
+  const [index, setIndex] = useState(() => Math.max(0, responses[set].findIndex(r => !r.checked)));
   const heading = useRef<HTMLHeadingElement>(null);
   const drills = sets[set];
   const item = drills[index];
@@ -34,8 +40,7 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
   const results = sets.map((questions,s) => questions.map((q,i) => {
     const response = responses[s][i];
     if (!response?.checked) return false;
-    if (q.satEntry) return checkSatEntry(response.value,q.answer).correct;
-    return typeof q.answer === "number" ? matchesCalculatorAnswer(response.value,q.answer) : response.value === q.answer;
+    return correctPractice(q, response.value);
   }));
   const correct = results[set];
   const entry = item.satEntry && checked ? checkSatEntry(current,item.answer) : undefined;
@@ -55,6 +60,7 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
     select(Math.max(0, results[s].findIndex(ok => !ok)));
   }
   function respond(value: string, checked: boolean) {
+    if (checked && tracker && correctPractice(item, value)) tracker.record(checkCount + set*5 + index, value);
     const updated = responses[set].slice();
     updated[index] = { value, checked };
     setResponses(responses.map((row,s) => s === set ? updated : row));
@@ -66,7 +72,8 @@ function Practice({ sets, calculator = false }: { sets: PracticeQuestion[][]; ca
       <p>Try five drills here. They stay separate from your SAT readiness score.</p>
       <CalculatorLink />
     </> : <>
-      <p>Choose a set of five. Your answers stay here until you leave this lesson. They don’t affect SAT readiness.</p>
+      <p>Choose a set of five. Correct answers save to your account. Retrying a set keeps your credit. Foundations stays separate from SAT readiness.</p>
+      <FoundationStatus />
       <div className={styles.setSelector}>
         {results.map((row,s) => <button key={s} type="button" aria-pressed={set === s} onClick={() => changeSet(s)}>
           Set {"ABC"[s]} <small>{row.filter(Boolean).length} / {row.length}</small>

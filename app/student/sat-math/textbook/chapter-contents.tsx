@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { chapterHref } from "@/lib/textbook-path";
+import { foundationsPath } from "@/lib/foundations";
 import styles from "./textbook.module.css";
 
 type UnitIndex = {
@@ -50,6 +51,7 @@ export default function ChapterContents({ units, current }: { units: UnitIndex[]
         onClick={() => setExpanded(!expanded)}>{expanded ? "Close" : "Chapters"}</button>
     </div>
     <div id="chapter-index" className={styles.index} data-expanded={expanded}>
+      <Link href={foundationsPath} prefetch={false} className={styles.pathLink}>Foundations path &amp; diagnostic →</Link>
       <input type="search" value={query} onChange={event => setQuery(event.target.value)}
         aria-label="Find a chapter" placeholder="Find a chapter" />
       <p role="status" className={styles.searchStatus}>
