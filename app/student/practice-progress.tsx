@@ -10,7 +10,7 @@ import { daysLabel } from "./streak/rewards";
 import s from "./practice-progress.module.css";
 
 const arcade = Press_Start_2P({ weight: "400", subsets: ["latin"] });
-type Totals = { day: string; today: number; week: number; aura: number };
+type Totals = { day: string; today: number; week: number; aura: number; balance: number };
 const Progress = createContext<(correct: boolean) => void>(() => {});
 export const usePracticeProgress = () => useContext(Progress);
 
@@ -53,9 +53,10 @@ export function Achievements({ totals, retry, failed, children, className }: {
         <div className={s.panel}>
           <button type="button" className={s.close} aria-label="Close achievements" onClick={() => dialog.current?.close()}>×</button>
           <h2 id="practice-achievements"><span className={arcade.className}>Achievements</span></h2>
-          <strong className={s.balance}><Crystal /> {totals?.aura ?? "–"} Aura earned</strong>
-          <p>Each question counts once a day. Solve it to earn 1 Aura point. Fixing a mistake counts too! Teachers can also give you Aura in the café.</p>
-          <p>Spend Aura in Avatar Studio or the café spell shop. Badges use your total earned, so spending never costs you a badge.</p>
+          <strong className={s.balance}><Crystal /> {totals?.balance ?? "–"} Aura available</strong>
+          <p>Spend Aura on avatar items, spells and café voices.</p>
+          <p>Earn 1 Aura per question solved each day. Fixing a mistake counts too! Teachers can also give you Aura in the café.</p>
+          <p><strong>{totals?.aura ?? "–"} Aura earned</strong> in total. Spending Aura never takes away your badges.</p>
           {totals && <ul className={s.badges}>
             {badges.map(([tile, name, target]) => {
               const earned = totals.aura >= target;
@@ -94,7 +95,7 @@ export function usePracticeTotals(resultId?: string) {
   const refresh = useCallback(async (correct: boolean | "results" = false) => {
     const id = ++request.current;
     try {
-      const { data, error } = await createClient().rpc("my_practice_progress")
+      const { data, error } = await createClient().rpc("my_practice_progress_with_balance")
         .abortSignal(AbortSignal.timeout(10000));
       if (id !== request.current) return;
       if (error || !data) throw new Error();
@@ -163,7 +164,7 @@ export function PracticeProgress({ children, resultId }: { children: ReactNode; 
         </div>
         <div className={s.metric}>
           <span key={gain?.id} className={gain ? s.growing : s.gem}><Crystal /></span>
-          <span className={s.stat}><b>{totals?.aura ?? "–"}</b><span>Aura earned</span></span>
+          <span className={s.stat}><b>{totals?.balance ?? "–"}</b><span>Aura balance</span></span>
           <span role="status" className={s.reward}>
             {gain && gain.amount > 0 && <span key={gain.id}>+{gain.amount} Aura</span>}
           </span>
