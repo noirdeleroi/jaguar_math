@@ -3,6 +3,13 @@ export type Participation = 1 | -1 | -2 | "reset";
 export type Marks = { scores: (number | null)[]; audience: Record<string, Participation> };
 export type T2Project = { teams: Activity[]; marks: Marks[]; revision: number };
 
+// A week can have two activities. Start with its first unfinished team.
+export function defaultActivity({ teams, marks }: T2Project, today: string) {
+  const last = Math.max(0, teams.findLastIndex(team => team.start <= today));
+  const pending = teams.findIndex((team, i) => team.start === teams[last].start && sharedPoints(marks[i]) === null);
+  return pending < 0 ? last : pending;
+}
+
 export function validMarks(value: unknown, teams: Activity[]): value is Marks[] {
   if (!Array.isArray(value) || value.length !== teams.length) return false;
   const students = new Set(teams.flatMap(team => team.members));
