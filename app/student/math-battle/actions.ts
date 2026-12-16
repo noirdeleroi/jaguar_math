@@ -9,9 +9,9 @@ const blocked = { error: "Finish your exam before playing Math Battle." } as con
 export async function startMatch(settings: Settings) {
   const store = await battleStore();
   if (!store) return blocked;
-  const { level, rival, timed } = settings;
+  const { level, rival } = settings;
   if ((settings.topic !== undefined && !isTopic(settings.topic)) ||
-      ![1,2,3,4,5].includes(level) || ![0,1,2].includes(rival) || typeof timed !== "boolean") {
+      ![1,2,3,4,5].includes(level) || ![0,1,2].includes(rival)) {
     return { error: "Choose a level and opponent." } as const;
   }
   const current = await store.active();
@@ -27,12 +27,12 @@ export async function startMatch(settings: Settings) {
   return { match: view(data as Match) };
 }
 
-export async function leavePausedMatch(id: string, revision: number) {
+export async function discardMatch(id: string, revision: number) {
   const store = await battleStore();
   if (!store) return blocked;
   const current = await store.active();
   if (current) {
-    if (current.id !== id || current.revision !== revision || current.game.paused === null) {
+    if (current.id !== id || current.revision !== revision) {
       return { match: view(current) };
     }
     const { error } = await store.table().delete().eq("student_id", store.id)
@@ -44,6 +44,7 @@ export async function leavePausedMatch(id: string, revision: number) {
 }
 
 export async function makeMove(command: Command) {
+  const received = Date.now();
   const store = await battleStore();
   if (!store) return blocked;
   if (typeof command.id !== "string" || !Number.isSafeInteger(command.revision)) return { error: "Invalid match." } as const;
@@ -54,9 +55,10 @@ export async function makeMove(command: Command) {
   };
   let match = await read();
   if (!match.finished_at && match.revision === command.revision) {
-    const game = play(match.game, command, Date.now());
+    // Count an answer at arrival, before the eligibility and ownership lookups.
+    const game = play(match.game, command, command.move === "answer" ? received : Date.now());
     if (!game) return { error: command.move === "answer" ? "Choose an answer or enter a number or fraction." : "Refresh to check your round." } as const;
-    const finished_at = game.rounds[4].response ? new Date().toISOString() : null;
+    const finished_at = command.move === "finish" || game.rounds[4].response ? new Date().toISOString() : null;
     // Compare revisions so two tabs or a retried request can never score a round twice.
     const { data, error } = await store.table().update({ game, revision: match.revision + 1, finished_at })
       .eq("student_id", store.id).eq("id", match.id).eq("revision", match.revision).select().maybeSingle();

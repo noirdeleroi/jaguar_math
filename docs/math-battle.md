@@ -21,9 +21,9 @@ Choose a topic in the computer lobby, classmate lobby or teacher setup. All five
 
 ## Computer matches
 
-Students choose a level and a rival independently. Churro gets two correct, Luna three and Jade Dragon four. The server shuffles their results before the first round. Each player starts at 100 HP. When exactly one player is correct, the other loses 20 HP. Every match lasts five rounds, and equal scores draw. Finishing faster gives no advantage.
+Students choose a level and a rival independently. Churro gets two correct, Luna three and Jade Dragon four. The server shuffles their results before the first round. Each player starts at 100 HP. When exactly one player is correct, the other loses 20 HP. A full match lasts five rounds, and equal scores draw. Finishing faster gives no advantage.
 
-All levels are open. The first match defaults to Basics against Churro with no timer. Optional round limits are 30, 45, 90, 120 and 150 seconds respectively. Pause saves remaining time. Reloading alone leaves the clock running. Pausing also gives the student the option to discard the unfinished match. A submitted answer is final. Hints can help win a round, and revealing a solution skips that question.
+All levels are open. The first match defaults to Basics against Churro. All battles use a round clock. Levels 1–5 give you 15, 20, 30, 35 and 40 seconds respectively. The last five seconds have a warning sound. Use the Music and SFX buttons to mute each separately. Pause saves remaining time. Reloading alone leaves the clock running. Choose **Finish battle** to save just the rounds already played. You can leave before the first answer without saving or discard a paused match. The next question starts after five seconds of feedback. Choose **Next round** to go immediately or hold the review to read the explanation. A submitted answer is final. Hints can help win a round, and revealing a solution skips that question.
 
 Each of the seven topics has ten question families at each level with ten variants per family, for 3,500 playable prompts in total. Previews use separate examples. Rematches prefer the least recently seen families and variants. The server uses a dedicated question generator independent of assessment and practice records. Levels 3–5 include Jaguar Grapher. Numeric responses accept signed integers, decimal equivalents and fractions. Every current numeric key is an integer.
 
@@ -31,7 +31,7 @@ Each of the seven topics has ten question families at each level with ten varian
 
 Open [Classmates](https://jaguar-math.vercel.app/student/math-battle?live=1) on two signed-in student devices. Both students must share a class and select **Available for battle**. Students taking an exam cannot play. The lobby shows the student's saved avatar and only lists classmates who are available. An inactive tab drops off the list after about 15 seconds.
 
-1. Choose a topic, any level from 1 to 5 and optionally add the round timer. Select **Challenge** beside a classmate.
+1. Choose a topic, and any level from 1 to 5. Select **Challenge** beside a classmate.
 2. The other student can accept, decline or suggest a different level. Both students share the original 60-second invitation window. A counterproposal needs the other student's acceptance.
 3. Both select **I’m ready**. A countdown starts each of five shared questions. The order of answer choices differs between players. There are no hints or speed bonuses. The same HP rules and level timers apply as in computer matches.
 4. Lock in an answer. Each student sees the solution, explanation and round outcome only after both answers are locked or the timer expires. Each sees only their own submitted value. Both select **Next round** to continue.
@@ -41,15 +41,15 @@ Keep the tab visible during play. Reloading reopens the current duel. After ten 
 
 ## Teacher-led class battle
 
-1. On the [teacher dashboard](https://jaguar-math.vercel.app/teacher), select **Host Math Battle**. Choose a class, topic, starting level and three or five rounds. Choose a timer or teacher pacing. Open the lobby when ready.
+1. On the [teacher dashboard](https://jaguar-math.vercel.app/teacher), select **Host Math Battle**. Choose a class, topic, starting level and three or five rounds. Open the lobby when ready.
 2. Share the separate **Projector view** window. Keep the host controls on the teacher's device. Students sign in and open [Math Battle → Class battle](https://jaguar-math.vercel.app/student/math-battle/class), choose their class if needed, then select **Join class battle**. They can leave before the start. Enrollment and exam restrictions apply.
 3. Check the number joined. Adjust levels privately, then shuffle or select partners. Students pair within a level. Each unpaired student faces Luna, who solves two of three or three of five. Check the final roster before selecting **Start battle**. Late arrivals wait for the next lobby.
 4. All students at the same level receive the same questions with individually shuffled options. A shared timer uses the longest time limit among the assigned levels. The round ends when everyone locks in, time runs out or the teacher selects **End round & reveal**. Unanswered questions count as misses. Reloading restores the session and locked answers. The clock continues during a disconnection.
 5. Discuss the explanation, then start the next round. The projector shows participation and class accuracy by round. Accuracy is hidden below three participants. The teacher's review breaks results down by level, hides scores for groups under three and highlights a low-accuracy question to revisit. Only students see their own submitted answers.
 
-For a short warm-up, try three Level 3 questions. Allow one minute for joining, up to 90 seconds per question and a few minutes for discussion. The teacher controls the breaks between rounds.
+For a short warm-up, try three Level 3 questions. Allow one minute for joining, up to 30 seconds per question and a few minutes for discussion. The teacher controls the breaks between rounds.
 
-One current session is stored per class. The final review remains available until the teacher opens another lobby. Ending a session early clears the session. Inactive unfinished sessions expire after three hours. Class battles are separate from individual match history, level suggestions, rewards and grades.
+One current session is stored per class. The final review remains available until the teacher opens another lobby. Choose **Finish battle** to score through the current round and keep the review. **End session** discards the session. Inactive unfinished sessions expire after three hours. Class battles are separate from individual match history, level suggestions, rewards and grades.
 
 ## Comebacks and personal badges
 

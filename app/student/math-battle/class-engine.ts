@@ -17,17 +17,17 @@ export type Classroom = {
 export type Action = {
   topic?: Topic;
   action: "sync" | "open" | "join" | "leave" | "level" | "pair" | "shuffle" | "start" |
-    "answer" | "reveal" | "next" | "close";
+    "answer" | "reveal" | "next" | "close" | "finish";
   token?: string; index?: number; input?: string; student?: string; partner?: string;
-  level?: number; timed?: boolean; count?: number;
+  level?: number; count?: number;
 };
 const validLevel = (level?: number): level is number => !!level && [1,2,3,4,5].includes(level);
 
-export function openClass({ level, count, timed, topic = "linear" }: Action): Classroom {
+export function openClass({ level, count, topic = "linear" }: Action): Classroom {
   if (!isTopic(topic)) throw new RangeError("Choose a topic.");
-  if (!validLevel(level) || (count !== 3 && count !== 5) || typeof timed !== "boolean")
-    throw new RangeError("Choose a level, round count and timer.");
-  return { token: crypto.randomUUID(), stage: "lobby", topic, level, count, timed, index: 0,
+  if (!validLevel(level) || (count !== 3 && count !== 5))
+    throw new RangeError("Choose a level and round count.");
+  return { token: crypto.randomUUID(), stage: "lobby", topic, level, count, timed: true, index: 0,
     players: {}, decks: {}, starts: 0, deadline: null };
 }
 
@@ -49,16 +49,21 @@ function pairing(s: Classroom) {
 
 function begin(s: Classroom, now: number) {
   s.stage = "question";
-  s.starts = now + 3500;
-  s.deadline = s.timed ? s.starts + duration(s) * 1000 : null;
+  s.starts = now + 2000;
+  s.deadline = s.starts + duration(s) * 1000;
 }
 
 function duration(s: Classroom) {
   return Math.max(...Object.values(s.players).map(p => seconds[p.level-1]), 0) || seconds[s.level-1];
 }
 
+// Older teacher-paced sessions can still be open during a deployment.
+function deadline(s: Classroom) {
+  return s.stage === "question" ? s.deadline ?? s.starts + duration(s) * 1000 : null;
+}
+
 export function readyToReveal(s: Classroom, now: number) {
-  return s.stage === "question" && (s.deadline !== null && now >= s.deadline ||
+  return s.stage === "question" && (now >= deadline(s)! ||
     Object.values(s.players).every(p => !!p.answers[s.index]));
 }
 
@@ -87,7 +92,7 @@ export function editClass(state: Classroom, cmd: Action, now: number): Classroom
     } else if (action === "start" && Object.keys(s.players).length) {
       for (const key of Object.keys(groups(s))) {
         const level = Number(key);
-        s.decks[level] = newGame({topic:s.topic,level, timed:s.timed, rival:1}, [], now).rounds.slice(0,s.count);
+        s.decks[level] = newGame({topic:s.topic,level, rival:1}, [], now).rounds.slice(0,s.count);
       }
       for (const [id, peer] of pairing(s)) {
         const p = s.players[id];
@@ -97,6 +102,11 @@ export function editClass(state: Classroom, cmd: Action, now: number): Classroom
       }
       begin(s,now);
     } else throw new RangeError("Check the roster before starting.");
+  } else if (action === "finish" && (s.stage === "question" || s.stage === "review")) {
+    s.stage = "finished";
+    s.count = s.index + 1;
+    s.deadline = null;
+    for (const key of Object.keys(s.decks)) s.decks[Number(key)].length = s.count;
   } else if (action === "reveal" && s.stage === "question" && now >= s.starts) {
     s.stage = s.index + 1 === s.count ? "finished" : "review";
     s.deadline = null;
@@ -110,7 +120,7 @@ export function editClass(state: Classroom, cmd: Action, now: number): Classroom
 export function gradeClass(s: Classroom, id: string, cmd: Action, now: number) {
   const p = s.players[id];
   if (!p || s.stage !== "question" || cmd.token !== s.token || cmd.index !== s.index ||
-      now < s.starts || (s.deadline !== null && now >= s.deadline) || p.answers[s.index]) return null;
+      now < s.starts || now >= deadline(s)! || p.answers[s.index]) return null;
   const input = cmd.input;
   if (typeof input !== "string") throw new RangeError("Enter your answer.");
   const correct = assess(s.decks[p.level][s.index],input);
@@ -121,8 +131,8 @@ export function gradeClass(s: Classroom, id: string, cmd: Action, now: number) {
 const cpu: Player = { name:"Luna · CPU", avatar:rivals[1], inventory:{ gifts:{}, worn:[], equipped:null } };
 function status(s: Classroom, now: number) {
   const players = Object.values(s.players);
-  return { token:s.token, topic:s.topic ?? "linear", stage:s.stage, count:s.count, index:s.index, starts:s.starts, deadline:s.deadline, now,
-    total:players.length, seconds:s.timed ? duration(s) : 0,
+  return { token:s.token, topic:s.topic ?? "linear", stage:s.stage, count:s.count, index:s.index, starts:s.starts, deadline:deadline(s), now,
+    total:players.length, seconds:duration(s),
     submitted:players.filter(p=>p.answers[s.index]).length };
 }
 function completed(s: Classroom) {

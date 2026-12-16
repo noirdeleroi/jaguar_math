@@ -31,12 +31,12 @@ export type Intent = {
   topic?: Topic;
   action: "sync" | "join" | "off" | "invite" | "accept" | "counter" | "ready" | "answer" | "next" | "leave" | "rematch" | "react";
   reaction?: Reaction;
-  peer?: string; level?: number; timed?: boolean; token?: string; index?: number; input?: string;
+  peer?: string; level?: number; token?: string; index?: number; input?: string;
 };
 
-export function invitation(level: number, timed: boolean, now: number, topic:Topic = "linear") {
+export function invitation(level: number, now: number, topic:Topic = "linear") {
   return {
-    token: crypto.randomUUID(), stage: "invite", topic, level, timed, expires: now + 60000,
+    token: crypto.randomUUID(), stage: "invite", topic, level, timed: true, expires: now + 60000,
     proposer: 0, index: 0, flags: [false, false], rounds: [], starts: 0, deadline: null,
     usedPause: [false, false], pause: null,
   } satisfies Omit<Duel, "players">;
@@ -52,12 +52,12 @@ export function personalMatch(d: Duel, side: Side, finished: string | null): Mat
   return {
     id: d.token, revision: 0, level: d.level, rival: -1, opponent: d.players[1-side].name,
     finished_at: finished, game: { topic:d.topic, rounds, index: d.index, deadline: d.deadline, paused: null,
-      seconds: d.timed ? seconds[d.level-1] : 0 },
+      seconds: seconds[d.level-1] },
   };
 }
 
 function deal(d: Duel, recent: Match[]) {
-  const game = newGame({ topic:d.topic, level: d.level, timed: d.timed, rival: 0 }, recent, 0);
+  const game = newGame({ topic:d.topic, level: d.level, rival: 0 }, recent, 0);
   d.rounds = game.rounds.map(({ id, prompt, family, answer, explanation, choices, hint }) => {
     const guestChoices = choices && shuffled(choices);
     if (guestChoices?.every((option, i) => option === choices?.[i])) guestChoices.reverse();
@@ -68,8 +68,8 @@ function deal(d: Duel, recent: Match[]) {
 }
 
 function startRound(d: Duel, now: number) {
-  d.starts = now + 3500;
-  d.deadline = d.timed ? d.starts + seconds[d.level-1] * 1000 : null;
+  d.starts = now + 2000;
+  d.deadline = d.starts + seconds[d.level-1] * 1000;
   d.stage = "question";
   d.flags = [false, false];
 }
@@ -117,10 +117,15 @@ export function transition(room: Room, intent: Intent, recent: Match[] = []): Du
     if (action !== "rematch" || d.flags[side]) return null;
     d.flags[side] = true;
     if (d.flags[opponent]) {
-      const fresh: Duel = { ...invitation(d.level, d.timed, now, d.topic), players: d.players };
+      const fresh: Duel = { ...invitation(d.level, now, d.topic), players: d.players };
       deal(fresh, [personalMatch(d, side, null), ...recent]);
       return fresh;
     }
+    return d;
+  }
+  if (d.stage === "question" && d.deadline === null) {
+    d.deadline = now + seconds[d.level-1] * 1000;
+    d.timed = true;
     return d;
   }
   const silent: Side = previousSeen < otherSeen ? side : opponent;

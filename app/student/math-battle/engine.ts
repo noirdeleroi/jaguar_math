@@ -22,8 +22,8 @@ export type Match = {
   finished_at: string | null;
   game: Game;
 };
-export type Settings = { level: number; rival: number; timed: boolean; topic?: Topic };
-export type Move = "hint" | "answer" | "reveal" | "pause" | "resume" | "next" | "timeout";
+export type Settings = { level: number; rival: number; topic?: Topic };
+export type Move = "hint" | "answer" | "reveal" | "pause" | "resume" | "next" | "timeout" | "finish";
 export type Command = { id: string; revision: number; move: Move; input?: string };
 
 export function shuffled<T>(items: T[]) {
@@ -36,7 +36,7 @@ export function shuffled<T>(items: T[]) {
 }
 
 // Recent matches are newest first. Pick least recently played families and variants.
-export function newGame({ level, rival, timed, topic = "linear" }: Settings, recent: Match[], now: number): Game {
+export function newGame({ level, rival, topic = "linear" }: Settings, recent: Match[], now: number): Game {
   const history = recent.filter(m => m.level === level).flatMap(m => m.game.rounds);
   const age = (test: (r: Round) => boolean) => {
     const i = history.findIndex(test);
@@ -59,8 +59,8 @@ export function newGame({ level, rival, timed, topic = "linear" }: Settings, rec
   const rounds = items.map((item,i) => {
     return { ...item, choices: item.choices && shuffled(item.choices), cpu: cpu[i] };
   });
-  const duration = timed ? seconds[level - 1] : 0;
-  return { topic, rounds, index: 0, seconds: duration, deadline: duration ? now + duration * 1000 : null, paused: null };
+  const duration = seconds[level - 1];
+  return { topic, rounds, index: 0, seconds: duration, deadline: now + duration * 1000, paused: null };
 }
 
 export function assess(item: Question, raw: string) {
@@ -82,14 +82,22 @@ export function play(game: Game, command: Pick<Command, "move" | "input">, now: 
   const { move, input = "" } = command;
   const g = structuredClone(game);
   const r = g.rounds[g.index];
+  if (move === "finish") {
+    // Keep the five-question deck private. Score only rounds already resolved.
+    if (!r.response) g.index--;
+    if (g.index < 0) return null;
+    g.deadline = g.paused = null;
+    return g;
+  }
   if (g.paused !== null) {
     if (move !== "resume") return null;
-    g.deadline = g.seconds ? now + g.paused : null;
+    g.deadline = now + g.paused;
     g.paused = null;
   } else if (r.response) {
     if (move !== "next" || g.index === 4) return null;
     g.index++;
-    g.deadline = g.seconds ? now + g.seconds * 1000 : null;
+    g.deadline = now + g.seconds * 1000;
+    return g;
   } else if (g.deadline !== null && now >= g.deadline) {
     r.response = { correct: false, input: "", reason: "timeout" };
   } else if (move === "pause") {
@@ -121,7 +129,7 @@ export function view(match: Match) {
   const yourHP = 100 - 20 * review.filter(r => !r.correct && r.cpu).length;
   const cpuHP = 100 - 20 * review.filter(r => r.correct && !r.cpu).length;
   return {
-    id, revision, level, rival, topic:game.topic ?? "linear", index, deadline, serverTime: Date.now(), paused: paused !== null, timed: !!game.seconds,
+    id, revision, level, rival, topic:game.topic ?? "linear", index, deadline, serverTime: Date.now(), paused: paused !== null, seconds: game.seconds,
     review, you, cpu, yourHP, cpuHP, finished: !!match.finished_at,
     question: paused !== null || current.response ? null : {
       prompt: current.prompt, choices: current.choices, hint: current.hinted ? current.hint : null,

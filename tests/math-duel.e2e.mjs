@@ -147,7 +147,7 @@ try {
   await c.page.getByText("Round unavailable").waitFor();
   await Promise.all([open(a),open(b)]);
   await a.page.getByRole("button",{name:/^Level 1 ·/}).click();
-  await a.page.getByLabel(/Add a timer/).check();
+  await a.page.getByText(/15s per question/).waitFor();
   await a.button("Challenge").click();
   await b.button("Accept challenge").click();
   await Promise.all([a.button("I’m ready").click(),b.button("I’m ready").click()]);

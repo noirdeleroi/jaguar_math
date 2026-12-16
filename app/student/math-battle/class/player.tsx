@@ -4,7 +4,8 @@ import { useState } from "react";
 import type { Avatar } from "../../avatar/catalog";
 import type { StudentRoom } from "../class-engine";
 import { ReviewList } from "../battle";
-import { Arena, Countdown, Round } from "../live";
+import { Countdown } from "../arena";
+import { Arena, Round } from "../live";
 import { useClassBattle } from "../use-class-battle";
 import { samples } from "../samples";
 import { topicNames } from "../topics";
@@ -29,9 +30,9 @@ function Player({group,avatar}:{group:SchoolClass;avatar:Avatar}) {
   const {room:r,send,error,busy,received,loading} = useClassBattle<StudentRoom>(group.id);
   const last = r?.review.at(-1);
   const playing = r?.joined && r.stage !== "lobby";
-  const timer = (until:number) => <Countdown key={until} until={until} now={r!.now} received={received}/>;
+  const timer = (until:number) => <Countdown key={until} until={until} now={r!.now} received={received} expire={()=>send({action:"sync"})}/>;
   return <section className={s.game}>
-    <Arena avatar={avatar} duel={playing ? r : undefined}/>
+    <Arena avatar={avatar} duel={playing ? r : undefined} received={received} sync={()=>send({action:"sync"})}/>
     <div className={s.body}>
       <div className={s.topic}><div className={s.tag}>{group.name}{r && " · "+topicNames[r.topic]}</div>
         {playing && <b>{r.myScore} – {r.theirScore}</b>}</div>
@@ -40,7 +41,7 @@ function Player({group,avatar}:{group:SchoolClass;avatar:Avatar}) {
         !r ? <><h2>Waiting for your teacher</h2><p>Stay here. The lobby will appear when it opens.</p></> :
         r.stage === "lobby" ? <>
           <h2>{r.joined ? "You’re in!" : "Ready to play?"}</h2>
-          <p>{r.count} rounds · {r.seconds ? r.seconds+"s per round" : "Teacher paced"} · {r.total} joined</p>
+          <p>{r.count} rounds · {r.seconds}s per round · {r.total} joined</p>
           {r.joined ? <>
             <p>Your level · {r.level} · {samples[r.level-1].name}</p>
             <p>Your teacher will start the battle. Solve each question and lock in your answer. Speed gives no bonus.</p>
@@ -50,7 +51,6 @@ function Player({group,avatar}:{group:SchoolClass;avatar:Avatar}) {
         <>
           <div className={s.topic}>
             <b>Round {r.index+1}/{r.count} · Level {r.level}</b>
-            {r.stage === "question" && r.deadline && r.now >= r.starts && timer(r.deadline)}
           </div>
           {r.stage === "question" ? r.question ?
             <Round key={r.token+r.index} duel={r} busy={busy} send={send}/> :

@@ -19,7 +19,7 @@ export async function POST(request: Request) {
   try { cmd = JSON.parse(raw); } catch { return fail("Invalid request."); }
   if (!cmd || typeof cmd.classId !== "string" || !uuid.test(cmd.classId) ||
       (cmd.token !== undefined && (typeof cmd.token !== "string" || !uuid.test(cmd.token))) ||
-      !["sync","join","leave","open","level","pair","shuffle","start","answer","reveal","next","close"].includes(cmd.action))
+      !["sync","join","leave","open","level","pair","shuffle","start","answer","reveal","next","close","finish"].includes(cmd.action))
     return fail("Invalid action.");
 
   const client = await createClient();

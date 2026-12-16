@@ -6,39 +6,32 @@ import AssessmentGrapherLauncher from "@/app/components/grapher/AssessmentGraphe
 import { Character, AvatarSprite } from "../avatar/character";
 import { catalog, type Avatar } from "../avatar/catalog";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
-import { leavePausedMatch, makeMove, startMatch } from "./actions";
+import { discardMatch, makeMove, startMatch } from "./actions";
 import type { Lobby, PublicMatch, Move, Settings } from "./engine";
 import { samples } from "./samples";
 import { rivals, seconds } from "./rules";
 import { topicNames, type Topic } from "./topics";
 import { TopicPicker } from "./topic-picker";
 import { comebackHref, comebackPath } from "./comeback/links";
+import { BattleArena } from "./arena";
 import s from "./battle.module.css";
 
 type State = { lobby: Lobby; match: PublicMatch | null };
 type Review = PublicMatch["review"];
 
-function Arena({ avatar, rival, match }: { avatar: Avatar; rival: number; match: PublicMatch | null }) {
+function Arena({ avatar, rival, match, expire }: { avatar: Avatar; rival: number; match: PublicMatch | null; expire:()=>void }) {
   const { crowned } = useDailyCrowns();
-  const last = match?.review[match.index];
   const enemy = rivals[rival];
-  const effect = !last ? "idle" : last.correct ? last.cpu ? "block" : "win" : last.cpu ? "lose" : "miss";
   const combo = match?.review.slice(-3);
-  return <div className={s.arena} data-rival={rival} data-effect={effect}>
-    {[match?.yourHP ?? 100, match?.cpuHP ?? 100].map((hp, i) => (
-      <div key={i} className={s.player}>
-        <div className={s.score}>{i ? enemy.name : "You"} <span>{hp} HP</span>
-          <div><i style={{ width: hp + "%" }} /></div>
-        </div>
-        <div className={s.sprite} data-streak={!i && combo?.length === 3 && combo.every(r => r.correct)}
-          role="img" aria-label={i ? enemy.name : `Your ${catalog.animal[avatar.animal]} avatar`}>
-          {i ? <AvatarSprite avatar={enemy} crowned={false} /> : <Character avatar={avatar} crowned={crowned} />}
-        </div>
-      </div>
-    ))}
-    <span className={s.vs} aria-hidden="true">VS</span>
-    <span key={match?.review.length} className={s.pulse} aria-hidden="true">✦</span>
-  </div>;
+  return <BattleArena rival={rival} active={!!match && !match.paused && !match.finished}
+    last={match?.review[match.index]} finalScore={match?.finished ? match.you-match.cpu : undefined}
+    clock={match?.deadline ? {until:match.deadline, now:match.serverTime, duration:match.seconds, expire} : undefined}
+    streak={combo?.length === 3 && combo.every(r=>r.correct)}
+    fighters={[
+      {name:"You", label:"Your "+catalog.animal[avatar.animal]+" avatar", hp:match?.yourHP ?? 100,
+        portrait:<Character avatar={avatar} crowned={crowned}/>},
+      {name:enemy.name,hp:match?.cpuHP ?? 100,portrait:<AvatarSprite avatar={enemy} crowned={false}/>},
+    ]}/>;
 }
 
 export function ReviewList({ rounds, match, group, timeoutLabel = "Time expired" }: {
@@ -67,7 +60,7 @@ function Advice({ advice }: Pick<Lobby, "advice">) {
 function LobbyPanel({ lobby, settings, change, start, busy }: {
   lobby: Lobby; settings: Settings; change: (settings: Settings) => void; start: () => void; busy: boolean;
 }) {
-  const { level, rival, timed, topic = "linear" } = settings;
+  const { level, rival, topic = "linear" } = settings;
   return <>
     <nav className={s.mode} aria-label="Battle mode">
       <span aria-current="page">Computer</span>
@@ -94,8 +87,7 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
       </button>)}
     </div>
     <p>{rivals[rival].name} gets {rival+2} of 5 right. When only one player is correct, the other loses 20 HP. Most correct wins.</p>
-    <label className={s.timerOption}><input type="checkbox" checked={timed} disabled={busy}
-      onChange={e => change({ ...settings, timed: e.target.checked })} /> Add a timer · {seconds[level-1]}s per question</label>
+    <div className={s.timerOption}>{seconds[level-1]}s per question · Unanswered rounds count as misses</div>
     <button className={s.action} disabled={busy} onClick={start}>{busy ? "Opening arena…" : `Play 5 rounds · Level ${level}`}</button>
     <Link className={s.comebacks} prefetch={false} href={comebackPath}>
       <span><b>Comebacks &amp; badges</b><small>Practice missed rounds with new questions</small></span>
@@ -104,7 +96,7 @@ function LobbyPanel({ lobby, settings, change, start, busy }: {
     {lobby.history.length > 0 && <details className={s.log}>
       <summary>Recent battles</summary>
       {lobby.history.map(row => <details key={row.id}>
-        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · {topicNames[row.topic]} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}</summary>
+        <summary>{new Date(row.date).toLocaleDateString("en-US", { timeZone: "America/Bogota", month: "short", day: "numeric" })} · {topicNames[row.topic]} · Level {row.level} · {row.opponent ?? rivals[row.rival]?.name} · {row.you}–{row.cpu}{row.review.length < 5 && " · Finished early"}</summary>
         <ReviewList match={row.id} rounds={row.review} />
       </details>)}
     </details>}
@@ -117,29 +109,34 @@ function outcome(round: Review[number]) {
   return round.cpu ? "You lose 20 HP" : "Both missed · No damage";
 }
 
-function Clock({ match, expire }: { match: PublicMatch; expire: () => void }) {
-  const [left, setLeft] = useState(Math.max(0, Math.ceil(((match.deadline ?? 0) - match.serverTime) / 1000)));
-  const onExpire = useEffectEvent(expire);
-  useEffect(() => {
-    if (!match.deadline) return;
-    const end = performance.now() + match.deadline - match.serverTime;
-    function tick() {
-      const remaining = Math.max(0, Math.ceil((end - performance.now()) / 1000));
-      setLeft(remaining);
-    }
-    const timer = setInterval(tick, 250);
-    const timeout = setTimeout(() => onExpire(), Math.max(0, end - performance.now()));
-    return () => { clearInterval(timer); clearTimeout(timeout); };
-  }, [match]);
-  return <span className={s.clock} role="timer">{left}s</span>;
+function Advance({next, busy, holding}:{next:()=>void;busy:boolean;holding:boolean}) {
+  const [left,setLeft] = useState(5);
+  const [reading,setReading] = useState(false);
+  const advance = useEffectEvent(next);
+  useEffect(()=>{
+    if (busy || reading || holding || left <= 0) return;
+    const timer = setTimeout(()=>{
+      if (document.hidden) { setReading(true); return; }
+      if (left === 1) advance();
+      setLeft(left-1);
+    },1000);
+    return ()=>clearTimeout(timer);
+  },[busy,reading,holding,left]);
+  return <>
+    <button disabled={busy} className={s.action} onClick={next}>Next round →</button>
+    {!holding && !reading && left > 0 && <button type="button" className={s.hold} onClick={()=>setReading(true)}>
+      Next in {left}s · Stay on review
+    </button>}
+  </>;
 }
 
 export function Battle({ initial, avatar, initialTopic, initialLevel }: { initial: State; avatar: Avatar; initialTopic:Topic; initialLevel:number }) {
   const [lobby, setLobby] = useState(initial.lobby);
   const [match, setMatch] = useState(initial.match);
   const [settings, setSettings] = useState<Settings>({
-    topic:initialTopic, level:initialLevel, rival: initial.lobby.history.length ? 1 : 0, timed: false,
+    topic:initialTopic, level:initialLevel, rival: initial.lobby.history.length ? 1 : 0,
   });
+  const [finishing,setFinishing] = useState(false);
   const [input, setInput] = useState("");
   const [error, setError] = useState("");
   const [busy, transition] = useTransition();
@@ -154,6 +151,7 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
       try {
         const result = await request();
         if ("error" in result) { setError(result.error); return; }
+        setFinishing(false);
         const next = result.match;
         if (result.lobby) setLobby(result.lobby);
         if (!next) {
@@ -180,7 +178,7 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
   const rival = match?.rival ?? settings.rival;
   const level = match?.level ?? settings.level;
   return <section className={s.game} ref={surface} aria-label="Computer battle" aria-busy={busy}>
-    <Arena match={match} avatar={avatar} rival={rival} />
+    <Arena match={match} avatar={avatar} rival={rival} expire={()=>move("timeout")} />
     <div className={s.body}>
       {!match ? <LobbyPanel lobby={lobby} settings={settings} change={setSettings} busy={busy} start={() => start(settings)} /> :
         match.paused ? <>
@@ -189,17 +187,10 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
           <p>Your match is saved. You can come back later.</p>
             <Link href="/student/math-battle/class" prefetch={false}>Join class battle →</Link>
           <button disabled={busy} className={s.action} onClick={() => move("resume")}>Resume battle</button>
-          <details className={s.log}>
-            <summary>Leave this battle</summary>
-            <p>This unfinished match won’t appear in your history or level suggestion.</p>
-            <button disabled={busy} className={s.back} onClick={() => run(() => leavePausedMatch(match.id, match.revision))}>
-              Discard match & return to lobby
-            </button>
-          </details>
+          <button className={s.back} disabled={busy} onClick={()=>setFinishing(true)}>Finish battle</button>
         </> : <>
           <div className={s.topic}>
             <div className={s.tag}>Round {match.index + 1}/5 · {topicNames[match.topic]} · {samples[level - 1].name}</div>
-            {question && match.timed && <Clock match={match} expire={() => move("timeout")} />}
             <b>{match.you} – {match.cpu}</b>
           </div>
           {question && <form key={match.index} onSubmit={e => { e.preventDefault(); move("answer"); }}>
@@ -216,6 +207,7 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
             <button type="submit" disabled={busy} className={s.action}>Lock in answer</button>
             <div className={s.tools}>
               <button type="button" disabled={busy} onClick={() => move("pause")}>Pause</button>
+              <button type="button" disabled={busy} onClick={()=>setFinishing(true)}>Finish battle</button>
               {!question.hint ? <button type="button" disabled={busy} onClick={() => move("hint")}>Hint</button> :
                 <button type="button" disabled={busy} onClick={() => move("reveal")}>Show solution & skip</button>}
               {level >= 3 && <AssessmentGrapherLauncher attemptId={`battle-${match.id}`} disabled={busy} />}
@@ -230,19 +222,34 @@ export function Battle({ initial, avatar, initialTopic, initialLevel }: { initia
               <p>{last.explanation}</p>
             </div>
             {match.finished ? <>
-              <h2 className={s.result}>{match.you === match.cpu ? "Draw" : match.you > match.cpu ? "Victory!" : "Rival wins"} · {match.you}/5 correct</h2>
+              <h2 className={s.result}>{match.you === match.cpu ? "Draw" : match.you > match.cpu ? "Victory!" : "Rival wins"} · {match.you}/{match.review.length} correct{match.review.length < 5 && " · Finished early"}</h2>
               <Advice advice={lobby.byTopic[match.topic]} />
-              <button className={s.action} disabled={busy} onClick={() => start({ topic:match.topic, level, rival, timed: match.timed })}>Rematch · New questions</button>
+              <button className={s.action} disabled={busy} onClick={() => start({ topic:match.topic, level, rival })}>Rematch · New questions</button>
               <button className={s.back} disabled={busy} onClick={() => {
-                setSettings({ topic:match.topic, level: lobby.byTopic[match.topic].suggested, rival, timed: match.timed });
+                setSettings({ topic:match.topic, level: lobby.byTopic[match.topic].suggested, rival });
                 setMatch(null);
                 setError("");
               }}>Choose level & rival</button>
-              <details className={s.log}><summary>Review all five rounds</summary><ReviewList match={match.id} rounds={match.review} /></details>
-            </> : <button disabled={busy} className={s.action} onClick={() => move("next")}>Next round →</button>}
+              <details className={s.log}><summary>{match.review.length === 5 ? "Review all five rounds" : "Review played rounds"}</summary><ReviewList match={match.id} rounds={match.review} /></details>
+            </> : <>
+              <Advance next={()=>move("next")} busy={busy} holding={finishing}/>
+              <button className={s.back} disabled={busy} onClick={()=>setFinishing(true)}>Finish battle</button>
+            </>}
           </div>}
         </>}
-      {error && <p role="alert">{error}</p>}
+      {match && !match.finished && finishing && <dialog ref={el=>{if (el && !el.open) el.showModal();}} className={s.finish} aria-label="Finish early" onCancel={()=>setFinishing(false)}>
+        <strong>Finish now?</strong>
+        <p>{match.review.length ? "Save the score from completed rounds only." : "No rounds completed yet. Leave without saving a result?"}</p>
+        <div className={s.tools}>
+          {!!match.review.length && <button disabled={busy} onClick={()=>move("finish")}>Save & finish</button>}
+          {(match.paused || !match.review.length) && <button disabled={busy} onClick={()=>run(()=>discardMatch(match.id,match.revision))}>
+            Discard match & return to lobby
+          </button>}
+          <button disabled={busy} onClick={()=>setFinishing(false)}>Keep playing</button>
+        </div>
+        {error && <p role="alert">{error}</p>}
+      </dialog>}
+      {!finishing && error && <p role="alert">{error}</p>}
     </div>
   </section>;
 }
