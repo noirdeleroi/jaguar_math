@@ -101,6 +101,14 @@ try {
     await page.locator('main [aria-label="Computer capybara"]').waitFor();
     await page.waitForLoadState("load");
   };
+  await page.addInitScript(()=>{
+    const start = OscillatorNode.prototype.start;
+    window.battleNotes = [];
+    OscillatorNode.prototype.start = function(...args) {
+      window.battleNotes.push(this.type);
+      return start.apply(this,args);
+    };
+  });
   await checkExamAccess(page, user.id);
   await visit();
   await shot("desktop");
@@ -161,8 +169,13 @@ try {
   await shot("lobby");
   await level(5).click();
   await page.getByRole("button", { name: /Jade Dragon/ }).click();
-  await page.getByRole("checkbox", { name: /Add a timer/ }).check();
+  await page.getByText(/40s per question/).waitFor();
   await button("Play 5 rounds · Level 5").click();
+  await page.waitForFunction(()=>window.battleNotes.includes("square"));
+  await button("♫ Music").click();
+  await button("♫ Music off").click();
+  await button("SFX").click();
+  await button("SFX off").click();
   await button("Pause").click();
   await button("Resume battle").waitFor();
   await page.reload();
@@ -192,6 +205,7 @@ try {
     const { game } = await active();
     assert.equal(game.topic,"quadratics");
     assert.equal(game.index, i % 5);
+    assert.ok(game.deadline && game.seconds === 40);
     const item = game.rounds[game.index];
     if (i === 5) assert.ok(game.rounds.every(r => !ids.has(r.family)));
     if (item.choices) {
@@ -217,7 +231,7 @@ try {
   await shot("result");
   await button("Next round →").click();
   await button("Pause").click();
-  await page.getByText("Leave this battle", { exact: true }).click();
+  await button("Finish battle").click();
   await button("Discard match & return to lobby").click();
   await page.getByText("Recent battles", { exact: true }).click();
   await page.getByText(/Quadratics · Level 5 · Jade Dragon/).waitFor();
@@ -228,7 +242,7 @@ try {
   assert.equal(mixed.topic,"mixed");
   assert.equal(new Set(mixed.rounds.map(q=>q.id.split("-")[0])).size,5);
   await button("Pause").click();
-  await page.getByText("Leave this battle", { exact: true }).click();
+  await button("Finish battle").click();
   await button("Discard match & return to lobby").click();
   await button("Play 5 rounds · Level 2").waitFor();
   assert.equal(checked(await admin.from("math_battles").select("id").eq("student_id", user.id)).length, 1);
@@ -277,6 +291,25 @@ try {
   assert.deepEqual(checked(await admin.rpc("math_battle_records",{p_student:user.id})),
     {matches:1,duels:0,best:4,solved:1});
   assert.equal(checked(await admin.from("math_comebacks").select("attempts").eq("student_id",user.id).single()).attempts,2);
+  await page.goto(base + "/student/math-battle?level=1");
+  await button("Play 5 rounds · Level 1").click();
+  await page.getByRole("timer").waitFor();
+  await button("Hint").click();
+  await button("Show solution & skip").click();
+  await button("Next round →").click();
+  await page.getByText(/Time expired/).waitFor();
+  await shot("timeout");
+  await page.getByText(/Round 3\/5/).waitFor();
+  await button("Finish battle").click();
+  await button("Save & finish").click();
+  await page.getByText(/0\/2 correct · Finished early/).waitFor();
+  await page.locator('[data-result="defeat"], [data-result="draw"]').waitFor();
+  await page.locator('[data-finish="loser"],[data-result="draw"]').waitFor();
+  await page.waitForTimeout(1200);
+  await shot("finished-early");
+  await button("Choose level & rival").click();
+  await page.getByText("Recent battles", {exact:true}).click();
+  await page.locator("summary").filter({hasText:"Finished early"}).waitFor();
   await page.goto(base + "/student/cafe");
   await page.getByRole("link", { name: "Math Battle" }).waitFor();
   assert.deepEqual(errors, []);

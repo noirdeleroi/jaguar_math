@@ -8,7 +8,7 @@ import { samples } from "@/app/student/math-battle/samples";
 import { seconds } from "@/app/student/math-battle/rules";
 import { topicNames, type Topic } from "@/app/student/math-battle/topics";
 import { TopicPicker } from "@/app/student/math-battle/topic-picker";
-import { Countdown } from "@/app/student/math-battle/live";
+import { Countdown } from "@/app/student/math-battle/arena";
 import s from "./host.module.css";
 
 type Group = {id:string; name:string};
@@ -35,7 +35,6 @@ function Setup({busy,send,again,prompts}:{again:boolean;prompts:Prompts}&Control
   const [topic,setTopic] = useState<Topic>("linear");
   const [level,setLevel] = useState(3);
   const [count,setCount] = useState(5);
-  const [timed,setTimed] = useState(true);
   return <section className={s.card}>
     <h2>{again ? "Host another battle" : "Set up a class battle"}</h2>
     <p>Students open Math Battle → Class battle. Assign levels and pairs privately once they join.</p>
@@ -45,15 +44,13 @@ function Setup({busy,send,again,prompts}:{again:boolean;prompts:Prompts}&Control
       <label>Length<select value={count} onChange={e=>setCount(Number(e.target.value))}>
         <option value={3}>3 rounds · Warm-up</option><option value={5}>5 rounds · Full battle</option>
       </select></label>
-      <label>Timing<select value={Number(timed)} onChange={e=>setTimed(e.target.value==="1")}>
-        <option value="1">{seconds[level-1]}s per question</option><option value="0">Teacher paced</option>
-      </select></label>
+      <b>{seconds[level-1]}s per question</b>
     </div>
     <aside><b>Example</b> · {prompts[topic][level-1]}</aside>
     {topic==="mixed" && <p>{count===3 ? "Three different SAT Math domains." : "Five topics across all four SAT Math domains."}</p>}
-    <p>{timed ? "The longest timer among the assigned levels applies to everyone." : "Reveal answers when the class is ready."} You start each next round.</p>
+    <p>The longest timer among the assigned levels applies to everyone. You start each next round.</p>
     {again && <p>Opening a new lobby replaces the current review for everyone.</p>}
-    <button className={s.primary} disabled={busy} onClick={()=>send({action:"open",topic,level,count,timed})}>Open lobby</button>
+    <button className={s.primary} disabled={busy} onClick={()=>send({action:"open",topic,level,count})}>Open lobby</button>
   </section>;
 }
 
@@ -98,13 +95,13 @@ function Session({group,projector,prompts}:{group:Group;projector:boolean;prompt
   const {room:r,loading,error,send,busy,received} = useClassBattle<TeacherRoom>(group.id,projector);
   const [confirm,setConfirm] = useState(false);
   const stage = r?.stage;
-  const timer = (until:number) => <Countdown key={until} until={until} now={r!.now} received={received}/>;
+  const timer = (until:number) => <Countdown key={until} until={until} now={r!.now} received={received} expire={()=>send({action:"sync"})}/>;
   return <>
     <header className={s.banner}>
       <div>{group.name}{r && " · "+topicNames[r.topic]}</div>
       <h1>Math Battle</h1>
       {!r ? <p>{loading ? "Checking session…" : "Waiting for a lobby"}</p> : <>
-        <p>{r.count} rounds · {r.seconds ? r.seconds+"s per question" : "Teacher paced"}</p>
+        <p>{r.count} rounds · {r.seconds}s per question</p>
         {stage === "lobby" ? <><h2>{r.total} joined</h2><p>Open Math Battle → Class battle</p></> : <>
           <h2>{stage === "finished" ? "Battle complete" : "Round "+(r.index+1)+" / "+r.count}{" "}
             {stage === "question" && (r.now < r.starts ? timer(r.starts) : r.deadline && timer(r.deadline))}</h2>
@@ -122,6 +119,9 @@ function Session({group,projector,prompts}:{group:Group;projector:boolean;prompt
         {stage === "review" && <button disabled={busy} className={s.primary} onClick={()=>send({action:"next"})}>Next round →</button>}
         {stage === "question" && <button disabled={busy || r.now < r.starts} className={s.primary}
           onClick={()=>send({action:"reveal"})}>End round & reveal</button>}
+        {stage !== "lobby" && <button disabled={busy} onClick={()=>{
+          if (window.confirm("Finish for everyone and save the review through this round? Unanswered questions count as misses.")) send({action:"finish"});
+        }}>Finish battle</button>}
         {confirm ? <><button disabled={busy} onClick={()=>{setConfirm(false);send({action:"close"});}}>Confirm end for everyone</button>
           <button onClick={()=>setConfirm(false)}>Keep playing</button></> :
           <button disabled={busy} onClick={()=>setConfirm(true)}>End session</button>}

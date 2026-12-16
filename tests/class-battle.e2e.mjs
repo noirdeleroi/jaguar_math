@@ -63,7 +63,7 @@ try {
   });
   await page.getByRole("combobox",{name:/Topic/}).selectOption("percentages");
   await page.getByRole("combobox",{name:/Length/}).selectOption("3");
-  await page.getByRole("combobox",{name:/Timing/}).selectOption("0");
+  await page.getByText("30s per question",{exact:true}).waitFor();
   await host.button("Open lobby").click();
   await host.button("Start battle").waitFor();
   await Promise.all(students.map(async p=>{
@@ -147,6 +147,18 @@ try {
   const summary = await host.api({action:"sync",projector:true});
   assert.equal(summary.room.review.length,0);
   assert.deepEqual(summary.room.results.map(q=>q.correct),[1,3,3]);
+  await host.button("Open lobby").click();
+  const reopened = await host.api({action:"sync"});
+  await a.api({action:"join",token:reopened.room.token});
+  await page.getByText("Pairs · 1 joined").waitFor();
+  await host.button("Start battle").click();
+  await page.getByText(/Round 1 \/ 5/).waitFor();
+  page.once("dialog", dialog=>dialog.accept());
+  await host.button("Finish battle").click();
+  await page.getByText("Class review",{exact:true}).waitFor();
+  const short = await host.api({action:"sync"});
+  assert.equal(short.room.count,1);
+  assert.equal(short.room.results.length,1);
   await host.button("Open lobby").click();
   await host.button("End session").click();
   await host.button("Confirm end for everyone").click();

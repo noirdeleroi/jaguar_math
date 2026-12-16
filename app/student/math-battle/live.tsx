@@ -6,7 +6,9 @@ import AssessmentGrapherLauncher from "@/app/components/grapher/AssessmentGraphe
 import { Character } from "../avatar/character";
 import { isAvatar, starter, type Avatar } from "../avatar/catalog";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
+import { BattleArena, Countdown } from "./arena";
 import { ReviewList } from "./battle";
+import type { StudentRoom } from "./class-engine";
 import type { DuelView, Intent, Player, Session } from "./duel-engine";
 import { samples } from "./samples";
 import { topicNames, type Topic } from "./topics";
@@ -18,27 +20,20 @@ function Portrait({ player }: { player: Player }) {
   return <Character avatar={isAvatar(player.avatar) ? player.avatar : starter} crowned={!!player.crowned} inventory={player.inventory} />;
 }
 
-export function Arena({ avatar, duel }: { avatar: Avatar; duel?: Pick<DuelView,"review" | "index" | "myHP" | "theirHP"> & { you?: Player; peer?: Player } }) {
+type ArenaRoom = (DuelView | StudentRoom) & { pausedUntil?:number|null; seconds?:number };
+export function Arena({ avatar, duel:d, received, sync }: {
+  avatar:Avatar; duel?:ArenaRoom; received:number; sync:()=>void;
+}) {
   const { crowned } = useDailyCrowns();
-  const last = duel?.review[duel.index];
-  const effect = !last ? "idle" : last.correct ? last.cpu ? "block" : "win" : last.cpu ? "lose" : "miss";
-  return <div className={s.arena} data-rival="1" data-effect={effect}>
-    {[duel?.myHP ?? 100, duel?.theirHP ?? 100].map((hp,i) => {
-      const player = i ? duel?.peer : duel?.you;
-      const name = i ? player?.name ?? "Classmate" : "You";
-      return <div className={s.player} key={i}>
-        <div className={s.score}><b className={s.peerName}>{name}</b><span>{hp} HP</span>
-          <div><i style={{ width: hp + "%" }} /></div>
-        </div>
-        <div className={s.sprite} role="img" aria-label={name}>
-          {player ? <Portrait player={player} /> : i ? <span className={s.unknown}>?</span> :
-            <Character avatar={avatar} crowned={crowned} />}
-        </div>
-      </div>;
-    })}
-    <span className={s.vs} aria-hidden="true">VS</span>
-    <span key={duel?.review.length} className={s.pulse} aria-hidden="true">✦</span>
-  </div>;
+  const active = !!d && !d.pausedUntil && (d.stage === "question" || d.stage === "review");
+  return <BattleArena active={active} last={d?.review[d.index]}
+    finalScore={d?.stage === "finished" ? d.myScore-d.theirScore : undefined}
+    clock={active && d.deadline && d.now >= d.starts ?
+      {until:d.deadline,now:d.now,received,duration:d.seconds ?? seconds[d.level-1],expire:sync} : undefined}
+    fighters={[
+      {name:"You",hp:d?.myHP ?? 100,portrait:d?.you ? <Portrait player={d.you}/> : <Character avatar={avatar} crowned={crowned}/>},
+      {name:d?.peer?.name ?? "Classmate",hp:d?.theirHP ?? 100,portrait:d?.peer ? <Portrait player={d.peer}/> : <span className={s.unknown}>?</span>},
+    ]}/>;
 }
 
 // A new user action supersedes an in-flight poll. Never let an older response
@@ -132,21 +127,12 @@ export function Round({ duel, send, busy }: {
   </form>;
 }
 
-export function Countdown({ until, now, received }: { until: number; now: number; received: number }) {
-  const [left, setLeft] = useState(Math.ceil((until - now) / 1000));
-  useEffect(() => {
-    const tick = () => setLeft(Math.max(0, Math.ceil((until - now - performance.now() + received) / 1000)));
-    const timer = setInterval(tick, 200);
-    return () => clearInterval(timer);
-  }, [until, now, received]);
-  return <span role="timer" className={s.clock}>{left}s</span>;
-}
 
 function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: boolean; send: Submit; received: number }) {
   const [counter, setCounter] = useState(d.level);
   const last = d.review[d.index];
-  const timer = (until: number) => <Countdown key={until} until={until} now={d.now} received={received} />;
-  const settings = <p>{topicNames[d.topic]} · Level {d.level} · {samples[d.level-1].name} · {d.timed ? seconds[d.level-1]+"s per round" : "Untimed"}</p>;
+  const timer = (until: number) => <Countdown key={until} until={until} now={d.now} received={received} expire={()=>send({action:"sync"})} />;
+  const settings = <p>{topicNames[d.topic]} · Level {d.level} · {samples[d.level-1].name} · {seconds[d.level-1]}s per round</p>;
   const button = (action: Intent["action"], text: string) =>
     <button className={s.action} disabled={busy} onClick={() => send({ action })}>{text}</button>;
   const quit = <button className={s.back} disabled={busy} onClick={() => send({ action: "leave" })}>
@@ -183,7 +169,6 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
   return <>
     <div className={s.topic}>
       <div className={s.tag}>Round {d.index + 1}/5 · Level {d.level} · {topicNames[d.topic]}</div>
-      {!d.pausedUntil && d.deadline && d.now >= d.starts && timer(d.deadline)}
       <b>{d.myScore} – {d.theirScore}</b>
     </div>
     {d.pausedUntil ? <h3 role="status">Reconnecting · {timer(d.pausedUntil)}</h3> :
@@ -213,7 +198,7 @@ function DuelPanel({ duel: d, busy, send, received }: { duel: DuelView; busy: bo
             <details className={s.log}><summary>Review all five rounds</summary><ReviewList match={d.token} rounds={d.review} /></details>
           </> : d.myFlag ? <h3>Waiting for {d.peer.name}…</h3> : button("next","Next round →")}
         </>}
-    {d.stage === "finished" ? quit : <details className={s.log}><summary>End early</summary>
+    {d.stage === "finished" ? quit : <details className={s.log}><summary>Finish duel early</summary>
       <p>Leaving ends this duel for both players. No win or loss will be recorded.</p>{quit}</details>}
   </>;
 }
@@ -222,14 +207,13 @@ export function LiveBattle({ avatar, suggested, initialTopic }: { avatar: Avatar
   const [topic,setTopic] = useState(initialTopic);
   const { session, busy, send, received, error } = useSession();
   const [level, setLevel] = useState(suggested);
-  const [timed, setTimed] = useState(false);
   const duel = session?.duel;
   const surface = useRef<HTMLElement>(null);
   useEffect(() => {
     if (duel?.stage) surface.current?.scrollIntoView({ block: "start" });
   }, [duel?.stage, duel?.index]);
   return <section ref={surface} className={s.game} aria-label="Classmate duel">
-    <Arena avatar={avatar} duel={duel} />
+    <Arena avatar={avatar} duel={duel} received={received} sync={()=>void send({action:"sync"})} />
     <div className={s.body}>
       {duel ? <DuelPanel key={duel.token} duel={duel} busy={busy} received={received}
         send={intent => void send({ ...intent, token:duel.token, index:duel.index })} /> : <>
@@ -244,15 +228,14 @@ export function LiveBattle({ avatar, suggested, initialTopic }: { avatar: Avatar
           {samples.map((item,i) => <button key={item.name} disabled={busy} aria-pressed={level === i+1}
             aria-label={`Level ${i+1} · ${item.name}`} onClick={() => setLevel(i+1)}><b>{i+1}</b>{item.short}</button>)}
         </div>
-        <label className={s.timerOption}><input type="checkbox" checked={timed} disabled={busy}
-          onChange={e => setTimed(e.target.checked)} /> Add a timer · {seconds[level-1]}s per question</label>
+        <div className={s.timerOption}>{seconds[level-1]}s per question · Unanswered rounds count as misses</div>
         {!session?.online ? <button className={s.action} disabled={busy} onClick={() => send({action:"join"})}>Available for battle</button> : <>
           <div className={s.presence}><strong>● Available</strong><button disabled={busy} onClick={() => send({action:"off"})}>Turn off invites</button></div>
           {!session.roster?.length && <p role="status">Waiting for classmates to join…</p>}
           {session.roster?.map(p => <div className={s.person} key={p.ticket}>
             <div><Portrait player={p.player} /></div>
             <strong>{p.player.name}<small>{p.className}</small></strong>
-            <button disabled={busy} onClick={() => send({ action:"invite", peer:p.ticket, topic, level, timed })}>Challenge</button>
+            <button disabled={busy} onClick={() => send({ action:"invite", peer:p.ticket, topic, level })}>Challenge</button>
           </div>)}
         </>}
         <footer>Invitations last 60 seconds. Only classmates can see you here.</footer>

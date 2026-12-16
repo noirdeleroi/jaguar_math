@@ -34,7 +34,7 @@ test("teacher pairs stay within levels, including moving the odd player and assi
   assert.equal(s.players.b.peer,"e");
   assert.equal(s.players.c.peer,"d");
   assert.deepEqual(s.players.a.cpu.sort(),[false,true,true]);
-  assert.equal(s.deadline-s.starts,150000);
+  assert.equal(s.deadline-s.starts,40000);
   assert.equal(classStudent(s,"a",s.starts).peer.name,"Luna · CPU");
   assert.throws(()=>edit("shuffle"));
 });
@@ -348,6 +348,52 @@ test("each rival's score is set in advance and two matches use ten distinct fami
   }
 });
 
+test("all five rounds enforce a fresh clock, even if the client asks for untimed play",()=>{
+  for (const [i,limit] of [15,20,30,35,40].entries()) {
+    let game = newGame({level:i+1,rival:0,timed:false},[],now);
+    let starts = now;
+    for (let index=0;index<5;index++) {
+      assert.equal(game.deadline,starts+limit*1000);
+      assert.equal(play(game,{move:"timeout"},game.deadline-1),null);
+      starts = game.deadline;
+      game = play(game,{move:"timeout"},starts);
+      assert.equal(game.rounds[index].response.reason,"timeout");
+      assert.equal(game.deadline,null);
+      assert.equal(play(game,{move:"timeout"},starts),null);
+      if (index < 4) game = play(game,{move:"next"},starts);
+    }
+    assert.equal(play(game,{move:"next"},starts),null);
+  }
+});
+
+test("finishing early scores only played rounds and never reveals the next question",()=>{
+  const m = match(2,0);
+  assert.equal(play(m.game,{move:"finish"},now),null);
+  const scored = play(m.game,{move:"answer",input:m.game.rounds[0].answer},now);
+  const next = play(scored,{move:"next"},now);
+  for (const g of [scored,next,play(next,{move:"pause"},now)]) {
+    const game = play(g,{move:"finish"},now);
+    const result = view({...m,game,finished_at:new Date(now).toISOString()});
+    assert.equal(result.index,0);
+    assert.equal(result.review.length,1);
+    assert.equal(result.question,null);
+    assert.equal(result.you,1);
+    assert.equal(result.deadline,null);
+    assert.equal(result.paused,false);
+  }
+});
+
+test("teacher can finish a timed class early without adding unseen questions to practice",()=>{
+  const {edit}=classroom();
+  const started=edit("start");
+  const done=editClass(started,{action:"finish",index:0,token:started.token},started.starts);
+  assert.equal(done.stage,"finished");
+  assert.equal(done.count,1);
+  assert.equal(classTeacher(done,now).results.length,1);
+  assert.equal(classMisses(done,"a","group").length,1);
+  assert.equal(openClass({level:2,count:3,timed:false}).timed,true);
+});
+
 test("pause preserves the deadline, hints stay private and expired rounds cannot score", () => {
   const m = match(1, 0, [], true);
   m.game = play(m.game, { move: "hint" }, now);
@@ -356,8 +402,8 @@ test("pause preserves the deadline, hints stay private and expired rounds cannot
   assert.equal(view(m).question, null);
   assert.equal(play(m.game, { move: "answer", input: "1" }, now), null);
   m.game = play(m.game, { move: "resume" }, now + 60000);
-  assert.equal(m.game.deadline, now + 80000);
-  m.game = play(m.game, { move: "answer", input: m.game.rounds[0].answer }, now + 80001);
+  assert.equal(m.game.deadline, now + 65000);
+  m.game = play(m.game, { move: "answer", input: m.game.rounds[0].answer }, now + 65001);
   assert.equal(view(m).review[0].reason, "timeout");
   assert.equal(view(m).you, 0);
 });
@@ -381,7 +427,7 @@ test("advice ignores rival strength, duplicate items, help, timeouts and old att
 });
 
 function duel() {
-  const state = { ...invitation(4, true, now), players: [{name:"Host"}, {name:"Guest"}] };
+  const state = { ...invitation(4, now), players: [{name:"Host"}, {name:"Guest"}] };
   const room = { side: 0, now, otherSeen: now, previousSeen: now, state };
   function act(side, action, extra = {}) {
     room.side = side;

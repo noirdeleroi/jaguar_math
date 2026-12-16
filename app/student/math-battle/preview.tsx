@@ -6,6 +6,7 @@ import { AvatarSprite, Character } from "../avatar/character";
 import { useDailyCrowns } from "../crown/use-daily-crowns";
 import { type samples as original, checkAnswer, roundResult } from "./samples";
 import { topicNames, type Topic } from "./topics";
+import { BattleArena } from "./arena";
 import s from "./battle.module.css";
 
 const rival: Avatar = { animal: "capybara", outfit: "hoodie", hat: "beanie", extra: "none" };
@@ -38,27 +39,13 @@ export function BattlePreview({ avatar,topic,level,samples }: { avatar: Avatar;t
 
   return (
     <section className={s.game} aria-label={topicNames[topic]+" preview"}>
-      <div className={s.arena}>
-        <div className={s.player}>
-          <div className={s.score}>You <span>{result?.you ?? 100} HP</span>
-            <div><i style={{ width: `${result?.you ?? 100}%` }} /></div>
-          </div>
-          <div className={s.sprite} role="img" aria-label={`Your ${catalog.animal[avatar.animal]} avatar`}>
-            <Character avatar={avatar} crowned={crowned} />
-          </div>
-        </div>
-        <span className={s.vs} aria-hidden="true">VS</span>
-        <div className={s.player}>
-          <div className={s.score}>CPU <span>{result?.cpu ?? 100} HP</span>
-            <div><i style={{ width: `${result?.cpu ?? 100}%` }} /></div>
-          </div>
-          <div className={s.sprite} role="img" aria-label="Computer capybara">
-            <AvatarSprite avatar={rival} crowned={false} />
-          </div>
-        </div>
-      </div>
+      <BattleArena active={false} rival={0} last={result ? {correct:!!correct,cpu:sample.cpuCorrect} : undefined}
+        fighters={[
+          {name:"You",label:"Your "+catalog.animal[avatar.animal]+" avatar",hp:result?.you ?? 100,portrait:<Character avatar={avatar} crowned={crowned}/>},
+          {name:"CPU",label:"Computer capybara",hp:result?.cpu ?? 100,portrait:<AvatarSprite avatar={rival} crowned={false}/>},
+        ]}/>
       <div className={s.body}>
-        <div className={s.topic}><h2>{topicNames[topic]}</h2><span>Untimed</span></div>
+        <div className={s.topic}><h2>{topicNames[topic]}</h2><span>Practice</span></div>
         <p>Try any level. If only one player answers correctly, the other loses 20 HP. Each sample resets HP.</p>
         <div className={s.levels} ref={levels} role="group" aria-label="Choose a level">
           {samples.map((entry, i) => (

@@ -1,6 +1,7 @@
 import "server-only";
 import { requireStudent } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { seconds } from "./rules";
 import { lobby, view, type Match } from "./engine";
 import { personalMatch, type Duel } from "./duel-engine";
 
@@ -31,7 +32,24 @@ export async function battleStore() {
   async function active() {
     const { data, error } = await owned().is("finished_at", null).maybeSingle();
     if (error) throw new Error("Could not load active match");
-    return data as Match | null;
+    const match = data as Match | null;
+    if (!match) return null;
+    const game = match.game;
+    const limit = seconds[match.level - 1];
+    // Repair old untimed games and rounds whose deadline was cleared on "next".
+    const missing = !game.rounds[game.index].response && game.paused === null && !game.deadline;
+    if (game.seconds === limit && !missing) return match;
+    const ms = limit * 1000;
+    if (game.paused !== null) game.paused = game.seconds ? Math.min(game.paused, ms) : ms;
+    else if (missing || game.deadline) game.deadline = Math.min(game.deadline ?? Infinity, Date.now() + ms);
+    game.seconds = limit;
+    const saved = await table().update({game, revision:match.revision+1}).eq("student_id",id)
+      .eq("id",match.id).eq("revision",match.revision).is("finished_at",null).select().maybeSingle();
+    if (saved.error) throw new Error("Could not restore the battle clock");
+    if (saved.data) return saved.data as Match;
+    const latest = await owned().is("finished_at",null).maybeSingle();
+    if (latest.error) throw new Error("Could not reload battle");
+    return latest.data as Match | null;
   }
   return { table, owned, history, active, id };
 }
