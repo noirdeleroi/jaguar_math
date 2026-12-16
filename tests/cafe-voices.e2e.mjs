@@ -53,23 +53,27 @@ try {
   const credit = async amount => checked(await teacher.client.rpc("teacher_cafe_action", {
     p_class_id: id, p_seat: seat, p_action: "aura", p_amount: amount, p_request: randomUUID(),
   }));
-  await credit(10);
+  const progress = async () => checked(await student.client.rpc("my_practice_progress_with_balance"));
+  await credit(11);
+  assert.equal((await progress()).balance, 11);
   const request = randomUUID();
   const retry = await Promise.all([play(student, "omg", request), play(student, "omg", request)]);
   for (const receipt of retry.map(checked)) {
     assert.equal(receipt.mp3, clips.omg);
-    assert.equal(receipt.balance, 5);
+    assert.equal(receipt.balance, 6);
   }
+  assert.equal((await progress()).balance, 6);
   assert.equal((await play(student, "chopchop", request)).error.code, "22023");
   const race = await Promise.all([play(student, "omg"), play(student, "chopchop")]);
   assert.equal(race.filter(r => r.error?.message === "low_aura").length, 1);
-  assert.equal(race.filter(r => r.data?.balance === 0).length, 1);
-  assert.equal(checked(await student.client.rpc("my_avatar_shop")).balance, 0);
-  assert.equal((await shop(student)).earned, 10);
+  assert.equal(race.filter(r => r.data?.balance === 1).length, 1);
+  assert.equal(checked(await student.client.rpc("my_avatar_shop")).balance, 1);
+  assert.equal((await shop(student)).earned, 11);
+  const { balance, aura } = await progress();
+  assert.deepEqual({ balance, aura }, { balance: 1, aura: 11 });
   console.log("PASS class access, private clips, teacher previews, concurrent plays, retries and wallet");
 
   if (process.env.PLAYWRIGHT_MODULE) {
-    await credit(10);
     checked(await student.client.rpc("student_streak"));
     const { chromium } = await import(pathToFileURL(process.env.PLAYWRIGHT_MODULE));
     browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -98,6 +102,23 @@ try {
     }
     const page = await visit(student, "student", 360);
     const click = name => page.getByRole("button", { name }).click();
+    async function checkDashboard(available, earned) {
+      await page.goto(base + "/student");
+      await page.getByRole("button", { name: "Achievements" }).getByText(available + " Aura", { exact: true }).waitFor();
+      await click("Achievements");
+      const dialog = page.getByRole("dialog", { name: "Achievements" });
+      await dialog.getByText(available + " Aura available").waitFor();
+      await dialog.getByText(earned + " Aura earned").waitFor();
+      assert.equal(await dialog.getByText("✓ Earned").count(), 2);
+    }
+    await checkDashboard(1, 11);
+    await page.goto(base + "/student/study?view=build");
+    const bar = page.getByRole("complementary", { name: "Practice progress" });
+    await bar.getByText("Aura balance").waitFor();
+    await bar.locator("b").last().getByText("1", { exact: true }).waitFor();
+    await credit(9);
+    await page.goto(base + "/student/cafe?class=" + id);
+    await page.getByRole("button", { name: /Bear Barista/ }).waitFor();
     await check(page, "cafe-mobile");
     await click(/Bear Barista/);
     await page.getByText("10 Aura available").waitFor();
@@ -124,6 +145,7 @@ try {
     await click("Close voices");
     await page.getByRole("button", { name: /Spell shop.*0 Aura/ }).waitFor();
     assert.equal((await shop(student)).balance, 0);
+    await checkDashboard(0, 20);
     await page.context().close();
     const preview = await visit(teacher, "teacher", 1280);
     await check(preview, "cafe-desktop");
