@@ -59,3 +59,23 @@ These three lessons complete the 15 new Foundations articles. Across Batches 1â€
 | [Entering answers on SAT Math](https://jaguar-math.vercel.app/student/study?view=learn&chapter=sat-answer-entry) | Convert mixed numbers, enter a single value, omit labels, handle long decimals and answer in the requested units. |
 
 The six typed SAT entry exercises follow the [College Board Bluebook test directions, page 7](https://satsuite.collegeboard.org/media/pdf/english-sat-test-directions-bb.pdf#page=7). They count characters, flag invalid formats and accept exact fractions and appropriate rounded or truncated decimals. Students can type past the limit to see why a response fails. These rules apply only to the marked exercises. Standard Foundations practice and Desmos drills still compare exact values. SAT practice, mocks and readiness scoring are unchanged.
+
+## Batch 5
+
+All 26 lessons now have three sets of five questions. Each set includes three multiple-choice questions and two numeric responses with hints and worked solutions. The 11 original lessons retain their URLs, diagrams and 44 checks. This batch adds one explanation per lesson, 165 practice questions and a second video to the eight lessons that had only one.
+
+| Original lesson | What the three sets cover |
+|---|---|
+| [Signs, powers, and order of operations](https://jaguar-math.vercel.app/student/study?view=learn&chapter=signed-arithmetic) | Signed bases, nested groups, equal precedence, fraction bars and error checks |
+| [Fractions, decimals, and kinds of numbers](https://jaguar-math.vercel.app/student/study?view=learn&chapter=number-forms) | Equivalent forms, conversions, repeating decimals, portions and comparisons |
+| [Scientific notation and estimation](https://jaguar-math.vercel.app/student/study?view=learn&chapter=scientific-notation) | Normalizing, finding exponents, comparing sizes, products or ratios and estimation |
+| [Function notation, domain, and range](https://jaguar-math.vercel.app/student/study?view=learn&chapter=function-inputs) | Allowed inputs, distinct outputs, denominators, even roots and output limits |
+| [Piecewise functions and boundary points](https://jaguar-math.vercel.app/student/study?view=learn&chapter=piecewise-rules) | Boundary values, branch selection, open points, tiered fees and gaps or overlaps |
+| [Adding, subtracting, and multiplying signed numbers](https://jaguar-math.vercel.app/student/study?view=learn&chapter=signed-integers) | Number-line moves, subtraction, signs of products, division and changes in position |
+| [Calculating with fractions and mixed numbers](https://jaguar-math.vercel.app/student/study?view=learn&chapter=fractions-and-mixed-numbers) | Common denominators, mixed forms, products, portions and multi-step problems |
+| [Decimal operations and place value](https://jaguar-math.vercel.app/student/study?view=learn&chapter=decimal-operations) | Place value, addition or subtraction, products, quotients and size checks |
+| [Estimating answers and checking bounds](https://jaguar-math.vercel.app/student/study?view=learn&chapter=estimation-and-bounds) | Friendly numbers, rounding, upper bounds, lower bounds and rounding intervals |
+| [Comparing rational and irrational numbers](https://jaguar-math.vercel.app/student/study?view=learn&chapter=classifying-real-numbers) | Classification, consecutive integers, repeating blocks, exact roots and comparisons |
+| [Understanding inputs, outputs, and function notation](https://jaguar-math.vercel.app/student/study?view=learn&chapter=function-notation) | Reading input-output pairs, substitution, function tests, inverse questions and grouping |
+
+The course totals are 104 understanding checks and 390 dedicated practice questions, including 234 multiple-choice and 156 numeric responses. The textbook tests check each lesson, detect repeated questions with the same choices and verify the answer keys. The practice is still separate from SAT readiness. Batch 6 reviews the shared SAT practice pools.

@@ -1,8 +1,10 @@
+import { reviewSets } from "./foundation-review-practice.ts";
 import type { Chapter } from "./sat-textbook";
 
 export const foundationReadings: Chapter[] = [
   {
     slug: "signed-arithmetic",
+    foundationSets: reviewSets["signed-arithmetic"],
     title: "Signs, powers, and order of operations",
     skillCode: "NUM.ORDER_OPS",
     relatedVideoSkills: ["NUM.INTEGER_OPS"],
@@ -21,6 +23,10 @@ export const foundationReadings: Chapter[] = [
       {
         title: "Why left to right matters",
         text: "Multiplication and division share the same priority. Imagine sharing 12 apples among 3 people, then doubling each share. For $12\\div3\\times2$, each share starts at 4 and doubles to 8. Writing $12\\div(3\\times2)$ instead would split the apples among 6 people.",
+      },
+      {
+        title: "Group the top and bottom separately",
+        text: "Read $(12-4)/(1+3)$ as a division of two results. The top gives 8 and the bottom gives 4, so the value is 2. If you enter the fraction in a calculator on one line, keep both pairs of parentheses. The expression $12-4/1+3$ would give 11.",
       },
     ],
     example: {
@@ -94,6 +100,7 @@ export const foundationReadings: Chapter[] = [
   },
   {
     slug: "number-forms",
+    foundationSets: reviewSets["number-forms"],
     title: "Fractions, decimals, and kinds of numbers",
     skillCode: null,
     relatedVideoSkills: ["NUM.FRACTIONS", "NUM.DECIMALS", "NUM.REAL_NUMBERS"],
@@ -116,6 +123,10 @@ export const foundationReadings: Chapter[] = [
       {
         title: "Choose the form that helps",
         text: "For $0.375$ of 24, try $375/1000=3/8$. Divide 24 into eight groups of 3 and take three groups to get 9. Decimals are handy for adding lengths measured to the nearest hundredth.",
+      },
+      {
+        title: "Use a percentage to name the same share",
+        text: "One percent means one part in a hundred. If 18 of 24 students walk to school, the fraction $18/24$ reduces to $3/4$. That is $75/100$, so the decimal is $0.75$ and the percentage is 75 percent. Each form describes the same group of students.",
       },
     ],
     example: {
@@ -189,6 +200,7 @@ export const foundationReadings: Chapter[] = [
   },
   {
     slug: "scientific-notation",
+    foundationSets: reviewSets["scientific-notation"],
     title: "Scientific notation and estimation",
     skillCode: "NUM.SCI_NOTATION",
     relatedVideoSkills: ["NUM.ESTIMATION"],
@@ -211,6 +223,10 @@ export const foundationReadings: Chapter[] = [
       {
         title: "Keep the value when you regroup",
         text: "If the new coefficient is 12, write it as $1.2\\times10$. That extra factor of 10 raises the exponent by one. Rounding the original coefficients first helps you catch an answer that is ten times too large or too small.",
+      },
+      {
+        title: "Compare and divide measurements",
+        text: "Normalize both numbers before comparing them. The number $1.2\\times10^5$ is larger than $6\\times10^4$ because it has an extra power of ten. To find how many times as large, write the first as $12\\times10^4$. Dividing by $6\\times10^4$ cancels the matching powers and leaves 2.",
       },
     ],
     example: {
@@ -284,6 +300,8 @@ export const foundationReadings: Chapter[] = [
   },
   {
     slug: "function-inputs",
+    foundationSets: reviewSets["function-inputs"],
+    supplementaryVideos: [{ title: "Domain and range from a graph · Khan Academy India", url: "https://www.youtube.com/watch?v=A5kAC-L83lY" }],
     title: "Function notation, domain, and range",
     skillCode: "FUNC.DOMAIN_RANGE",
     relatedVideoSkills: ["FUNC.CONCEPT"],
@@ -302,6 +320,10 @@ export const foundationReadings: Chapter[] = [
       {
         title: "Describe the outputs",
         text: "Range asks which outputs actually occur. Try an equation $y=f(x)$ and ask whether an allowed input can produce a proposed $y$. A graph offers the same test by drawing a horizontal line at that height.",
+      },
+      {
+        title: "Read a graph in two directions",
+        text: "For a segment from $(-2,1)$ to $(3,5)$ with both endpoints filled, trace its shadow on the horizontal axis. The domain is $-2\\le x\\le3$. Its shadow on the vertical axis gives the range $1\\le y\\le5$. If the graph shows only the two dots, the values between them no longer count.",
       },
     ],
     example: {
@@ -374,6 +396,8 @@ export const foundationReadings: Chapter[] = [
   },
   {
     slug: "piecewise-rules",
+    foundationSets: reviewSets["piecewise-rules"],
+    supplementaryVideos: [{ title: "Evaluating a piecewise function · Khan Academy", url: "https://www.youtube.com/watch?v=hg2HR9zJFq4" }],
     title: "Piecewise functions and boundary points",
     skillCode: "FUNC.PIECEWISE",
     related: ["function-notation", "function-inputs", "linear-inequalities"],
@@ -392,10 +416,14 @@ export const foundationReadings: Chapter[] = [
         title: "Translate a tiered price",
         text: "A flat charge for the first two hours followed by an hourly rate applies the new rate only to the extra time. Use $t-2$ to count those extra hours.",
       },
+      {
+        title: "Test the boundary from both sides",
+        text: "For the rule above, try 1.9, 2 and 2.1. The outputs are 2.9, 5 and 5. Just below 2 the first expression still applies. At 2 the rule changes. Write down the condition that passes before doing any arithmetic.",
+      },
     ],
     example: {
       title: "Check the switch",
-      question: "Using those rules, find $f(1)$ and $f(2)$.",
+      question: "Use $x+1$ for $x<2$ and 5 for $x\\ge2$. Find $f(1)$ and $f(2)$.",
       steps: [
         "Compare 1 with the boundary. Since $1<2$, use $x+1$ and get $f(1)=2$.",
         "For input 2, look for the condition that includes equality. The rule for $x\\ge2$ gives $f(2)=5$.",

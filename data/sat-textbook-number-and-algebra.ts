@@ -1,8 +1,11 @@
+import { numberSets } from "./number-skills-practice.ts";
 import type { Chapter } from "./sat-textbook";
 
 export const numberLessons: Chapter[] = [
   {
     slug: "signed-integers",
+    foundationSets: numberSets["signed-integers"],
+    supplementaryVideos: [{ title: "Multiplying and dividing integers · Math with Mr. J", url: "https://www.youtube.com/watch?v=2CCyaCIudrc" }],
     skillCode: "NUM.INTEGER_OPS",
     title: "Adding, subtracting, and multiplying signed numbers",
     related: ["signed-arithmetic", "absolute-value-distance"],
@@ -24,6 +27,10 @@ export const numberLessons: Chapter[] = [
       {
         title: "Check division with multiplication",
         text: "To evaluate $-12\\div3$, ask which number times 3 gives $-12$. Since $(-4)(3)=-12$, the quotient is $-4$. Division follows the same sign rule as multiplication. The divisor must be nonzero.",
+      },
+      {
+        title: "Separate the change from the final value",
+        text: "A diver starts 7 meters below the surface and finishes 2 meters below it. The final position is $-2$ meters. The change is final minus initial, $-2-(-7)=5$ meters. A positive change can still leave you below zero.",
       },
     ],
     example: {
@@ -97,6 +104,8 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "fractions-and-mixed-numbers",
+    foundationSets: numberSets["fractions-and-mixed-numbers"],
+    supplementaryVideos: [{ title: "Calculating with mixed numbers · Math with Mr. J", url: "https://www.youtube.com/watch?v=DynaLyMWfGc" }],
     skillCode: "NUM.FRACTIONS",
     title: "Calculating with fractions and mixed numbers",
     related: ["number-forms", "decimal-operations"],
@@ -118,6 +127,10 @@ export const numberLessons: Chapter[] = [
       {
         title: "Divide to count portions",
         text: "How many half cups fit into 3 cups? Each cup makes two portions, so there are $3\\times2=6$. More generally, dividing by a nonzero fraction is multiplying by its reciprocal. The reciprocal turns the portion size into 1, so the result counts portions.",
+      },
+      {
+        title: "Borrow one whole when subtracting",
+        text: "For $3\\tfrac14-1\\tfrac34$, one quarter is too small to take away three quarters. Trade one whole for four quarters and write $3\\tfrac14=2\\tfrac54$. Now subtract the wholes and the quarters separately. The result is $1\\tfrac24=1\\tfrac12$.",
       },
     ],
     example: {
@@ -191,6 +204,8 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "decimal-operations",
+    foundationSets: numberSets["decimal-operations"],
+    supplementaryVideos: [{ title: "Dividing a decimal by a decimal · Math with Mr. J", url: "https://www.youtube.com/watch?v=mgbkFWbgDek" }],
     skillCode: "NUM.DECIMALS",
     title: "Decimal operations and place value",
     related: ["number-forms", "scientific-notation", "estimation-and-bounds"],
@@ -212,6 +227,10 @@ export const numberLessons: Chapter[] = [
       {
         title: "Divide in matching units",
         text: "Two lengths have the same ratio whether you measure them in meters or centimeters. Multiply both numbers by the same power of 10 until the divisor is a whole number. This changes the units while preserving the number of pieces that fit.",
+      },
+      {
+        title: "Check the size before placing the point",
+        text: "Multiplying a positive number by $0.5$ halves it. Dividing by $0.5$ counts halves, so the result doubles. For example, $8(0.5)=4$ and $8/0.5=16$. Use this size check to catch a misplaced decimal point.",
       },
     ],
     example: {
@@ -285,6 +304,8 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "estimation-and-bounds",
+    foundationSets: numberSets["estimation-and-bounds"],
+    supplementaryVideos: [{ title: "Lower and upper bounds · Corbettmaths", url: "https://www.youtube.com/watch?v=ebMrP74boHw" }],
     title: "Estimating answers and checking bounds",
     skillCode: "NUM.ESTIMATION",
     related: ["classifying-real-numbers", "scientific-notation", "decimal-operations"],
@@ -303,10 +324,14 @@ export const numberLessons: Chapter[] = [
         title: "Make a conservative decision",
         text: "Rounding every positive cost up gives a ceiling on the total. If that ceiling fits the budget, the actual costs fit too. If the ceiling exceeds the budget, refine the estimate before deciding.",
       },
+      {
+        title: "Recover the interval behind a rounded value",
+        text: "A length is reported as 8 cm to the nearest centimeter, with halfway values rounded up. The shortest possible length is 7.5 cm. A length of 8.5 cm would round to 9, so the interval is $7.5\\le L<8.5$. For another rounding unit, move half that unit in each direction.",
+      },
     ],
     example: {
       title: "Decide without exact multiplication",
-      question: "Can 16 dollars cover the three tickets before tax?",
+      question: "Can 16 dollars cover three tickets at 4.80 dollars each before tax?",
       steps: [
         "Use the upper price of 5 dollars because you want to show you have enough.",
         "Even at that price, three tickets cost only $3\\times5=15$ dollars.",
@@ -374,6 +399,8 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "classifying-real-numbers",
+    foundationSets: numberSets["classifying-real-numbers"],
+    supplementaryVideos: [{ title: "Understanding square roots · Math with Mr. J", url: "https://www.youtube.com/watch?v=yICR9PiW340" }],
     title: "Comparing rational and irrational numbers",
     skillCode: "NUM.REAL_NUMBERS",
     related: ["number-forms", "estimation-and-bounds"],
@@ -391,6 +418,10 @@ export const numberLessons: Chapter[] = [
       {
         title: "Order roots without rounding",
         text: "Squaring preserves order for nonnegative numbers. Compare a positive square root with a positive decimal by squaring both. For negative numbers, the one with larger magnitude sits farther left.",
+      },
+      {
+        title: "Place integers inside the larger sets",
+        text: "Every integer is rational because it can be written over 1. For example, $-6=-6/1$. Whole numbers start at 0, so $-6$ is an integer outside the whole numbers. A fraction such as $7/2$ is rational but falls between two integers. All of these are real numbers.",
       },
     ],
     example: {
@@ -463,6 +494,8 @@ export const numberLessons: Chapter[] = [
   },
   {
     slug: "function-notation",
+    foundationSets: numberSets["function-notation"],
+    supplementaryVideos: [{ title: "Evaluating with function notation · Khan Academy", url: "https://www.youtube.com/watch?v=EmTvdKkAUtE" }],
     title: "Understanding inputs, outputs, and function notation",
     skillCode: "FUNC.CONCEPT",
     related: ["function-inputs", "piecewise-rules", "linear-functions"],
@@ -480,6 +513,10 @@ export const numberLessons: Chapter[] = [
       {
         title: "Read the parentheses",
         text: "The notation $f(3)$ asks for the output at 3. To find $f(a+1)$, replace every occurrence of the input with the entire expression $a+1$, keeping parentheses around it.",
+      },
+      {
+        title: "Change the input or change the output",
+        text: "Let $f(x)=3x$. For $f(2+1)$, the machine receives 3 and returns 9. For $f(2)+1$, it receives 2 and returns 6 before you add 1 to get 7. The closing parenthesis tells you when the machine has finished.",
       },
     ],
     example: {

@@ -447,3 +447,70 @@ test("SAT entry drills distinguish exact values, full-length decimal approximati
   assert.equal(entryLimit("−"),6);
   assert.equal(entryLimit(""),5);
 });
+
+test("Foundations has 26 complete lessons, 104 checks and 390 distinct practice questions", () => {
+  const chapters = textbookChapters.filter(c => c.domain === "FOUNDATIONS");
+  assert.equal(chapters.length,26);
+  const items = new Set();
+  for (const chapter of chapters) {
+    const { slug, sections, lesson, foundationSets } = chapter;
+    assert.equal(chapter.practiceTopic,undefined,slug);
+    assert.ok(sections.some(s => s.diagram),slug);
+    assert.ok(chapterVideos(chapter).length >= 2,slug);
+    assert.equal(lesson.review.length,3,slug);
+    assert.equal(foundationSets.length,3,slug);
+    for (const set of foundationSets) {
+      assert.equal(set.length,5,slug);
+      assert.equal(set.filter(q => q.choices).length,3,slug);
+      for (const q of set) {
+        const id = JSON.stringify([q.question,q.choices?.toSorted()]);
+        assert.ok(!items.has(id),q.question);
+        items.add(id);
+        assert.ok(q.question.trim() && q.hint.trim() && q.solution.trim(),slug);
+        if (q.choices) {
+          assert.equal(q.choices.length,4,q.question);
+          assert.equal(new Set(q.choices).size,4,q.question);
+          assert.ok(q.choices.includes(q.answer),q.question);
+        } else {
+          assert.ok(Number.isFinite(q.answer),q.question);
+        }
+      }
+    }
+  }
+  assert.equal(items.size,390);
+});
+
+test("original Foundations lessons keep their checks and have three independently keyed practice sets", () => {
+  // Each row gives the original check key and the three sets in question order.
+  const keys = [
+    ["signed-arithmetic", "CBAD", ["B",15,"D",3,"A"], ["C",13,"D",4,"C"], ["A",7,"B",2,"A"]],
+    ["number-forms", "DACB", ["C",7/8,"D",24,"B"], ["B",35,"D",25,"C"], ["A",13/20,"A",1/4,"D"]],
+    ["scientific-notation", "BDAC", ["B",-3,"C",6000,"B"], ["A",6300,"C",200,"D"], ["D",-2,"A",12,"C"]],
+    ["function-inputs", "CADB", ["B",2,"A",7,"C"], ["B",7,"D",9,"C"], ["A",0,"B",4,"D"]],
+    ["piecewise-rules", "DBAC", ["A",8,"C",13,"B"], ["D",-5,"B",12,"C"], ["A",8,"A",13,"D"]],
+    ["signed-integers", "ACDB", ["B",3,"C",-6,"C"], ["A",-8,"D",-7,"B"], ["D",-5,"A",-9,"C"]],
+    ["fractions-and-mixed-numbers", "BDCA", ["B",11/4,"A",6,"D"], ["C",4,"B",7,"D"], ["B",34,"A",6,"C"]],
+    ["decimal-operations", "CBAD", ["D",4.76,"C",9,"B"], ["A",2.34,"A",10,"D"], ["B",1.925,"C",0.3,"A"]],
+    ["estimation-and-bounds", "ACDB", ["C",38.8,"B",48,"D"], ["A",7600,"C",36,"B"], ["A",0.09,"D",36,"B"]],
+    ["classifying-real-numbers", "BDCA", ["A",5,"C",3,"D"], ["C",9,"A",-11,"B"], ["B",6,"D",3/4,"A"]],
+    ["function-notation", "BDAC", ["C",17,"C",6,"B"], ["D",10,"A",4,"D"], ["B",2,"A",2,"C"]],
+  ];
+  for (const [slug,checkKey,...sets] of keys) {
+    const chapter = textbookChapters.find(c => c.slug === slug);
+    const { quick,review } = chapter.lesson;
+    assert.equal([quick,...review].map(q => "ABCD"[q.choices.findIndex(c => c.correct)]).join(""),checkKey,slug);
+    for (const [s,set] of chapter.foundationSets.entries()) {
+      for (const [i,q] of set.entries()) {
+        const key = sets[s][i];
+        assert.ok(!q.satEntry,q.question);
+        if (typeof key === "string") {
+          assert.equal(q.answer,q.choices["ABCD".indexOf(key)],q.question);
+        } else {
+          assert.equal(q.answer,key,q.question);
+          assert.ok(matchesCalculatorAnswer(Math.round(key*1000)+"/1000",q.answer),q.question);
+          assert.ok(!matchesCalculatorAnswer(String(key+1),q.answer),q.question);
+        }
+      }
+    }
+  }
+});
