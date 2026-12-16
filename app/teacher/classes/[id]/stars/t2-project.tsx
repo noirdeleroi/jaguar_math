@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { activityWeek, sharedPoints, studentGrade, type Marks, type T2Project } from "@/lib/t2-project";
+import { activityWeek, defaultActivity, sharedPoints, studentGrade, type Marks, type T2Project } from "@/lib/t2-project";
 import { audienceOptions, rubric } from "./t2-rubric";
 import s from "./t2-project.module.css";
 
@@ -79,7 +79,7 @@ export default function T2ProjectDialog(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(() => {
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Bogota" });
-    return Math.max(0, teams.findLastIndex(team => team.start <= today));
+    return defaultActivity(project, today);
   });
   const [grading, setGrading] = useState(false);
   const [search, setSearch] = useState("");
@@ -128,7 +128,7 @@ export default function T2ProjectDialog(props: Props) {
             {teams.map((item, i) => {
               const total = sharedPoints(marks[i]);
               const count = marks[i].scores.filter(score => score !== null).length;
-              return <button className={s.team} aria-pressed={index === i} key={item.start} onClick={() => { setIndex(i); setGrading(true); }}>
+              return <button className={s.team} aria-pressed={index === i} key={item.members.join(":")} onClick={() => { setIndex(i); setGrading(true); }}>
                 <span className={s.number}>{i + 1}</span>
                 <span><small>{activityWeek(item.start)}{i === index ? " · Selected" : ""}</small><strong>{teamNames(i)}</strong></span>
                 <b>{total !== null ? total + "/20" : count ? count + "/4 scored" : "Grade"} ›</b>
@@ -142,7 +142,7 @@ export default function T2ProjectDialog(props: Props) {
             <span>{activityWeek(team.start)} · Team {index + 1}</span>
           </div>
           <div className={s.sectionTitle}><h3>{teamNames(index)}</h3><b>{sharedPoints(active) ?? "—"}/20</b></div>
-          <div className={s.scroll} key={team.start}>
+          <div className={s.scroll} key={team.members.join(":")}>
             {rubric.map(({ title, levels }, i) => {
               const score = active.scores[i];
               return <div className={s.criterion} key={title}>
@@ -165,7 +165,7 @@ export default function T2ProjectDialog(props: Props) {
       <section className={mobileRoster ? "" : s.hideMobile}>
         <div className={s.sectionTitle}><h3>5. Participation & attitude</h3><span>{roster.length} students</span></div>
         <select aria-label="Presenting team" value={index} onChange={event => setIndex(Number(event.target.value))}>
-          {teams.map((item, i) => <option key={item.start} value={i}>{activityWeek(item.start)} · {teamNames(i)}</option>)}
+          {teams.map((item, i) => <option key={item.members.join(":")} value={i}>Team {i + 1} · {activityWeek(item.start)} · {teamNames(i)}</option>)}
         </select>
         <details className={s.guide}>
           <summary>Starts at 3/5 · One mark per activity · Rubric</summary>

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { activityWeek, sharedPoints, studentGrade, validMarks } from "../lib/t2-project.ts";
+import { activityWeek, defaultActivity, sharedPoints, studentGrade, validMarks } from "../lib/t2-project.ts";
 
 function fixture() {
   const teams = [["a","b","c"],["d","e"],["f","g"],["h","i"],["j","k"],["l","m"]]
@@ -45,4 +45,20 @@ test("T2 rejects host, outsider and malformed scores", () => {
 test("T2 displays the assigned Monday through Saturday", () => {
   assert.equal(activityWeek("2027-01-18"), "Jan 18–23");
   assert.equal(activityWeek("2027-03-08"), "Mar 8–13");
+});
+
+test("T2 keeps two activities in the same week independent", () => {
+  const p = fixture();
+  const week = p.teams[0].start;
+  p.teams[1].start = week;
+  assert.equal(defaultActivity(p, week), 0);
+  p.marks[0] = { scores: [4,4,4,4], audience: { d: 1, f: 1 } };
+  assert.equal(defaultActivity(p, week), 1);
+  assert.equal(studentGrade(p, "d").percent, null);
+  p.marks[1] = { scores: [5,5,5,5], audience: { a: 1, f: 1 } };
+  assert.equal(validMarks(p.marks, p.teams), true);
+  assert.equal(studentGrade(p, "f").participation, 5);
+  assert.equal(studentGrade(p, "a").percent, 80);
+  assert.equal(studentGrade(p, "d").percent, 96);
+  assert.equal(defaultActivity(p, p.teams[2].start), 2);
 });
