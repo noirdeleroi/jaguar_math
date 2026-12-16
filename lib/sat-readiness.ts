@@ -1,6 +1,7 @@
 import { SAT_DOMAINS } from "./sat-progress.ts";
 
 type Counts = { total: number; correct: number };
+type Attempt = { id: string; ok: boolean; age: number };
 export type ReadinessGroup = Counts & {
   topic: string;
   difficulty: number;
@@ -12,6 +13,7 @@ export type ReadinessData = {
   studentId: string;
   today: string;
   groups: ReadinessGroup[];
+  runs?: Record<string, Attempt[]>;
   activity: (Counts & { age: number })[];
   mocks: (Counts & { id: string; day: string; skipped: number })[];
   mockCount: number;
@@ -28,10 +30,20 @@ function totals(rows: Counts[]) {
   return { total, correct, accuracy: total ? Math.round(100 * correct / total) : null };
 }
 
-// A conservative index of demonstrated coverage, not a calibrated score.
+// Ordered newest first. A repeated question cannot fill two places in a run.
+export function streak(answers: Attempt[]) {
+  const seen = new Set<string>();
+  for (const answer of answers) {
+    if (!answer.ok || seen.has(answer.id) || answer.age > 14) break;
+    seen.add(answer.id);
+    if (seen.size === 5) break;
+  }
+  return seen.size;
+}
+
 // Separate the value of a hit from the cost of a miss on different levels.
 // Two extra units in the denominator keep a lucky first hit from mastering a topic.
-function estimate(rows: ReadinessGroup[]) {
+function estimate(rows: ReadinessGroup[], answers: Attempt[]) {
   let hits = 0, misses = 0, standard = 0, hard = 0, recent = 0;
   for (const row of rows) {
     const freshness = 2 ** (-row.age / 60);
@@ -45,7 +57,13 @@ function estimate(rows: ReadinessGroup[]) {
   }
   // Easy-only drilling cannot demonstrate the full range of difficulty.
   const range = 75 + 15 * Math.min(1, standard / 3) + 10 * Math.min(1, hard / 2);
-  return { readiness: range * hits / (hits + misses + 2), recent };
+  const base = range * hits / (hits + misses + 2);
+  // Move quickly toward the demonstrated difficulty ceiling. Let a strong run
+  // fade over time and over the next few attempts instead of erasing it at once.
+  const run = streak(answers);
+  const offset = answers.findIndex((_, i) => streak(answers.slice(i)) === 5);
+  const boost = offset < 0 ? 0 : 0.65 * 0.65 ** offset * 2 ** (-answers[offset].age / 7);
+  return { readiness: base + (range - base) * boost, recent, streak: run };
 }
 
 export const roundedReadiness = (value: number) => Math.round(value * 10) / 10;
@@ -57,7 +75,7 @@ export function buildReadiness(data: ReadinessData) {
       // combines them, and uses the original taxonomy's capitalization.
       const skill = topic.mappingTopics.length === 1 ? topic.mappingTopics[0] : topic.name;
       const rows = data.groups.filter(g => g.topic === skill || topic.mappingTopics.includes(g.topic));
-      return { skill, ...totals(rows), ...estimate(rows) };
+      return { skill, ...totals(rows), ...estimate(rows, data.runs?.[skill] ?? []) };
     });
     return {
       name: domain.name, weight: domain.weight, topics,
@@ -86,8 +104,9 @@ export function buildReadiness(data: ReadinessData) {
   const ranked = domains.flatMap(d => d.topics.map(t => ({
     ...t, priority: (100 - t.readiness) * d.weight / d.topics.length,
   }))).sort((a, b) => b.priority - a.priority);
-  const focus = ranked.find(t => t.total > t.correct && t.readiness < 60)
-    ?? ranked.find(t => !t.total) ?? ranked[0];
+  const available = ranked.filter(t => t.streak < 5);
+  const focus = available.find(t => t.total > t.correct && t.readiness < 60)
+    ?? available.find(t => !t.total) ?? available[0] ?? ranked[0];
 
   return {
     readiness, domains, covered, supported, topicCount: topics.length, ...totals(topics),

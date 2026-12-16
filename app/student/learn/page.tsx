@@ -10,6 +10,7 @@ export default async function LearnPage() {
   return (
     <DestinationPage name="learn" title="Learn">
       <Options label="Learning library" options={[
+        ["/student/today", "Today", "Follow your next lesson and practice at your own pace."],
         [textbookPath, "SAT Math textbook", "Choose a chapter, watch the lesson and practice the topic."],
         [foundationsPath, "Foundations", "Take a short diagnostic, follow your lesson path and see saved progress."],
         ["/student/videos", "Video lessons", "Watch a teacher explain a math skill."],

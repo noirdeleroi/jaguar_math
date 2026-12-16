@@ -31,6 +31,7 @@ const destinations = [
 ] as const;
 
 const shortcuts = [
+  ["Today", "/student/today"],
   ["Practice history", "/student/study?view=history"],
   ["SAT progress", "/student/progress"],
   ["SAT Math textbook", textbookPath],
@@ -201,7 +202,7 @@ export function StudentHeader() {
     const url = new URL(window.location.href);
     const session = path === "/student/study" ? url.searchParams.get("session")
       : path === practicePath ? url.searchParams.get("run") : null;
-    setCafeReturn(session && isPracticeId(session) ? path + url.search : null);
+    setCafeReturn(path === "/student/today" || (session && isPracticeId(session)) ? path + url.search : null);
   }
 
   return (

@@ -6,8 +6,8 @@ import { requireStudent } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { isPracticeId } from "../sat-math/practice/practice-data";
 import { lessonFocus } from "@/data/sat-lesson-focus";
-import { history } from "./data";
-import { modes, plan, studyPath, type Item, type Preferences } from "./plan";
+import { catalog, history } from "./data";
+import { modes, plan, studyPath, type Preferences } from "./plan";
 import type { Draft, Session } from "./types";
 
 export async function startSession(prefs: Preferences) {
@@ -27,19 +27,8 @@ export async function startSession(prefs: Preferences) {
   )
     return "Check your session settings.";
   const db = await createClient();
-  const [bank, previous] = await Promise.all([db.rpc("sat_study_catalog"), history()]);
-  if (!bank.data || !previous) return "Practice could not load. Please try again.";
-  type Row = [string, string, string, string, number, string, string[], boolean];
-  const items: Item[] = bank.data.map(([id, code, domain, skill, difficulty, type, collections, graph]: Row) => ({
-    id,
-    code,
-    domain,
-    skill,
-    difficulty,
-    type,
-    collections,
-    graph,
-  }));
+  const [items, previous] = await Promise.all([catalog(), history()]);
+  if (!items || !previous) return "Practice could not load. Please try again.";
   const selected = plan(items, previous.events, prefs, Date.now());
   if (
     selected.ids.length !== Math.min(count, mode === "mock" ? 22 : 30) ||

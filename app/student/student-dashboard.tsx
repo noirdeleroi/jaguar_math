@@ -72,6 +72,12 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
       </div>
 
       <nav className={styles.menu} aria-label="Student dashboard">
+        <Link href="/student/today" prefetch={false} className={styles.today}>
+          <span><Pixel tile={10} /></span>
+          <strong>Today</strong>
+          <small>Lessons and practice picked for you</small>
+          <b>Start or resume →</b>
+        </Link>
         {menu.map(([route, label, detail]) => (
           <Link key={route} prefetch={false} href={`/student/${route}${route === "assessments" ? "?filter=all" : ""}`}
             aria-label={label} aria-describedby={route + "-detail"} className={styles.card}>

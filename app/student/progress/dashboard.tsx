@@ -36,7 +36,7 @@ function Overview({ stats }: { stats: Readiness }) {
             supported < 15 ? "Building evidence" : "Broad evidence"}</span>
         </div>
         <Meter name="Overall readiness" value={readiness} />
-        <p>{!total ? "Try a daily mix to start measuring your skills." :
+        <p>{!total ? "Open Today to start measuring your skills." :
           "You have enough recent practice in " + supported + " of " + topicCount + " topics. " +
           (covered < topicCount ? "Untested topics add no points yet." : "Keep testing yourself on fresh questions.")}</p>
         <dl>
@@ -54,20 +54,16 @@ function Overview({ stats }: { stats: Readiness }) {
 }
 
 function Quest({ stats }: { stats: Readiness }) {
-  const { focus, total } = stats;
-  const missed = focus.total - focus.correct;
+  const { total } = stats;
   return (
     <section className={s.quest}>
       <div className={s.icon}><Pixel tile={10} /></div>
       <div>
         <h2>Next quest</h2>
-        <strong>{total ? focus.skill : "Start a daily mix"}</strong>
-        <p>{!total ? "Answer a few questions across different topics to find your next target." :
-          !focus.total ? "Try this untested topic to fill a gap in your estimate." :
-          missed ? "You missed " + missed + " of " + focus.total + " here. Try a new set to check your understanding." :
-          "Try harder questions to strengthen your result here."}</p>
+        <strong>{total ? "Continue today’s practice" : "Start today’s practice"}</strong>
+        <p>Review past mistakes and try new topics. Five correct answers in a row without help move you on.</p>
       </div>
-      <Link className={s.button} prefetch={false} href={total ? practice(focus.skill) : "/student/study?view=daily"}>Practice →</Link>
+      <Link className={s.button} prefetch={false} href="/student/today">Today →</Link>
     </section>
   );
 }
@@ -150,6 +146,9 @@ function Method() {
   return (
     <details className={s.info}>
       <summary>How is readiness calculated?</summary>
+      <p>Five consecutive correct answers on different practice questions in a topic, without help,
+        give that topic a boost. The boost fades over time and as new results come in.
+        Foundations work saves separately.</p>
       <p>Jaguar Math estimates how much of the syllabus you’ve demonstrated. For a scaled SAT score, try a full-length practice test in Bluebook.</p>
       <p>Accuracy counts each distinct question once. We use your latest day and the first result that day,
         giving priority to mocks, then quizzes, released classwork and practice. Skips on finished tests count as misses.
