@@ -16,6 +16,7 @@ import { TeacherPowers } from "../../teacher/cafe/powers";
 import { PrizeArt } from "./prize-art";
 import { FlowingHearts, SpellArt } from "./spell-art";
 import { Music } from "./music";
+import { Barista } from "./barista";
 import { Scenery } from "./scenery";
 import { GildedDesk, Laurels } from "./table-art";
 import type { CafePeriod } from "./time";
@@ -156,7 +157,7 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
 }) {
   const router = useRouter();
   const [room, setRoom] = useState<CafeRoom | null>(null);
-  const [request, setRequest] = useState({ id: initialRoom });
+  const [request, setRequest] = useState<{ id: string | null; skipFirst?: boolean }>({ id: initialRoom });
   const openOnArrival = useRef(showMyTable);
   const [failed, setFailed] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
@@ -209,7 +210,7 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
         pending = false;
       }
     }
-    void load();
+    if (!request.skipFirst) void load();
     const interval = setInterval(load, 35000 + Math.random() * 10000);
     document.addEventListener("visibilitychange", load);
     window.addEventListener("online", load);
@@ -261,6 +262,11 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
       </header>
       <div className={s.window}>
         <Scenery initialPeriod={initialPeriod} />
+        {room?.room && <Barista key={room.room} room={room.room} teacher={teacher} balance={room.balance}
+          onBalance={balance => {
+            if (balance !== undefined) setRoom(current => current?.room === room.room ? { ...current, balance } : current);
+            setRequest({ id: room.room, skipFirst: balance !== undefined });
+          }} />}
         <div className={s.sign}>
           {room?.room ? <>
             {room.rooms.length > 1 ? (
