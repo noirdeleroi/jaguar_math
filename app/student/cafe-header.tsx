@@ -32,6 +32,7 @@ const destinations = [
 ] as const;
 
 const shortcuts = [
+  ["My Island", "/student/island"],
   ["Today", "/student/today"],
   ["Practice history", "/student/study?view=history"],
   ["SAT progress", "/student/progress"],

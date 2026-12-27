@@ -174,6 +174,7 @@ export default function Today() {
       {paused ? <div className={s.card}>
         <div className={s.actions}>
           <Link href="/student">Back to dashboard</Link>
+          <Link href="/student/island" prefetch={false}>My Island</Link>
           <button className={s.primary} onClick={() => load()} disabled={!!busy}>{busy || "Resume →"}</button>
         </div>
       </div> : <section className={s.card} key={activity.revision}>

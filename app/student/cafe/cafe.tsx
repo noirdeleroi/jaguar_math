@@ -299,6 +299,7 @@ export function CafeRoomView({ titleFont, initialPeriod, initialRoom, showMyTabl
           </svg>
         </Link>
         <Link href="/student/math-battle" prefetch={false} className={magic.practice}>Math Battle</Link>
+        <Link href="/student/island" prefetch={false} className={magic.practice}><span aria-hidden="true">🏝️</span> My Island</Link>
         {room?.room && <ShopBar room={room} me={seats.find(student => student.me)} open={openShop} />}
         </>}
       </div>
