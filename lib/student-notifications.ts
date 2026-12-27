@@ -1,4 +1,5 @@
 export type StudentNotificationKind =
+  | "island_ready"
   | "daily_crown"
   | "cafe_spell"
   | "teacher_gift"

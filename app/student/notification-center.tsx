@@ -11,6 +11,7 @@ import { PrizeIcon } from "./streak/art";
 import s from "./notification-center.module.css";
 
 const iconByKind: Record<StudentNotificationKind, React.ReactNode> = {
+  island_ready: "🏝️",
   daily_crown: <span className={s.crown} />,
   cafe_spell: <SpellArt kind="wand" />,
   teacher_gift: <span className={s.prize}><PrizeIcon tile={15} /></span>,
@@ -76,12 +77,16 @@ export default function NotificationCenter({ initialNotifications, initialUnread
   useEffect(() => {
     const supabase = createClient();
     const sync = () => { if (!document.hidden) refresh(n => n + 1); };
+    // The server issues one notice together with the student's private island.
+    // Reconcile even if the insert happened before realtime connected.
+    void supabase.rpc("prepare_my_island").abortSignal(AbortSignal.timeout(8000))
+      .then(({ data }) => { if (data) sync(); });
     const filter = { schema: "public", table: "student_notifications", filter: `student_id=eq.${studentId}` };
     const channel = supabase.channel(`student-notifications:${studentId}`)
       .on("postgres_changes", { ...filter, event: "INSERT" }, ({ new: row }) => {
         sync();
         if (!document.hidden && (row.kind === "teacher_gift" || row.kind === "assessment_score_released")) refreshAura();
-        if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell" || row.kind === "teacher_gift")) {
+        if (!document.hidden && !row.read_at && (row.kind === "daily_crown" || row.kind === "cafe_spell" || row.kind === "teacher_gift" || row.kind === "island_ready")) {
           setPreview({ id: row.id, kind: row.kind, title: row.title, body: row.body,
             href: row.href, createdAt: row.created_at, readAt: null });
         }

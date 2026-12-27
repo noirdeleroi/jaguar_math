@@ -176,6 +176,25 @@ button.board:hover { background: #19504a; }
 .card strong { font-size: clamp(18px, 1.65vw, 24px); line-height: 1.2; font-weight: 900; letter-spacing: -.03em; }
 .card small { color: #795039; font-size: 14px; font-weight: 700; }
 .card small[data-pending=true] { color: #a82d29; font-weight: 900; }
+.island {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px auto 0;
+  width: min(620px, 92%);
+  background: linear-gradient(110deg, #184d4e, #136b64);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: inset 0 3px #419e7d, 0 4px var(--ink);
+  padding: 6px 18px;
+  color: #ffecac;
+}
+.island:hover { filter: brightness(1.18); }
+.island span { font-size: 32px; }
+.island strong { font: 13px/1.5 var(--arcade), monospace; }
+.island b { margin-left: auto; font-size: 22px; }
+.island small { color: #daffee; }
+@media(max-width: 580px) { .island small { display: none; } }
 .battle {
   display: flex;
   align-items: center;

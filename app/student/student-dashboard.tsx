@@ -87,6 +87,12 @@ export default function StudentDashboard({ studentId, nickname, classes, pending
           </Link>
         ))}
       </nav>
+      <Link href="/student/island" prefetch={false} className={styles.island}>
+        <span aria-hidden="true">🏝️</span>
+        <strong>My Island</strong>
+        <small>Build, grow and visit friends</small>
+        <b aria-hidden="true">→</b>
+      </Link>
       <Link href="/student/math-battle" prefetch={false} className={styles.battle}>
         <span aria-hidden="true"><Pixel tile={18} /></span>
         <strong>Math Battle</strong>
